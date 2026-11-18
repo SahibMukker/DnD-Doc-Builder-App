@@ -24,6 +24,7 @@ from . import common, guide_lib, v2_lib
 from .carry_over import carry_over
 from .common import Character
 from .fill_official import fill_official
+from .parts import validate_parts
 
 DOCS = ("official", "v2", "guide")
 
@@ -82,8 +83,10 @@ def run_content(script, ch, out):
     """Run a character's v2.py / guide.py with `ch` and `OUT` defined.
 
     Only this first file is run, with __file__ set to its real path: a multi-part file's own
-    loader block (its tail) finds and runs its parts. The engine never runs part files itself."""
+    loader block (its tail) finds and runs its parts. The engine never runs part files itself.
+    Raises parts.MissingPartError if a part next to it isn't named in it (see parts.py)."""
     script = os.path.abspath(script)
+    validate_parts(script)
     with content_environment(ch, script):
         runpy.run_path(script, init_globals={"ch": ch, "OUT": str(out)}, run_name="__content__")
 
