@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dnd-doc-builder"
+version = "0.1.0"
+description = "Generates and updates three documents for a 5E-compatible D&D character."
+readme = "README.md"
+requires-python = ">=3.13"
+# Pinned: the versions the approved Elias PDFs were built with.
+dependencies = [
+    "reportlab==5.0.1",
+    "pypdf==6.17.0",
+    "PyYAML==6.0.3",
+]
+
+[project.scripts]
+dnd-doc-builder = "dnd_doc_builder.cli:main"
+
+[project.optional-dependencies]
+test = [
+    "pytest==9.2.0",
+    "pypdfium2==5.15.2",  # page rendering (no pdftoppm / pdftotext on this machine)
+    "Pillow==13.0.0",     # pixel comparison
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+dnd_doc_builder = ["official_map.json", "assets/fonts/*.ttf", "assets/fonts/LICENSE_*.txt"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"

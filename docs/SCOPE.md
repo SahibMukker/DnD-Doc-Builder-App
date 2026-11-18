@@ -39,6 +39,7 @@ not shape v1 decisions, except that the content rule below is followed from day 
 |---|---|---|
 | 0. Setup | Repo, CLAUDE.md, this scope, README with SRD attribution | This scope fits on one page; first commit pushed |
 | 1. Engine | Skill scripts become a Python package with a character data format and tests | Elias rebuilds identical to his approved level 4 PDFs, checked automatically (see below) |
+| 1b. Content format | Move the text out of v2.py/guide.py into a non-executable format (YAML/Markdown). Required before Phase 3: the app must never run Python uploaded by users, and updates have to be reviewable as diffs. Also check_math: HP and AC checks | The identical-rebuild test passes on the new format |
 | 2. Rules data | SRD 5.2.1 as structured files (classes, subclasses, spells, feats, species, gear), attributed, source/edition tag on every option | Spot checks against the SRD pass |
 | 3. Backend | Create, update (diff + confirm), render, Claude-written text grounded in the rules data | The two other party characters' documents build from their data |
 | 4. Frontend | Character builder, "upload your existing docs", preview and download | A friend uses it without Sahib's help |

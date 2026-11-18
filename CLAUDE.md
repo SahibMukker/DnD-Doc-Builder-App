@@ -9,20 +9,43 @@ preserving the player's own information:
 
 Built-in rules content is SRD 5.2.1 only (CC-BY-4.0, attributed). Book content, homebrew and
 campaign lore are private, added by the user, never shipped or committed.
-Full v1 scope and phases: `docs/SCOPE.md`. Current phase: **Phase 1 (Engine)** is next.
+Full v1 scope and phases: `docs/SCOPE.md`. **Phase 1 (Engine) is done** (merged into `main` on
+Nov 18 2026): Elias rebuilds identical to his approved PDFs, checked automatically. Next:
+**Phase 1b (Content format)**.
 
 ## Repo layout
 ```
 dnd-doc-builder/
-  CLAUDE.md          this file
-  README.md          overview + SRD 5.2.1 attribution
-  LICENSE-SRD        CC-BY-4.0 attribution statement for the SRD content
-  docs/SCOPE.md      one-page v1 scope, phases, done-when tests
+  CLAUDE.md            this file
+  README.md            overview + SRD 5.2.1 attribution
+  LICENSE-SRD          CC-BY-4.0 attribution statement for the SRD content
+  pyproject.toml       package metadata, pinned dependencies, `dnd-doc-builder` CLI
+  docs/SCOPE.md        one-page v1 scope, phases, done-when tests
+  docs/DATA_FORMAT.md  the character folder format the engine reads
+  src/dnd_doc_builder/ the engine (from the skill's scripts/)
+    render.py          build_documents(): builds the three documents
+    common.py          Character: loads character.yaml, derives every number, {{ }} templates
+    fill_official.py   fills the official sheet (pypdf), --diff against an edited sheet
+    v2_lib.py          layout kit for v2.py content
+    guide_lib.py       layout kit for guide.py content
+    carry_over.py      copies play state from the player's filled-in v2
+    check_math.py      derived numbers + stale DC / spell attack mentions (pypdf)
+    parts.py           multi-part guide / v2 validation
+    limits.py          40 KB warning for character data files
+    paths.py           fonts, field map, resources folder, blank sheet
+    cli.py             `dnd-doc-builder render | fill-official | carry-over | check-math`
+    official_map.json  field map of the official sheet
+    assets/fonts/      Carlito / Caladea + their SIL OFL licence files
+  tests/               identical-rebuild, comparator, parts, check_math, determinism, limits
   .gitignore
-  .gitattributes     LF line endings for text; PDFs, fonts, PNGs binary
+  .gitattributes       LF line endings for text; PDFs, fonts, PNGs binary
 ```
-Planned from Phase 1 (not created yet): `src/dnd_doc_builder/` (the package), `tests/`,
-`assets/fonts/` (Carlito/Caladea + their licence files), `pyproject.toml`.
+Run the tests: `.venv/Scripts/python.exe -m pytest` (Windows venv path). Tests that need the
+resources folder skip without it.
+
+Content scripts (`v2.py`, `guide.py`, library guide sections) still do `from v2_lib import *` /
+`from guide_lib import *`: `render.content_environment` aliases those names to the package modules
+while content runs. Don't rename them.
 
 ## The resources folder
 Input data lives in a sibling folder, **outside** this repo:
@@ -70,11 +93,22 @@ Key paths:
   `pdftotext` on this machine) and `Pillow==13.0.0` (pixel comparison).
 - New builds use ReportLab **invariant mode** (`reportlab.rl_config.invariant = 1`) so that two
   builds of the same data are byte-identical.
-- **Every text file stays under 40 KB.** Split files rather than letting them grow.
+- **Character data files stay under 40 KB.** The limit exists only because claude.ai projects
+  can't save files over ~45 KB, so it applies to anything that goes into a Claude project:
+  `character.yaml`, `official.yaml`, `v2*.py`, `guide*.py` and build notes. Engine code and data
+  (e.g. `official_map.json`) are not limited. The tests warn (not fail) when a character data file
+  is over 40 KB.
 - **Multi-part guides**: a character's guide can be split across `guide.py`, `guide_2.py`,
-  `guide_3.py`, ... (each under 40 KB). The engine must load all parts in order and produce the same
-  output as one file would. Don't merge them. **v2 files work the same way** (`v2.py`, `v2_2.py`,
-  ...).
+  `guide_3.py`, ... (each under 40 KB), producing the same output as one file would. Don't merge
+  them. **v2 files work the same way** (`v2.py`, `v2_2.py`, ...). There is **one layout**: the first
+  file (`guide.py` / `v2.py`) ends with a loader block that runs its own parts in order, in its own
+  namespace (see the end of Elias's `guide.py`; the skill tells new characters to copy it). Keep
+  these tails: the claude.ai skill still builds characters with its own `render.py`, which has no
+  part support.
+  - The engine runs **only the first file**, with `__file__` set to its real path so the tail finds
+    its parts. It never runs part files itself.
+  - Validation: if any `guide_N.py` / `v2_N.py` exists next to the first file, the first file must
+    mention every part's filename; otherwise the build fails with an error naming the missing part.
 - Canadian spelling in all generated text (colour, armour, defence, personalised, centre).
 - Every built-in rules option carries a source and edition tag; anything not from SRD 5.2.1 is
   private content.
@@ -100,9 +134,15 @@ Byte-for-byte comparison against the approved PDFs is not the test: they embed c
 document IDs. This test is automatic from day one and must stay green; it skips (not fails) if the
 resources folder is missing.
 
+The approved PDFs were built on Nov 16 2026 (on Linux, in claude.ai) from exactly the skill zip's
+`scripts/`; the only change since is the guide split, which was pixel-verified identical. So if a
+check fails when the unchanged scripts are run here, treat it as an environment difference
+(Windows vs the Linux build machine): report it, don't change the code or loosen the test to hide it.
+
 ## Known issues to carry
 - Elias's docs and `campaign.yaml` misspell a party character's name. Fix at Elias's next update,
   not before (it would break the identical-rebuild test).
 - Elias's `live-data/v2.py` is ~46.6 KB, over the 40 KB limit. The engine must support multi-part
   v2 files the same way as guides. Sahib does the actual split of Elias's `v2.py` outside this repo
-  (`dnd-app-resources` stays read-only). Until then, the single 46.6 KB file must still build.
+  (`dnd-app-resources` stays read-only), with a self-loading tail like `guide.py`'s. Until then,
+  the single 46.6 KB file must still build.
