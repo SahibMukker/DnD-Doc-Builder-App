@@ -3,6 +3,7 @@
   render         build a character's documents
   fill-official  fill only the official sheet, or --diff it against the player's edited sheet
   carry-over     copy what the player typed into their v2 into a freshly built one
+  check-math     list the derived numbers and flag stale DCs / spell attacks in the PDFs
 
 Library and campaign folders are passed explicitly (--library / --campaigns, repeatable): the
 engine ships no rules content of its own yet.
@@ -11,6 +12,7 @@ import argparse
 import os
 import sys
 
+from . import check_math
 from .carry_over import carry_over
 from .common import Character
 from .fill_official import diff_official, fill_official, official_name
@@ -46,6 +48,11 @@ def cmd_carry_over(a):
     carry_over(a.new, a.old, reset=a.reset, character=a.character, out=a.out)
 
 
+def cmd_check_math(a):
+    ch = Character(a.folder, library_dirs=a.library, campaign_dirs=a.campaigns)
+    print("\n".join(check_math.report(ch, a.pdfs)))
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="dnd-doc-builder")
     sub = ap.add_subparsers(dest="command", required=True)
@@ -73,6 +80,11 @@ def main(argv=None):
     p.add_argument("--character")
     p.add_argument("--out")
     p.set_defaults(func=cmd_carry_over)
+
+    p = sub.add_parser("check-math", help="list derived numbers; flag stale DCs / spell attacks in the PDFs")
+    _content_args(p)
+    p.add_argument("--pdfs", default=os.getcwd(), help="folder with the rendered PDFs (default: current folder)")
+    p.set_defaults(func=cmd_check_math)
 
     a = ap.parse_args(argv)
     a.func(a)
