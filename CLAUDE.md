@@ -70,11 +70,20 @@ Key paths:
   `pdftotext` on this machine) and `Pillow==13.0.0` (pixel comparison).
 - New builds use ReportLab **invariant mode** (`reportlab.rl_config.invariant = 1`) so that two
   builds of the same data are byte-identical.
-- **Every text file stays under 40 KB.** Split files rather than letting them grow.
+- **Character data files stay under 40 KB.** The limit exists only because claude.ai projects
+  can't save files over ~45 KB, so it applies to anything that goes into a Claude project:
+  `character.yaml`, `official.yaml`, `v2*.py`, `guide*.py` and build notes. Engine code and data
+  (e.g. `official_map.json`) are not limited. The tests warn (not fail) when a character data file
+  is over 40 KB.
 - **Multi-part guides**: a character's guide can be split across `guide.py`, `guide_2.py`,
   `guide_3.py`, ... (each under 40 KB). The engine must load all parts in order and produce the same
   output as one file would. Don't merge them. **v2 files work the same way** (`v2.py`, `v2_2.py`,
-  ...).
+  ...). The engine supports both layouts and **never runs a part twice**:
+  - (a) **Self-loading**: the first file ends with a tail that loads its own parts, marked by an
+    explicit marker comment (a constant in the engine, not a heuristic). Keep these tails: the
+    claude.ai skill still builds characters with its own `render.py`, which has no part support.
+    The engine runs only the first file and lets the tail load the rest.
+  - (b) **Plain numbered parts** with no tail: the engine runs all parts in order in one namespace.
 - Canadian spelling in all generated text (colour, armour, defence, personalised, centre).
 - Every built-in rules option carries a source and edition tag; anything not from SRD 5.2.1 is
   private content.
@@ -100,9 +109,15 @@ Byte-for-byte comparison against the approved PDFs is not the test: they embed c
 document IDs. This test is automatic from day one and must stay green; it skips (not fails) if the
 resources folder is missing.
 
+The approved PDFs were built on Nov 16 2026 (on Linux, in claude.ai) from exactly the skill zip's
+`scripts/`; the only change since is the guide split, which was pixel-verified identical. So if a
+check fails when the unchanged scripts are run here, treat it as an environment difference
+(Windows vs the Linux build machine): report it, don't change the code or loosen the test to hide it.
+
 ## Known issues to carry
 - Elias's docs and `campaign.yaml` misspell a party character's name. Fix at Elias's next update,
   not before (it would break the identical-rebuild test).
 - Elias's `live-data/v2.py` is ~46.6 KB, over the 40 KB limit. The engine must support multi-part
   v2 files the same way as guides. Sahib does the actual split of Elias's `v2.py` outside this repo
-  (`dnd-app-resources` stays read-only). Until then, the single 46.6 KB file must still build.
+  (`dnd-app-resources` stays read-only), with a self-loading tail like `guide.py`'s. Until then,
+  the single 46.6 KB file must still build.
