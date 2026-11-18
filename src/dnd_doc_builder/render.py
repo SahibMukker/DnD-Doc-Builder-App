@@ -26,6 +26,7 @@ from . import common, guide_lib, v2_lib
 from .carry_over import carry_over
 from .common import Character
 from .fill_official import fill_official
+from .limits import warn_oversized
 from .parts import validate_parts
 
 DOCS = ("official", "v2", "guide")
@@ -119,6 +120,7 @@ def build_documents(folder, out_dir, docs=None, library_dirs=(), campaign_dirs=(
     carry_from     the player's filled-in v2 (default: <folder>/played_v2.pdf if present)
     """
     ch = Character(folder, library_dirs=library_dirs, campaign_dirs=campaign_dirs)
+    warn_oversized(ch.folder, log=log)
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     nm = names(ch)

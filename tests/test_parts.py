@@ -136,6 +136,7 @@ def assert_identical(built, approved):
         assert not problems, f"{built.name} / {name}:\n" + "\n".join(problems)
 
 
+@pytest.mark.filterwarnings("ignore::dnd_doc_builder.limits.CharacterFileSizeWarning")  # merged on purpose
 def test_elias_guide_merged_into_one_file(resources, elias_folder, skill_workdir, approved_dir, tmp_path):
     live = resources / LIVE_DATA
     first = (live / "guide.py").read_text(encoding="utf-8")
