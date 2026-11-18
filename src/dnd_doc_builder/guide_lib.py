@@ -52,6 +52,13 @@ class State:
 ST = State()
 
 
+def reset_state():
+    """Back to the state a fresh import has, so one build can't leak into the next one run in
+    the same process (render.build_documents calls this before each guide)."""
+    ST.__dict__.clear()          # instance values go; the class defaults above show through
+    ST_color_snapshot.clear()
+
+
 def S(name, **kw):
     base = dict(fontName="Body", fontSize=9.6, leading=13, textColor=INK)
     base.update(kw)

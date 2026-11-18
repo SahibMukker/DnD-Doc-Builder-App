@@ -20,6 +20,8 @@ import runpy
 import sys
 from pathlib import Path
 
+from reportlab import rl_config
+
 from . import common, guide_lib, v2_lib
 from .carry_over import carry_over
 from .common import Character
@@ -79,6 +81,19 @@ def content_environment(ch, script):
                 sys.modules[k] = m
 
 
+@contextlib.contextmanager
+def invariant_mode():
+    """ReportLab invariant mode: a fixed creation date and document ID, so two builds of the same
+    data are byte-identical. (The official sheet is filled with pypdf, which is already
+    deterministic.) Restored afterwards so the setting doesn't leak to other ReportLab users."""
+    old = rl_config.invariant
+    rl_config.invariant = 1
+    try:
+        yield
+    finally:
+        rl_config.invariant = old
+
+
 def run_content(script, ch, out):
     """Run a character's v2.py / guide.py with `ch` and `OUT` defined.
 
@@ -87,7 +102,8 @@ def run_content(script, ch, out):
     Raises parts.MissingPartError if a part next to it isn't named in it (see parts.py)."""
     script = os.path.abspath(script)
     validate_parts(script)
-    with content_environment(ch, script):
+    guide_lib.reset_state()
+    with content_environment(ch, script), invariant_mode():
         runpy.run_path(script, init_globals={"ch": ch, "OUT": str(out)}, run_name="__content__")
 
 
