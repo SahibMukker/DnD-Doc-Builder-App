@@ -76,14 +76,16 @@ Key paths:
   (e.g. `official_map.json`) are not limited. The tests warn (not fail) when a character data file
   is over 40 KB.
 - **Multi-part guides**: a character's guide can be split across `guide.py`, `guide_2.py`,
-  `guide_3.py`, ... (each under 40 KB). The engine must load all parts in order and produce the same
-  output as one file would. Don't merge them. **v2 files work the same way** (`v2.py`, `v2_2.py`,
-  ...). The engine supports both layouts and **never runs a part twice**:
-  - (a) **Self-loading**: the first file ends with a tail that loads its own parts, marked by an
-    explicit marker comment (a constant in the engine, not a heuristic). Keep these tails: the
-    claude.ai skill still builds characters with its own `render.py`, which has no part support.
-    The engine runs only the first file and lets the tail load the rest.
-  - (b) **Plain numbered parts** with no tail: the engine runs all parts in order in one namespace.
+  `guide_3.py`, ... (each under 40 KB), producing the same output as one file would. Don't merge
+  them. **v2 files work the same way** (`v2.py`, `v2_2.py`, ...). There is **one layout**: the first
+  file (`guide.py` / `v2.py`) ends with a loader block that runs its own parts in order, in its own
+  namespace (see the end of Elias's `guide.py`; the skill tells new characters to copy it). Keep
+  these tails: the claude.ai skill still builds characters with its own `render.py`, which has no
+  part support.
+  - The engine runs **only the first file**, with `__file__` set to its real path so the tail finds
+    its parts. It never runs part files itself.
+  - Validation: if any `guide_N.py` / `v2_N.py` exists next to the first file, the first file must
+    mention every part's filename; otherwise the build fails with an error naming the missing part.
 - Canadian spelling in all generated text (colour, armour, defence, personalised, centre).
 - Every built-in rules option carries a source and edition tag; anything not from SRD 5.2.1 is
   private content.
