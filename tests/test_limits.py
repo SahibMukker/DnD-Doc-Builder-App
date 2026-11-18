@@ -18,7 +18,7 @@ def test_only_character_data_files_count(tmp_path):
 def test_warns_not_fails(tmp_path):
     (tmp_path / "v2.py").write_text("x" * (CHARACTER_FILE_LIMIT + 1))
     logged = []
-    with pytest.warns(CharacterFileSizeWarning, match=r"v2\.py is 40\.0 KB"):
+    with pytest.warns(CharacterFileSizeWarning, match=rf"v2\.py is {CHARACTER_FILE_LIMIT + 1} bytes, over the {CHARACTER_FILE_LIMIT}-byte"):
         warn_oversized(tmp_path, log=logged.append)
     assert logged and logged[0].startswith("WARNING: v2.py")
 

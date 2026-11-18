@@ -38,7 +38,7 @@ def warn_oversized(folder, log=print):
     """Warn (log + CharacterFileSizeWarning) for each oversized character data file."""
     found = oversized_files(folder)
     for rel, size in found:
-        msg = (f"{rel} is {size / 1024:.1f} KB, over the {CHARACTER_FILE_LIMIT // 1024} KB limit for "
+        msg = (f"{rel} is {size} bytes, over the {CHARACTER_FILE_LIMIT}-byte (40 KB) limit for "
                f"character data files (claude.ai projects can't save files over ~45 KB); split it into parts")
         log(f"WARNING: {msg}")
         warnings.warn(msg, CharacterFileSizeWarning, stacklevel=2)
