@@ -1,0 +1,3932 @@
+{
+ "note": "Generated from the blank official 5E sheet. Abilities: first field = big box (score), second = small oval (modifier), per the player's layout.",
+ "abilities": {
+  "str": [
+   "STR",
+   "STRmod"
+  ],
+  "dex": [
+   "DEX",
+   "DEXmod "
+  ],
+  "con": [
+   "CON",
+   "CONmod"
+  ],
+  "int": [
+   "INT",
+   "INTmod"
+  ],
+  "wis": [
+   "WIS",
+   "WISmod"
+  ],
+  "cha": [
+   "CHA",
+   "CHamod"
+  ]
+ },
+ "saves": {
+  "str": [
+   "ST Strength",
+   "Check Box 11"
+  ],
+  "dex": [
+   "ST Dexterity",
+   "Check Box 18"
+  ],
+  "con": [
+   "ST Constitution",
+   "Check Box 19"
+  ],
+  "int": [
+   "ST Intelligence",
+   "Check Box 20"
+  ],
+  "wis": [
+   "ST Wisdom",
+   "Check Box 21"
+  ],
+  "cha": [
+   "ST Charisma",
+   "Check Box 22"
+  ]
+ },
+ "skills": {
+  "Acrobatics": [
+   "Acrobatics",
+   "Check Box 23"
+  ],
+  "Animal Handling": [
+   "Animal",
+   "Check Box 24"
+  ],
+  "Arcana": [
+   "Arcana",
+   "Check Box 25"
+  ],
+  "Athletics": [
+   "Athletics",
+   "Check Box 26"
+  ],
+  "Deception": [
+   "Deception ",
+   "Check Box 27"
+  ],
+  "History": [
+   "History ",
+   "Check Box 28"
+  ],
+  "Insight": [
+   "Insight",
+   "Check Box 29"
+  ],
+  "Intimidation": [
+   "Intimidation",
+   "Check Box 30"
+  ],
+  "Investigation": [
+   "Investigation ",
+   "Check Box 31"
+  ],
+  "Medicine": [
+   "Medicine",
+   "Check Box 32"
+  ],
+  "Nature": [
+   "Nature",
+   "Check Box 33"
+  ],
+  "Perception": [
+   "Perception ",
+   "Check Box 34"
+  ],
+  "Performance": [
+   "Performance",
+   "Check Box 35"
+  ],
+  "Persuasion": [
+   "Persuasion",
+   "Check Box 36"
+  ],
+  "Religion": [
+   "Religion",
+   "Check Box 37"
+  ],
+  "Sleight of Hand": [
+   "SleightofHand",
+   "Check Box 38"
+  ],
+  "Stealth": [
+   "Stealth ",
+   "Check Box 39"
+  ],
+  "Survival": [
+   "Survival",
+   "Check Box 40"
+  ]
+ },
+ "spell_levels": {
+  "0": {
+   "slots": null,
+   "lines": [
+    {
+     "field": "Spells 1014",
+     "box": null
+    },
+    {
+     "field": "Spells 1016",
+     "box": null
+    },
+    {
+     "field": "Spells 1017",
+     "box": null
+    },
+    {
+     "field": "Spells 1018",
+     "box": null
+    },
+    {
+     "field": "Spells 1019",
+     "box": null
+    },
+    {
+     "field": "Spells 1020",
+     "box": null
+    },
+    {
+     "field": "Spells 1021",
+     "box": null
+    },
+    {
+     "field": "Spells 1022",
+     "box": null
+    }
+   ]
+  },
+  "1": {
+   "slots": "SlotsTotal 19",
+   "lines": [
+    {
+     "field": "Spells 1015",
+     "box": "Check Box 251"
+    },
+    {
+     "field": "Spells 1023",
+     "box": "Check Box 309"
+    },
+    {
+     "field": "Spells 1024",
+     "box": "Check Box 3010"
+    },
+    {
+     "field": "Spells 1025",
+     "box": "Check Box 3011"
+    },
+    {
+     "field": "Spells 1026",
+     "box": "Check Box 3012"
+    },
+    {
+     "field": "Spells 1027",
+     "box": "Check Box 3013"
+    },
+    {
+     "field": "Spells 1028",
+     "box": "Check Box 3014"
+    },
+    {
+     "field": "Spells 1029",
+     "box": "Check Box 3015"
+    },
+    {
+     "field": "Spells 1030",
+     "box": "Check Box 3016"
+    },
+    {
+     "field": "Spells 1031",
+     "box": "Check Box 3017"
+    },
+    {
+     "field": "Spells 1032",
+     "box": "Check Box 3018"
+    },
+    {
+     "field": "Spells 1033",
+     "box": "Check Box 3019"
+    }
+   ]
+  },
+  "2": {
+   "slots": "SlotsTotal 20",
+   "lines": [
+    {
+     "field": "Spells 1046",
+     "box": "Check Box 313"
+    },
+    {
+     "field": "Spells 1034",
+     "box": "Check Box 310"
+    },
+    {
+     "field": "Spells 1035",
+     "box": "Check Box 3020"
+    },
+    {
+     "field": "Spells 1036",
+     "box": "Check Box 3021"
+    },
+    {
+     "field": "Spells 1037",
+     "box": "Check Box 3022"
+    },
+    {
+     "field": "Spells 1038",
+     "box": "Check Box 3023"
+    },
+    {
+     "field": "Spells 1039",
+     "box": "Check Box 3024"
+    },
+    {
+     "field": "Spells 1040",
+     "box": "Check Box 3025"
+    },
+    {
+     "field": "Spells 1041",
+     "box": "Check Box 3026"
+    },
+    {
+     "field": "Spells 1042",
+     "box": "Check Box 3027"
+    },
+    {
+     "field": "Spells 1043",
+     "box": "Check Box 3028"
+    },
+    {
+     "field": "Spells 1044",
+     "box": "Check Box 3029"
+    },
+    {
+     "field": "Spells 1045",
+     "box": "Check Box 3030"
+    }
+   ]
+  },
+  "3": {
+   "slots": "SlotsTotal 21",
+   "lines": [
+    {
+     "field": "Spells 1048",
+     "box": "Check Box 315"
+    },
+    {
+     "field": "Spells 1047",
+     "box": "Check Box 314"
+    },
+    {
+     "field": "Spells 1049",
+     "box": "Check Box 3031"
+    },
+    {
+     "field": "Spells 1050",
+     "box": "Check Box 3032"
+    },
+    {
+     "field": "Spells 1051",
+     "box": "Check Box 3033"
+    },
+    {
+     "field": "Spells 1052",
+     "box": "Check Box 3034"
+    },
+    {
+     "field": "Spells 1053",
+     "box": "Check Box 3035"
+    },
+    {
+     "field": "Spells 1054",
+     "box": "Check Box 3036"
+    },
+    {
+     "field": "Spells 1055",
+     "box": "Check Box 3037"
+    },
+    {
+     "field": "Spells 1056",
+     "box": "Check Box 3038"
+    },
+    {
+     "field": "Spells 1057",
+     "box": "Check Box 3039"
+    },
+    {
+     "field": "Spells 1058",
+     "box": "Check Box 3040"
+    },
+    {
+     "field": "Spells 1059",
+     "box": "Check Box 3041"
+    }
+   ]
+  },
+  "4": {
+   "slots": "SlotsTotal 22",
+   "lines": [
+    {
+     "field": "Spells 1061",
+     "box": "Check Box 317"
+    },
+    {
+     "field": "Spells 1060",
+     "box": "Check Box 316"
+    },
+    {
+     "field": "Spells 1062",
+     "box": "Check Box 3042"
+    },
+    {
+     "field": "Spells 1063",
+     "box": "Check Box 3043"
+    },
+    {
+     "field": "Spells 1064",
+     "box": "Check Box 3044"
+    },
+    {
+     "field": "Spells 1065",
+     "box": "Check Box 3045"
+    },
+    {
+     "field": "Spells 1066",
+     "box": "Check Box 3046"
+    },
+    {
+     "field": "Spells 1067",
+     "box": "Check Box 3047"
+    },
+    {
+     "field": "Spells 1068",
+     "box": "Check Box 3048"
+    },
+    {
+     "field": "Spells 1069",
+     "box": "Check Box 3049"
+    },
+    {
+     "field": "Spells 1070",
+     "box": "Check Box 3050"
+    },
+    {
+     "field": "Spells 1071",
+     "box": "Check Box 3051"
+    },
+    {
+     "field": "Spells 1072",
+     "box": "Check Box 3052"
+    }
+   ]
+  },
+  "5": {
+   "slots": "SlotsTotal 23",
+   "lines": [
+    {
+     "field": "Spells 1074",
+     "box": "Check Box 319"
+    },
+    {
+     "field": "Spells 1073",
+     "box": "Check Box 318"
+    },
+    {
+     "field": "Spells 1075",
+     "box": "Check Box 3053"
+    },
+    {
+     "field": "Spells 1076",
+     "box": "Check Box 3054"
+    },
+    {
+     "field": "Spells 1077",
+     "box": "Check Box 3055"
+    },
+    {
+     "field": "Spells 1078",
+     "box": "Check Box 3056"
+    },
+    {
+     "field": "Spells 1079",
+     "box": "Check Box 3057"
+    },
+    {
+     "field": "Spells 1080",
+     "box": "Check Box 3058"
+    },
+    {
+     "field": "Spells 1081",
+     "box": "Check Box 3059"
+    }
+   ]
+  },
+  "6": {
+   "slots": "SlotsTotal 24",
+   "lines": [
+    {
+     "field": "Spells 1083",
+     "box": "Check Box 321"
+    },
+    {
+     "field": "Spells 1082",
+     "box": "Check Box 320"
+    },
+    {
+     "field": "Spells 1084",
+     "box": "Check Box 3060"
+    },
+    {
+     "field": "Spells 1085",
+     "box": "Check Box 3061"
+    },
+    {
+     "field": "Spells 1086",
+     "box": "Check Box 3062"
+    },
+    {
+     "field": "Spells 1087",
+     "box": "Check Box 3063"
+    },
+    {
+     "field": "Spells 1088",
+     "box": "Check Box 3064"
+    },
+    {
+     "field": "Spells 1089",
+     "box": "Check Box 3065"
+    },
+    {
+     "field": "Spells 1090",
+     "box": "Check Box 3066"
+    }
+   ]
+  },
+  "7": {
+   "slots": "SlotsTotal 25",
+   "lines": [
+    {
+     "field": "Spells 1092",
+     "box": "Check Box 323"
+    },
+    {
+     "field": "Spells 1091",
+     "box": "Check Box 322"
+    },
+    {
+     "field": "Spells 1093",
+     "box": "Check Box 3067"
+    },
+    {
+     "field": "Spells 1094",
+     "box": "Check Box 3068"
+    },
+    {
+     "field": "Spells 1095",
+     "box": "Check Box 3069"
+    },
+    {
+     "field": "Spells 1096",
+     "box": "Check Box 3070"
+    },
+    {
+     "field": "Spells 1097",
+     "box": "Check Box 3071"
+    },
+    {
+     "field": "Spells 1098",
+     "box": "Check Box 3072"
+    },
+    {
+     "field": "Spells 1099",
+     "box": "Check Box 3073"
+    }
+   ]
+  },
+  "8": {
+   "slots": "SlotsTotal 26",
+   "lines": [
+    {
+     "field": "Spells 10101",
+     "box": "Check Box 325"
+    },
+    {
+     "field": "Spells 10100",
+     "box": "Check Box 324"
+    },
+    {
+     "field": "Spells 10102",
+     "box": "Check Box 3074"
+    },
+    {
+     "field": "Spells 10103",
+     "box": "Check Box 3075"
+    },
+    {
+     "field": "Spells 10104",
+     "box": "Check Box 3076"
+    },
+    {
+     "field": "Spells 10105",
+     "box": "Check Box 3077"
+    },
+    {
+     "field": "Spells 10106",
+     "box": "Check Box 3078"
+    }
+   ]
+  },
+  "9": {
+   "slots": "SlotsTotal 27",
+   "lines": [
+    {
+     "field": "Spells 10108",
+     "box": "Check Box 327"
+    },
+    {
+     "field": "Spells 10107",
+     "box": "Check Box 326"
+    },
+    {
+     "field": "Spells 10109",
+     "box": "Check Box 3079"
+    },
+    {
+     "field": "Spells 101010",
+     "box": "Check Box 3080"
+    },
+    {
+     "field": "Spells 101011",
+     "box": "Check Box 3081"
+    },
+    {
+     "field": "Spells 101012",
+     "box": "Check Box 3082"
+    },
+    {
+     "field": "Spells 101013",
+     "box": "Check Box 3083"
+    }
+   ]
+  }
+ },
+ "appearance_field": {
+  "page": 2,
+  "rect": [
+   36,
+   452,
+   200,
+   652
+  ]
+ },
+ "fields": {
+  "ClassLevel": {
+   "page": 1,
+   "rect": [
+    270.04,
+    728.18,
+    375.88,
+    743.84
+   ],
+   "type": "text"
+  },
+  "Background": {
+   "page": 1,
+   "rect": [
+    384.13,
+    728.18,
+    470.2,
+    743.84
+   ],
+   "type": "text"
+  },
+  "PlayerName": {
+   "page": 1,
+   "rect": [
+    480.28,
+    728.18,
+    570.28,
+    743.84
+   ],
+   "type": "text"
+  },
+  "CharacterName": {
+   "page": 1,
+   "rect": [
+    47.56,
+    709.8,
+    220.74,
+    730.68
+   ],
+   "type": "text"
+  },
+  "Race ": {
+   "page": 1,
+   "rect": [
+    269.04,
+    702.1,
+    375.88,
+    717.76
+   ],
+   "type": "text"
+  },
+  "Alignment": {
+   "page": 1,
+   "rect": [
+    383.52,
+    702.1,
+    473.52,
+    717.76
+   ],
+   "type": "text"
+  },
+  "XP": {
+   "page": 1,
+   "rect": [
+    480.28,
+    702.1,
+    570.28,
+    717.76
+   ],
+   "type": "text"
+  },
+  "Inspiration": {
+   "page": 1,
+   "rect": [
+    96.87,
+    643.95,
+    118.11,
+    660.51
+   ],
+   "type": "text"
+  },
+  "AC": {
+   "page": 1,
+   "rect": [
+    234.04,
+    625.56,
+    261.4,
+    651.48
+   ],
+   "type": "text"
+  },
+  "Initiative": {
+   "page": 1,
+   "rect": [
+    285.88,
+    618.36,
+    321.88,
+    651.48
+   ],
+   "type": "text"
+  },
+  "Speed": {
+   "page": 1,
+   "rect": [
+    344.2,
+    618.36,
+    380.2,
+    651.48
+   ],
+   "type": "text"
+  },
+  "STR": {
+   "page": 1,
+   "rect": [
+    36.82,
+    612.27,
+    77.8,
+    637.8
+   ],
+   "type": "text"
+  },
+  "ProfBonus": {
+   "page": 1,
+   "rect": [
+    96.83,
+    606.34,
+    118.08,
+    622.9
+   ],
+   "type": "text"
+  },
+  "PersonalityTraits ": {
+   "page": 1,
+   "rect": [
+    418.72,
+    602.88,
+    571.54,
+    651.48
+   ],
+   "type": "text"
+  },
+  "STRmod": {
+   "page": 1,
+   "rect": [
+    46.48,
+    592.47,
+    67.72,
+    605.28
+   ],
+   "type": "text"
+  },
+  "HPMax": {
+   "page": 1,
+   "rect": [
+    290.92,
+    584.52,
+    380.2,
+    595.32
+   ],
+   "type": "text"
+  },
+  "ST Strength": {
+   "page": 1,
+   "rect": [
+    112.72,
+    576.82,
+    127.12,
+    585.45
+   ],
+   "type": "text"
+  },
+  "Check Box 11": {
+   "page": 1,
+   "rect": [
+    101.28,
+    576.22,
+    107.39,
+    584.91
+   ],
+   "type": "checkbox"
+  },
+  "ST Dexterity": {
+   "page": 1,
+   "rect": [
+    112.72,
+    563.31,
+    127.12,
+    571.94
+   ],
+   "type": "text"
+  },
+  "Check Box 18": {
+   "page": 1,
+   "rect": [
+    101.28,
+    562.93,
+    107.39,
+    571.62
+   ],
+   "type": "checkbox"
+  },
+  "ST Constitution": {
+   "page": 1,
+   "rect": [
+    112.72,
+    549.83,
+    127.12,
+    558.46
+   ],
+   "type": "text"
+  },
+  "HPCurrent": {
+   "page": 1,
+   "rect": [
+    231.16,
+    549.24,
+    380.2,
+    579.48
+   ],
+   "type": "text"
+  },
+  "Check Box 19": {
+   "page": 1,
+   "rect": [
+    101.28,
+    549.18,
+    107.39,
+    557.87
+   ],
+   "type": "checkbox"
+  },
+  "Ideals": {
+   "page": 1,
+   "rect": [
+    418.72,
+    547.8,
+    571.54,
+    582.36
+   ],
+   "type": "text"
+  },
+  "DEX": {
+   "page": 1,
+   "rect": [
+    36.82,
+    540.27,
+    77.8,
+    565.8
+   ],
+   "type": "text"
+  },
+  "ST Intelligence": {
+   "page": 1,
+   "rect": [
+    112.72,
+    536.29,
+    127.12,
+    544.92
+   ],
+   "type": "text"
+  },
+  "Check Box 20": {
+   "page": 1,
+   "rect": [
+    101.28,
+    535.73,
+    107.39,
+    544.41
+   ],
+   "type": "checkbox"
+  },
+  "ST Wisdom": {
+   "page": 1,
+   "rect": [
+    112.72,
+    522.75,
+    127.12,
+    531.38
+   ],
+   "type": "text"
+  },
+  "Check Box 21": {
+   "page": 1,
+   "rect": [
+    101.28,
+    522.27,
+    107.39,
+    530.96
+   ],
+   "type": "checkbox"
+  },
+  "DEXmod ": {
+   "page": 1,
+   "rect": [
+    46.48,
+    520.47,
+    67.72,
+    533.28
+   ],
+   "type": "text"
+  },
+  "ST Charisma": {
+   "page": 1,
+   "rect": [
+    112.72,
+    509.36,
+    127.12,
+    517.99
+   ],
+   "type": "text"
+  },
+  "Check Box 22": {
+   "page": 1,
+   "rect": [
+    101.28,
+    508.76,
+    107.39,
+    517.45
+   ],
+   "type": "checkbox"
+  },
+  "HPTemp": {
+   "page": 1,
+   "rect": [
+    231.16,
+    497.4,
+    380.2,
+    527.64
+   ],
+   "type": "text"
+  },
+  "Bonds": {
+   "page": 1,
+   "rect": [
+    418.72,
+    492.36,
+    571.54,
+    526.92
+   ],
+   "type": "text"
+  },
+  "CON": {
+   "page": 1,
+   "rect": [
+    36.82,
+    468.99,
+    77.8,
+    494.52
+   ],
+   "type": "text"
+  },
+  "HDTotal": {
+   "page": 1,
+   "rect": [
+    247.0,
+    464.46,
+    295.24,
+    473.64
+   ],
+   "type": "text"
+  },
+  "Acrobatics": {
+   "page": 1,
+   "rect": [
+    112.0,
+    461.66,
+    126.4,
+    470.3
+   ],
+   "type": "text"
+  },
+  "Check Box 23": {
+   "page": 1,
+   "rect": [
+    101.28,
+    461.14,
+    107.39,
+    469.83
+   ],
+   "type": "checkbox"
+  },
+  "Check Box 12": {
+   "page": 1,
+   "rect": [
+    345.93,
+    458.99,
+    355.21,
+    471.21
+   ],
+   "type": "checkbox"
+  },
+  "Check Box 13": {
+   "page": 1,
+   "rect": [
+    358.75,
+    458.99,
+    368.03,
+    471.21
+   ],
+   "type": "checkbox"
+  },
+  "Check Box 14": {
+   "page": 1,
+   "rect": [
+    371.71,
+    458.99,
+    380.99,
+    471.21
+   ],
+   "type": "checkbox"
+  },
+  "CONmod": {
+   "page": 1,
+   "rect": [
+    46.48,
+    449.19,
+    67.72,
+    462.0
+   ],
+   "type": "text"
+  },
+  "Animal": {
+   "page": 1,
+   "rect": [
+    112.0,
+    448.13,
+    126.4,
+    456.76
+   ],
+   "type": "text"
+  },
+  "Check Box 24": {
+   "page": 1,
+   "rect": [
+    101.28,
+    447.52,
+    107.39,
+    456.21
+   ],
+   "type": "checkbox"
+  },
+  "Check Box 15": {
+   "page": 1,
+   "rect": [
+    345.87,
+    443.89,
+    355.15,
+    456.12
+   ],
+   "type": "checkbox"
+  },
+  "Check Box 16": {
+   "page": 1,
+   "rect": [
+    358.76,
+    443.89,
+    368.05,
+    456.12
+   ],
+   "type": "checkbox"
+  },
+  "Check Box 17": {
+   "page": 1,
+   "rect": [
+    371.66,
+    443.89,
+    380.94,
+    456.12
+   ],
+   "type": "checkbox"
+  },
+  "HD": {
+   "page": 1,
+   "rect": [
+    231.88,
+    439.8,
+    295.24,
+    460.68
+   ],
+   "type": "text"
+  },
+  "Flaws": {
+   "page": 1,
+   "rect": [
+    418.72,
+    437.64,
+    571.54,
+    472.2
+   ],
+   "type": "text"
+  },
+  "Arcana": {
+   "page": 1,
+   "rect": [
+    112.0,
+    434.59,
+    126.4,
+    443.22
+   ],
+   "type": "text"
+  },
+  "Check Box 25": {
+   "page": 1,
+   "rect": [
+    101.28,
+    433.99,
+    107.39,
+    442.68
+   ],
+   "type": "checkbox"
+  },
+  "Athletics": {
+   "page": 1,
+   "rect": [
+    112.0,
+    421.13,
+    126.4,
+    429.76
+   ],
+   "type": "text"
+  },
+  "Check Box 26": {
+   "page": 1,
+   "rect": [
+    101.28,
+    420.63,
+    107.39,
+    429.32
+   ],
+   "type": "checkbox"
+  },
+  "Deception ": {
+   "page": 1,
+   "rect": [
+    112.0,
+    407.59,
+    126.4,
+    416.22
+   ],
+   "type": "text"
+  },
+  "Check Box 27": {
+   "page": 1,
+   "rect": [
+    101.28,
+    407.3,
+    107.39,
+    415.99
+   ],
+   "type": "checkbox"
+  },
+  "INT": {
+   "page": 1,
+   "rect": [
+    36.82,
+    396.99,
+    77.8,
+    422.52
+   ],
+   "type": "text"
+  },
+  "History ": {
+   "page": 1,
+   "rect": [
+    112.0,
+    394.06,
+    126.4,
+    402.69
+   ],
+   "type": "text"
+  },
+  "Check Box 28": {
+   "page": 1,
+   "rect": [
+    101.28,
+    393.77,
+    107.39,
+    402.46
+   ],
+   "type": "checkbox"
+  },
+  "Wpn Name": {
+   "page": 1,
+   "rect": [
+    223.96,
+    384.72,
+    285.52,
+    398.76
+   ],
+   "type": "text"
+  },
+  "Wpn1 AtkBonus": {
+   "page": 1,
+   "rect": [
+    292.0,
+    384.72,
+    321.88,
+    398.76
+   ],
+   "type": "text"
+  },
+  "Wpn1 Damage": {
+   "page": 1,
+   "rect": [
+    328.0,
+    384.72,
+    388.84,
+    398.76
+   ],
+   "type": "text"
+  },
+  "Insight": {
+   "page": 1,
+   "rect": [
+    112.0,
+    380.59,
+    126.4,
+    389.22
+   ],
+   "type": "text"
+  },
+  "Check Box 29": {
+   "page": 1,
+   "rect": [
+    101.28,
+    380.01,
+    107.39,
+    388.7
+   ],
+   "type": "checkbox"
+  },
+  "INTmod": {
+   "page": 1,
+   "rect": [
+    46.48,
+    377.19,
+    67.72,
+    390.0
+   ],
+   "type": "text"
+  },
+  "Intimidation": {
+   "page": 1,
+   "rect": [
+    112.0,
+    367.13,
+    126.4,
+    375.76
+   ],
+   "type": "text"
+  },
+  "Check Box 30": {
+   "page": 1,
+   "rect": [
+    101.28,
+    366.84,
+    107.39,
+    375.53
+   ],
+   "type": "checkbox"
+  },
+  "Wpn Name 2": {
+   "page": 1,
+   "rect": [
+    223.96,
+    364.56,
+    285.52,
+    378.6
+   ],
+   "type": "text"
+  },
+  "Wpn2 AtkBonus ": {
+   "page": 1,
+   "rect": [
+    292.0,
+    364.56,
+    321.88,
+    378.6
+   ],
+   "type": "text"
+  },
+  "Wpn2 Damage ": {
+   "page": 1,
+   "rect": [
+    328.0,
+    364.56,
+    388.84,
+    378.6
+   ],
+   "type": "text"
+  },
+  "Investigation ": {
+   "page": 1,
+   "rect": [
+    112.0,
+    353.52,
+    126.4,
+    362.15
+   ],
+   "type": "text"
+  },
+  "Check Box 31": {
+   "page": 1,
+   "rect": [
+    101.28,
+    353.3,
+    107.39,
+    361.99
+   ],
+   "type": "checkbox"
+  },
+  "Wpn Name 3": {
+   "page": 1,
+   "rect": [
+    223.96,
+    343.68,
+    285.52,
+    357.72
+   ],
+   "type": "text"
+  },
+  "Wpn3 AtkBonus  ": {
+   "page": 1,
+   "rect": [
+    292.0,
+    343.68,
+    321.88,
+    357.72
+   ],
+   "type": "text"
+  },
+  "Wpn3 Damage ": {
+   "page": 1,
+   "rect": [
+    328.0,
+    343.68,
+    388.84,
+    357.72
+   ],
+   "type": "text"
+  },
+  "Medicine": {
+   "page": 1,
+   "rect": [
+    112.0,
+    340.13,
+    126.4,
+    348.76
+   ],
+   "type": "text"
+  },
+  "Check Box 32": {
+   "page": 1,
+   "rect": [
+    101.28,
+    339.77,
+    107.39,
+    348.46
+   ],
+   "type": "checkbox"
+  },
+  "Nature": {
+   "page": 1,
+   "rect": [
+    112.0,
+    326.52,
+    126.4,
+    335.15
+   ],
+   "type": "text"
+  },
+  "Check Box 33": {
+   "page": 1,
+   "rect": [
+    101.28,
+    326.07,
+    107.39,
+    334.76
+   ],
+   "type": "checkbox"
+  },
+  "WIS": {
+   "page": 1,
+   "rect": [
+    36.82,
+    325.71,
+    77.8,
+    351.24
+   ],
+   "type": "text"
+  },
+  "Perception ": {
+   "page": 1,
+   "rect": [
+    112.0,
+    313.06,
+    126.4,
+    321.69
+   ],
+   "type": "text"
+  },
+  "Check Box 34": {
+   "page": 1,
+   "rect": [
+    101.28,
+    312.55,
+    107.39,
+    321.24
+   ],
+   "type": "checkbox"
+  },
+  "WISmod": {
+   "page": 1,
+   "rect": [
+    46.48,
+    305.91,
+    67.72,
+    318.72
+   ],
+   "type": "text"
+  },
+  "Performance": {
+   "page": 1,
+   "rect": [
+    112.0,
+    299.59,
+    126.4,
+    308.22
+   ],
+   "type": "text"
+  },
+  "Check Box 35": {
+   "page": 1,
+   "rect": [
+    101.28,
+    298.98,
+    107.39,
+    307.67
+   ],
+   "type": "checkbox"
+  },
+  "Persuasion": {
+   "page": 1,
+   "rect": [
+    112.0,
+    286.06,
+    126.4,
+    294.69
+   ],
+   "type": "text"
+  },
+  "Check Box 36": {
+   "page": 1,
+   "rect": [
+    101.28,
+    285.52,
+    107.39,
+    294.21
+   ],
+   "type": "checkbox"
+  },
+  "Religion": {
+   "page": 1,
+   "rect": [
+    112.0,
+    272.59,
+    126.4,
+    281.22
+   ],
+   "type": "text"
+  },
+  "Check Box 37": {
+   "page": 1,
+   "rect": [
+    101.28,
+    271.99,
+    107.39,
+    280.68
+   ],
+   "type": "checkbox"
+  },
+  "SleightofHand": {
+   "page": 1,
+   "rect": [
+    112.0,
+    259.13,
+    126.4,
+    267.76
+   ],
+   "type": "text"
+  },
+  "Check Box 38": {
+   "page": 1,
+   "rect": [
+    101.28,
+    258.51,
+    107.39,
+    267.2
+   ],
+   "type": "checkbox"
+  },
+  "CHA": {
+   "page": 1,
+   "rect": [
+    36.82,
+    254.43,
+    77.8,
+    279.96
+   ],
+   "type": "text"
+  },
+  "Stealth ": {
+   "page": 1,
+   "rect": [
+    112.0,
+    245.52,
+    126.4,
+    254.15
+   ],
+   "type": "text"
+  },
+  "Check Box 39": {
+   "page": 1,
+   "rect": [
+    101.28,
+    244.98,
+    107.39,
+    253.67
+   ],
+   "type": "checkbox"
+  },
+  "CHamod": {
+   "page": 1,
+   "rect": [
+    46.48,
+    234.63,
+    67.72,
+    247.44
+   ],
+   "type": "text"
+  },
+  "Survival": {
+   "page": 1,
+   "rect": [
+    112.0,
+    232.06,
+    126.4,
+    240.69
+   ],
+   "type": "text"
+  },
+  "Check Box 40": {
+   "page": 1,
+   "rect": [
+    101.28,
+    231.48,
+    107.39,
+    240.17
+   ],
+   "type": "checkbox"
+  },
+  "AttacksSpellcasting": {
+   "page": 1,
+   "rect": [
+    223.24,
+    224.52,
+    388.84,
+    338.28
+   ],
+   "type": "text"
+  },
+  "Passive": {
+   "page": 1,
+   "rect": [
+    32.29,
+    184.28,
+    53.53,
+    200.84
+   ],
+   "type": "text"
+  },
+  "CP": {
+   "page": 1,
+   "rect": [
+    229.72,
+    175.37,
+    258.88,
+    192.98
+   ],
+   "type": "text"
+  },
+  "SP": {
+   "page": 1,
+   "rect": [
+    229.72,
+    149.42,
+    258.88,
+    167.02
+   ],
+   "type": "text"
+  },
+  "EP": {
+   "page": 1,
+   "rect": [
+    229.72,
+    123.46,
+    258.88,
+    141.07
+   ],
+   "type": "text"
+  },
+  "GP": {
+   "page": 1,
+   "rect": [
+    229.72,
+    97.51,
+    258.88,
+    115.11
+   ],
+   "type": "text"
+  },
+  "PP": {
+   "page": 1,
+   "rect": [
+    229.72,
+    71.55,
+    258.88,
+    89.16
+   ],
+   "type": "text"
+  },
+  "ProficienciesLang": {
+   "page": 1,
+   "rect": [
+    34.24,
+    35.88,
+    199.84,
+    164.81
+   ],
+   "type": "text"
+  },
+  "Equipment": {
+   "page": 1,
+   "rect": [
+    268.96,
+    35.88,
+    388.84,
+    198.6
+   ],
+   "type": "text"
+  },
+  "Features and Traits": {
+   "page": 1,
+   "rect": [
+    412.44,
+    35.88,
+    577.52,
+    405.46
+   ],
+   "type": "text"
+  },
+  "Age": {
+   "page": 2,
+   "rect": [
+    266.0,
+    725.3,
+    371.84,
+    740.96
+   ],
+   "type": "text"
+  },
+  "Height": {
+   "page": 2,
+   "rect": [
+    379.15,
+    725.3,
+    465.22,
+    740.96
+   ],
+   "type": "text"
+  },
+  "Weight": {
+   "page": 2,
+   "rect": [
+    475.24,
+    725.3,
+    572.8,
+    740.96
+   ],
+   "type": "text"
+  },
+  "CharacterName 2": {
+   "page": 2,
+   "rect": [
+    47.52,
+    705.92,
+    255.96,
+    726.8
+   ],
+   "type": "text"
+  },
+  "Eyes": {
+   "page": 2,
+   "rect": [
+    265.0,
+    699.22,
+    371.84,
+    714.88
+   ],
+   "type": "text"
+  },
+  "Skin": {
+   "page": 2,
+   "rect": [
+    378.54,
+    699.22,
+    468.54,
+    714.88
+   ],
+   "type": "text"
+  },
+  "Hair": {
+   "page": 2,
+   "rect": [
+    475.24,
+    699.22,
+    572.8,
+    714.88
+   ],
+   "type": "text"
+  },
+  "FactionName": {
+   "page": 2,
+   "rect": [
+    423.21,
+    622.7,
+    561.24,
+    638.54
+   ],
+   "type": "text"
+  },
+  "Faction Symbol Image": {
+   "page": 2,
+   "rect": [
+    423.96,
+    508.53,
+    561.13,
+    617.98
+   ],
+   "type": "checkbox"
+  },
+  "Allies": {
+   "page": 2,
+   "rect": [
+    225.0,
+    442.08,
+    400.65,
+    660.83
+   ],
+   "type": "text"
+  },
+  "Feat+Traits": {
+   "page": 2,
+   "rect": [
+    223.78,
+    212.4,
+    577.44,
+    416.88
+   ],
+   "type": "text"
+  },
+  "Backstory": {
+   "page": 2,
+   "rect": [
+    34.78,
+    36.72,
+    199.22,
+    406.8
+   ],
+   "type": "text"
+  },
+  "Treasure": {
+   "page": 2,
+   "rect": [
+    223.78,
+    36.72,
+    577.44,
+    189.0
+   ],
+   "type": "text"
+  },
+  "SpellcastingAbility 2": {
+   "page": 3,
+   "rect": [
+    283.78,
+    711.36,
+    348.63,
+    735.75
+   ],
+   "type": "text"
+  },
+  "SpellSaveDC  2": {
+   "page": 3,
+   "rect": [
+    384.49,
+    711.36,
+    449.34,
+    735.75
+   ],
+   "type": "text"
+  },
+  "SpellAtkBonus 2": {
+   "page": 3,
+   "rect": [
+    488.29,
+    711.36,
+    553.14,
+    735.75
+   ],
+   "type": "text"
+  },
+  "Spellcasting Class 2": {
+   "page": 3,
+   "rect": [
+    47.52,
+    705.92,
+    255.96,
+    726.8
+   ],
+   "type": "text"
+  },
+  "SlotsTotal 21": {
+   "page": 3,
+   "rect": [
+    240.84,
+    625.18,
+    280.08,
+    646.06
+   ],
+   "type": "text"
+  },
+  "SlotsRemaining 21": {
+   "page": 3,
+   "rect": [
+    291.99,
+    625.18,
+    384.82,
+    646.06
+   ],
+   "type": "text"
+  },
+  "SlotsTotal 24": {
+   "page": 3,
+   "rect": [
+    427.96,
+    625.18,
+    467.2,
+    646.06
+   ],
+   "type": "text"
+  },
+  "SlotsRemaining 24": {
+   "page": 3,
+   "rect": [
+    479.12,
+    625.18,
+    571.95,
+    646.06
+   ],
+   "type": "text"
+  },
+  "Spells 1014": {
+   "page": 3,
+   "rect": [
+    40.32,
+    607.46,
+    198.72,
+    619.56
+   ],
+   "type": "text"
+  },
+  "Spells 1048": {
+   "page": 3,
+   "rect": [
+    229.75,
+    606.11,
+    387.7,
+    616.05
+   ],
+   "type": "text"
+  },
+  "Spells 1083": {
+   "page": 3,
+   "rect": [
+    416.88,
+    606.11,
+    574.83,
+    616.05
+   ],
+   "type": "text"
+  },
+  "Check Box 321": {
+   "page": 3,
+   "rect": [
+    408.53,
+    605.16,
+    414.43,
+    613.64
+   ],
+   "type": "checkbox"
+  },
+  "Check Box 315": {
+   "page": 3,
+   "rect": [
+    221.4,
+    605.05,
+    227.3,
+    613.53
+   ],
+   "type": "checkbox"
+  },
+  "Spells 1016": {
+   "page": 3,
+   "rect": [
+    40.32,
+    593.52,
+    198.72,
+    605.62
+   ],
+   "type": "text"
+  },
+  "Spells 1082": {
+   "page": 3,
+   "rect": [
+    416.88,
+    592.13,
+    574.83,
+    602.06
+   ],
+   "type": "text"
+  },
+  "Spells 1047": {
+   "page": 3,
+   "rect": [
+    229.75,
+    592.04,
+    387.7,
+    601.97
+   ],
+   "type": "text"
+  },
+  "Check Box 320": {
+   "page": 3,
+   "rect": [
+    408.53,
+    591.15,
+    414.43,
+    599.63
+   ],
+   "type": "checkbox"
+  },
+  "Check Box 314": {
+   "page": 3,
+   "rect": [
+    221.4,
+    591.05,
+    227.3,
+    599.53
+   ],
+   "type": "checkbox"
+  },
+  "Spells 1017": {
+   "page": 3,
+   "rect": [
+    40.32,
+    579.58,
+    198.72,
+    591.68
+   ],
+   "type": "text"
+  },
+  "Spells 1049": {
+   "page": 3,
+   "rect": [
+    229.75,
+    578.07,
+    387.7,
+    588.01
+   ],
+   "type": "text"
+  },
+  "Spells 1084": {
+   "page": 3,
+   "rect": [
+    416.88,
+    578.07,
+    574.83,
+    588.01
+   ],
+   "type": "text"
+  },
+  "Check Box 3060": {
+   "page": 3,
+   "rect": [
+    408.53,
+    577.14,
+    414.43,
+    585.62
+   ],
+   "type": "checkbox"
+  },
+  "Check Box 3031": {
+   "page": 3,
+   "rect": [
+    221.4,
+    577.06,
+    227.3,
+    585.53
+   ],
+   "type": "checkbox"
+  },
+  "Spells 1018": {
+   "page": 3,
+   "rect": [
+    40.32,
+    565.64,
+    198.72,
+    577.73
+   ],
+   "type": "text"
+  },
+  "Spells 1050": {
+   "page": 3,
+   "rect": [
+    229.75,
+    564.1,
+    387.7,
+    574.04
+   ],
+   "type": "text"
+  },
+  "Spells 1085": {
+   "page": 3,
+   "rect": [
+    416.88,
+    564.1,
+    574.83,
+    574.04
+   ],
+   "type": "text"
+  },
+  "Check Box 3061": {
+   "page": 3,
+   "rect": [
+    408.53,
+    563.14,
+    414.43,
+    571.61
+   ],
+   "type": "checkbox"
+  },
+  "Check Box 3032": {
+   "page": 3,
+   "rect": [
+    221.4,
+    563.06,
+    227.3,
+    571.53
+   ],
+   "type": "checkbox"
+  },
+  "Spells 1019": {
+   "page": 3,
+   "rect": [
+    40.32,
+    551.7,
+    198.72,
+    563.79
+   ],
+   "type": "text"
+  },
+  "Spells 1051": {
+   "page": 3,
+   "rect": [
+    229.75,
+    550.1,
+    387.7,
+    560.03
+   ],
+   "type": "text"
+  },
+  "Spells 1086": {
+   "page": 3,
+   "rect": [
+    416.88,
+    550.1,
+    574.83,
+    560.03
+   ],
+   "type": "text"
+  },
+  "Check Box 3062": {
+   "page": 3,
+   "rect": [
+    408.53,
+    549.13,
+    414.43,
+    557.6
+   ],
+   "type": "checkbox"
+  },
+  "Check Box 3033": {
+   "page": 3,
+   "rect": [
+    221.4,
+    549.06,
+    227.3,
+    557.53
+   ],
+   "type": "checkbox"
+  },
+  "Spells 1020": {
+   "page": 3,
+   "rect": [
+    40.32,
+    537.6,
+    198.72,
+    549.7
+   ],
+   "type": "text"
+  },
+  "Spells 1052": {
+   "page": 3,
+   "rect": [
+    229.75,
+    536.13,
+    387.7,
+    546.07
+   ],
+   "type": "text"
+  },
+  "Spells 1087": {
+   "page": 3,
+   "rect": [
+    416.88,
+    536.13,
+    574.83,
+    546.07
+   ],
+   "type": "text"
+  },
+  "Check Box 3063": {
+   "page": 3,
+   "rect": [
+    408.53,
+    535.07,
+    414.43,
+    543.54
+   ],
+   "type": "checkbox"
+  },
+  "Check Box 3034": {
+   "page": 3,
+   "rect": [
+    221.4,
+    535.06,
+    227.3,
+    543.54
+   ],
+   "type": "checkbox"
+  },
+  "Spells 1021": {
+   "page": 3,
+   "rect": [
+    40.32,
+    523.51,
+    198.72,
+    535.6
+   ],
+   "type": "text"
+  },
+  "Spells 1053": {
+   "page": 3,
+   "rect": [
+    229.75,
+    522.16,
+    387.7,
+    532.1
+   ],
+   "type": "text"
+  },
+  "Spells 1088": {
+   "page": 3,
+   "rect": [
+    416.88,
+    522.14,
+    574.83,
+    532.08
+   ],
+   "type": "text"
+  },
+  "Check Box 3064": {
+   "page": 3,
+   "rect": [
+    408.53,
+    521.08,
+    414.43,
+    529.55
+   ],
+   "type": "checkbox"
+  },
+  "Check Box 3035": {
+   "page": 3,
+   "rect": [
+    221.4,
+    521.07,
+    227.3,
+    529.54
+   ],
+   "type": "checkbox"
+  },
+  "Spells 1022": {
+   "page": 3,
+   "rect": [
+    40.32,
+    509.53,
+    198.72,
+    521.63
+   ],
+   "type": "text"
+  },
+  "Spells 1054": {
+   "page": 3,
+   "rect": [
+    229.75,
+    508.12,
+    387.7,
+    518.06
+   ],
+   "type": "text"
+  },
+  "Spells 1089": {
+   "page": 3,
+   "rect": [
+    416.88,
+    508.12,
+    574.83,
+    518.06
+   ],
+   "type": "text"
+  },
+  "Check Box 3065": {
+   "page": 3,
+   "rect": [
+    408.53,
+    507.09,
+    414.43,
+    515.56
+   ],
+   "type": "checkbox"
+  },
+  "Check Box 3036": {
+   "page": 3,
+   "rect": [
+    221.4,
+    507.07,
+    227.3,
+    515.54
+   ],
+   "type": "checkbox"
+  },
+  "Spells 1055": {
+   "page": 3,
+   "rect": [
+    229.75,
+    494.15,
+    387.7,
+    504.09
+   ],
+   "type": "text"
+  },
+  "Spells 1090": {
+   "page": 3,
+   "rect": [
+    416.88,
+    494.14,
+    574.83,
+    504.07
+   ],
+   "type": "text"
+  },
+  "Check Box 3066": {
+   "page": 3,
+   "rect": [
+    408.53,
+    493.1,
+    414.43,
+    501.57
+   ],
+   "type": "checkbox"
+  },
+  "Check Box 3037": {
+   "page": 3,
+   "rect": [
+    221.4,
+    493.07,
+    227.3,
+    501.54
+   ],
+   "type": "checkbox"
+  },
+  "Spells 1056": {
+   "page": 3,
+   "rect": [
+    229.75,
+    480.12,
+    387.7,
+    490.06
+   ],
+   "type": "text"
+  },
+  "Check Box 3038": {
+   "page": 3,
+   "rect": [
+    221.4,
+    479.07,
+    227.3,
+    487.55
+   ],
+   "type": "checkbox"
+  },
+  "Spells 1057": {
+   "page": 3,
+   "rect": [
+    229.75,
+    466.11,
+    387.7,
+    476.05
+   ],
+   "type": "text"
+  },
+  "Check Box 3039": {
+   "page": 3,
+   "rect": [
+    221.4,
+    465.07,
+    227.3,
+    473.55
+   ],
+   "type": "checkbox"
+  },
+  "SlotsTotal 19": {
+   "page": 3,
+   "rect": [
+    51.85,
+    457.45,
+    91.09,
+    478.33
+   ],
+   "type": "text"
+  },
+  "SlotsRemaining 19": {
+   "page": 3,
+   "rect": [
+    103.0,
+    457.45,
+    195.84,
+    478.33
+   ],
+   "type": "text"
+  },
+  "SlotsTotal 25": {
+   "page": 3,
+   "rect": [
+    427.96,
+    455.4,
+    467.2,
+    476.28
+   ],
+   "type": "text"
+  },
+  "SlotsRemaining 25": {
+   "page": 3,
+   "rect": [
+    479.12,
+    455.4,
+    571.95,
+    476.28
+   ],
+   "type": "text"
+  },
+  "Spells 1058": {
+   "page": 3,
+   "rect": [
+    229.75,
+    452.12,
+    387.7,
+    462.06
+   ],
+   "type": "text"
+  },
+  "Check Box 3040": {
+   "page": 3,
+   "rect": [
+    221.4,
+    451.07,
+    227.3,
+    459.55
+   ],
+   "type": "checkbox"
+  },
+  "Spells 1059": {
+   "page": 3,
+   "rect": [
+    229.75,
+    438.14,
+    387.7,
+    448.07
+   ],
+   "type": "text"
+  },
+  "Check Box 3041": {
+   "page": 3,
+   "rect": [
+    221.4,
+    437.08,
+    227.3,
+    445.55
+   ],
+   "type": "checkbox"
+  },
+  "Spells 1092": {
+   "page": 3,
+   "rect": [
+    416.88,
+    436.34,
+    574.83,
+    446.27
+   ],
+   "type": "text"
+  },
+  "Check Box 323": {
+   "page": 3,
+   "rect": [
+    408.53,
+    435.39,
+    414.43,
+    443.86
+   ],
+   "type": "checkbox"
+  },
+  "Spells 1015": {
+   "page": 3,
+   "rect": [
+    40.77,
+    422.35,
+    198.72,
+    432.29
+   ],
+   "type": "text"
+  },
+  "Spells 1091": {
+   "page": 3,
+   "rect": [
+    416.88,
+    422.35,
+    574.83,
+    432.29
+   ],
+   "type": "text"
+  },
+  "Check Box 322": {
+   "page": 3,
+   "rect": [
+    408.53,
+    421.39,
+    414.43,
+    429.87
+   ],
+   "type": "checkbox"
+  },
+  "Check Box 251": {
+   "page": 3,
+   "rect": [
+    32.42,
+    421.29,
+    38.32,
+    429.76
+   ],
+   "type": "checkbox"
+  },
+  "Spells 1023": {
+   "page": 3,
+   "rect": [
+    40.77,
+    408.38,
+    198.72,
+    418.32
+   ],
+   "type": "text"
+  },
+  "Spells 1093": {
+   "page": 3,
+   "rect": [
+    416.88,
+    408.29,
+    574.83,
+    418.23
+   ],
+   "type": "text"
+  },
+  "Check Box 3067": {
+   "page": 3,
+   "rect": [
+    408.53,
+    407.4,
+    414.43,
+    415.87
+   ],
+   "type": "checkbox"
+  },
+  "Check Box 309": {
+   "page": 3,
+   "rect": [
+    32.42,
+    407.31,
+    38.32,
+    415.78
+   ],
+   "type": "checkbox"
+  },
+  "SlotsTotal 22": {
+   "page": 3,
+   "rect": [
+    240.84,
+    399.6,
+    280.08,
+    420.48
+   ],
+   "type": "text"
+  },
+  "SlotsRemaining 22": {
+   "page": 3,
+   "rect": [
+    291.99,
+    399.6,
+    384.82,
+    420.48
+   ],
+   "type": "text"
+  },
+  "Spells 1024": {
+   "page": 3,
+   "rect": [
+    40.77,
+    394.42,
+    198.72,
+    404.35
+   ],
+   "type": "text"
+  },
+  "Spells 1094": {
+   "page": 3,
+   "rect": [
+    416.88,
+    394.33,
+    574.83,
+    404.26
+   ],
+   "type": "text"
+  },
+  "Check Box 3068": {
+   "page": 3,
+   "rect": [
+    408.53,
+    393.4,
+    414.43,
+    401.88
+   ],
+   "type": "checkbox"
+  },
+  "Check Box 3010": {
+   "page": 3,
+   "rect": [
+    32.42,
+    393.32,
+    38.32,
+    401.8
+   ],
+   "type": "checkbox"
+  },
+  "Spells 1061": {
+   "page": 3,
+   "rect": [
+    229.75,
+    380.54,
+    387.7,
+    390.47
+   ],
+   "type": "text"
+  },
+  "Spells 1025": {
+   "page": 3,
+   "rect": [
+    40.77,
+    380.38,
+    198.72,
+    390.31
+   ],
+   "type": "text"
+  },
+  "Spells 1095": {
+   "page": 3,
+   "rect": [
+    416.88,
+    380.32,
+    574.83,
+    390.26
+   ],
+   "type": "text"
+  },
+  "Check Box 317": {
+   "page": 3,
+   "rect": [
+    221.4,
+    379.48,
+    227.3,
+    387.95
+   ],
+   "type": "checkbox"
+  },
+  "Check Box 3069": {
+   "page": 3,
+   "rect": [
+    408.53,
+    379.41,
+    414.43,
+    387.88
+   ],
+   "type": "checkbox"
+  },
+  "Check Box 3011": {
+   "page": 3,
+   "rect": [
+    32.42,
+    379.34,
+    38.32,
+    387.81
+   ],
+   "type": "checkbox"
+  },
+  "Spells 1060": {
+   "page": 3,
+   "rect": [
+    229.75,
+    366.46,
+    387.7,
+    376.4
+   ],
+   "type": "text"
+  },
+  "Spells 1026": {
+   "page": 3,
+   "rect": [
+    40.77,
+    366.38,
+    198.72,
+    376.31
+   ],
+   "type": "text"
+  },
+  "Spells 1096": {
+   "page": 3,
+   "rect": [
+    416.88,
+    366.35,
+    574.83,
+    376.29
+   ],
+   "type": "text"
+  },
+  "Check Box 316": {
+   "page": 3,
+   "rect": [
+    221.4,
+    365.48,
+    227.3,
+    373.95
+   ],
+   "type": "checkbox"
+  },
+  "Check Box 3070": {
+   "page": 3,
+   "rect": [
+    408.53,
+    365.41,
+    414.43,
+    373.89
+   ],
+   "type": "checkbox"
+  },
+  "Check Box 3012": {
+   "page": 3,
+   "rect": [
+    32.42,
+    365.35,
+    38.32,
+    373.83
+   ],
+   "type": "checkbox"
+  },
+  "Spells 1062": {
+   "page": 3,
+   "rect": [
+    229.75,
+    352.49,
+    387.7,
+    362.43
+   ],
+   "type": "text"
+  },
+  "Spells 1027": {
+   "page": 3,
+   "rect": [
+    40.77,
+    352.37,
+    198.72,
+    362.3
+   ],
+   "type": "text"
+  },
+  "Spells 1097": {
+   "page": 3,
+   "rect": [
+    416.88,
+    352.37,
+    574.83,
+    362.3
+   ],
+   "type": "text"
+  },
+  "Check Box 3042": {
+   "page": 3,
+   "rect": [
+    221.4,
+    351.48,
+    227.3,
+    359.95
+   ],
+   "type": "checkbox"
+  },
+  "Check Box 3071": {
+   "page": 3,
+   "rect": [
+    408.53,
+    351.42,
+    414.43,
+    359.89
+   ],
+   "type": "checkbox"
+  },
+  "Check Box 3013": {
+   "page": 3,
+   "rect": [
+    32.42,
+    351.37,
+    38.32,
+    359.84
+   ],
+   "type": "checkbox"
+  },
+  "Spells 1063": {
+   "page": 3,
+   "rect": [
+    229.75,
+    338.53,
+    387.7,
+    348.46
+   ],
+   "type": "text"
+  },
+  "Spells 1028": {
+   "page": 3,
+   "rect": [
+    40.77,
+    338.4,
+    198.72,
+    348.34
+   ],
+   "type": "text"
+  },
+  "Spells 1098": {
+   "page": 3,
+   "rect": [
+    416.88,
+    338.35,
+    574.83,
+    348.28
+   ],
+   "type": "text"
+  },
+  "Check Box 3043": {
+   "page": 3,
+   "rect": [
+    221.4,
+    337.48,
+    227.3,
+    345.96
+   ],
+   "type": "checkbox"
+  },
+  "Check Box 3072": {
+   "page": 3,
+   "rect": [
+    408.53,
+    337.42,
+    414.43,
+    345.9
+   ],
+   "type": "checkbox"
+  },
+  "Check Box 3014": {
+   "page": 3,
+   "rect": [
+    32.42,
+    337.38,
+    38.32,
+    345.86
+   ],
+   "type": "checkbox"
+  },
+  "Spells 1064": {
+   "page": 3,
+   "rect": [
+    229.75,
+    324.52,
+    387.7,
+    334.46
+   ],
+   "type": "text"
+  },
+  "Spells 1029": {
+   "page": 3,
+   "rect": [
+    40.77,
+    324.36,
+    198.72,
+    334.3
+   ],
+   "type": "text"
+  },
+  "Spells 1099": {
+   "page": 3,
+   "rect": [
+    416.88,
+    324.36,
+    574.83,
+    334.3
+   ],
+   "type": "text"
+  },
+  "Check Box 3044": {
+   "page": 3,
+   "rect": [
+    221.4,
+    323.49,
+    227.3,
+    331.96
+   ],
+   "type": "checkbox"
+  },
+  "Check Box 3073": {
+   "page": 3,
+   "rect": [
+    408.53,
+    323.43,
+    414.43,
+    331.9
+   ],
+   "type": "checkbox"
+  },
+  "Check Box 3015": {
+   "page": 3,
+   "rect": [
+    32.42,
+    323.4,
+    38.32,
+    331.88
+   ],
+   "type": "checkbox"
+  },
+  "Spells 1065": {
+   "page": 3,
+   "rect": [
+    229.75,
+    310.55,
+    387.7,
+    320.49
+   ],
+   "type": "text"
+  },
+  "Spells 1030": {
+   "page": 3,
+   "rect": [
+    40.77,
+    310.39,
+    198.72,
+    320.33
+   ],
+   "type": "text"
+  },
+  "Check Box 3045": {
+   "page": 3,
+   "rect": [
+    221.4,
+    309.49,
+    227.3,
+    317.96
+   ],
+   "type": "checkbox"
+  },
+  "Check Box 3016": {
+   "page": 3,
+   "rect": [
+    32.42,
+    309.42,
+    38.32,
+    317.89
+   ],
+   "type": "checkbox"
+  },
+  "Spells 1066": {
+   "page": 3,
+   "rect": [
+    229.75,
+    296.59,
+    387.7,
+    306.52
+   ],
+   "type": "text"
+  },
+  "Spells 1031": {
+   "page": 3,
+   "rect": [
+    40.77,
+    296.42,
+    198.72,
+    306.36
+   ],
+   "type": "text"
+  },
+  "Check Box 3046": {
+   "page": 3,
+   "rect": [
+    221.4,
+    295.49,
+    227.3,
+    303.96
+   ],
+   "type": "checkbox"
+  },
+  "Check Box 3017": {
+   "page": 3,
+   "rect": [
+    32.42,
+    295.43,
+    38.32,
+    303.91
+   ],
+   "type": "checkbox"
+  },
+  "SlotsTotal 26": {
+   "page": 3,
+   "rect": [
+    427.96,
+    285.62,
+    467.2,
+    306.5
+   ],
+   "type": "text"
+  },
+  "SlotsRemaining 26": {
+   "page": 3,
+   "rect": [
+    479.12,
+    285.62,
+    571.95,
+    306.5
+   ],
+   "type": "text"
+  },
+  "Spells 1067": {
+   "page": 3,
+   "rect": [
+    229.75,
+    282.55,
+    387.7,
+    292.48
+   ],
+   "type": "text"
+  },
+  "Spells 1032": {
+   "page": 3,
+   "rect": [
+    40.77,
+    282.38,
+    198.72,
+    292.32
+   ],
+   "type": "text"
+  },
+  "Check Box 3047": {
+   "page": 3,
+   "rect": [
+    221.4,
+    281.49,
+    227.3,
+    289.96
+   ],
+   "type": "checkbox"
+  },
+  "Check Box 3018": {
+   "page": 3,
+   "rect": [
+    32.42,
+    281.45,
+    38.32,
+    289.92
+   ],
+   "type": "checkbox"
+  },
+  "Spells 1068": {
+   "page": 3,
+   "rect": [
+    229.75,
+    268.58,
+    387.7,
+    278.51
+   ],
+   "type": "text"
+  },
+  "Spells 1033": {
+   "page": 3,
+   "rect": [
+    40.77,
+    268.42,
+    198.72,
+    278.35
+   ],
+   "type": "text"
+  },
+  "Check Box 3048": {
+   "page": 3,
+   "rect": [
+    221.4,
+    267.49,
+    227.3,
+    275.97
+   ],
+   "type": "checkbox"
+  },
+  "Check Box 3019": {
+   "page": 3,
+   "rect": [
+    32.42,
+    267.46,
+    38.32,
+    275.94
+   ],
+   "type": "checkbox"
+  },
+  "Spells 10101": {
+   "page": 3,
+   "rect": [
+    416.88,
+    266.56,
+    574.83,
+    276.5
+   ],
+   "type": "text"
+  },
+  "Check Box 325": {
+   "page": 3,
+   "rect": [
+    408.53,
+    265.61,
+    414.43,
+    274.08
+   ],
+   "type": "checkbox"
+  },
+  "Spells 1069": {
+   "page": 3,
+   "rect": [
+    229.75,
+    254.54,
+    387.7,
+    264.48
+   ],
+   "type": "text"
+  },
+  "Check Box 3049": {
+   "page": 3,
+   "rect": [
+    221.4,
+    253.5,
+    227.3,
+    261.97
+   ],
+   "type": "checkbox"
+  },
+  "Spells 10100": {
+   "page": 3,
+   "rect": [
+    416.88,
+    252.58,
+    574.83,
+    262.51
+   ],
+   "type": "text"
+  },
+  "Check Box 324": {
+   "page": 3,
+   "rect": [
+    408.53,
+    251.6,
+    414.43,
+    260.07
+   ],
+   "type": "checkbox"
+  },
+  "Spells 1070": {
+   "page": 3,
+   "rect": [
+    229.75,
+    240.53,
+    387.7,
+    250.47
+   ],
+   "type": "text"
+  },
+  "Check Box 3050": {
+   "page": 3,
+   "rect": [
+    221.4,
+    239.5,
+    227.3,
+    247.97
+   ],
+   "type": "checkbox"
+  },
+  "Spells 10102": {
+   "page": 3,
+   "rect": [
+    416.88,
+    238.52,
+    574.83,
+    248.45
+   ],
+   "type": "text"
+  },
+  "Check Box 3074": {
+   "page": 3,
+   "rect": [
+    408.53,
+    237.58,
+    414.43,
+    246.06
+   ],
+   "type": "checkbox"
+  },
+  "SlotsTotal 20": {
+   "page": 3,
+   "rect": [
+    51.85,
+    228.87,
+    91.09,
+    249.75
+   ],
+   "type": "text"
+  },
+  "SlotsRemaining 20": {
+   "page": 3,
+   "rect": [
+    103.0,
+    228.87,
+    195.84,
+    249.75
+   ],
+   "type": "text"
+  },
+  "Spells 1071": {
+   "page": 3,
+   "rect": [
+    229.75,
+    226.55,
+    387.7,
+    236.48
+   ],
+   "type": "text"
+  },
+  "Check Box 3051": {
+   "page": 3,
+   "rect": [
+    221.4,
+    225.5,
+    227.3,
+    233.97
+   ],
+   "type": "checkbox"
+  },
+  "Spells 10103": {
+   "page": 3,
+   "rect": [
+    416.88,
+    224.55,
+    574.83,
+    234.49
+   ],
+   "type": "text"
+  },
+  "Check Box 3075": {
+   "page": 3,
+   "rect": [
+    408.53,
+    223.57,
+    414.43,
+    232.04
+   ],
+   "type": "checkbox"
+  },
+  "Spells 1072": {
+   "page": 3,
+   "rect": [
+    229.75,
+    212.56,
+    387.7,
+    222.5
+   ],
+   "type": "text"
+  },
+  "Check Box 3052": {
+   "page": 3,
+   "rect": [
+    221.4,
+    211.5,
+    227.3,
+    219.97
+   ],
+   "type": "checkbox"
+  },
+  "Spells 10104": {
+   "page": 3,
+   "rect": [
+    416.88,
+    210.55,
+    574.83,
+    220.48
+   ],
+   "type": "text"
+  },
+  "Spells 1046": {
+   "page": 3,
+   "rect": [
+    40.77,
+    209.81,
+    198.72,
+    219.74
+   ],
+   "type": "text"
+  },
+  "Check Box 3076": {
+   "page": 3,
+   "rect": [
+    408.53,
+    209.56,
+    414.43,
+    218.03
+   ],
+   "type": "checkbox"
+  },
+  "Check Box 313": {
+   "page": 3,
+   "rect": [
+    32.42,
+    208.75,
+    38.32,
+    217.22
+   ],
+   "type": "checkbox"
+  },
+  "Spells 10105": {
+   "page": 3,
+   "rect": [
+    416.88,
+    196.58,
+    574.83,
+    206.51
+   ],
+   "type": "text"
+  },
+  "Spells 1034": {
+   "page": 3,
+   "rect": [
+    40.77,
+    195.73,
+    198.72,
+    205.67
+   ],
+   "type": "text"
+  },
+  "Check Box 3077": {
+   "page": 3,
+   "rect": [
+    408.53,
+    195.54,
+    414.43,
+    204.02
+   ],
+   "type": "checkbox"
+  },
+  "Check Box 310": {
+   "page": 3,
+   "rect": [
+    32.42,
+    194.75,
+    38.32,
+    203.22
+   ],
+   "type": "checkbox"
+  },
+  "Spells 10106": {
+   "page": 3,
+   "rect": [
+    416.88,
+    182.59,
+    574.83,
+    192.53
+   ],
+   "type": "text"
+  },
+  "Spells 1035": {
+   "page": 3,
+   "rect": [
+    40.77,
+    181.76,
+    198.72,
+    191.7
+   ],
+   "type": "text"
+  },
+  "Check Box 3078": {
+   "page": 3,
+   "rect": [
+    408.53,
+    181.53,
+    414.43,
+    190.0
+   ],
+   "type": "checkbox"
+  },
+  "Check Box 3020": {
+   "page": 3,
+   "rect": [
+    32.42,
+    180.75,
+    38.32,
+    189.22
+   ],
+   "type": "checkbox"
+  },
+  "SlotsTotal 23": {
+   "page": 3,
+   "rect": [
+    240.84,
+    173.02,
+    280.08,
+    193.9
+   ],
+   "type": "text"
+  },
+  "SlotsRemaining 23": {
+   "page": 3,
+   "rect": [
+    291.99,
+    173.02,
+    384.82,
+    193.9
+   ],
+   "type": "text"
+  },
+  "Spells 1036": {
+   "page": 3,
+   "rect": [
+    40.77,
+    167.8,
+    198.72,
+    177.73
+   ],
+   "type": "text"
+  },
+  "Check Box 3021": {
+   "page": 3,
+   "rect": [
+    32.42,
+    166.75,
+    38.32,
+    175.23
+   ],
+   "type": "checkbox"
+  },
+  "Spells 1074": {
+   "page": 3,
+   "rect": [
+    229.75,
+    153.95,
+    387.7,
+    163.89
+   ],
+   "type": "text"
+  },
+  "Spells 1037": {
+   "page": 3,
+   "rect": [
+    40.77,
+    153.79,
+    198.72,
+    163.73
+   ],
+   "type": "text"
+  },
+  "Check Box 319": {
+   "page": 3,
+   "rect": [
+    221.4,
+    152.89,
+    227.3,
+    161.37
+   ],
+   "type": "checkbox"
+  },
+  "Check Box 3022": {
+   "page": 3,
+   "rect": [
+    32.42,
+    152.75,
+    38.32,
+    161.23
+   ],
+   "type": "checkbox"
+  },
+  "SlotsTotal 27": {
+   "page": 3,
+   "rect": [
+    427.96,
+    144.86,
+    467.2,
+    165.74
+   ],
+   "type": "text"
+  },
+  "SlotsRemaining 27": {
+   "page": 3,
+   "rect": [
+    479.12,
+    144.86,
+    571.95,
+    165.74
+   ],
+   "type": "text"
+  },
+  "Spells 1073": {
+   "page": 3,
+   "rect": [
+    229.75,
+    139.88,
+    387.7,
+    149.81
+   ],
+   "type": "text"
+  },
+  "Spells 1038": {
+   "page": 3,
+   "rect": [
+    40.77,
+    139.82,
+    198.72,
+    149.76
+   ],
+   "type": "text"
+  },
+  "Check Box 318": {
+   "page": 3,
+   "rect": [
+    221.4,
+    138.9,
+    227.3,
+    147.37
+   ],
+   "type": "checkbox"
+  },
+  "Check Box 3023": {
+   "page": 3,
+   "rect": [
+    32.42,
+    138.76,
+    38.32,
+    147.23
+   ],
+   "type": "checkbox"
+  },
+  "Spells 1075": {
+   "page": 3,
+   "rect": [
+    229.75,
+    125.91,
+    387.7,
+    135.85
+   ],
+   "type": "text"
+  },
+  "Spells 1039": {
+   "page": 3,
+   "rect": [
+    40.77,
+    125.86,
+    198.72,
+    135.79
+   ],
+   "type": "text"
+  },
+  "Spells 10108": {
+   "page": 3,
+   "rect": [
+    416.88,
+    125.8,
+    574.83,
+    135.74
+   ],
+   "type": "text"
+  },
+  "Check Box 327": {
+   "page": 3,
+   "rect": [
+    408.53,
+    124.9,
+    414.43,
+    133.38
+   ],
+   "type": "checkbox"
+  },
+  "Check Box 3053": {
+   "page": 3,
+   "rect": [
+    221.4,
+    124.9,
+    227.3,
+    133.38
+   ],
+   "type": "checkbox"
+  },
+  "Check Box 3024": {
+   "page": 3,
+   "rect": [
+    32.42,
+    124.76,
+    38.32,
+    133.23
+   ],
+   "type": "checkbox"
+  },
+  "Spells 1076": {
+   "page": 3,
+   "rect": [
+    229.75,
+    111.94,
+    387.7,
+    121.88
+   ],
+   "type": "text"
+  },
+  "Spells 1040": {
+   "page": 3,
+   "rect": [
+    40.77,
+    111.82,
+    198.72,
+    121.75
+   ],
+   "type": "text"
+  },
+  "Spells 10107": {
+   "page": 3,
+   "rect": [
+    416.88,
+    111.82,
+    574.83,
+    121.75
+   ],
+   "type": "text"
+  },
+  "Check Box 3054": {
+   "page": 3,
+   "rect": [
+    221.4,
+    110.91,
+    227.3,
+    119.38
+   ],
+   "type": "checkbox"
+  },
+  "Check Box 326": {
+   "page": 3,
+   "rect": [
+    408.53,
+    110.88,
+    414.43,
+    119.36
+   ],
+   "type": "checkbox"
+  },
+  "Check Box 3025": {
+   "page": 3,
+   "rect": [
+    32.42,
+    110.76,
+    38.32,
+    119.23
+   ],
+   "type": "checkbox"
+  },
+  "Spells 1077": {
+   "page": 3,
+   "rect": [
+    229.75,
+    97.94,
+    387.7,
+    107.87
+   ],
+   "type": "text"
+  },
+  "Spells 1041": {
+   "page": 3,
+   "rect": [
+    40.77,
+    97.85,
+    198.72,
+    107.78
+   ],
+   "type": "text"
+  },
+  "Spells 10109": {
+   "page": 3,
+   "rect": [
+    416.88,
+    97.76,
+    574.83,
+    107.69
+   ],
+   "type": "text"
+  },
+  "Check Box 3055": {
+   "page": 3,
+   "rect": [
+    221.4,
+    96.91,
+    227.3,
+    105.39
+   ],
+   "type": "checkbox"
+  },
+  "Check Box 3079": {
+   "page": 3,
+   "rect": [
+    408.53,
+    96.86,
+    414.43,
+    105.33
+   ],
+   "type": "checkbox"
+  },
+  "Check Box 3026": {
+   "page": 3,
+   "rect": [
+    32.42,
+    96.76,
+    38.32,
+    105.24
+   ],
+   "type": "checkbox"
+  },
+  "Spells 1078": {
+   "page": 3,
+   "rect": [
+    229.75,
+    83.97,
+    387.7,
+    93.91
+   ],
+   "type": "text"
+  },
+  "Spells 1042": {
+   "page": 3,
+   "rect": [
+    40.77,
+    83.81,
+    198.72,
+    93.75
+   ],
+   "type": "text"
+  },
+  "Spells 101010": {
+   "page": 3,
+   "rect": [
+    416.88,
+    83.79,
+    574.83,
+    93.73
+   ],
+   "type": "text"
+  },
+  "Check Box 3056": {
+   "page": 3,
+   "rect": [
+    221.4,
+    82.92,
+    227.3,
+    91.39
+   ],
+   "type": "checkbox"
+  },
+  "Check Box 3080": {
+   "page": 3,
+   "rect": [
+    408.53,
+    82.84,
+    414.43,
+    91.31
+   ],
+   "type": "checkbox"
+  },
+  "Check Box 3027": {
+   "page": 3,
+   "rect": [
+    32.42,
+    82.76,
+    38.32,
+    91.24
+   ],
+   "type": "checkbox"
+  },
+  "Spells 1079": {
+   "page": 3,
+   "rect": [
+    229.75,
+    70.0,
+    387.7,
+    79.94
+   ],
+   "type": "text"
+  },
+  "Spells 1043": {
+   "page": 3,
+   "rect": [
+    40.77,
+    69.8,
+    198.72,
+    79.74
+   ],
+   "type": "text"
+  },
+  "Spells 101011": {
+   "page": 3,
+   "rect": [
+    416.88,
+    69.79,
+    574.83,
+    79.72
+   ],
+   "type": "text"
+  },
+  "Check Box 3057": {
+   "page": 3,
+   "rect": [
+    221.4,
+    68.93,
+    227.3,
+    77.4
+   ],
+   "type": "checkbox"
+  },
+  "Check Box 3081": {
+   "page": 3,
+   "rect": [
+    408.53,
+    68.82,
+    414.43,
+    77.29
+   ],
+   "type": "checkbox"
+  },
+  "Check Box 3028": {
+   "page": 3,
+   "rect": [
+    32.42,
+    68.77,
+    38.32,
+    77.24
+   ],
+   "type": "checkbox"
+  },
+  "Spells 1080": {
+   "page": 3,
+   "rect": [
+    229.75,
+    55.96,
+    387.7,
+    65.9
+   ],
+   "type": "text"
+  },
+  "Spells 1044": {
+   "page": 3,
+   "rect": [
+    40.77,
+    55.82,
+    198.72,
+    65.75
+   ],
+   "type": "text"
+  },
+  "Spells 101012": {
+   "page": 3,
+   "rect": [
+    416.88,
+    55.82,
+    574.83,
+    65.75
+   ],
+   "type": "text"
+  },
+  "Check Box 3058": {
+   "page": 3,
+   "rect": [
+    221.4,
+    54.93,
+    227.3,
+    63.41
+   ],
+   "type": "checkbox"
+  },
+  "Check Box 3082": {
+   "page": 3,
+   "rect": [
+    408.53,
+    54.79,
+    414.43,
+    63.27
+   ],
+   "type": "checkbox"
+  },
+  "Check Box 3029": {
+   "page": 3,
+   "rect": [
+    32.42,
+    54.77,
+    38.32,
+    63.24
+   ],
+   "type": "checkbox"
+  },
+  "Spells 1045": {
+   "page": 3,
+   "rect": [
+    40.77,
+    41.83,
+    198.72,
+    51.77
+   ],
+   "type": "text"
+  },
+  "Spells 1081": {
+   "page": 3,
+   "rect": [
+    229.75,
+    41.83,
+    387.7,
+    51.77
+   ],
+   "type": "text"
+  },
+  "Spells 101013": {
+   "page": 3,
+   "rect": [
+    416.88,
+    41.83,
+    574.83,
+    51.77
+   ],
+   "type": "text"
+  },
+  "Check Box 3059": {
+   "page": 3,
+   "rect": [
+    221.4,
+    40.94,
+    227.3,
+    49.41
+   ],
+   "type": "checkbox"
+  },
+  "Check Box 3083": {
+   "page": 3,
+   "rect": [
+    408.53,
+    40.77,
+    414.43,
+    49.24
+   ],
+   "type": "checkbox"
+  },
+  "Check Box 3030": {
+   "page": 3,
+   "rect": [
+    32.42,
+    40.77,
+    38.32,
+    49.24
+   ],
+   "type": "checkbox"
+  },
+  "Appearance": {
+   "page": 2,
+   "rect": [
+    36,
+    452,
+    200,
+    652
+   ],
+   "type": "text"
+  }
+ }
+}
