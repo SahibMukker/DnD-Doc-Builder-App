@@ -95,3 +95,30 @@ def baseline_build(skill_workdir: Path, tmp_path_factory) -> Path:
     for name in ELIAS_DOCS.values():
         assert (out / name).exists(), f"render.py did not write {name}; output:\n{r.stdout}"
     return out
+
+
+def folder_snapshot(folder: Path) -> dict[str, tuple[int, int]]:
+    """relative path -> (size, mtime_ns) for every file under folder."""
+    return {str(p.relative_to(folder)): (p.stat().st_size, p.stat().st_mtime_ns)
+            for p in sorted(folder.rglob("*")) if p.is_file()}
+
+
+@pytest.fixture(scope="session")
+def package_build(resources: Path, skill_workdir: Path, tmp_path_factory) -> Path:
+    """Build Elias with the package, reading his live data in place (nothing copied, nothing
+    written there). The rules library and the Sallow campaign still come from the skill zip
+    (they're not SRD-clean, so they never enter the repo)."""
+    from dnd_doc_builder.render import build_documents
+
+    live = resources / LIVE_DATA
+    before = folder_snapshot(live)
+    out = tmp_path_factory.mktemp("package_out")
+    written = build_documents(live, out, library_dirs=[skill_workdir / "library"],
+                              campaign_dirs=[skill_workdir / "campaigns"],
+                              template=resources / EDITED_SHEET)
+    assert folder_snapshot(live) == before, "the build changed files in the live-data folder"
+    assert {d: p.name for d, p in written.items()} == ELIAS_DOCS
+    return out
+
+
+BUILDERS = ("baseline_build", "package_build")

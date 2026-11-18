@@ -9,6 +9,8 @@ green section bars with a one-line "how to read this" subtitle.
 """
 import os
 import sys
+# os and sys are unused here but stay imported: content scripts do `from v2_lib import *`, which
+# has always handed them these names too.
 
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_CENTER
@@ -18,8 +20,7 @@ from reportlab.lib.units import inch
 from reportlab.platypus import (BaseDocTemplate, CondPageBreak, Flowable, Frame, KeepTogether, PageBreak,
                                 PageTemplate, Paragraph, Spacer, Table, TableStyle)
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from common import ABIL_NAMES, ABILS, SKILLS, register_fonts, sgn  # noqa: E402
+from .common import ABIL_NAMES, ABILS, SKILLS, register_fonts, sgn  # noqa: E402
 
 register_fonts()
 

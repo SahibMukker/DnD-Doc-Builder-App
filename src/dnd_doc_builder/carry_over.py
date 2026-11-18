@@ -4,8 +4,8 @@ The v2 sheet is used during play: current HP, temp HP, death saves, Heroic Inspi
 spell slots and resources, Touch of Destiny rolls, money, weight, skin, notes fields. A rebuild
 starts blank, so this copies every fillable field with the same name from the old PDF.
 
-Usage:
-  python carry_over.py NEW_V2.pdf OLD_V2.pdf [--reset] [--character FOLDER] [--out FILE]
+CLI:
+  dnd-doc-builder carry-over NEW_V2.pdf OLD_V2.pdf [--reset] [--character FOLDER] [--out FILE]
 
 --reset      the character has had a long rest (always use it for a level-up): clear current/temp
              HP (current HP goes back to the new maximum), death saves, used slots and resources
@@ -15,15 +15,13 @@ Usage:
 --character  also compare money / weight / skin against character.yaml and list differences, so
              the player's changes can be copied into the data (and the official sheet).
 """
-import argparse
 import os
 import re
-import sys
 
 from pypdf import PdfReader, PdfWriter
 from pypdf.generic import NameObject
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from .common import Character
 
 # Reset on a long rest. Anything not matched here is kept.
 RESET_PATTERNS = [r"^CurrentHP$", r"^TempHP$", r"^Death(Success|Fail)_\d+$", r"^\d+(st|nd|rd|th)Slot_\d+$",
@@ -49,30 +47,25 @@ def values(reader):
     return out
 
 
-def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("new")
-    ap.add_argument("old")
-    ap.add_argument("--reset", action="store_true")
-    ap.add_argument("--character")
-    ap.add_argument("--out")
-    a = ap.parse_args()
-
-    old = values(PdfReader(a.old))
-    new_r = PdfReader(a.new)
+def carry_over(new_pdf, old_pdf, reset=False, character=None, out=None, log=print):
+    """Copy what the player typed / ticked in old_pdf into new_pdf, written to `out` (default:
+    new_pdf, in place). `character` (a character folder) also lists money / weight / skin values
+    the player changed, so they can go into character.yaml. Returns the path written."""
+    old = values(PdfReader(old_pdf))
+    new_r = PdfReader(new_pdf)
     new = values(new_r)
     w = PdfWriter(clone_from=new_r)
 
-    carried, reset, missing = [], [], []
+    carried, was_reset, missing = [], [], []
     text_vals, box_vals = {}, {}
     for name, (val, ft) in old.items():
         if name not in new:
             if val not in ("", "/Off"):
                 missing.append(f"{name}={val}")
             continue
-        if a.reset and is_reset(name):
+        if reset and is_reset(name):
             if val not in ("", "/Off"):
-                reset.append(name)
+                was_reset.append(name)
             continue
         if val == new[name][0]:
             continue
@@ -96,21 +89,20 @@ def main():
         if page_text:
             w.update_page_form_field_values(p, page_text, auto_regenerate=False)
     w.set_need_appearances_writer(True)
-    out = a.out or a.new
+    out = out or new_pdf
     with open(out, "wb") as f:
         w.write(f)
 
-    print(f"carried {len(carried)} field(s) from {os.path.basename(a.old)}")
+    log(f"carried {len(carried)} field(s) from {os.path.basename(old_pdf)}")
     for c in carried:
-        print("  " + c)
-    if reset:
-        print(f"reset for a long rest / level-up: {', '.join(sorted(reset))}")
+        log("  " + c)
+    if was_reset:
+        log(f"reset for a long rest / level-up: {', '.join(sorted(was_reset))}")
     if missing:
-        print(f"not on the new sheet (had values; check whether they still matter): {', '.join(missing)}")
+        log(f"not on the new sheet (had values; check whether they still matter): {', '.join(missing)}")
 
-    if a.character:
-        from common import Character
-        ch = Character(a.character)
+    if character:
+        ch = Character(character)
         diffs = []
         for fld, (sec, key) in DATA_FIELDS.items():
             if fld in old and fld in new:
@@ -119,10 +111,7 @@ def main():
                 if typed != "" and typed != data:
                     diffs.append(f"  {sec}.{key}: character.yaml has {data or '(blank)'}, the player's sheet has {typed}")
         if diffs:
-            print("player's changes to copy into character.yaml (so the official sheet matches):")
-            print("\n".join(diffs))
-    print("wrote", out)
-
-
-if __name__ == "__main__":
-    main()
+            log("player's changes to copy into character.yaml (so the official sheet matches):")
+            log("\n".join(diffs))
+    log(f"wrote {out}")
+    return out

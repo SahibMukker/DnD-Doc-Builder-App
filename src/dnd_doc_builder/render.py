@@ -1,30 +1,35 @@
 """Build a character's documents.
 
-Usage:
-  python render.py <character_folder> [--docs official,v2,guide] [--out DIR]
-
   official  the official 5E fillable sheet (fill_official.py + official.yaml)
   v2        the readable sheet (the character's v2.py)
   guide     the "Playing <name>" guide (the character's guide.py)
 
-Default: every document whose source file exists in the folder.
+Default: every document whose source file exists in the character folder.
 
 v2 play state: if the folder has played_v2.pdf (the player's latest filled-in v2 sheet), or
---carry-from names one, everything they typed or ticked is copied into the new v2 (carry_over.py).
-Add --reset-play after a long rest or for a level-up: used slots / HP / death saves / Touch of
-Destiny rolls are cleared, money and consumables are kept.
+carry_from names one, everything they typed or ticked is copied into the new v2 (carry_over.py).
+reset_play (after a long rest or for a level-up) clears used slots / HP / death saves / Touch of
+Destiny rolls; money and consumables are kept.
+
 Output names: <Name>_Character_Sheet_Level<N>.pdf, <Name>_Character_Sheet_v2_Level<N>.pdf,
 Playing_<Short>_<Subclass>_<Class>_Guide_Level<N>.pdf
 """
-import argparse
+import contextlib
 import os
 import runpy
-import subprocess
 import sys
+from pathlib import Path
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, HERE)
-from common import Character  # noqa: E402
+from . import common, guide_lib, v2_lib
+from .carry_over import carry_over
+from .common import Character
+from .fill_official import fill_official
+
+DOCS = ("official", "v2", "guide")
+
+# Content scripts (v2.py, guide.py, library guide sections) import the layout kits by their old
+# top-level names, e.g. `from guide_lib import *`. These aliases keep that working unchanged.
+CONTENT_MODULE_ALIASES = {"common": common, "v2_lib": v2_lib, "guide_lib": guide_lib}
 
 
 def names(ch):
@@ -38,55 +43,84 @@ def names(ch):
     }
 
 
-def run_content(script, ch, out):
-    """Run a character's v2.py / guide.py with `ch` and `OUT` defined.
-    Guide section modules can be imported by name (e.g. `import cleric`) from library/guide,
-    the campaign's library/guide or the character's own library/guide (later wins)."""
-    old = sys.path[:]
-    sys.path.insert(0, HERE)
+def source_file(ch, doc):
+    """The file a document is built from (for v2 / guide: the first file of a multi-part set)."""
+    return os.path.join(ch.folder, "official.yaml" if doc == "official" else f"{doc}.py")
+
+
+@contextlib.contextmanager
+def content_environment(ch, script):
+    """sys.path / sys.modules set up for running a content script, restored afterwards.
+
+    Guide section modules can be imported by name (e.g. `import cleric`) from each library
+    folder's guide/ (later folders win). Bytecode writing is off so that importing them never
+    writes __pycache__ into a library or character folder (they may be read-only input).
+    """
+    old_path = sys.path[:]
+    old_modules = {k: sys.modules.get(k) for k in CONTENT_MODULE_ALIASES}
+    old_bytecode = sys.dont_write_bytecode
+    sys.modules.update(CONTENT_MODULE_ALIASES)
     for base in ch.library_folders():
         g = os.path.join(base, "guide")
         if os.path.isdir(g):
             sys.path.insert(0, g)
     sys.path.insert(0, os.path.dirname(script))
+    sys.dont_write_bytecode = True
     try:
-        runpy.run_path(script, init_globals={"ch": ch, "OUT": out}, run_name="__content__")
+        yield
     finally:
-        sys.path[:] = old
+        sys.path[:] = old_path
+        sys.dont_write_bytecode = old_bytecode
+        for k, m in old_modules.items():
+            if m is None:
+                sys.modules.pop(k, None)
+            else:
+                sys.modules[k] = m
 
 
-def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("folder")
-    ap.add_argument("--docs", default="")
-    ap.add_argument("--out", default=os.getcwd())
-    ap.add_argument("--carry-from", help="the player's filled-in v2 PDF (default: <folder>/played_v2.pdf)")
-    ap.add_argument("--reset-play", action="store_true", help="long rest / level-up: clear used resources")
-    a = ap.parse_args()
-    ch = Character(a.folder)
-    os.makedirs(a.out, exist_ok=True)
+def run_content(script, ch, out):
+    """Run a character's v2.py / guide.py with `ch` and `OUT` defined.
+
+    Only this first file is run, with __file__ set to its real path: a multi-part file's own
+    loader block (its tail) finds and runs its parts. The engine never runs part files itself."""
+    script = os.path.abspath(script)
+    with content_environment(ch, script):
+        runpy.run_path(script, init_globals={"ch": ch, "OUT": str(out)}, run_name="__content__")
+
+
+def build_documents(folder, out_dir, docs=None, library_dirs=(), campaign_dirs=(), template=None,
+                    carry_from=None, reset_play=False, log=print):
+    """Build a character's documents into out_dir. Returns {doc: path written}.
+
+    folder         the character folder (read only; nothing is written there)
+    docs           any of DOCS; default: every document whose source file exists
+    library_dirs   rules library folders; campaign_dirs: folders holding <campaign>/campaign.yaml
+    template       the official sheet to fill on top of (default: the folder's edited_sheet.pdf,
+                   else the blank sheet)
+    carry_from     the player's filled-in v2 (default: <folder>/played_v2.pdf if present)
+    """
+    ch = Character(folder, library_dirs=library_dirs, campaign_dirs=campaign_dirs)
+    out_dir = Path(out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
     nm = names(ch)
-    have = {"official": os.path.exists(os.path.join(ch.folder, "official.yaml")),
-            "v2": os.path.exists(os.path.join(ch.folder, "v2.py")),
-            "guide": os.path.exists(os.path.join(ch.folder, "guide.py"))}
-    docs = [d for d in (a.docs.split(",") if a.docs else ["official", "v2", "guide"]) if d]
-    for d in docs:
-        if not have.get(d):
-            print(f"skip {d}: no source file in {ch.folder}")
+    wanted = list(DOCS) if docs is None else list(docs)
+    unknown = [d for d in wanted if d not in DOCS]
+    if unknown:
+        raise ValueError(f"unknown document(s) {unknown}; choose from {', '.join(DOCS)}")
+    written = {}
+    for d in wanted:
+        src = source_file(ch, d)
+        if not os.path.exists(src):
+            log(f"skip {d}: no source file in {ch.folder}")
             continue
-        out = os.path.join(a.out, nm[d])
+        out = out_dir / nm[d]
         if d == "official":
-            subprocess.run([sys.executable, os.path.join(HERE, "fill_official.py"), ch.folder, "--out", out], check=True)
+            fill_official(ch, out, template=template, log=log)
         else:
-            run_content(os.path.join(ch.folder, f"{d}.py"), ch, out)
-            print("wrote", out)
-            played = a.carry_from or os.path.join(ch.folder, "played_v2.pdf")
+            run_content(src, ch, out)
+            log(f"wrote {out}")
+            played = carry_from or os.path.join(ch.folder, "played_v2.pdf")
             if d == "v2" and os.path.exists(played):
-                cmd = [sys.executable, os.path.join(HERE, "carry_over.py"), out, played, "--character", ch.folder]
-                if a.reset_play:
-                    cmd.append("--reset")
-                subprocess.run(cmd, check=True)
-
-
-if __name__ == "__main__":
-    main()
+                carry_over(str(out), str(played), reset=reset_play, character=ch.folder, log=log)
+        written[d] = out
+    return written

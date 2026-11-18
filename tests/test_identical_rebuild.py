@@ -1,22 +1,24 @@
 """The identical-rebuild test: Elias rebuilt from his live data must match his approved level 4
 PDFs on all four checks (page count, text, form fields, rendered pixels).
 
-Baseline: built with the skill's scripts unchanged (see conftest.baseline_build). As the code
-moves into the package, the package build is added here and must pass the same checks.
+Two builders, both required to pass:
+  baseline_build  the skill's scripts exactly as shipped (the reference while the code moves)
+  package_build   the dnd_doc_builder package
 """
 import pytest
 
-from conftest import ELIAS_DOCS
+from conftest import BUILDERS, ELIAS_DOCS
 from pdf_compare import CHECKS, check_pixels
 
 
 @pytest.mark.parametrize("check", list(CHECKS))
 @pytest.mark.parametrize("doc", list(ELIAS_DOCS))
-def test_baseline_matches_approved(doc, check, baseline_build, approved_dir, debug_dir):
-    built = baseline_build / ELIAS_DOCS[doc]
+@pytest.mark.parametrize("builder", BUILDERS)
+def test_rebuild_matches_approved(builder, doc, check, request, approved_dir, debug_dir):
+    built = request.getfixturevalue(builder) / ELIAS_DOCS[doc]
     approved = approved_dir / ELIAS_DOCS[doc]
     if check == "pixels":
-        problems = check_pixels(built, approved, debug_dir=debug_dir / doc)
+        problems = check_pixels(built, approved, debug_dir=debug_dir / builder / doc)
     else:
         problems = CHECKS[check](built, approved)
-    assert not problems, f"{doc} / {check}:\n" + "\n".join(problems)
+    assert not problems, f"{builder} / {doc} / {check}:\n" + "\n".join(problems)

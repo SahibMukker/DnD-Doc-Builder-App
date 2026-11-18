@@ -8,6 +8,8 @@ clickable contents coloured per section, every numbered section on a new page in
 import math
 import os
 import sys
+# os and sys are unused here but stay imported: content scripts do `from guide_lib import *`, which
+# has always handed them these names too.
 from reportlab.lib.pagesizes import letter
 from reportlab.lib.units import inch
 from reportlab.lib import colors
@@ -22,8 +24,7 @@ from reportlab.platypus import NextPageTemplate  # noqa: F401  (used by guide.py
 from reportlab.platypus.tableofcontents import TableOfContents
 
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from common import register_fonts, sgn  # noqa: E402
+from .common import register_fonts, sgn  # noqa: E402
 
 register_fonts()
 

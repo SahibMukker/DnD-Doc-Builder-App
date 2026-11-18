@@ -1,30 +1,27 @@
 """Fill the official 5E fillable character sheet (2014 layout) for a character folder.
 
-Usage:
-  python fill_official.py <character_folder> [--out FILE] [--template FILE] [--diff]
+CLI: dnd-doc-builder fill-official <character_folder> [--out FILE] [--template FILE] [--diff]
 
 Template: the player's own edited sheet (character_folder/edited_sheet.pdf) if it exists,
-otherwise the blank sheet in assets/. Filling on top of the edited sheet keeps anything the
-player added by hand (images, drawings, their own layout).
+otherwise the blank sheet from the resources folder (paths.blank_sheet()). Filling on top of the
+edited sheet keeps anything the player added by hand (images, drawings, their own layout).
 
 --diff   don't write anything; list every field where the template's current value differs
-         from what this script would write. Run it first when an edited sheet exists, so the
+         from what this would write. Run it first when an edited sheet exists, so the
          player's hand edits can be copied into character.yaml / official.yaml before filling.
 """
-import argparse
 import json
 import os
-import sys
 
 from pypdf import PdfReader, PdfWriter
 from pypdf.generic import (ArrayObject, DictionaryObject, FloatObject, NameObject, NumberObject,
                            StreamObject, TextStringObject)
 from reportlab.pdfbase.pdfmetrics import stringWidth
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from common import ABILS, ABIL_NAMES, ASSETS, SKILLS, Character, load_yaml, sgn  # noqa: E402
+from .common import ABILS, ABIL_NAMES, SKILLS, load_yaml, sgn  # noqa: F401
+from .paths import OFFICIAL_MAP, blank_sheet
 
-MAP = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "official_map.json")))
+MAP = json.loads(OFFICIAL_MAP.read_text(encoding="utf-8"))
 WEAPON_FIELDS = [("Wpn Name", "Wpn1 AtkBonus", "Wpn1 Damage"),
                  ("Wpn Name 2", "Wpn2 AtkBonus ", "Wpn2 Damage "),
                  ("Wpn Name 3", "Wpn3 AtkBonus  ", "Wpn3 Damage ")]
@@ -224,42 +221,44 @@ def fill(template, V, C, sizes, out):
         w.write(f)
 
 
-def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("folder")
-    ap.add_argument("--out")
-    ap.add_argument("--template")
-    ap.add_argument("--diff", action="store_true")
-    a = ap.parse_args()
-    ch = Character(a.folder)
+def default_template(ch):
+    """The player's edited sheet in the character folder if there is one, else the blank sheet."""
+    edited = os.path.join(ch.folder, "edited_sheet.pdf")
+    return edited if os.path.exists(edited) else str(blank_sheet())
+
+
+def official_name(ch):
+    return f"{ch.name.replace(' ', '_')}_Character_Sheet_Level{ch.level}.pdf"
+
+
+def fill_official(ch, out, template=None, log=print):
+    """Fill the sheet for `ch` on top of `template` and write it to `out`. Returns the fit report."""
+    tpl = str(template or default_template(ch))
     off = load_yaml(os.path.join(ch.folder, "official.yaml"))
-    tpl = a.template or (os.path.join(ch.folder, "edited_sheet.pdf")
-                         if os.path.exists(os.path.join(ch.folder, "edited_sheet.pdf"))
-                         else os.path.join(ASSETS, "official_sheet_blank.pdf"))
     V, C, sizes, report = build_values(ch, off)
-    if a.diff:
-        cur = current_values(PdfReader(tpl))
-        norm = lambda s: " ".join(str(s).split())
-        n = 0
-        for k, v in V.items():
-            if k in cur and norm(cur[k]) != norm(v):
-                n += 1
-                print(f"--- {k!r}\n  sheet: {norm(cur[k])[:300]}\n  data:  {norm(v)[:300]}")
-        for k, on in C.items():
-            if k in cur and (cur[k] == "/Yes") != on:
-                n += 1
-                print(f"--- {k!r} checkbox: sheet={'on' if cur[k] == '/Yes' else 'off'} data={'on' if on else 'off'}")
-        print(f"{n} differences (template: {os.path.basename(tpl)})")
-        return
-    out = a.out or os.path.join(os.getcwd(), f"{ch.name.replace(' ', '_')}_Character_Sheet_Level{ch.level}.pdf")
-    fill(tpl, V, C, sizes, out)
-    print(f"template: {os.path.basename(tpl)}")
+    fill(tpl, V, C, sizes, str(out))
+    log(f"template: {os.path.basename(tpl)}")
     for r in report:
-        print("  fit:", r)
+        log(f"  fit: {r}")
     if any(r[-1] == "OVERFLOW" for r in report):
-        print("WARNING: some boxes overflow; lower their size in official.yaml or shorten the text")
-    print("wrote", out)
+        log("WARNING: some boxes overflow; lower their size in official.yaml or shorten the text")
+    log(f"wrote {out}")
+    return report
 
 
-if __name__ == "__main__":
-    main()
+def diff_official(ch, template=None):
+    """Every field where the template's current value differs from what fill_official would write.
+    Returns (template path, list of difference descriptions)."""
+    tpl = str(template or default_template(ch))
+    off = load_yaml(os.path.join(ch.folder, "official.yaml"))
+    V, C, sizes, report = build_values(ch, off)
+    cur = current_values(PdfReader(tpl))
+    norm = lambda s: " ".join(str(s).split())  # noqa: E731
+    out = []
+    for k, v in V.items():
+        if k in cur and norm(cur[k]) != norm(v):
+            out.append(f"--- {k!r}\n  sheet: {norm(cur[k])[:300]}\n  data:  {norm(v)[:300]}")
+    for k, on in C.items():
+        if k in cur and (cur[k] == "/Yes") != on:
+            out.append(f"--- {k!r} checkbox: sheet={'on' if cur[k] == '/Yes' else 'off'} data={'on' if on else 'off'}")
+    return tpl, out

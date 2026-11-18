@@ -15,8 +15,7 @@ import re
 import subprocess
 import sys
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from common import ABIL_NAMES, ABILS, SKILLS, Character, sgn  # noqa: E402
+from .common import ABIL_NAMES, ABILS, SKILLS, Character, sgn  # noqa: E402
 
 
 def main():

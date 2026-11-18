@@ -15,6 +15,9 @@ dependencies = [
     "PyYAML==6.0.3",
 ]
 
+[project.scripts]
+dnd-doc-builder = "dnd_doc_builder.cli:main"
+
 [project.optional-dependencies]
 test = [
     "pytest==9.2.0",
@@ -24,6 +27,9 @@ test = [
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+dnd_doc_builder = ["official_map.json", "assets/fonts/*.ttf", "assets/fonts/LICENSE_*.txt"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

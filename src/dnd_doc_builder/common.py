@@ -12,9 +12,7 @@ from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.pdfmetrics import registerFontFamily
 from reportlab.pdfbase.ttfonts import TTFont
 
-SKILL_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-ASSETS = os.path.join(SKILL_DIR, "assets")
-LIBRARY = os.path.join(SKILL_DIR, "library")
+from .paths import FONTS_DIR
 
 ABILS = ["str", "dex", "con", "int", "wis", "cha"]
 ABIL_NAMES = {"str": "Strength", "dex": "Dexterity", "con": "Constitution",
@@ -36,13 +34,10 @@ _fonts_done = False
 
 
 def font_path(name):
-    p = os.path.join(ASSETS, "fonts", name)
-    if os.path.exists(p):
-        return p
-    hits = glob.glob(f"/usr/share/fonts/**/{name}", recursive=True)
-    if not hits:
-        raise FileNotFoundError(f"Font {name} not found in assets/fonts or /usr/share/fonts")
-    return hits[0]
+    p = FONTS_DIR / name
+    if not p.exists():
+        raise FileNotFoundError(f"Font {name} not found in {FONTS_DIR}")
+    return str(p)
 
 
 def register_fonts():
@@ -85,12 +80,17 @@ class Character:
     """Loads a character folder and works out every derived number.
 
     The character folder holds character.yaml (and optionally official.yaml,
-    v2.py, guide.py). If character.yaml names a campaign, campaigns/<name>/campaign.yaml
-    is loaded too (from the character folder's ../../campaigns or the skill's campaigns/).
+    v2.py, guide.py). If character.yaml names a campaign, <campaign dir>/<name>/campaign.yaml
+    is loaded too, from the first of `campaign_dirs` that has it.
+
+    library_dirs: rules library folders (spells*.yaml, features/*.yaml, guide/*.py), in order;
+    the campaign's library/ and the character's own library/ are added after them (later wins).
     """
 
-    def __init__(self, folder):
+    def __init__(self, folder, library_dirs=(), campaign_dirs=()):
         self.folder = os.path.abspath(folder)
+        self.library_dirs = [os.path.abspath(p) for p in library_dirs]
+        self.campaign_dirs = [os.path.abspath(p) for p in campaign_dirs]
         self.d = load_yaml(os.path.join(self.folder, "character.yaml"))
         d = self.d
         self.name = d["name"]
@@ -121,7 +121,7 @@ class Character:
         name = self.d.get("campaign")
         if not name:
             return {}
-        for base in (os.path.join(self.folder, "..", "..", "campaigns"), os.path.join(SKILL_DIR, "campaigns")):
+        for base in self.campaign_dirs:
             p = os.path.join(base, name, "campaign.yaml")
             if os.path.exists(p):
                 return load_yaml(p)
@@ -219,12 +219,12 @@ class Character:
             return f"You're proficient, so it's d20 + your {ABIL_NAMES[abil]} modifier + your proficiency bonus ({b})."
         return f"You're not proficient, so it's d20 + your {ABIL_NAMES[abil]} modifier ({b})."
 
-    # ---- library (skill library, then campaign library, then the character's own; later wins)
+    # ---- library (rules libraries, then campaign library, then the character's own; later wins)
     def library_folders(self):
-        out = [LIBRARY]
+        out = list(self.library_dirs)
         name = self.d.get("campaign")
         if name:
-            for base in (os.path.join(self.folder, "..", "..", "campaigns"), os.path.join(SKILL_DIR, "campaigns")):
+            for base in self.campaign_dirs:
                 p = os.path.join(base, name, "library")
                 if os.path.isdir(p):
                     out.append(p)
@@ -278,48 +278,3 @@ def and_list_bold(items):
     if len(items) == 1:
         return f"<b>{items[0]}</b>"
     return f"<b>{', '.join(items[:-1])}</b> and <b>{items[-1]}</b>"
-
-
-# ---------------------------------------------------------------- library lookups
-_spells = None
-_features = None
-
-
-def spells_lib():
-    """All spell cards: library/spells.yaml merged with any extra spell files in library/spells_*.yaml."""
-    global _spells
-    if _spells is None:
-        _spells = {}
-        for p in sorted(glob.glob(os.path.join(LIBRARY, "spells*.yaml"))):
-            for s in load_yaml(p).get("spells", []):
-                _spells[s["name"]] = s
-    return _spells
-
-
-def features_lib():
-    """Feature cards from library/features/*.yaml, keyed by 'Source: Name' and by name."""
-    global _features
-    if _features is None:
-        _features = {}
-        for p in sorted(glob.glob(os.path.join(LIBRARY, "features", "*.yaml"))):
-            doc = load_yaml(p)
-            for f in doc.get("features", []):
-                f = dict(f)
-                f.setdefault("group", doc.get("source"))
-                _features[f["name"]] = f
-    return _features
-
-
-def extra_library(folder):
-    """A character or campaign folder may carry its own spells/features (new, not yet in the skill)."""
-    out_sp, out_ft = {}, {}
-    for p in glob.glob(os.path.join(folder, "library", "spells*.yaml")):
-        for s in load_yaml(p).get("spells", []):
-            out_sp[s["name"]] = s
-    for p in glob.glob(os.path.join(folder, "library", "features", "*.yaml")):
-        doc = load_yaml(p)
-        for f in doc.get("features", []):
-            f = dict(f)
-            f.setdefault("group", doc.get("source"))
-            out_ft[f["name"]] = f
-    return out_sp, out_ft
