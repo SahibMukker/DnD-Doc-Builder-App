@@ -9,8 +9,9 @@ preserving the player's own information:
 
 Built-in rules content is SRD 5.2.1 only (CC-BY-4.0, attributed). Book content, homebrew and
 campaign lore are private, added by the user, never shipped or committed.
-Full v1 scope and phases: `docs/SCOPE.md`. Current phase: **Phase 1 (Engine)** is done on the
-`phase-1-engine` branch (not merged yet); next is **Phase 1b (Content format)**.
+Full v1 scope and phases: `docs/SCOPE.md`. **Phase 1 (Engine) is done** (merged into `main` on
+Nov 18 2026): Elias rebuilds identical to his approved PDFs, checked automatically. Next:
+**Phase 1b (Content format)**.
 
 ## Repo layout
 ```
