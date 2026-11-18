@@ -1,0 +1,44 @@
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# --- Virtual environments ---
+.venv/
+venv/
+env/
+
+# --- Secrets ---
+.env
+.env.*
+
+# --- Generated output ---
+# All PDFs: generated documents, the approved golden PDFs and Wizards' blank sheet
+# are read from dnd-app-resources by path, never committed.
+*.pdf
+out/
+output/
+
+# --- Resources (read by path from ../dnd-app-resources, never committed) ---
+dnd-app-resources/
+private/
+03-other-characters/
+04-campaign/
+*.docx
+*.zip
+
+# --- Editors / OS / local tool settings ---
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+.DS_Store
+.claude/settings.local.json
