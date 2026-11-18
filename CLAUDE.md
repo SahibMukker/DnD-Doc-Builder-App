@@ -19,6 +19,7 @@ dnd-doc-builder/
   LICENSE-SRD        CC-BY-4.0 attribution statement for the SRD content
   docs/SCOPE.md      one-page v1 scope, phases, done-when tests
   .gitignore
+  .gitattributes     LF line endings for text; PDFs, fonts, PNGs binary
 ```
 Planned from Phase 1 (not created yet): `src/dnd_doc_builder/` (the package), `tests/`,
 `assets/fonts/` (Carlito/Caladea + their licence files), `pyproject.toml`.
@@ -31,23 +32,30 @@ Its own `PROJECT_STATUS.md` explains its contents.
 Rules:
 - Read resources **by path only**. Locate the folder via an env var (e.g. `DND_RESOURCES`) with
   `../dnd-app-resources` as the default; never hard-code an absolute user path.
-- **Never copy** anything from `private/`, `03-other-characters/` or `04-campaign/` into the repo,
-  not even as test fixtures. Tests that need them read them by path and **skip** if they're missing.
-- Campaign files bundled inside the skill zip (`campaigns/sallow/...`) are campaign lore: same rule.
+- **Never copy** any of these into the repo, not even as test fixtures. Tests that need them read
+  them by path and **skip** if they're missing:
+  - `private/`
+  - `03-other-characters/`
+  - `04-campaign/`
+  - `02-elias-golden/live-data/`: Elias's data contains the DM's campaign lore.
+  - The skill's `library/`, `characters/` and `campaigns/` folders (inside the skill zips).
+    `library/` mixes SRD and non-SRD content (e.g. `aasimar.yaml`, `guide/aasimar.py`,
+    `backgrounds.yaml` (Hermit), `feats.yaml` (Healer, War Caster), Toll the Dead and Word of
+    Radiance in `spells.yaml`).
+- From the skill, **only the engine code (`scripts/`) may be committed**. A `library/` entry enters
+  the repo only after it is confirmed as SRD 5.2.1 and tagged with its source.
 - Never create or modify anything inside `dnd-app-resources\`; it is read-only input.
-- **The blank official 5E character sheet is Wizards' form, not covered by the SRD licence.** Load
-  it from the resources folder by path; never commit it. It currently exists only inside
-  `01-skill/dnd-character-docs-skill.zip` (`assets/official_sheet_blank.pdf`) and the original bundle
-  zip. Phase 1 decides whether to read it from the zip directly or from an extracted copy kept
-  outside the repo.
+- **The blank official 5E character sheet is Wizards' form, not covered by the SRD licence.** Read
+  it by path from `01-skill/assets/official_sheet_blank.pdf`; never commit it.
 - The **Carlito and Caladea fonts (SIL OFL)** may be committed, together with their licence files
   (`LICENSE_Carlito.txt`, `LICENSE_Caladea.txt`).
 
 Key paths:
 | What | Path in `dnd-app-resources\` |
 |---|---|
-| Skill (scripts, library, fonts, blank sheet) | `01-skill/dnd-character-docs-skill.zip` |
-| Elias live data (session 2) | `02-elias-golden/live-data/` |
+| Skill (scripts, library, fonts) | `01-skill/dnd-character-docs-skill.zip` |
+| Blank official sheet (Wizards' form, never commit) | `01-skill/assets/official_sheet_blank.pdf` |
+| Elias live data (session 2, private) | `02-elias-golden/live-data/` |
 | Elias approved PDFs (golden, level 4) | `02-elias-golden/approved-level4-session2/` |
 | Elias edited sheet (player-typed values) | `02-elias-golden/edited_sheet.pdf` |
 | Other test characters (private) | `03-other-characters/` |
@@ -58,15 +66,15 @@ Key paths:
   work in Git Bash and PowerShell.
 - Pinned runtime dependencies (what the approved PDFs were built with):
   `reportlab==5.0.1`, `pypdf==6.17.0`, `PyYAML==6.0.3`.
-- Pinned test-only dependency: `pypdfium2==5.15.2` (page rendering; there is no `pdftoppm` or
-  `pdftotext` on this machine). Pin any image library the comparison needs (e.g. Pillow or numpy)
-  as test-only too.
+- Pinned test-only dependencies: `pypdfium2==5.15.2` (page rendering; there is no `pdftoppm` or
+  `pdftotext` on this machine) and `Pillow==13.0.0` (pixel comparison).
 - New builds use ReportLab **invariant mode** (`reportlab.rl_config.invariant = 1`) so that two
   builds of the same data are byte-identical.
 - **Every text file stays under 40 KB.** Split files rather than letting them grow.
 - **Multi-part guides**: a character's guide can be split across `guide.py`, `guide_2.py`,
   `guide_3.py`, ... (each under 40 KB). The engine must load all parts in order and produce the same
-  output as one file would. Don't merge them.
+  output as one file would. Don't merge them. **v2 files work the same way** (`v2.py`, `v2_2.py`,
+  ...).
 - Canadian spelling in all generated text (colour, armour, defence, personalised, centre).
 - Every built-in rules option carries a source and edition tag; anything not from SRD 5.2.1 is
   private content.
@@ -95,5 +103,6 @@ resources folder is missing.
 ## Known issues to carry
 - Elias's docs and `campaign.yaml` misspell a party character's name. Fix at Elias's next update,
   not before (it would break the identical-rebuild test).
-- Elias's `live-data/v2.py` is ~46.6 KB, over the 40 KB limit. Phase 1 must split it (as was done
-  for the guide) without changing the output.
+- Elias's `live-data/v2.py` is ~46.6 KB, over the 40 KB limit. The engine must support multi-part
+  v2 files the same way as guides. Sahib does the actual split of Elias's `v2.py` outside this repo
+  (`dnd-app-resources` stays read-only). Until then, the single 46.6 KB file must still build.

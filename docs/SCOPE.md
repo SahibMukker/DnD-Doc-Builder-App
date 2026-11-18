@@ -48,5 +48,3 @@ not shape v1 decisions, except that the content rule below is followed from day 
 **"Identical" (Phase 1)**: for each of the three documents, the rebuild and the approved PDF have
 the same page count, the same extracted text on every page, the same form field names and values
 (pypdf), and a matching rendered image of every page (pypdfium2). All four checks are required.
-
-Timing: the MScAC application (December 1, 2026) comes first.
