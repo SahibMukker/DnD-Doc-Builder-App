@@ -9,20 +9,42 @@ preserving the player's own information:
 
 Built-in rules content is SRD 5.2.1 only (CC-BY-4.0, attributed). Book content, homebrew and
 campaign lore are private, added by the user, never shipped or committed.
-Full v1 scope and phases: `docs/SCOPE.md`. Current phase: **Phase 1 (Engine)** is next.
+Full v1 scope and phases: `docs/SCOPE.md`. Current phase: **Phase 1 (Engine)** is done on the
+`phase-1-engine` branch (not merged yet); next is **Phase 1b (Content format)**.
 
 ## Repo layout
 ```
 dnd-doc-builder/
-  CLAUDE.md          this file
-  README.md          overview + SRD 5.2.1 attribution
-  LICENSE-SRD        CC-BY-4.0 attribution statement for the SRD content
-  docs/SCOPE.md      one-page v1 scope, phases, done-when tests
+  CLAUDE.md            this file
+  README.md            overview + SRD 5.2.1 attribution
+  LICENSE-SRD          CC-BY-4.0 attribution statement for the SRD content
+  pyproject.toml       package metadata, pinned dependencies, `dnd-doc-builder` CLI
+  docs/SCOPE.md        one-page v1 scope, phases, done-when tests
+  docs/DATA_FORMAT.md  the character folder format the engine reads
+  src/dnd_doc_builder/ the engine (from the skill's scripts/)
+    render.py          build_documents(): builds the three documents
+    common.py          Character: loads character.yaml, derives every number, {{ }} templates
+    fill_official.py   fills the official sheet (pypdf), --diff against an edited sheet
+    v2_lib.py          layout kit for v2.py content
+    guide_lib.py       layout kit for guide.py content
+    carry_over.py      copies play state from the player's filled-in v2
+    check_math.py      derived numbers + stale DC / spell attack mentions (pypdf)
+    parts.py           multi-part guide / v2 validation
+    limits.py          40 KB warning for character data files
+    paths.py           fonts, field map, resources folder, blank sheet
+    cli.py             `dnd-doc-builder render | fill-official | carry-over | check-math`
+    official_map.json  field map of the official sheet
+    assets/fonts/      Carlito / Caladea + their SIL OFL licence files
+  tests/               identical-rebuild, comparator, parts, check_math, determinism, limits
   .gitignore
-  .gitattributes     LF line endings for text; PDFs, fonts, PNGs binary
+  .gitattributes       LF line endings for text; PDFs, fonts, PNGs binary
 ```
-Planned from Phase 1 (not created yet): `src/dnd_doc_builder/` (the package), `tests/`,
-`assets/fonts/` (Carlito/Caladea + their licence files), `pyproject.toml`.
+Run the tests: `.venv/Scripts/python.exe -m pytest` (Windows venv path). Tests that need the
+resources folder skip without it.
+
+Content scripts (`v2.py`, `guide.py`, library guide sections) still do `from v2_lib import *` /
+`from guide_lib import *`: `render.content_environment` aliases those names to the package modules
+while content runs. Don't rename them.
 
 ## The resources folder
 Input data lives in a sibling folder, **outside** this repo:
