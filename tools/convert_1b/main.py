@@ -1,6 +1,10 @@
 """One-off Phase 1b converter: Elias's Python content + the skill library -> YAML content.
 
-    .venv/Scripts/python.exe -m tools.convert_1b --resources ../dnd-app-resources --out ../dnd-app-resources/content-1b
+TRUSTED-INPUT DEV TOOL: it executes the character's own v2.py / guide.py (trace.py). Use it only on
+content you wrote. The dnd_doc_builder package and the app never import or call it. See README.md
+(to convert another .py character, check out the tag pre-1b-python-removal).
+
+    .venv/Scripts/python.exe -m tools.convert_1b.main --resources ../dnd-app-resources --out ../dnd-app-resources/content-1b
 
 Reads (never modifies) the skill zip and 02-elias-golden/live-data/. Writes:
   <out>/characters/elias-lumeri/  character.yaml, official.yaml, build_notes.md (copies) + v2/ + guide/

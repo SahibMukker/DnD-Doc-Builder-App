@@ -87,24 +87,31 @@ def variants(base: dict) -> dict[str, dict]:
     return out
 
 
-def build_both(data: dict, kind: str, root: Path, skill_workdir: Path, content_1b: Path) -> dict:
+def _write_character(folder: Path, data: dict) -> Path:
+    folder.mkdir(parents=True)
+    (folder / "character.yaml").write_text(yaml.safe_dump(data, sort_keys=False, allow_unicode=True), encoding="utf-8")
+    return folder
+
+
+def _record(folder, lib, camp, out):
     from dnd_doc_builder.render import build_documents
-    py, ym = root / "py" / ELIAS_SLUG, root / "yaml" / ELIAS_SLUG
-    for d in (py, ym):
-        d.mkdir(parents=True)
-        (d / "character.yaml").write_text(yaml.safe_dump(data, sort_keys=False, allow_unicode=True), encoding="utf-8")
-    (py / "guide.py").write_text(PY_GUIDE.format(calls=PY_DEFAULT if kind == "default" else PY_CUSTOM), encoding="utf-8")
+    with story.recording(build=False) as rec:
+        build_documents(folder, out, docs=["guide"], library_dirs=[lib], campaign_dirs=[camp], log=lambda *a: None)
+    return rec
+
+
+def build_yaml(data: dict, kind: str, root: Path, content_1b: Path):
+    ym = _write_character(root / "yaml" / ELIAS_SLUG, data)
     (ym / "guide").mkdir()
     (ym / "guide" / "_doc.yaml").write_text(yaml.safe_dump(GUIDE_DOC, sort_keys=False), encoding="utf-8")
     (ym / "guide" / "00-test.yaml").write_text(YAML_DEFAULT if kind == "default" else YAML_CUSTOM, encoding="utf-8")
-    recs = {}
-    for name, folder, lib, camp in (("python", py, skill_workdir / "library", skill_workdir / "campaigns"),
-                                    ("yaml", ym, content_1b / "library", content_1b / "campaigns")):
-        with story.recording(build=False) as rec:
-            build_documents(folder, root / f"out_{name}", docs=["guide"], library_dirs=[lib],
-                            campaign_dirs=[camp], log=lambda *a: None)
-        recs[name] = rec
-    return recs
+    return _record(ym, content_1b / "library", content_1b / "campaigns", root / "out_yaml")
+
+
+def build_python(data: dict, kind: str, root: Path, skill_workdir: Path):
+    py = _write_character(root / "py" / ELIAS_SLUG, data)
+    (py / "guide.py").write_text(PY_GUIDE.format(calls=PY_DEFAULT if kind == "default" else PY_CUSTOM), encoding="utf-8")
+    return _record(py, skill_workdir / "library", skill_workdir / "campaigns", root / "out_py")
 
 
 @pytest.fixture(scope="session")
@@ -114,17 +121,55 @@ def include_characters(content_1b):
     return variants(load_data(content_1b / "characters" / ELIAS_SLUG / "character.yaml"))
 
 
+@pytest.fixture(scope="session")
+def include_yaml(include_characters, content_1b, tmp_path_factory):
+    """{(kind, character name): recording} of the include test guide, from YAML."""
+    root = tmp_path_factory.mktemp("include_yaml")
+    return {(kind, name): build_yaml(data, kind, root / kind / name, content_1b)
+            for kind in ("default", "custom") for name, data in include_characters.items()}
+
+
+def _located(diffs, rec):
+    spans = rec.spans.get("guide")
+    return "\n".join("  " + story.locate(x.split(": ", 1)[0], spans) + ": " + x.split(": ", 1)[-1] for x in diffs)
+
+
 @pytest.mark.parametrize("kind", ["default", "custom"])
-def test_include_matches_python_sections(kind, include_characters, skill_workdir, content_1b, tmp_path):
+def test_include_matches_python_sections(kind, include_characters, include_yaml, skill_workdir, tmp_path):
     failures = []
     for name, data in include_characters.items():
-        recs = build_both(data, kind, tmp_path / name, skill_workdir, content_1b)
-        d = story.diff(recs["python"]["guide"], recs["yaml"]["guide"], limit=10)
+        py = build_python(data, kind, tmp_path / name, skill_workdir)
+        ym = include_yaml[(kind, name)]
+        d = story.diff(py["guide"], ym["guide"], limit=10)
         if d:
-            spans = recs["yaml"].spans.get("guide")
-            failures.append(f"{name}:\n" + "\n".join("  " + story.locate(x.split(": ", 1)[0], spans) + ": "
-                                                     + x.split(": ", 1)[-1] for x in d))
+            failures.append(f"{name}:\n" + _located(d, ym))
     assert not failures, "include != Python section:\n" + "\n".join(failures)
+
+
+FULL_SNAPSHOTS = ("elias", "shifted")      # kept whole; every variant also has a digest
+
+
+def test_include_matches_snapshots(include_yaml, snapshot_dir, update_snapshots):
+    """The include test guide from YAML, against content-1b/snapshots/: whole recordings for
+    Elias and the shift, a sha256 digest for every variant."""
+    import json
+
+    import snapshots
+    digests_path = snapshot_dir / "include-digests.json"
+    digests = {f"{kind}/{name}": snapshots.digest(rec) for (kind, name), rec in include_yaml.items()}
+    problems = []
+    for (kind, name), rec in include_yaml.items():
+        if name in FULL_SNAPSHOTS:
+            problems += snapshots.compare(snapshot_dir / f"include-{kind}-{name}.json", rec, update_snapshots)
+    if update_snapshots:
+        digests_path.write_text(json.dumps(digests, indent=1, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
+    else:
+        if not digests_path.exists():
+            pytest.fail(f"{digests_path} is missing (run: python -m pytest --update-snapshots)")
+        saved = json.loads(digests_path.read_text(encoding="utf-8"))
+        problems += [f"{k}: story differs from the snapshot digest" for k in sorted(set(saved) | set(digests))
+                     if saved.get(k) != digests.get(k)]
+    assert not problems, "\n".join(problems)
 
 
 # ---------------------------------------------------------------- unit tests (no resources)

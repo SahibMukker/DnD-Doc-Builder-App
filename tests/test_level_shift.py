@@ -64,30 +64,34 @@ def write_shifted(src_yaml: Path, dst: Path) -> Path:
     return dst
 
 
-@pytest.fixture(scope="session")
-def shifted_stories(resources, skill_workdir, content_1b, tmp_path_factory):
-    """{"python": rec, "yaml": rec}: both content paths, built with the shifted character."""
+def record(folder, lib, camp, out):
     from dnd_doc_builder.render import build_documents
+    with story.recording(build=False) as rec:
+        build_documents(folder, out, docs=["v2", "guide"], library_dirs=[lib], campaign_dirs=[camp], log=lambda *a: None)
+    assert {"v2", "guide"} <= set(rec)
+    return rec
 
+
+@pytest.fixture(scope="session")
+def shifted_yaml(content_1b, tmp_path_factory):
+    """Elias's YAML content built with the shifted character (a story recording)."""
+    char_yaml = content_1b / "characters" / ELIAS_SLUG / "character.yaml"
+    ym = write_shifted(char_yaml, tmp_path_factory.mktemp("shift_yaml") / ELIAS_SLUG)
+    for doc in ("v2", "guide"):
+        shutil.copytree(content_1b / "characters" / ELIAS_SLUG / doc, ym / doc)
+    return record(ym, content_1b / "library", content_1b / "campaigns", tmp_path_factory.mktemp("shift_out_yaml"))
+
+
+@pytest.fixture(scope="session")
+def shifted_stories(resources, skill_workdir, content_1b, shifted_yaml, tmp_path_factory):
+    """{"python": rec, "yaml": rec}: both content paths, built with the shifted character."""
     char_yaml = content_1b / "characters" / ELIAS_SLUG / "character.yaml"
     py = write_shifted(char_yaml, tmp_path_factory.mktemp("shift_py") / ELIAS_SLUG)
     for pattern in ("v2*.py", "guide*.py"):
         for f in (resources / LIVE_DATA).glob(pattern):
             shutil.copy2(f, py / f.name)
-    ym = write_shifted(char_yaml, tmp_path_factory.mktemp("shift_yaml") / ELIAS_SLUG)
-    for doc in ("v2", "guide"):
-        shutil.copytree(content_1b / "characters" / ELIAS_SLUG / doc, ym / doc)
-
-    out = {}
-    for name, folder, lib, camp in (
-            ("python", py, skill_workdir / "library", skill_workdir / "campaigns"),
-            ("yaml", ym, content_1b / "library", content_1b / "campaigns")):
-        with story.recording(build=False) as rec:
-            build_documents(folder, tmp_path_factory.mktemp(f"shift_out_{name}"), docs=["v2", "guide"],
-                            library_dirs=[lib], campaign_dirs=[camp], log=lambda *a: None)
-        assert {"v2", "guide"} <= set(rec)
-        out[name] = rec
-    return out
+    rec = record(py, skill_workdir / "library", skill_workdir / "campaigns", tmp_path_factory.mktemp("shift_out_py"))
+    return {"python": rec, "yaml": shifted_yaml}
 
 
 def shift_spots(shifted: dict) -> dict[str, list[str]]:
@@ -126,3 +130,10 @@ def test_level_shift_differences_are_expected(doc, shifted_stories, content_1b):
         f"{doc}: level-shift differences don't match {EXPECTED_FILE}\n"
         + "".join(f"  unexpected: {s}\n" for s in unexpected)
         + "".join(f"  expected but not found: {s}\n" for s in gone))
+
+
+def test_shifted_yaml_matches_snapshot(shifted_yaml, snapshot_dir, update_snapshots):
+    """The shifted YAML build against content-1b/snapshots/elias-shifted.json."""
+    import snapshots
+    d = snapshots.compare(snapshot_dir / "elias-shifted.json", shifted_yaml, update_snapshots)
+    assert d == [], "\n".join(d)

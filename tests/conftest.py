@@ -38,6 +38,22 @@ ELIAS_DOCS = {
 CHARACTER_FILE_GLOBS = ("character.yaml", "official.yaml", "v2*.py", "guide*.py")
 
 
+def pytest_addoption(parser):
+    parser.addoption("--update-snapshots", action="store_true",
+                     help="rewrite the story snapshots (tests/snapshots.py) from the current build")
+
+
+@pytest.fixture(scope="session")
+def update_snapshots(request) -> bool:
+    return request.config.getoption("--update-snapshots")
+
+
+@pytest.fixture(scope="session")
+def snapshot_dir(content_1b: Path) -> Path:
+    """Elias's story snapshots (private text: in the resources folder, never in the repo)."""
+    return content_1b / "snapshots"
+
+
 @pytest.fixture(scope="session")
 def resources() -> Path:
     needed = [SKILL_ZIP, LIVE_DATA, EDITED_SHEET, APPROVED]

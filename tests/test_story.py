@@ -94,3 +94,11 @@ def test_yaml_story_matches_oracle(doc, oracle_stories, yaml_stories):
         pytest.skip(f"{doc} is not converted to YAML yet")
     d = story.diff(oracle_stories[doc], yaml_stories[doc])
     assert d == [], "story differs (oracle != yaml):\n" + "\n".join(d)
+
+
+# ---------------------------------------------------------------- YAML content vs its snapshot
+def test_yaml_stories_match_snapshot(yaml_stories, snapshot_dir, update_snapshots):
+    """Elias's v2 and guide from YAML, against content-1b/snapshots/elias-level4.json."""
+    import snapshots
+    d = snapshots.compare(snapshot_dir / "elias-level4.json", yaml_stories, update_snapshots)
+    assert d == [], "story differs from the snapshot:\n" + "\n".join(d)
