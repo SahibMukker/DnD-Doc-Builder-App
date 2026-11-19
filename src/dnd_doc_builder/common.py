@@ -1,11 +1,15 @@
 """Shared helpers: paths, fonts, data loading, derived character numbers, text templates.
 
 Every renderer imports this. Nothing in here is specific to one character.
+
+`{{ }}` templates are evaluated by safe_eval(): a small whitelist over Python's ast (the builtin eval is never used).
 """
+import ast
 import glob
 import math
 import os
 import re
+from collections.abc import Mapping
 
 import yaml
 from reportlab.pdfbase import pdfmetrics
@@ -67,6 +71,13 @@ def sgn(n):
     return f"+{n}" if n >= 0 else str(n)
 
 
+def _half(x):
+    """Integer half, rounded down (templates: half(level))."""
+    if not isinstance(x, int):
+        raise TypeError("half() takes a whole number")
+    return x // 2
+
+
 def slug(s):
     return re.sub(r"[^a-z0-9]+", "-", s.lower()).strip("-")
 
@@ -74,6 +85,185 @@ def slug(s):
 class _Attr(dict):
     """dict with attribute access, used inside {{ }} templates: mod.wis, score.str."""
     __getattr__ = dict.get
+
+
+def num(x):
+    """A number without a trailing .0: 9.5 -> '9.5', 10.0 -> '10' (format 'g')."""
+    return format(x, "g")
+
+
+# ---------------------------------------------------------------- {{ }} templates: safe evaluator
+class TemplateError(ValueError):
+    """A {{ }} template that can't be evaluated: unknown name, refused syntax, or over a cap."""
+
+
+TEMPLATE_HELPERS = frozenset({"sgn", "half", "max", "min", "floor", "ceil", "skill", "skill_line", "num"})
+MAX_EXPRESSION = 200        # characters in one {{ }} expression
+MAX_STRING = 2_000          # characters in a string result (or any intermediate string)
+MAX_NUMBER = 10 ** 6        # |value| of any number met while evaluating
+
+_BINOPS = {ast.Add: lambda a, b: a + b, ast.Sub: lambda a, b: a - b,
+           ast.Mult: lambda a, b: a * b, ast.Div: lambda a, b: a / b}
+_COMPARE = {ast.Lt: lambda a, b: a < b, ast.LtE: lambda a, b: a <= b, ast.Gt: lambda a, b: a > b,
+            ast.GtE: lambda a, b: a >= b, ast.Eq: lambda a, b: a == b, ast.NotEq: lambda a, b: a != b}
+
+
+def _is_number(v):
+    return isinstance(v, (int, float)) and not isinstance(v, bool)
+
+
+class _SafeEval:
+    """Evaluates one parsed expression. Allowed: int / float / str constants; + - * / and unary -;
+    comparisons and `a if test else b` (the skill library's Channel Divinity uses line needs
+    them); names from the namespace (never starting with _); `name.attr` and `name[constant]` on
+    a mapping or list name; calls to TEMPLATE_HELPERS with plain positional arguments.
+    Everything else is refused."""
+
+    def __init__(self, names):
+        self.names = names
+
+    def check(self, v):
+        if _is_number(v):
+            if isinstance(v, float) and not math.isfinite(v):
+                raise TemplateError("number is not finite")
+            if abs(v) > MAX_NUMBER:
+                raise TemplateError(f"number {v!r} is over the {MAX_NUMBER:,} limit")
+        elif isinstance(v, str) and len(v) > MAX_STRING:
+            raise TemplateError(f"text is {len(v):,} characters, over the {MAX_STRING:,} limit")
+        return v
+
+    def visit(self, node):
+        fn = getattr(self, "v_" + type(node).__name__, None)
+        if fn is None:
+            raise TemplateError(f"{type(node).__name__} is not allowed in a template")
+        return self.check(fn(node))
+
+    def v_Constant(self, n):
+        if type(n.value) not in (int, float, str):
+            raise TemplateError(f"constant {n.value!r} is not allowed (numbers and text only)")
+        return n.value
+
+    def _lookup(self, name):
+        if name.startswith("_"):
+            raise TemplateError(f"name {name!r} is not allowed (starts with _)")
+        if name not in self.names:
+            raise TemplateError(f"unknown name {name!r}")
+        return self.names[name]
+
+    def v_Name(self, n):
+        if n.id in TEMPLATE_HELPERS:
+            raise TemplateError(f"{n.id!r} is a helper: call it, e.g. {n.id}(...)")
+        return self._lookup(n.id)
+
+    def _container(self, node, what):
+        if not isinstance(node, ast.Name):
+            raise TemplateError(f"{what} is only allowed directly on a name (mod.wis, slots[1])")
+        return self.v_Name(node)
+
+    def v_Attribute(self, n):
+        obj = self._container(n.value, "attribute access")
+        if n.attr.startswith("_"):
+            raise TemplateError(f"attribute {n.attr!r} is not allowed (starts with _)")
+        if not isinstance(obj, Mapping):
+            raise TemplateError(f"{n.value.id!r} has no attributes")
+        if n.attr not in obj:
+            raise TemplateError(f"unknown name {n.value.id}.{n.attr}")
+        return obj[n.attr]
+
+    def v_Subscript(self, n):
+        obj = self._container(n.value, "indexing")
+        if not isinstance(n.slice, ast.Constant) or type(n.slice.value) not in (int, str):
+            raise TemplateError("an index must be a single number or text constant (slots[1])")
+        key = n.slice.value
+        if isinstance(key, str) and key.startswith("_"):
+            raise TemplateError(f"index {key!r} is not allowed (starts with _)")
+        if isinstance(obj, Mapping):
+            if key not in obj:
+                raise TemplateError(f"unknown entry {n.value.id}[{key!r}]")
+            return obj[key]
+        if isinstance(obj, (list, tuple)) and isinstance(key, int):
+            if not -len(obj) <= key < len(obj):
+                raise TemplateError(f"{n.value.id}[{key}] is out of range")
+            return obj[key]
+        raise TemplateError(f"{n.value.id!r} can't be indexed")
+
+    def v_Call(self, n):
+        if not isinstance(n.func, ast.Name) or n.func.id not in TEMPLATE_HELPERS:
+            what = n.func.id if isinstance(n.func, ast.Name) else type(n.func).__name__
+            raise TemplateError(f"calling {what!r} is not allowed (helpers: {', '.join(sorted(TEMPLATE_HELPERS))})")
+        if n.keywords:
+            raise TemplateError("keyword arguments are not allowed in a template")
+        if any(isinstance(a, ast.Starred) for a in n.args):
+            raise TemplateError("*arguments are not allowed in a template")
+        fn = self._lookup(n.func.id)
+        args = [self.visit(a) for a in n.args]
+        if any(not (_is_number(a) or isinstance(a, str)) for a in args):
+            raise TemplateError(f"{n.func.id}() takes numbers or text")
+        try:
+            return fn(*args)
+        except TemplateError:
+            raise
+        except Exception as e:  # a helper rejecting its input (skill('Nope'), half(1.5), max())
+            raise TemplateError(f"{n.func.id}(): {type(e).__name__}: {e}") from None
+
+    def v_BinOp(self, n):
+        op = _BINOPS.get(type(n.op))
+        if op is None:
+            raise TemplateError(f"operator {type(n.op).__name__} is not allowed (only + - * /)")
+        a, b = self.visit(n.left), self.visit(n.right)
+        if isinstance(n.op, ast.Add) and isinstance(a, str) and isinstance(b, str):
+            if len(a) + len(b) > MAX_STRING:
+                raise TemplateError(f"text would be over the {MAX_STRING:,}-character limit")
+            return a + b
+        if not (_is_number(a) and _is_number(b)):
+            raise TemplateError(f"{type(n.op).__name__} needs two numbers (or + on two texts)")
+        try:
+            return op(a, b)
+        except ZeroDivisionError:
+            raise TemplateError("division by zero") from None
+
+    def v_UnaryOp(self, n):
+        if not isinstance(n.op, ast.USub):
+            raise TemplateError(f"operator {type(n.op).__name__} is not allowed (only unary -)")
+        v = self.visit(n.operand)
+        if not _is_number(v):
+            raise TemplateError("unary - needs a number")
+        return -v
+
+    def v_Compare(self, n):
+        left = self.visit(n.left)
+        for op, right_node in zip(n.ops, n.comparators):
+            fn = _COMPARE.get(type(op))
+            if fn is None:
+                raise TemplateError(f"comparison {type(op).__name__} is not allowed")
+            right = self.visit(right_node)
+            if not ((_is_number(left) and _is_number(right)) or (isinstance(left, str) and isinstance(right, str))):
+                raise TemplateError("comparisons need two numbers or two texts")
+            if not fn(left, right):
+                return False
+            left = right
+        return True
+
+    def v_IfExp(self, n):
+        return self.visit(n.body) if self.visit(n.test) else self.visit(n.orelse)
+
+
+def safe_eval(expr, names):
+    """Evaluate one {{ }} expression against `names` (see _SafeEval for what is allowed).
+    Raises TemplateError, never runs arbitrary code."""
+    if len(expr) > MAX_EXPRESSION:
+        raise TemplateError(f"expression is {len(expr)} characters, over the {MAX_EXPRESSION} limit")
+    try:
+        tree = ast.parse(expr.strip(), mode="eval")
+    except SyntaxError as e:
+        raise TemplateError(f"not a valid expression ({e.msg})") from None
+    v = _SafeEval(names).visit(tree.body)
+    if not (_is_number(v) or isinstance(v, (str, bool))):
+        raise TemplateError(f"result must be text or a number, not {type(v).__name__}")
+    return v
+
+
+TEMPLATE_RE = re.compile(r"\{\{(.+?)\}\}")
 
 
 class Character:
@@ -188,11 +378,12 @@ class Character:
         """Names usable inside {{ }} in library and character text."""
         ns = dict(pb=self.pb, level=self.level, mod=self.mod, score=self.score, save=self.save,
                   dc=self.dc, atk=self.atk, cast_mod=self.cast_mod, name=self.name, short=self.short,
-                  sgn=sgn, half=lambda x: x // 2, floor=math.floor, ceil=math.ceil, max=max, min=min,
-                  cls_level=self.cls_level, hp=self.hp_max)
+                  sgn=sgn, half=_half, floor=math.floor, ceil=math.ceil, max=max, min=min, num=num,
+                  hp=self.hp_max, player=self.player, ac=self.d["ac"]["value"], hit_dice=self.hit_dice)
         for c in self.classes:
             ns[slug(c["class"]).replace("-", "_") + "_level"] = c["level"]
         sc = self.spellcasting or {}
+        ns["slots"] = {int(k): v for k, v in (sc.get("slots") or {}).items()}
         ns["cast_name"] = ABIL_NAMES.get(sc.get("ability"), "spellcasting ability")
         ns["prepared"] = sc.get("prepared_count")
         dom = [s["name"] for s in sc.get("spells", []) if s.get("domain")]
@@ -251,25 +442,28 @@ class Character:
                     ft[f["name"]] = f
         return ft
 
-    def t(self, text):
+    def eval_template(self, expr, where=None, ns=None):
+        """One {{ }} expression's value (safe_eval). Errors name `where` (file and block)."""
+        try:
+            return safe_eval(expr, self.ns() if ns is None else ns)
+        except TemplateError as e:
+            raise TemplateError(f"{where + ': ' if where else ''}{{{{{expr}}}}}: {e}") from None
+
+    def t(self, text, where=None):
         """Fill {{ expression }} placeholders, e.g. 'DC {{8 + pb + mod.cha}}' -> 'DC 9'."""
         if not isinstance(text, str) or "{{" not in text:
             return text
         ns = self.ns()
+        return TEMPLATE_RE.sub(lambda m: str(self.eval_template(m.group(1), where, ns)), text)
 
-        def rep(m):
-            v = eval(m.group(1), {"__builtins__": {}}, ns)
-            return str(v)
-        return re.sub(r"\{\{(.+?)\}\}", rep, text)
-
-    def tt(self, obj):
+    def tt(self, obj, where=None):
         """Apply t() through nested lists / dicts."""
         if isinstance(obj, str):
-            return self.t(obj)
+            return self.t(obj, where)
         if isinstance(obj, list):
-            return [self.tt(x) for x in obj]
+            return [self.tt(x, where) for x in obj]
         if isinstance(obj, dict):
-            return {k: self.tt(v) for k, v in obj.items()}
+            return {k: self.tt(v, where) for k, v in obj.items()}
         return obj
 
 
