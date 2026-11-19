@@ -268,6 +268,50 @@ def safe_eval(expr, names):
 
 TEMPLATE_RE = re.compile(r"\{\{(.+?)\}\}")
 
+# character.yaml text that reaches a v2 Paragraph (the layout kit reads these through
+# Character.field_md / field_plain, which refuse any other path). `*` is any key, `[]` any item.
+#   Markdown-lite (same strict rules as content): text only ever drawn in a Paragraph.
+MARKDOWN_FIELDS = (
+    "class_line", "ac.sub", "skill_proficiencies.*", "skill_notes.*", "extra_skills[].note",
+    "proficiencies.armour", "proficiencies.weapons", "proficiencies.tools", "proficiencies.languages",
+    "proficiencies.languages_note", "proficiencies.senses",
+    "spellcasting.cantrips[].source", "spellcasting.spells[].source",
+)
+#   Plain (templates only, no markup; escaped in a Paragraph): text that is also written to the
+#   official sheet (official-sheet fields stay plain) or used as a name.
+PLAIN_FIELDS = (
+    "name", "short_name", "player", "species", "background", "alignment", "xp", "classes[].class",
+    "details.age", "details.height", "details.eyes", "details.hair", "skill_proficiencies (names)",
+    "extra_skills[].name", "spellcasting.cantrips[].name", "spellcasting.spells[].name",
+)
+
+
+def field_values(d, pattern):
+    """[(path, value)] for every value of character data `d` that a field pattern names."""
+    if pattern.endswith(" (names)"):
+        key = pattern[:-len(" (names)")]
+        m = d.get(key) or {}
+        return [(f"{key} key {k!r}", k) for k in m] if isinstance(m, dict) else []
+    out = [("", d)]
+    for part in pattern.split("."):
+        nxt = []
+        key, many = (part[:-2], True) if part.endswith("[]") else (part, False)
+        for path, v in out:
+            if key == "*":
+                if isinstance(v, dict):
+                    nxt += [(f"{path}.{k}".lstrip("."), x) for k, x in v.items()]
+                continue
+            if not isinstance(v, dict) or key not in v:
+                continue
+            v, path = v[key], f"{path}.{key}".lstrip(".")
+            if many:
+                if isinstance(v, list):
+                    nxt += [(f"{path}[{i}]", x) for i, x in enumerate(v)]
+            else:
+                nxt.append((path, v))
+        out = nxt
+    return [(p, v) for p, v in out if v is not None]
+
 
 class Character:
     """Loads a character folder and works out every derived number.
@@ -495,6 +539,23 @@ class Character:
             yield self
         finally:
             self.markdown = old
+
+    def field_md(self, value, path):
+        """A Markdown-lite character.yaml field (MARKDOWN_FIELDS) for a Paragraph. Outside YAML
+        content builds the value is used as it is (the Python content path)."""
+        if path not in MARKDOWN_FIELDS:
+            raise KeyError(f"{path} is not a Markdown-lite character field (common.MARKDOWN_FIELDS)")
+        if not self.markdown or value is None:
+            return value
+        return self.md(str(value), f"character.yaml {path}")
+
+    def field_plain(self, value, path):
+        """A plain character.yaml field (PLAIN_FIELDS) for a Paragraph: templates filled, escaped."""
+        if path not in PLAIN_FIELDS:
+            raise KeyError(f"{path} is not a plain character field (common.PLAIN_FIELDS)")
+        if not self.markdown or value is None:
+            return value
+        return escape(self.plain(str(value), f"character.yaml {path}"))
 
     def eval_template(self, expr, where=None, ns=None):
         """One {{ }} expression's value (safe_eval). Errors name `where` (file and block)."""

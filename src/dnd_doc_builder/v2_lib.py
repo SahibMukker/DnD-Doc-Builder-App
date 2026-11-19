@@ -254,15 +254,19 @@ def page_one(ch, ability_notes=None, highlight=None, strip=None, class_save_sent
     out = []
     title = S("title", fontName="Head", fontSize=26, leading=28, textColor=GREEN)
     subt = S("subt", fontName="Body", fontSize=10.5, leading=13, textColor=MUTED)
-    out.append(P(ch.name, title))
-    out.append(P(f"Level {ch.level} {d.get('class_line', ch.classes[0]['class'])}  &middot;  {d.get('species', '')}  &middot;  "
-                 f"{d.get('background', '')} background  &middot;  {d.get('alignment', '')}", subt))
+    md, pl = ch.field_md, ch.field_plain
+    out.append(P(pl(ch.name, "name"), title))
+    cls_line = md(d["class_line"], "class_line") if "class_line" in d else pl(ch.classes[0]["class"], "classes[].class")
+    out.append(P(f"Level {ch.level} {cls_line}  &middot;  {pl(d.get('species', ''), 'species')}  &middot;  "
+                 f"{pl(d.get('background', ''), 'background')} background  &middot;  {pl(d.get('alignment', ''), 'alignment')}", subt))
     out.append(Spacer(1, 6))
     det = d.get("details") or {}
     idrows = [
-        [P("<b>Player</b>", small), P(ch.player, small), P("<b>Experience</b>", small), P(d.get("xp", ""), small),
-         P("<b>Age</b>", small), P(det.get("age", ""), small), P("<b>Height</b>", small), P(det.get("height", ""), small)],
-        [P("<b>Eyes</b>", small), P(det.get("eyes", ""), small), P("<b>Hair</b>", small), P(det.get("hair", ""), small),
+        [P("<b>Player</b>", small), P(pl(ch.player, "player"), small), P("<b>Experience</b>", small), P(pl(d.get("xp", ""), "xp"), small),
+         P("<b>Age</b>", small), P(pl(det.get("age", ""), "details.age"), small), P("<b>Height</b>", small),
+         P(pl(det.get("height", ""), "details.height"), small)],
+        [P("<b>Eyes</b>", small), P(pl(det.get("eyes", ""), "details.eyes"), small), P("<b>Hair</b>", small),
+         P(pl(det.get("hair", ""), "details.hair"), small),
          P("<b>Weight</b>", small), Field("Weight", 62, 12, det.get("weight", ""), fs=8),
          P("<b>Skin</b>", small), Field("Skin", 62, 12, det.get("skin", ""), fs=8)],
     ]
@@ -276,7 +280,7 @@ def page_one(ch, ability_notes=None, highlight=None, strip=None, class_save_sent
 
     ac = d["ac"]
     if strip is None:
-        strip = [("Armour Class", str(ac["value"]), ac.get("sub", "")),
+        strip = [("Armour Class", str(ac["value"]), md(ac.get("sub", ""), "ac.sub")),
                  ("Hit Points", str(ch.hp_max), "maximum"),
                  ("Initiative", sgn(ch.initiative), "Dex modifier"),
                  ("Speed", f"{d.get('speed', 30)} ft", "walking"),
@@ -350,10 +354,11 @@ def page_one(ch, ability_notes=None, highlight=None, strip=None, class_save_sent
     rows = []
     for sk, ab in SKILLS:
         prof = sk.lower() in ch.skill_prof
-        note = ch.skill_prof.get(sk.lower(), "") if prof else snotes.get(sk, "")
+        note = md(ch.skill_prof.get(sk.lower(), ""), "skill_proficiencies.*") if prof else md(snotes.get(sk, ""), "skill_notes.*")
         rows.append((sk, ab.capitalize(), sgn(ch.skill_bonus(sk)), prof, note))
     for e in d.get("extra_skills") or []:
-        rows.append((e["name"], e["ability"].capitalize(), sgn(ch.skill_bonus(e["name"])), bool(e.get("proficient")), e.get("note", "")))
+        rows.append((pl(e["name"], "extra_skills[].name"), e["ability"].capitalize(), sgn(ch.skill_bonus(e["name"])),
+                     bool(e.get("proficient")), md(e.get("note", ""), "extra_skills[].note")))
     split = (len(rows) + 1) // 2
     skt = Table([[_skill_table(rows[:split], half), _skill_table(rows[split:], half)]], colWidths=[half + 10, half])
     skt.setStyle(TableStyle([("LEFTPADDING", (0, 0), (-1, -1), 0), ("RIGHTPADDING", (0, 0), (0, 0), 10),
@@ -372,19 +377,21 @@ def page_one(ch, ability_notes=None, highlight=None, strip=None, class_save_sent
     ], [half * 0.78, half * 0.22], pad=2.5)
     pas.setStyle(TableStyle([("SPAN", (0, 4), (1, 4))]))
     pr = d.get("proficiencies") or {}
-    langs = pr.get("languages", "") + (f"; {pr['languages_note']}" if pr.get("languages_note") else "")
+    prf = {k: md(v, f"proficiencies.{k}") for k, v in pr.items()
+           if k in ("armour", "weapons", "tools", "languages", "languages_note", "senses")}
+    langs = prf.get("languages", "") + (f"; {prf['languages_note']}" if prf.get("languages_note") else "")
     by_src = {}
     for sk, src in (d.get("skill_proficiencies") or {}).items():
-        by_src.setdefault(src, []).append(sk)
+        by_src.setdefault(md(src, "skill_proficiencies.*"), []).append(pl(sk, "skill_proficiencies (names)"))
     skills_line = "; ".join(f"{', '.join(v)} ({k})" for k, v in by_src.items())
     saves_line = ", ".join(ABIL_NAMES[a] for a in ABILS if a in ch.save_prof)
-    senses = pr.get("senses")
+    senses = prf.get("senses")
     sense_line = (f"<b>Senses:</b> {senses}  &middot;  " if senses else "") + f"<b>Carrying capacity:</b> {ch.score.str * 15} lb"
     prof = grid_table([
         [P("Proficiencies, languages & senses", th)],
-        [P(f"<b>Armour:</b> {pr.get('armour', 'none')}", cell)],
-        [P(f"<b>Weapons:</b> {pr.get('weapons', '')}", cell)],
-        [P(f"<b>Tools:</b> {pr.get('tools', 'none')}", cell)],
+        [P(f"<b>Armour:</b> {prf.get('armour', 'none')}", cell)],
+        [P(f"<b>Weapons:</b> {prf.get('weapons', '')}", cell)],
+        [P(f"<b>Tools:</b> {prf.get('tools', 'none')}", cell)],
         [P(f"<b>Languages:</b> {langs}", cell)],
         [P(f"<b>Saves:</b> {saves_line}", cell)],
         [P(f"<b>Skills:</b> {skills_line}", cell)],
@@ -487,7 +494,7 @@ def spell_strip(ch, cantrip_sub=None):
     slots = sorted((int(k), v) for k, v in sc.get("slots", {}).items())
     ncan = len(sc.get("cantrips", []))
     if cantrip_sub is None:
-        extra = [c["name"] for c in sc.get("cantrips", []) if c.get("source")]
+        extra = [ch.field_plain(c["name"], "spellcasting.cantrips[].name") for c in sc.get("cantrips", []) if c.get("source")]
         cantrip_sub = f"incl. {', '.join(extra)}" if extra else "at will"
     names = {1: "1st", 2: "2nd", 3: "3rd"}
     items = [("Ability", ab.capitalize(), f"{sgn(ch.mod[ab])} modifier"),
@@ -504,7 +511,7 @@ def spell_cards(ch, notes=None, note_label=None, order=None):
     order: optional list of spell names to set the card order within each level
     (default: the order in character.yaml, which is also the official sheet's order)."""
     notes = notes or {}
-    note_label = note_label or f"For {ch.short}"
+    note_label = note_label or f"For {ch.field_plain(ch.short, 'short_name')}"
     lib = ch.spells()
     sc = ch.spellcasting
     out = []
@@ -529,8 +536,9 @@ def spell_cards(ch, notes=None, note_label=None, order=None):
                                  f"(or the character's library/spells_extra.yaml) first.")
             L = ch.tt(lib[s["name"]])
             lvl_label = f"{LEVEL_NAMES.get(lvl, f'{lvl}th level')}  &middot;  {L['school']}"
+            kind = "cantrips" if lvl == 0 else "spells"
             if s.get("source"):
-                lvl_label += f"  &middot;  {s['source']} trait"
+                lvl_label += f"  &middot;  {ch.field_md(s['source'], f'spellcasting.{kind}[].source')} trait"
             tags = []
             if s.get("domain"):
                 tags.append(tagD)
@@ -538,7 +546,7 @@ def spell_cards(ch, notes=None, note_label=None, order=None):
                 tags.append(tagR)
             if L.get("concentration"):
                 tags.append(tagC)
-            out += spell(s["name"], lvl_label, L["casting_time"], L["range"], L["duration"], L["components"],
+            out += spell(ch.field_plain(s["name"], f"spellcasting.{kind}[].name"), lvl_label, L["casting_time"], L["range"], L["duration"], L["components"],
                          L["desc"], higher=L.get("higher"), note=ch.t(notes.get(s["name"])),
                          tags="  ".join(tags), note_label=note_label)
     return out

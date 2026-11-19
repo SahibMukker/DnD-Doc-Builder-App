@@ -19,10 +19,8 @@ import tempfile
 import zipfile
 from pathlib import Path
 
-import yaml
-
 from dnd_doc_builder.common import Character
-from dnd_doc_builder.content_yaml import load
+from dnd_doc_builder.content_yaml import header_of, load, read_text, write
 
 from . import trace
 from .sym import SymCharacter
@@ -60,57 +58,15 @@ MODIFIER_RULE = r"^([+-]\d+) modifier$"     # under an ability tile: that abilit
 
 
 # ---------------------------------------------------------------- YAML out
-class Flow(list):
-    pass
-
-
-class Dumper(yaml.SafeDumper):
-    def ignore_aliases(self, data):
-        return True
-
-
-def _str(d, s):
-    return d.represent_scalar("tag:yaml.org,2002:str", s, style="|" if "\n" in s else None)
-
-
-Dumper.add_representer(Flow, lambda d, v: d.represent_sequence("tag:yaml.org,2002:seq", v, flow_style=True))
-Dumper.add_representer(str, _str)
-
-FLOW_KEYS = {"widths", "header", "rows", "cols", "tiles", "paths", "questions", "actions", "otherwise", "stages",
-             "entries", "lines", "highlight_rows", "order", "features"}
-
-
-def flowify(v, key=None):
-    """Short lists (table rows, widths, pairs) in flow style so a table reads like a table."""
-    if isinstance(v, dict):
-        return {k: flowify(x, k) for k, x in v.items()}
-    if isinstance(v, list):
-        items = [flowify(x) for x in v]
-        if key in FLOW_KEYS and all(not isinstance(x, (dict, list)) or isinstance(x, Flow) for x in items) \
-                and key not in ("rows", "tiles", "paths", "questions", "actions", "stages", "entries"):
-            return Flow(items)
-        if key in ("rows", "tiles", "paths", "questions", "actions", "stages", "entries"):
-            return [Flow(x) if isinstance(x, list) else x for x in items]
-        return items
-    return v
-
-
 def dump(data, path: Path, header: str = ""):
-    path.parent.mkdir(parents=True, exist_ok=True)
-    text = yaml.dump(flowify(data), Dumper=Dumper, sort_keys=False, allow_unicode=True, width=10 ** 9,
-                     default_flow_style=False)
-    path.write_text(header + text, encoding="utf-8", newline="\n")
-    back = load(path).data
-    if back != _plain(data):
-        raise ConvertError(f"{path}: YAML round trip changed the data")
+    """Write in the canonical form (content_yaml.write checks the round trip)."""
+    write(path, data, header)
 
 
-def _plain(v):
-    if isinstance(v, dict):
-        return {k: _plain(x) for k, x in v.items()}
-    if isinstance(v, list):
-        return [_plain(x) for x in v]
-    return v
+def copy_yaml(src: Path, dst: Path):
+    """A data file copied in canonical form: same data, its header comment kept (other comments
+    are dropped; the canonical writer keeps only the leading comment block)."""
+    write(dst, load(src).data, header_of(read_text(src)))
 
 
 def slug(s):
@@ -249,7 +205,7 @@ def library_header(path: Path):
             head.append(ln)
         else:
             break
-    return "".join(head) + "# Converted to Markdown-lite (Phase 1b).\n"
+    return "".join(head).rstrip("\n") + "\n# Converted to Markdown-lite (Phase 1b).\n"
 
 
 def convert_tree(v, checker, where):
@@ -274,8 +230,8 @@ def convert_library(skill: Path, out: Path, checker: Checker):
     camp = skill / "campaigns" / "sallow"
     dst = out / "campaigns" / "sallow"
     dst.mkdir(parents=True, exist_ok=True)
-    for f in ("campaign.yaml", "notes.md"):
-        shutil.copyfile(camp / f, dst / f)
+    copy_yaml(camp / "campaign.yaml", dst / "campaign.yaml")
+    shutil.copyfile(camp / "notes.md", dst / "notes.md")
     for p in sorted((camp / "library").rglob("*.yaml")):
         convert_library_file(p, dst / "library" / p.relative_to(camp / "library"), checker)
 
@@ -306,7 +262,10 @@ def main(argv=None):
         char_out = out / "characters" / SLUG
         char_out.mkdir(parents=True)
         for f in COPIED:
-            shutil.copyfile(live / f, char_out / f)
+            if f.endswith(".yaml"):
+                copy_yaml(live / f, char_out / f)
+            else:
+                shutil.copyfile(live / f, char_out / f)
         ch = Character(live, library_dirs=[skill / "library"], campaign_dirs=[skill / "campaigns"])
         checker = Checker(ch)
         checker.templated = []
