@@ -121,4 +121,21 @@ def package_build(resources: Path, skill_workdir: Path, tmp_path_factory) -> Pat
     return out
 
 
+@pytest.fixture(scope="session")
+def oracle_stories(resources: Path, skill_workdir: Path, tmp_path_factory) -> dict:
+    """The oracle for the YAML content path: Elias's v2 and guide stories recorded from his
+    Python content (live data + the skill's library), regenerated every run (Elias's text is
+    private, so no snapshot is committed). No PDFs are written."""
+    from dnd_doc_builder.render import build_documents
+    from story import recording
+
+    out = tmp_path_factory.mktemp("oracle_out")
+    with recording(build=False) as rec:
+        build_documents(resources / LIVE_DATA, out, docs=["v2", "guide"],
+                        library_dirs=[skill_workdir / "library"],
+                        campaign_dirs=[skill_workdir / "campaigns"], log=lambda *a: None)
+    assert set(rec) == {"v2", "guide"}
+    return rec
+
+
 BUILDERS = ("baseline_build", "package_build")
