@@ -13,6 +13,7 @@ dependencies = [
     "reportlab==5.0.1",
     "pypdf==6.17.0",
     "PyYAML==6.0.3",
+    "pydantic==2.14.3",   # content schema (Phase 1b)
 ]
 
 [project.scripts]
@@ -34,3 +35,6 @@ dnd_doc_builder = ["official_map.json", "assets/fonts/*.ttf", "assets/fonts/LICE
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-ra"
+markers = [
+    "slow: builds or renders full PDFs (identical-rebuild, comparator, determinism, carry-over); quick run: pytest -m \"not slow\"",
+]

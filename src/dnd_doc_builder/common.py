@@ -1,17 +1,23 @@
 """Shared helpers: paths, fonts, data loading, derived character numbers, text templates.
 
 Every renderer imports this. Nothing in here is specific to one character.
+
+`{{ }}` templates are evaluated by safe_eval(): a small whitelist over Python's ast (the builtin eval is never used).
 """
+import ast
+import contextlib
 import glob
 import math
 import os
 import re
+from collections.abc import Mapping
 
-import yaml
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.pdfmetrics import registerFontFamily
 from reportlab.pdfbase.ttfonts import TTFont
 
+from .content_yaml import load_data
+from .markdown_lite import Markup, escape
 from .paths import FONTS_DIR
 
 ABILS = ["str", "dex", "con", "int", "wis", "cha"]
@@ -57,14 +63,22 @@ def register_fonts():
 
 # ---------------------------------------------------------------- data
 def load_yaml(path):
-    with open(path, encoding="utf-8") as f:
-        return yaml.safe_load(f) or {}
+    """A user YAML file (character, official, library, campaign): safe loader, no anchors or
+    aliases, 256 KB cap (content_yaml)."""
+    return load_data(path) or {}
 
 
 def sgn(n):
     """+2 / +0 / -1 formatting."""
     n = int(n)
     return f"+{n}" if n >= 0 else str(n)
+
+
+def _half(x):
+    """Integer half, rounded down (templates: half(level))."""
+    if not isinstance(x, int):
+        raise TypeError("half() takes a whole number")
+    return x // 2
 
 
 def slug(s):
@@ -76,14 +90,237 @@ class _Attr(dict):
     __getattr__ = dict.get
 
 
+def num(x):
+    """A number without a trailing .0: 9.5 -> '9.5', 10.0 -> '10' (format 'g')."""
+    return format(x, "g")
+
+
+# ---------------------------------------------------------------- {{ }} templates: safe evaluator
+class TemplateError(ValueError):
+    """A {{ }} template that can't be evaluated: unknown name, refused syntax, or over a cap."""
+
+
+TEMPLATE_HELPERS = frozenset({"sgn", "half", "max", "min", "floor", "ceil", "skill", "skill_line", "num"})
+MAX_EXPRESSION = 200        # characters in one {{ }} expression
+MAX_STRING = 2_000          # characters in a string result (or any intermediate string)
+MAX_NUMBER = 10 ** 6        # |value| of any number met while evaluating
+
+_BINOPS = {ast.Add: lambda a, b: a + b, ast.Sub: lambda a, b: a - b,
+           ast.Mult: lambda a, b: a * b, ast.Div: lambda a, b: a / b}
+_COMPARE = {ast.Lt: lambda a, b: a < b, ast.LtE: lambda a, b: a <= b, ast.Gt: lambda a, b: a > b,
+            ast.GtE: lambda a, b: a >= b, ast.Eq: lambda a, b: a == b, ast.NotEq: lambda a, b: a != b}
+
+
+def _is_number(v):
+    return isinstance(v, (int, float)) and not isinstance(v, bool)
+
+
+class _SafeEval:
+    """Evaluates one parsed expression. Allowed: int / float / str constants; + - * / and unary -;
+    comparisons and `a if test else b` (the skill library's Channel Divinity uses line needs
+    them); names from the namespace (never starting with _); `name.attr` and `name[constant]` on
+    a mapping or list name; calls to TEMPLATE_HELPERS with plain positional arguments.
+    Everything else is refused."""
+
+    def __init__(self, names):
+        self.names = names
+
+    def check(self, v):
+        if _is_number(v):
+            if isinstance(v, float) and not math.isfinite(v):
+                raise TemplateError("number is not finite")
+            if abs(v) > MAX_NUMBER:
+                raise TemplateError(f"number {v!r} is over the {MAX_NUMBER:,} limit")
+        elif isinstance(v, str) and len(v) > MAX_STRING:
+            raise TemplateError(f"text is {len(v):,} characters, over the {MAX_STRING:,} limit")
+        return v
+
+    def visit(self, node):
+        fn = getattr(self, "v_" + type(node).__name__, None)
+        if fn is None:
+            raise TemplateError(f"{type(node).__name__} is not allowed in a template")
+        return self.check(fn(node))
+
+    def v_Constant(self, n):
+        if type(n.value) not in (int, float, str):
+            raise TemplateError(f"constant {n.value!r} is not allowed (numbers and text only)")
+        return n.value
+
+    def _lookup(self, name):
+        if name.startswith("_"):
+            raise TemplateError(f"name {name!r} is not allowed (starts with _)")
+        if name not in self.names:
+            raise TemplateError(f"unknown name {name!r}")
+        return self.names[name]
+
+    def v_Name(self, n):
+        if n.id in TEMPLATE_HELPERS:
+            raise TemplateError(f"{n.id!r} is a helper: call it, e.g. {n.id}(...)")
+        return self._lookup(n.id)
+
+    def _container(self, node, what):
+        if not isinstance(node, ast.Name):
+            raise TemplateError(f"{what} is only allowed directly on a name (mod.wis, slots[1])")
+        return self.v_Name(node)
+
+    def v_Attribute(self, n):
+        obj = self._container(n.value, "attribute access")
+        if n.attr.startswith("_"):
+            raise TemplateError(f"attribute {n.attr!r} is not allowed (starts with _)")
+        if not isinstance(obj, Mapping):
+            raise TemplateError(f"{n.value.id!r} has no attributes")
+        if n.attr not in obj:
+            raise TemplateError(f"unknown name {n.value.id}.{n.attr}")
+        return obj[n.attr]
+
+    def v_Subscript(self, n):
+        obj = self._container(n.value, "indexing")
+        if not isinstance(n.slice, ast.Constant) or type(n.slice.value) not in (int, str):
+            raise TemplateError("an index must be a single number or text constant (slots[1])")
+        key = n.slice.value
+        if isinstance(key, str) and key.startswith("_"):
+            raise TemplateError(f"index {key!r} is not allowed (starts with _)")
+        if isinstance(obj, Mapping):
+            if key not in obj:
+                raise TemplateError(f"unknown entry {n.value.id}[{key!r}]")
+            return obj[key]
+        if isinstance(obj, (list, tuple)) and isinstance(key, int):
+            if not -len(obj) <= key < len(obj):
+                raise TemplateError(f"{n.value.id}[{key}] is out of range")
+            return obj[key]
+        raise TemplateError(f"{n.value.id!r} can't be indexed")
+
+    def v_Call(self, n):
+        if not isinstance(n.func, ast.Name) or n.func.id not in TEMPLATE_HELPERS:
+            what = n.func.id if isinstance(n.func, ast.Name) else type(n.func).__name__
+            raise TemplateError(f"calling {what!r} is not allowed (helpers: {', '.join(sorted(TEMPLATE_HELPERS))})")
+        if n.keywords:
+            raise TemplateError("keyword arguments are not allowed in a template")
+        if any(isinstance(a, ast.Starred) for a in n.args):
+            raise TemplateError("*arguments are not allowed in a template")
+        fn = self._lookup(n.func.id)
+        args = [self.visit(a) for a in n.args]
+        if any(not (_is_number(a) or isinstance(a, str)) for a in args):
+            raise TemplateError(f"{n.func.id}() takes numbers or text")
+        try:
+            return fn(*args)
+        except TemplateError:
+            raise
+        except Exception as e:  # a helper rejecting its input (skill('Nope'), half(1.5), max())
+            raise TemplateError(f"{n.func.id}(): {type(e).__name__}: {e}") from None
+
+    def v_BinOp(self, n):
+        op = _BINOPS.get(type(n.op))
+        if op is None:
+            raise TemplateError(f"operator {type(n.op).__name__} is not allowed (only + - * /)")
+        a, b = self.visit(n.left), self.visit(n.right)
+        if isinstance(n.op, ast.Add) and isinstance(a, str) and isinstance(b, str):
+            if len(a) + len(b) > MAX_STRING:
+                raise TemplateError(f"text would be over the {MAX_STRING:,}-character limit")
+            return a + b
+        if not (_is_number(a) and _is_number(b)):
+            raise TemplateError(f"{type(n.op).__name__} needs two numbers (or + on two texts)")
+        try:
+            return op(a, b)
+        except ZeroDivisionError:
+            raise TemplateError("division by zero") from None
+
+    def v_UnaryOp(self, n):
+        if not isinstance(n.op, ast.USub):
+            raise TemplateError(f"operator {type(n.op).__name__} is not allowed (only unary -)")
+        v = self.visit(n.operand)
+        if not _is_number(v):
+            raise TemplateError("unary - needs a number")
+        return -v
+
+    def v_Compare(self, n):
+        left = self.visit(n.left)
+        for op, right_node in zip(n.ops, n.comparators):
+            fn = _COMPARE.get(type(op))
+            if fn is None:
+                raise TemplateError(f"comparison {type(op).__name__} is not allowed")
+            right = self.visit(right_node)
+            if not ((_is_number(left) and _is_number(right)) or (isinstance(left, str) and isinstance(right, str))):
+                raise TemplateError("comparisons need two numbers or two texts")
+            if not fn(left, right):
+                return False
+            left = right
+        return True
+
+    def v_IfExp(self, n):
+        return self.visit(n.body) if self.visit(n.test) else self.visit(n.orelse)
+
+
+def safe_eval(expr, names):
+    """Evaluate one {{ }} expression against `names` (see _SafeEval for what is allowed).
+    Raises TemplateError, never runs arbitrary code."""
+    if len(expr) > MAX_EXPRESSION:
+        raise TemplateError(f"expression is {len(expr)} characters, over the {MAX_EXPRESSION} limit")
+    try:
+        tree = ast.parse(expr.strip(), mode="eval")
+    except SyntaxError as e:
+        raise TemplateError(f"not a valid expression ({e.msg})") from None
+    v = _SafeEval(names).visit(tree.body)
+    if not (_is_number(v) or isinstance(v, (str, bool))):
+        raise TemplateError(f"result must be text or a number, not {type(v).__name__}")
+    return v
+
+
+TEMPLATE_RE = re.compile(r"\{\{(.+?)\}\}")
+
+# character.yaml text that reaches a v2 Paragraph (the layout kit reads these through
+# Character.field_md / field_plain, which refuse any other path). `*` is any key, `[]` any item.
+#   Markdown-lite (same strict rules as content): text only ever drawn in a Paragraph.
+MARKDOWN_FIELDS = (
+    "class_line", "ac.sub", "skill_proficiencies.*", "skill_notes.*", "extra_skills[].note",
+    "proficiencies.armour", "proficiencies.weapons", "proficiencies.tools", "proficiencies.languages",
+    "proficiencies.languages_note", "proficiencies.senses",
+    "spellcasting.cantrips[].source", "spellcasting.spells[].source",
+)
+#   Plain (templates only, no markup; escaped in a Paragraph): text that is also written to the
+#   official sheet (official-sheet fields stay plain) or used as a name.
+PLAIN_FIELDS = (
+    "name", "short_name", "player", "species", "background", "alignment", "xp", "classes[].class",
+    "details.age", "details.height", "details.eyes", "details.hair", "skill_proficiencies (names)",
+    "extra_skills[].name", "spellcasting.cantrips[].name", "spellcasting.spells[].name",
+)
+
+
+def field_values(d, pattern):
+    """[(path, value)] for every value of character data `d` that a field pattern names."""
+    if pattern.endswith(" (names)"):
+        key = pattern[:-len(" (names)")]
+        m = d.get(key) or {}
+        return [(f"{key} key {k!r}", k) for k in m] if isinstance(m, dict) else []
+    out = [("", d)]
+    for part in pattern.split("."):
+        nxt = []
+        key, many = (part[:-2], True) if part.endswith("[]") else (part, False)
+        for path, v in out:
+            if key == "*":
+                if isinstance(v, dict):
+                    nxt += [(f"{path}.{k}".lstrip("."), x) for k, x in v.items()]
+                continue
+            if not isinstance(v, dict) or key not in v:
+                continue
+            v, path = v[key], f"{path}.{key}".lstrip(".")
+            if many:
+                if isinstance(v, list):
+                    nxt += [(f"{path}[{i}]", x) for i, x in enumerate(v)]
+            else:
+                nxt.append((path, v))
+        out = nxt
+    return [(p, v) for p, v in out if v is not None]
+
+
 class Character:
     """Loads a character folder and works out every derived number.
 
-    The character folder holds character.yaml (and optionally official.yaml,
-    v2.py, guide.py). If character.yaml names a campaign, <campaign dir>/<name>/campaign.yaml
+    The character folder holds character.yaml (and optionally official.yaml and the v2/ and
+    guide/ content folders). If character.yaml names a campaign, <campaign dir>/<name>/campaign.yaml
     is loaded too, from the first of `campaign_dirs` that has it.
 
-    library_dirs: rules library folders (spells*.yaml, features/*.yaml, guide/*.py), in order;
+    library_dirs: rules library folders (spells*.yaml, features/*.yaml, guide/*.yaml), in order;
     the campaign's library/ and the character's own library/ are added after them (later wins).
     """
 
@@ -91,6 +328,9 @@ class Character:
         self.folder = os.path.abspath(folder)
         self.library_dirs = [os.path.abspath(p) for p in library_dirs]
         self.campaign_dirs = [os.path.abspath(p) for p in campaign_dirs]
+        # True while building from YAML content: library text is Markdown-lite (rendered when
+        # loaded), and t() / tt() pass already-rendered text through unchanged. See markdown_text().
+        self.markdown = False
         self.d = load_yaml(os.path.join(self.folder, "character.yaml"))
         d = self.d
         self.name = d["name"]
@@ -174,6 +414,27 @@ class Character:
         return hp + bonus
 
     @property
+    def ac_modes(self):
+        """character.yaml ac.modes: {snake_case name: AC}, e.g. {two_handed: 16, shield_of_faith: 20}."""
+        return {k: int(v) for k, v in ((self.d.get("ac") or {}).get("modes") or {}).items()}
+
+    def hp_range(self):
+        """(lowest, highest) hp_max a rolled character can have: the first level's die is its
+        maximum, every later level rolls 1..die (at least 1 HP per level after Con)."""
+        lo = hi = 0
+        first = True
+        for c in self.classes:
+            for _ in range(c["level"]):
+                if first:
+                    lo = hi = c["hit_die"] + self.mod.con
+                    first = False
+                else:
+                    lo += max(1, 1 + self.mod.con)
+                    hi += max(1, c["hit_die"] + self.mod.con)
+        bonus = self.d.get("hp_bonus_per_level", 0) * self.level
+        return lo + bonus, hi + bonus
+
+    @property
     def initiative(self):
         return self.mod.dex + int(self.d.get("initiative_bonus", 0))
 
@@ -188,16 +449,20 @@ class Character:
         """Names usable inside {{ }} in library and character text."""
         ns = dict(pb=self.pb, level=self.level, mod=self.mod, score=self.score, save=self.save,
                   dc=self.dc, atk=self.atk, cast_mod=self.cast_mod, name=self.name, short=self.short,
-                  sgn=sgn, half=lambda x: x // 2, floor=math.floor, ceil=math.ceil, max=max, min=min,
-                  cls_level=self.cls_level, hp=self.hp_max)
+                  sgn=sgn, half=_half, floor=math.floor, ceil=math.ceil, max=max, min=min, num=num,
+                  hp=self.hp_max, player=self.player, ac=self.d["ac"]["value"], hit_dice=self.hit_dice,
+                  initiative=self.initiative, speed=self.d.get("speed", 30),
+                  ac_modes=_Attr(self.ac_modes))
         for c in self.classes:
             ns[slug(c["class"]).replace("-", "_") + "_level"] = c["level"]
         sc = self.spellcasting or {}
+        ns["slots"] = {int(k): v for k, v in (sc.get("slots") or {}).items()}
         ns["cast_name"] = ABIL_NAMES.get(sc.get("ability"), "spellcasting ability")
         ns["prepared"] = sc.get("prepared_count")
         dom = [s["name"] for s in sc.get("spells", []) if s.get("domain")]
         ns["domain_spells_b"] = and_list_bold(dom) if dom else ""
         ns["species"] = self.d.get("species", "")
+        ns["order"] = (self.classes[0].get("order") or "").lower()      # Divine Order etc., lower case
         cl = self.cls_level("Cleric")
         ns["divine_spark_dice"] = f"{1 if cl < 7 else 2 if cl < 13 else 3 if cl < 18 else 4}d8"
         ns["skill"] = self.skill_bonus
@@ -237,7 +502,7 @@ class Character:
         for base in self.library_folders():
             for p in sorted(glob.glob(os.path.join(base, "spells*.yaml"))):
                 for s in load_yaml(p).get("spells", []):
-                    sp[s["name"]] = s
+                    sp[s["name"]] = self._library_entry(s, p)
         return sp
 
     def features(self):
@@ -246,35 +511,106 @@ class Character:
             for p in sorted(glob.glob(os.path.join(base, "features", "*.yaml"))):
                 doc = load_yaml(p)
                 for f in doc.get("features", []):
-                    f = dict(f)
+                    f = dict(self._library_entry(f, p))
                     f.setdefault("source", doc.get("source"))
                     ft[f["name"]] = f
         return ft
 
-    def t(self, text):
+    def _library_entry(self, entry, path):
+        """In Markdown mode, a library entry with every text field rendered (Markdown-lite and
+        templates); otherwise the entry as loaded."""
+        if not self.markdown:
+            return entry
+        return self.render_tree(entry, f"{path}: {entry.get('name', '?')}")
+
+    def render_tree(self, obj, where):
+        """md() through nested lists / dicts (keys are kept as they are)."""
+        if isinstance(obj, str):
+            return self.md(obj, where)
+        if isinstance(obj, list):
+            return [self.render_tree(x, f"{where}[{i}]") for i, x in enumerate(obj)]
+        if isinstance(obj, dict):
+            return {k: self.render_tree(v, f"{where}.{k}") for k, v in obj.items()}
+        return obj
+
+    def md(self, text, where=None):
+        """Markdown-lite paragraph text -> ReportLab markup, templates filled (results escaped)."""
+        from .markdown_lite import MarkdownError, MarkupError, md_to_rl
+        ns = self.ns()
+        try:
+            return md_to_rl(text, fill=lambda e: self.eval_template(e, where, ns))
+        except (MarkdownError, MarkupError) as e:
+            raise type(e)(f"{where + ': ' if where else ''}{e}") from None
+
+    def plain(self, text, where=None):
+        """A plain-text field (drawn as is): templates filled, no markup allowed."""
+        from .markdown_lite import MarkdownError, plain
+        ns = self.ns()
+        try:
+            return plain(text, fill=lambda e: self.eval_template(e, where, ns))
+        except MarkdownError as e:
+            raise MarkdownError(f"{where + ': ' if where else ''}{e}") from None
+
+    @contextlib.contextmanager
+    def markdown_text(self):
+        """While building v2 / guide from YAML content: library text is Markdown-lite, and the
+        layout kits' own t() / tt() calls receive text the block renderer already rendered."""
+        old = self.markdown
+        self.markdown = True
+        try:
+            yield self
+        finally:
+            self.markdown = old
+
+    def field_md(self, value, path):
+        """A Markdown-lite character.yaml field (MARKDOWN_FIELDS) for a Paragraph. Outside a
+        content build (Character.markdown off: a layout kit used directly) the value is used as
+        it is."""
+        if path not in MARKDOWN_FIELDS:
+            raise KeyError(f"{path} is not a Markdown-lite character field (common.MARKDOWN_FIELDS)")
+        if not self.markdown or value is None:
+            return value
+        return self.md(str(value), f"character.yaml {path}")
+
+    def field_plain(self, value, path):
+        """A plain character.yaml field (PLAIN_FIELDS) for a Paragraph: templates filled, escaped."""
+        if path not in PLAIN_FIELDS:
+            raise KeyError(f"{path} is not a plain character field (common.PLAIN_FIELDS)")
+        if not self.markdown or value is None:
+            return value
+        return escape(self.plain(str(value), f"character.yaml {path}"))
+
+    def eval_template(self, expr, where=None, ns=None):
+        """One {{ }} expression's value (safe_eval). Errors name `where` (file and block)."""
+        try:
+            return safe_eval(expr, self.ns() if ns is None else ns)
+        except TemplateError as e:
+            raise TemplateError(f"{where + ': ' if where else ''}{{{{{expr}}}}}: {e}") from None
+
+    def t(self, text, where=None):
         """Fill {{ expression }} placeholders, e.g. 'DC {{8 + pb + mod.cha}}' -> 'DC 9'."""
-        if not isinstance(text, str) or "{{" not in text:
+        if self.markdown or not isinstance(text, str) or "{{" not in text:
             return text
         ns = self.ns()
+        return TEMPLATE_RE.sub(lambda m: str(self.eval_template(m.group(1), where, ns)), text)
 
-        def rep(m):
-            v = eval(m.group(1), {"__builtins__": {}}, ns)
-            return str(v)
-        return re.sub(r"\{\{(.+?)\}\}", rep, text)
-
-    def tt(self, obj):
+    def tt(self, obj, where=None):
         """Apply t() through nested lists / dicts."""
+        if self.markdown:
+            return obj
         if isinstance(obj, str):
-            return self.t(obj)
+            return self.t(obj, where)
         if isinstance(obj, list):
-            return [self.tt(x) for x in obj]
+            return [self.tt(x, where) for x in obj]
         if isinstance(obj, dict):
-            return {k: self.tt(v) for k, v in obj.items()}
+            return {k: self.tt(v, where) for k, v in obj.items()}
         return obj
 
 
 def and_list_bold(items):
-    """['A','B','C','D'] -> '<b>A, B, C</b> and <b>D</b>'"""
+    """['A','B','C','D'] -> '<b>A, B, C</b> and <b>D</b>' (Markup: the names are escaped, so the
+    result is safe ReportLab markup and Markdown-lite inserts it as is)."""
+    items = [escape(str(i)) for i in items]
     if len(items) == 1:
-        return f"<b>{items[0]}</b>"
-    return f"<b>{', '.join(items[:-1])}</b> and <b>{items[-1]}</b>"
+        return Markup(f"<b>{items[0]}</b>")
+    return Markup(f"<b>{', '.join(items[:-1])}</b> and <b>{items[-1]}</b>")

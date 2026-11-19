@@ -1,0 +1,28 @@
+- bar:
+    title: Limited-Use Tracker
+    sub: tick a box each time you use one
+- table:
+    widths: [0.2, 0.06, 0.24, 0.2, 0.3]
+    header: [Resource, Max, Used, Recharges, What it is]
+    cols: [cell/b, cellbc/b, cell, small, small]
+    rows:
+    - [1st-level slots, '{{slots[1]}}', {boxes: '{{slots[1]}}', key: 1stSlot}, Long rest, Fuel for Mend]
+    - [2nd-level slots, '{{slots[2]}}', {boxes: '{{slots[2]}}', key: 2ndSlot}, Long rest, Fuel for Lantern Ward]
+    - [Kindle, '{{2 if warden_level < 6 else 3}}', {boxes: '{{2 if warden_level < 6 else 3}}', key: Kindle}, Long rest, Bonus-action heal]
+    - [Hit Dice (d8), '{{level}}', {boxes: '{{level}}', key: HitDice}, All on long rest, 'Heal d8{{sgn(mod.con)}} each']
+    align_top: false
+- space: 4
+- field_row:
+    text: '**Lantern oil** (flasks left):'
+    fields:
+    - name: Oil
+      width: 40
+- space: 3
+- field_row:
+    text: '**Warded ally:**'
+    fields:
+    - name: WardTarget
+      width: 0.5cw
+      value: nobody yet
+- coins
+- page_break

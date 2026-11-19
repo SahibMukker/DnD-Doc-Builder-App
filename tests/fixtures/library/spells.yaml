@@ -1,0 +1,48 @@
+# Invented spells for the test fixture (not rules content).
+source: Test fixture (invented)
+spells:
+- name: Spark
+  level: 0
+  school: Evocation
+  casting_time: Action
+  range: 60 ft
+  duration: Instantaneous
+  components: V, S
+  desc: A crackle of light. The target makes a **DC {{dc}}** Dexterity save or takes 1d8 radiant damage.
+- name: Glimmer
+  level: 0
+  school: Illusion
+  casting_time: Action
+  range: Touch
+  duration: 1 hour
+  components: V
+  desc: An object you touch glows softly, like a candle.
+- name: Mend
+  level: 1
+  school: Abjuration
+  casting_time: Action
+  range: Touch
+  duration: Instantaneous
+  components: V, S
+  desc: A creature you touch regains **1d6 + your {{cast_name}} modifier** hit points.
+  higher: +1d6 for each slot level above 1st.
+- name: Steady Light
+  level: 1
+  school: Evocation
+  casting_time: Bonus action
+  range: Self
+  duration: Concentration, up to 1 minute
+  components: V, S, M (a wick)
+  concentration: true
+  desc: Your lantern burns *steady*; allies within 10 ft add 1 to their saves.
+- name: Lantern Ward
+  level: 2
+  school: Abjuration
+  casting_time: Action
+  range: 30 ft
+  duration: 10 minutes
+  components: V, S
+  ritual: true
+  desc: |-
+    A ward of light around one ally.
+    The first hit against them each turn deals {{pb}} less damage.

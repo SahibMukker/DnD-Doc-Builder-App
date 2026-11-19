@@ -4,6 +4,9 @@
   fill-official  fill only the official sheet, or --diff it against the player's edited sheet
   carry-over     copy what the player typed into their v2 into a freshly built one
   check-math     list the derived numbers and flag stale DCs / spell attacks in the PDFs
+  validate       check a character's content (schema, Markdown-lite, templates, sizes); no PDFs
+  schema         write the content format's JSON Schema
+  format         rewrite every YAML file in a folder in the canonical form (--check: only list them)
 
 Library and campaign folders are passed explicitly (--library / --campaigns, repeatable): the
 engine ships no rules content of its own yet.
@@ -20,7 +23,7 @@ from .render import DOCS, build_documents
 
 
 def _content_args(p):
-    p.add_argument("folder", help="the character folder (character.yaml, official.yaml, v2.py, guide.py)")
+    p.add_argument("folder", help="the character folder (character.yaml, official.yaml, v2/, guide/)")
     p.add_argument("--library", action="append", default=[], metavar="DIR",
                    help="a rules library folder (repeatable; later wins)")
     p.add_argument("--campaigns", action="append", default=[], metavar="DIR",
@@ -51,6 +54,37 @@ def cmd_carry_over(a):
 def cmd_check_math(a):
     ch = Character(a.folder, library_dirs=a.library, campaign_dirs=a.campaigns)
     print("\n".join(check_math.report(ch, a.pdfs)))
+
+
+def cmd_validate(a):
+    from .validate import validate
+    rep = validate(a.folder, library_dirs=a.library, campaign_dirs=a.campaigns)
+    print("\n".join(rep.lines()))
+    return 0 if rep.ok else 1
+
+
+def cmd_schema(a):
+    from .schema import schema_text
+    text = schema_text()
+    if a.out:
+        with open(a.out, "w", encoding="utf-8", newline="\n") as f:
+            f.write(text)
+        print(f"wrote {a.out}")
+    else:
+        sys.stdout.write(text)
+
+
+def cmd_format(a):
+    from .content_yaml import ContentError, format_tree
+    try:
+        changed = format_tree(a.folder, check=a.check)
+    except ContentError as e:
+        print(f"error: {e}")
+        return 1
+    for p in changed:
+        print(("not canonical: " if a.check else "rewrote ") + str(p))
+    print(f"{len(changed)} file(s) {'not canonical' if a.check else 'rewritten'}")
+    return 1 if a.check and changed else 0
 
 
 def main(argv=None):
@@ -86,9 +120,21 @@ def main(argv=None):
     p.add_argument("--pdfs", default=os.getcwd(), help="folder with the rendered PDFs (default: current folder)")
     p.set_defaults(func=cmd_check_math)
 
+    p = sub.add_parser("validate", help="check a character's content without building PDFs")
+    _content_args(p)
+    p.set_defaults(func=cmd_validate)
+
+    p = sub.add_parser("schema", help="write the content format's JSON Schema")
+    p.add_argument("--out", help="output file (default: print it)")
+    p.set_defaults(func=cmd_schema)
+
+    p = sub.add_parser("format", help="rewrite YAML files in the canonical form")
+    p.add_argument("folder")
+    p.add_argument("--check", action="store_true", help="list files that aren't canonical; change nothing")
+    p.set_defaults(func=cmd_format)
+
     a = ap.parse_args(argv)
-    a.func(a)
-    return 0
+    return a.func(a) or 0
 
 
 if __name__ == "__main__":

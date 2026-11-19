@@ -1,8 +1,8 @@
 """Carry-over: what the player typed or ticked in their played v2 goes into a rebuilt v2.
 
 The played v2 is generated here: Elias's approved v2 with known values filled in, as if after a
-session at the table. Then the v2 is rebuilt from his live data with that played v2, with and
-without --reset-play (long rest / level-up).
+session at the table. Then the v2 is rebuilt from his YAML content (content-1b) with that played
+v2, with and without --reset-play (long rest / level-up).
 """
 import shutil
 
@@ -10,11 +10,10 @@ import pytest
 from pypdf import PdfReader, PdfWriter
 from pypdf.generic import NameObject
 
-from conftest import ELIAS_DOCS, LIVE_DATA
+from conftest import ELIAS_DOCS, ELIAS_SLUG
 from dnd_doc_builder.render import build_documents
 
-# These tests copy Elias's v2.py on purpose; its size warning is already reported by the main build.
-pytestmark = pytest.mark.filterwarnings("ignore::dnd_doc_builder.limits.CharacterFileSizeWarning")
+pytestmark = pytest.mark.slow
 
 # What the player typed (text fields) ...
 PLAYED_TEXT = {
@@ -68,11 +67,12 @@ def make_played_v2(approved, out):
 
 
 @pytest.fixture
-def elias_v2_folder(resources, tmp_path):
+def elias_v2_folder(content_1b, tmp_path):
+    src = content_1b / "characters" / ELIAS_SLUG
     folder = tmp_path / "elias"
     folder.mkdir()
-    for name in ("character.yaml", "v2.py"):
-        shutil.copy2(resources / LIVE_DATA / name, folder)
+    shutil.copy2(src / "character.yaml", folder)
+    shutil.copytree(src / "v2", folder / "v2")
     return folder
 
 
@@ -84,25 +84,25 @@ def played_v2(approved_dir, tmp_path):
     return played
 
 
-def rebuild(folder, played, skill_workdir, out, reset):
+def rebuild(folder, played, content_1b, out, reset):
     log = []
-    path = build_documents(folder, out, docs=["v2"], library_dirs=[skill_workdir / "library"],
-                           campaign_dirs=[skill_workdir / "campaigns"], carry_from=played,
+    path = build_documents(folder, out, docs=["v2"], library_dirs=[content_1b / "library"],
+                           campaign_dirs=[content_1b / "campaigns"], carry_from=played,
                            reset_play=reset, log=log.append)["v2"]
     return path, log
 
 
 @pytest.fixture
-def fresh_v2(elias_v2_folder, skill_workdir, tmp_path):
+def fresh_v2(elias_v2_folder, content_1b, tmp_path):
     """The v2 field values of a rebuild with no play state."""
     path = build_documents(elias_v2_folder, tmp_path / "fresh", docs=["v2"],
-                           library_dirs=[skill_workdir / "library"],
-                           campaign_dirs=[skill_workdir / "campaigns"], log=lambda *a: None)["v2"]
+                           library_dirs=[content_1b / "library"],
+                           campaign_dirs=[content_1b / "campaigns"], log=lambda *a: None)["v2"]
     return field_values(path)
 
 
-def test_carry_without_reset(elias_v2_folder, played_v2, skill_workdir, fresh_v2, tmp_path):
-    path, log = rebuild(elias_v2_folder, played_v2, skill_workdir, tmp_path / "out", reset=False)
+def test_carry_without_reset(elias_v2_folder, played_v2, content_1b, fresh_v2, tmp_path):
+    path, log = rebuild(elias_v2_folder, played_v2, content_1b, tmp_path / "out", reset=False)
     new = field_values(path)
     assert {k: new[k] for k in PLAYED} == PLAYED, "not every typed / ticked value was carried"
     untouched = set(new) - set(PLAYED)
@@ -119,8 +119,8 @@ def test_carry_without_reset(elias_v2_folder, played_v2, skill_workdir, fresh_v2
         assert line in report
 
 
-def test_carry_with_reset(elias_v2_folder, played_v2, skill_workdir, fresh_v2, tmp_path):
-    path, log = rebuild(elias_v2_folder, played_v2, skill_workdir, tmp_path / "out", reset=True)
+def test_carry_with_reset(elias_v2_folder, played_v2, content_1b, fresh_v2, tmp_path):
+    path, log = rebuild(elias_v2_folder, played_v2, content_1b, tmp_path / "out", reset=True)
     new = field_values(path)
     # cleared: back to what a fresh build has (current HP = the maximum, boxes unticked, rolls blank)
     assert {k: new[k] for k in RESET_ON_LONG_REST} == {k: fresh_v2[k] for k in RESET_ON_LONG_REST}

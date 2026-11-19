@@ -1,0 +1,24 @@
+# Invented class and species features for the test fixture (not rules content).
+source: Test fixture (invented)
+features:
+- name: Lantern Bearer
+  src: Warden 1
+  text: You carry a lantern that sheds bright light for 20 ft. You can't be surprised while it burns.
+  tip: Light it before you open a door.
+- name: Kindle
+  src: Warden 2
+  uses: '{{2 if warden_level < 6 else 3}} uses'
+  text:
+  - As a bonus action, restore **{{pb}}d4** hit points to a creature you can see.
+  - • You regain all uses on a long rest.
+  tip: Save one for the end of a fight.
+- name: Keeper's Watch
+  src: Lantern Path 3
+  text: When an ally within 10 ft is hit, you can use your reaction to add {{sgn(mod.wis)}} to their AC.
+- name: Deep Lantern
+  src: Lantern Path 6
+  min_level: 6
+  text: Your lantern's light reaches 40 ft.
+- name: Riverborn
+  src: Fenling
+  text: You can hold your breath for **{{5 + mod.con}}** minutes.

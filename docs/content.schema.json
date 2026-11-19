@@ -1,0 +1,2493 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "dnd-doc-builder content (v2 / guide section files, _doc.yaml, library guide sections)",
+  "description": "Generated from the pydantic models in blocks.py, so it can't drift from what the engine accepts (a test regenerates it and compares with the committed file). The schema covers the shape only: Markdown-lite, templates and the markup allowlists are checked by `dnd-doc-builder validate`.",
+  "$defs": {
+    "BarB": {
+      "additionalProperties": false,
+      "properties": {
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "sub": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Sub"
+        }
+      },
+      "required": [
+        "title"
+      ],
+      "title": "BarB",
+      "type": "object"
+    },
+    "BoxesCell": {
+      "additionalProperties": false,
+      "properties": {
+        "boxes": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "Boxes"
+        },
+        "key": {
+          "title": "Key",
+          "type": "string"
+        },
+        "size": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "default": 10,
+          "title": "Size"
+        },
+        "gap": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "default": 3,
+          "title": "Gap"
+        }
+      },
+      "required": [
+        "boxes",
+        "key"
+      ],
+      "title": "BoxesCell",
+      "type": "object"
+    },
+    "ChecklistB": {
+      "additionalProperties": false,
+      "properties": {
+        "items": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Items",
+          "type": "array"
+        }
+      },
+      "required": [
+        "items"
+      ],
+      "title": "ChecklistB",
+      "type": "object"
+    },
+    "CoinsB": {
+      "additionalProperties": false,
+      "properties": {},
+      "title": "CoinsB",
+      "type": "object"
+    },
+    "CondPageBreakB": {
+      "additionalProperties": false,
+      "properties": {
+        "height": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "pattern": "^(\\d+(?:\\.\\d+)?)(cw|in)$",
+              "type": "string"
+            }
+          ],
+          "title": "Height"
+        }
+      },
+      "required": [
+        "height"
+      ],
+      "title": "CondPageBreakB",
+      "type": "object"
+    },
+    "CoverB": {
+      "additionalProperties": false,
+      "properties": {
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "subtitle": {
+          "title": "Subtitle",
+          "type": "string"
+        },
+        "line": {
+          "title": "Line",
+          "type": "string"
+        },
+        "colour": {
+          "default": "intro",
+          "enum": [
+            "intro",
+            "glance",
+            "class",
+            "subclass",
+            "species",
+            "combat",
+            "outside",
+            "spells",
+            "gear",
+            "stats",
+            "paths",
+            "lore",
+            "check",
+            "tips",
+            "summary",
+            "cleric",
+            "life",
+            "aasimar"
+          ],
+          "title": "Colour",
+          "type": "string"
+        }
+      },
+      "required": [
+        "title",
+        "subtitle",
+        "line"
+      ],
+      "title": "CoverB",
+      "type": "object"
+    },
+    "FeatureCardsB": {
+      "additionalProperties": false,
+      "properties": {
+        "groups": {
+          "items": {
+            "$ref": "#/$defs/FeatureGroup"
+          },
+          "title": "Groups",
+          "type": "array"
+        },
+        "tips": {
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "default": {},
+          "title": "Tips",
+          "type": "object"
+        },
+        "overrides": {
+          "additionalProperties": {
+            "$ref": "#/$defs/FeatureOverride"
+          },
+          "default": {},
+          "title": "Overrides",
+          "type": "object"
+        }
+      },
+      "required": [
+        "groups"
+      ],
+      "title": "FeatureCardsB",
+      "type": "object"
+    },
+    "FeatureGroup": {
+      "additionalProperties": false,
+      "properties": {
+        "heading": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Heading"
+        },
+        "features": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Features",
+          "type": "array"
+        }
+      },
+      "required": [
+        "features"
+      ],
+      "title": "FeatureGroup",
+      "type": "object"
+    },
+    "FeatureOverride": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Name"
+        },
+        "src": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Src"
+        },
+        "uses": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Uses"
+        },
+        "text": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Text"
+        },
+        "tip": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Tip"
+        }
+      },
+      "title": "FeatureOverride",
+      "type": "object"
+    },
+    "FieldCell": {
+      "additionalProperties": false,
+      "properties": {
+        "field": {
+          "title": "Field",
+          "type": "string"
+        },
+        "width": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "pattern": "^(\\d+(?:\\.\\d+)?)(cw|in)$",
+              "type": "string"
+            }
+          ],
+          "title": "Width"
+        },
+        "height": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "default": 14,
+          "title": "Height"
+        },
+        "value": {
+          "default": "",
+          "title": "Value",
+          "type": "string"
+        },
+        "size": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "default": 10,
+          "title": "Size"
+        }
+      },
+      "required": [
+        "field",
+        "width"
+      ],
+      "title": "FieldCell",
+      "type": "object"
+    },
+    "FieldRowB": {
+      "additionalProperties": false,
+      "properties": {
+        "text": {
+          "title": "Text",
+          "type": "string"
+        },
+        "fields": {
+          "items": {
+            "$ref": "#/$defs/FieldSpec"
+          },
+          "title": "Fields",
+          "type": "array"
+        },
+        "label_frac": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "default": 0.42,
+          "title": "Label Frac"
+        }
+      },
+      "required": [
+        "text",
+        "fields"
+      ],
+      "title": "FieldRowB",
+      "type": "object"
+    },
+    "FieldSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "width": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "pattern": "^(\\d+(?:\\.\\d+)?)(cw|in)$",
+              "type": "string"
+            }
+          ],
+          "title": "Width"
+        },
+        "value": {
+          "default": "",
+          "title": "Value",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "width"
+      ],
+      "title": "FieldSpec",
+      "type": "object"
+    },
+    "GapB": {
+      "additionalProperties": false,
+      "properties": {
+        "height": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "pattern": "^(\\d+(?:\\.\\d+)?)(cw|in)$",
+              "type": "string"
+            }
+          ],
+          "default": 6,
+          "title": "Height"
+        }
+      },
+      "title": "GapB",
+      "type": "object"
+    },
+    "GlossaryB": {
+      "additionalProperties": false,
+      "properties": {
+        "entries": {
+          "anyOf": [
+            {
+              "items": {
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 2,
+                "minItems": 2,
+                "type": "array"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Entries"
+        }
+      },
+      "title": "GlossaryB",
+      "type": "object"
+    },
+    "GuideBulletsB": {
+      "additionalProperties": false,
+      "properties": {
+        "items": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Items",
+          "type": "array"
+        },
+        "style": {
+          "anyOf": [
+            {
+              "enum": [
+                "body",
+                "small",
+                "tiny",
+                "cell",
+                "cellb",
+                "th",
+                "bul",
+                "num"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Style"
+        }
+      },
+      "required": [
+        "items"
+      ],
+      "title": "GuideBulletsB",
+      "type": "object"
+    },
+    "GuideCalloutB": {
+      "additionalProperties": false,
+      "properties": {
+        "text": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Text"
+        },
+        "content": {
+          "anyOf": [
+            {
+              "items": {},
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Content"
+        },
+        "title": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Title"
+        },
+        "strong": {
+          "default": false,
+          "title": "Strong",
+          "type": "boolean"
+        }
+      },
+      "title": "GuideCalloutB",
+      "type": "object"
+    },
+    "GuideDoc": {
+      "additionalProperties": false,
+      "properties": {
+        "sections": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Sections",
+          "type": "array"
+        },
+        "cover": {
+          "$ref": "#/$defs/CoverB"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "author": {
+          "title": "Author",
+          "type": "string"
+        },
+        "footer": {
+          "title": "Footer",
+          "type": "string"
+        }
+      },
+      "required": [
+        "sections",
+        "cover",
+        "title",
+        "author",
+        "footer"
+      ],
+      "title": "GuideDoc",
+      "type": "object"
+    },
+    "GuideParaB": {
+      "additionalProperties": false,
+      "properties": {
+        "text": {
+          "title": "Text",
+          "type": "string"
+        },
+        "style": {
+          "default": "body",
+          "enum": [
+            "body",
+            "small",
+            "tiny",
+            "cell",
+            "cellb",
+            "th",
+            "bul",
+            "num"
+          ],
+          "title": "Style",
+          "type": "string"
+        }
+      },
+      "required": [
+        "text"
+      ],
+      "title": "GuideParaB",
+      "type": "object"
+    },
+    "GuideTableB": {
+      "additionalProperties": false,
+      "properties": {
+        "widths": {
+          "items": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              }
+            ]
+          },
+          "title": "Widths",
+          "type": "array"
+        },
+        "header": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Header"
+        },
+        "rows": {
+          "items": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "$ref": "#/$defs/TableRow"
+              }
+            ]
+          },
+          "title": "Rows",
+          "type": "array"
+        },
+        "bold_first": {
+          "default": true,
+          "title": "Bold First",
+          "type": "boolean"
+        },
+        "highlight_rows": {
+          "default": [],
+          "items": {
+            "type": "integer"
+          },
+          "title": "Highlight Rows",
+          "type": "array"
+        }
+      },
+      "required": [
+        "widths",
+        "rows"
+      ],
+      "title": "GuideTableB",
+      "type": "object"
+    },
+    "H3B": {
+      "additionalProperties": false,
+      "properties": {
+        "text": {
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "text"
+      ],
+      "title": "H3B",
+      "type": "object"
+    },
+    "IncludeB": {
+      "additionalProperties": false,
+      "description": "A library guide section (<library>/guide/<name>.yaml) with its slots filled in. Slots not\ngiven keep the section's defaults. See include.py.",
+      "properties": {
+        "name": {
+          "pattern": "^[a-z0-9][a-z0-9_-]*$",
+          "title": "Name",
+          "type": "string"
+        },
+        "slots": {
+          "default": {},
+          "patternProperties": {
+            "^[a-z][a-z0-9_]*$": {}
+          },
+          "title": "Slots",
+          "type": "object"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "title": "IncludeB",
+      "type": "object"
+    },
+    "LevelTimelineB": {
+      "additionalProperties": false,
+      "properties": {
+        "colour": {
+          "enum": [
+            "intro",
+            "glance",
+            "class",
+            "subclass",
+            "species",
+            "combat",
+            "outside",
+            "spells",
+            "gear",
+            "stats",
+            "paths",
+            "lore",
+            "check",
+            "tips",
+            "summary",
+            "cleric",
+            "life",
+            "aasimar"
+          ],
+          "title": "Colour",
+          "type": "string"
+        },
+        "rows": {
+          "items": {
+            "$ref": "#/$defs/TimelineRow"
+          },
+          "title": "Rows",
+          "type": "array"
+        }
+      },
+      "required": [
+        "colour",
+        "rows"
+      ],
+      "title": "LevelTimelineB",
+      "type": "object"
+    },
+    "LibrarySection": {
+      "additionalProperties": false,
+      "description": "<library>/guide/<name>.yaml: a guide section other characters include.\nslots: name -> default value (null: no default; the slot is empty unless given).",
+      "properties": {
+        "slots": {
+          "default": {},
+          "patternProperties": {
+            "^[a-z][a-z0-9_]*$": {}
+          },
+          "title": "Slots",
+          "type": "object"
+        },
+        "blocks": {
+          "items": {},
+          "title": "Blocks",
+          "type": "array"
+        }
+      },
+      "required": [
+        "blocks"
+      ],
+      "title": "LibrarySection",
+      "type": "object"
+    },
+    "NumberedB": {
+      "additionalProperties": false,
+      "properties": {
+        "items": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Items",
+          "type": "array"
+        }
+      },
+      "required": [
+        "items"
+      ],
+      "title": "NumberedB",
+      "type": "object"
+    },
+    "PageBreakB": {
+      "additionalProperties": false,
+      "properties": {},
+      "title": "PageBreakB",
+      "type": "object"
+    },
+    "PageOneB": {
+      "additionalProperties": false,
+      "properties": {
+        "ability_notes": {
+          "anyOf": [
+            {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "propertyNames": {
+                "enum": [
+                  "str",
+                  "dex",
+                  "con",
+                  "int",
+                  "wis",
+                  "cha"
+                ]
+              },
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ability Notes"
+        }
+      },
+      "title": "PageOneB",
+      "type": "object"
+    },
+    "PathCardsB": {
+      "additionalProperties": false,
+      "properties": {
+        "paths": {
+          "items": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 3,
+            "minItems": 3,
+            "type": "array"
+          },
+          "title": "Paths",
+          "type": "array"
+        },
+        "best": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Best"
+        }
+      },
+      "required": [
+        "paths"
+      ],
+      "title": "PathCardsB",
+      "type": "object"
+    },
+    "SectionB": {
+      "additionalProperties": false,
+      "properties": {
+        "number": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Number"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "sub": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Sub"
+        },
+        "colour": {
+          "enum": [
+            "intro",
+            "glance",
+            "class",
+            "subclass",
+            "species",
+            "combat",
+            "outside",
+            "spells",
+            "gear",
+            "stats",
+            "paths",
+            "lore",
+            "check",
+            "tips",
+            "summary",
+            "cleric",
+            "life",
+            "aasimar"
+          ],
+          "title": "Colour",
+          "type": "string"
+        }
+      },
+      "required": [
+        "title",
+        "colour"
+      ],
+      "title": "SectionB",
+      "type": "object"
+    },
+    "SpaceB": {
+      "additionalProperties": false,
+      "properties": {
+        "height": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "pattern": "^(\\d+(?:\\.\\d+)?)(cw|in)$",
+              "type": "string"
+            }
+          ],
+          "title": "Height"
+        }
+      },
+      "required": [
+        "height"
+      ],
+      "title": "SpaceB",
+      "type": "object"
+    },
+    "SpellCardsB": {
+      "additionalProperties": false,
+      "properties": {
+        "notes": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "default": {},
+          "title": "Notes",
+          "type": "object"
+        },
+        "order": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Order"
+        }
+      },
+      "title": "SpellCardsB",
+      "type": "object"
+    },
+    "SpellStripB": {
+      "additionalProperties": false,
+      "properties": {},
+      "title": "SpellStripB",
+      "type": "object"
+    },
+    "SpellTableB": {
+      "additionalProperties": false,
+      "properties": {
+        "widths": {
+          "default": [
+            0.22,
+            0.15,
+            0.43,
+            0.2
+          ],
+          "items": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              }
+            ]
+          },
+          "title": "Widths",
+          "type": "array"
+        },
+        "header": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Header",
+          "type": "array"
+        },
+        "rows": {
+          "items": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "title": "Rows",
+          "type": "array"
+        }
+      },
+      "required": [
+        "header",
+        "rows"
+      ],
+      "title": "SpellTableB",
+      "type": "object"
+    },
+    "StagesB": {
+      "additionalProperties": false,
+      "properties": {
+        "stages": {
+          "items": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 2,
+            "minItems": 2,
+            "type": "array"
+          },
+          "title": "Stages",
+          "type": "array"
+        }
+      },
+      "required": [
+        "stages"
+      ],
+      "title": "StagesB",
+      "type": "object"
+    },
+    "StatTilesB": {
+      "additionalProperties": false,
+      "properties": {
+        "colour": {
+          "enum": [
+            "intro",
+            "glance",
+            "class",
+            "subclass",
+            "species",
+            "combat",
+            "outside",
+            "spells",
+            "gear",
+            "stats",
+            "paths",
+            "lore",
+            "check",
+            "tips",
+            "summary",
+            "cleric",
+            "life",
+            "aasimar"
+          ],
+          "title": "Colour",
+          "type": "string"
+        },
+        "tiles": {
+          "items": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 3,
+            "minItems": 3,
+            "type": "array"
+          },
+          "title": "Tiles",
+          "type": "array"
+        }
+      },
+      "required": [
+        "colour",
+        "tiles"
+      ],
+      "title": "StatTilesB",
+      "type": "object"
+    },
+    "SubheadB": {
+      "additionalProperties": false,
+      "properties": {
+        "text": {
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "text"
+      ],
+      "title": "SubheadB",
+      "type": "object"
+    },
+    "SummaryRow": {
+      "additionalProperties": false,
+      "properties": {
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "colour": {
+          "enum": [
+            "intro",
+            "glance",
+            "class",
+            "subclass",
+            "species",
+            "combat",
+            "outside",
+            "spells",
+            "gear",
+            "stats",
+            "paths",
+            "lore",
+            "check",
+            "tips",
+            "summary",
+            "cleric",
+            "life",
+            "aasimar"
+          ],
+          "title": "Colour",
+          "type": "string"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "label",
+        "colour",
+        "text"
+      ],
+      "title": "SummaryRow",
+      "type": "object"
+    },
+    "SummaryTableB": {
+      "additionalProperties": false,
+      "properties": {
+        "rows": {
+          "items": {
+            "$ref": "#/$defs/SummaryRow"
+          },
+          "title": "Rows",
+          "type": "array"
+        }
+      },
+      "required": [
+        "rows"
+      ],
+      "title": "SummaryTableB",
+      "type": "object"
+    },
+    "TableRow": {
+      "additionalProperties": false,
+      "description": "A guide table row with conditions: `when` false leaves the row out; `highlight` true\nhighlights it (as highlight_rows does, counted after rows left out).",
+      "properties": {
+        "cells": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Cells",
+          "type": "array"
+        },
+        "when": {
+          "anyOf": [
+            {
+              "pattern": "^\\{\\{[^{}]+\\}\\}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "When"
+        },
+        "highlight": {
+          "anyOf": [
+            {
+              "pattern": "^\\{\\{[^{}]+\\}\\}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Highlight"
+        }
+      },
+      "required": [
+        "cells"
+      ],
+      "title": "TableRow",
+      "type": "object"
+    },
+    "TextCell": {
+      "additionalProperties": false,
+      "properties": {
+        "text": {
+          "title": "Text",
+          "type": "string"
+        },
+        "style": {
+          "pattern": "^(body|small|tiny|muted|cell|cellb|cellc|cellbc|th|thc|label|bigc|midc|tinyc)(/[bi])?$",
+          "title": "Style",
+          "type": "string"
+        }
+      },
+      "required": [
+        "text",
+        "style"
+      ],
+      "title": "TextCell",
+      "type": "object"
+    },
+    "TimelineRow": {
+      "additionalProperties": false,
+      "properties": {
+        "level": {
+          "title": "Level",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "lines": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Lines",
+          "type": "array"
+        },
+        "choice": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "default": false,
+          "title": "Choice"
+        },
+        "hot": {
+          "default": false,
+          "title": "Hot",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "level",
+        "title"
+      ],
+      "title": "TimelineRow",
+      "type": "object"
+    },
+    "TurnFlowB": {
+      "additionalProperties": false,
+      "properties": {
+        "colour": {
+          "enum": [
+            "intro",
+            "glance",
+            "class",
+            "subclass",
+            "species",
+            "combat",
+            "outside",
+            "spells",
+            "gear",
+            "stats",
+            "paths",
+            "lore",
+            "check",
+            "tips",
+            "summary",
+            "cleric",
+            "life",
+            "aasimar"
+          ],
+          "title": "Colour",
+          "type": "string"
+        },
+        "questions": {
+          "items": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "maxItems": 2,
+            "minItems": 2,
+            "type": "array"
+          },
+          "title": "Questions",
+          "type": "array"
+        },
+        "actions": {
+          "items": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 2,
+            "minItems": 2,
+            "type": "array"
+          },
+          "title": "Actions",
+          "type": "array"
+        },
+        "otherwise": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 2,
+          "minItems": 2,
+          "title": "Otherwise",
+          "type": "array"
+        }
+      },
+      "required": [
+        "colour",
+        "questions",
+        "actions",
+        "otherwise"
+      ],
+      "title": "TurnFlowB",
+      "type": "object"
+    },
+    "TwoColsB": {
+      "additionalProperties": false,
+      "properties": {
+        "left": {
+          "items": {},
+          "title": "Left",
+          "type": "array"
+        },
+        "right": {
+          "items": {},
+          "title": "Right",
+          "type": "array"
+        }
+      },
+      "required": [
+        "left",
+        "right"
+      ],
+      "title": "TwoColsB",
+      "type": "object"
+    },
+    "V2BulletsB": {
+      "additionalProperties": false,
+      "properties": {
+        "items": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Items",
+          "type": "array"
+        }
+      },
+      "required": [
+        "items"
+      ],
+      "title": "V2BulletsB",
+      "type": "object"
+    },
+    "V2CalloutB": {
+      "additionalProperties": false,
+      "properties": {
+        "text": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Text"
+        },
+        "content": {
+          "anyOf": [
+            {
+              "items": {},
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Content"
+        },
+        "colour": {
+          "default": "gold",
+          "enum": [
+            "gold",
+            "green"
+          ],
+          "title": "Colour",
+          "type": "string"
+        }
+      },
+      "title": "V2CalloutB",
+      "type": "object"
+    },
+    "V2Doc": {
+      "additionalProperties": false,
+      "properties": {
+        "sections": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Sections",
+          "type": "array"
+        }
+      },
+      "required": [
+        "sections"
+      ],
+      "title": "V2Doc",
+      "type": "object"
+    },
+    "V2ParaB": {
+      "additionalProperties": false,
+      "properties": {
+        "text": {
+          "title": "Text",
+          "type": "string"
+        },
+        "style": {
+          "default": "body",
+          "enum": [
+            "body",
+            "small",
+            "tiny",
+            "muted",
+            "cell",
+            "cellb",
+            "cellc",
+            "cellbc",
+            "th",
+            "thc",
+            "h2",
+            "h3",
+            "label",
+            "bigc",
+            "midc",
+            "bullet",
+            "tinyc"
+          ],
+          "title": "Style",
+          "type": "string"
+        }
+      },
+      "required": [
+        "text"
+      ],
+      "title": "V2ParaB",
+      "type": "object"
+    },
+    "V2TableB": {
+      "additionalProperties": false,
+      "properties": {
+        "widths": {
+          "items": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              }
+            ]
+          },
+          "title": "Widths",
+          "type": "array"
+        },
+        "header": {
+          "anyOf": [
+            {
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "$ref": "#/$defs/TextCell"
+                  },
+                  {
+                    "$ref": "#/$defs/BoxesCell"
+                  },
+                  {
+                    "$ref": "#/$defs/FieldCell"
+                  }
+                ]
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Header"
+        },
+        "rows": {
+          "items": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "$ref": "#/$defs/TextCell"
+                },
+                {
+                  "$ref": "#/$defs/BoxesCell"
+                },
+                {
+                  "$ref": "#/$defs/FieldCell"
+                }
+              ]
+            },
+            "type": "array"
+          },
+          "title": "Rows",
+          "type": "array"
+        },
+        "cols": {
+          "anyOf": [
+            {
+              "items": {
+                "pattern": "^(body|small|tiny|muted|cell|cellb|cellc|cellbc|th|thc|label|bigc|midc|tinyc)(/[bi])?$",
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cols"
+        },
+        "pad": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "default": 3.5,
+          "title": "Pad"
+        },
+        "zebra": {
+          "default": true,
+          "title": "Zebra",
+          "type": "boolean"
+        },
+        "align_top": {
+          "default": true,
+          "title": "Align Top",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "widths",
+        "rows"
+      ],
+      "title": "V2TableB",
+      "type": "object"
+    },
+    "guide_doc": {
+      "$ref": "#/$defs/GuideDoc"
+    },
+    "guide_section": {
+      "type": "array",
+      "items": {
+        "anyOf": [
+          {
+            "type": "string",
+            "enum": [
+              "callout",
+              "gap",
+              "page_break"
+            ],
+            "description": "a block with no fields, as a bare name"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "bullets": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/GuideBulletsB"
+                  },
+                  {
+                    "items": {
+                      "type": "string"
+                    },
+                    "title": "Items",
+                    "type": "array"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "bullets"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "callout": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/GuideCalloutB"
+                  },
+                  {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null,
+                    "title": "Text"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "callout"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "checklist": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/ChecklistB"
+                  },
+                  {
+                    "items": {
+                      "type": "string"
+                    },
+                    "title": "Items",
+                    "type": "array"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "checklist"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "cond_page_break": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/CondPageBreakB"
+                  },
+                  {
+                    "anyOf": [
+                      {
+                        "type": "integer"
+                      },
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "pattern": "^(\\d+(?:\\.\\d+)?)(cw|in)$",
+                        "type": "string"
+                      }
+                    ],
+                    "title": "Height"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "cond_page_break"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "gap": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/GapB"
+                  },
+                  {
+                    "anyOf": [
+                      {
+                        "type": "integer"
+                      },
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "pattern": "^(\\d+(?:\\.\\d+)?)(cw|in)$",
+                        "type": "string"
+                      }
+                    ],
+                    "default": 6,
+                    "title": "Height"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "gap"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "h3": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/H3B"
+                  },
+                  {
+                    "title": "Text",
+                    "type": "string"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "h3"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "include": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/IncludeB"
+                  },
+                  {
+                    "pattern": "^[a-z0-9][a-z0-9_-]*$",
+                    "title": "Name",
+                    "type": "string"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "include"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "level_timeline": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/LevelTimelineB"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "level_timeline"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "numbered": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/NumberedB"
+                  },
+                  {
+                    "items": {
+                      "type": "string"
+                    },
+                    "title": "Items",
+                    "type": "array"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "numbered"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "page_break": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/PageBreakB"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "page_break"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "para": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/GuideParaB"
+                  },
+                  {
+                    "title": "Text",
+                    "type": "string"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "para"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "path_cards": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/PathCardsB"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "path_cards"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "section": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/SectionB"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "section"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "spell_table": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/SpellTableB"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "spell_table"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "stat_tiles": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/StatTilesB"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "stat_tiles"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "summary_table": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/SummaryTableB"
+                  },
+                  {
+                    "items": {
+                      "$ref": "#/$defs/SummaryRow"
+                    },
+                    "title": "Rows",
+                    "type": "array"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "summary_table"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "table": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/GuideTableB"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "table"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "turn_flow": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/TurnFlowB"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "turn_flow"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    "library_section": {
+      "$ref": "#/$defs/LibrarySection"
+    },
+    "v2_doc": {
+      "$ref": "#/$defs/V2Doc"
+    },
+    "v2_section": {
+      "type": "array",
+      "items": {
+        "anyOf": [
+          {
+            "type": "string",
+            "enum": [
+              "callout",
+              "coins",
+              "glossary",
+              "page_break",
+              "page_one",
+              "spell_cards",
+              "spell_strip"
+            ],
+            "description": "a block with no fields, as a bare name"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "bar": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/BarB"
+                  },
+                  {
+                    "title": "Title",
+                    "type": "string"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "bar"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "bullets": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/V2BulletsB"
+                  },
+                  {
+                    "items": {
+                      "type": "string"
+                    },
+                    "title": "Items",
+                    "type": "array"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "bullets"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "callout": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/V2CalloutB"
+                  },
+                  {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null,
+                    "title": "Text"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "callout"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "coins": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/CoinsB"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "coins"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "cond_page_break": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/CondPageBreakB"
+                  },
+                  {
+                    "anyOf": [
+                      {
+                        "type": "integer"
+                      },
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "pattern": "^(\\d+(?:\\.\\d+)?)(cw|in)$",
+                        "type": "string"
+                      }
+                    ],
+                    "title": "Height"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "cond_page_break"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "feature_cards": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/FeatureCardsB"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "feature_cards"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "field_row": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/FieldRowB"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "field_row"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "glossary": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/GlossaryB"
+                  },
+                  {
+                    "anyOf": [
+                      {
+                        "items": {
+                          "items": {
+                            "type": "string"
+                          },
+                          "maxItems": 2,
+                          "minItems": 2,
+                          "type": "array"
+                        },
+                        "type": "array"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null,
+                    "title": "Entries"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "glossary"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "page_break": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/PageBreakB"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "page_break"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "page_one": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/PageOneB"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "page_one"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "para": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/V2ParaB"
+                  },
+                  {
+                    "title": "Text",
+                    "type": "string"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "para"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "space": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/SpaceB"
+                  },
+                  {
+                    "anyOf": [
+                      {
+                        "type": "integer"
+                      },
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "pattern": "^(\\d+(?:\\.\\d+)?)(cw|in)$",
+                        "type": "string"
+                      }
+                    ],
+                    "title": "Height"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "space"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "spell_cards": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/SpellCardsB"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "spell_cards"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "spell_strip": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/SpellStripB"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "spell_strip"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "stages": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/StagesB"
+                  },
+                  {
+                    "items": {
+                      "items": {
+                        "type": "string"
+                      },
+                      "maxItems": 2,
+                      "minItems": 2,
+                      "type": "array"
+                    },
+                    "title": "Stages",
+                    "type": "array"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "stages"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "subhead": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/SubheadB"
+                  },
+                  {
+                    "title": "Text",
+                    "type": "string"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "subhead"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "table": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/V2TableB"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "table"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "two_cols": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/TwoColsB"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "two_cols"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      }
+    }
+  }
+}

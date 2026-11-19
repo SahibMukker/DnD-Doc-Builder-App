@@ -1,0 +1,51 @@
+- section:
+    number: 3
+    title: Playing Tess
+    sub: In and out of a fight
+    colour: combat
+- turn_flow:
+    colour: combat
+    questions:
+    - ['Is an ally down?', null]
+    - ['Is the boat boarded?', two or more enemies]
+    actions:
+    - [Kindle, then attack]
+    - [Spark, from the rail]
+    otherwise: [Hook, attack the nearest]
+- path_cards:
+    paths:
+    - [A. Keeper, Protect the crew, Stay on the deck and use Keeper's Watch.]
+    - [B. Seeker, Find the shore, Scout ahead with your lantern.]
+    best: A. Keeper
+- level_timeline:
+    colour: paths
+    rows:
+    - level: '4'
+      title: Now
+      lines:
+      - Kindle twice a day
+      choice: chosen
+    - level: '6'
+      title: Deep Lantern
+      lines:
+      - Light reaches 40 ft
+      hot: true
+    - level: '8'
+      title: A feat
+      choice: true
+- callout:
+    content:
+    - para: Questions to ask your DM
+    - bullets:
+        items:
+        - Does the ferry have a name?
+        - Who lit the first lantern?
+        style: small
+    title: Questions
+- summary_table:
+  - label: 1. Glance
+    colour: glance
+    text: AC {{ac}}, {{hp}} HP
+  - label: 3. Playing
+    colour: combat
+    text: Kindle first

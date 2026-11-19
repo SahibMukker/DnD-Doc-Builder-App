@@ -1,0 +1,33 @@
+- section:
+    number: 1
+    title: Tess at a glance
+    sub: The level {{level}} build
+    colour: glance
+- para: 'Tess is a careful healer: AC {{ac}}, {{hp}} HP, spell DC {{dc}}.'
+- stat_tiles:
+    colour: glance
+    tiles:
+    - [Armour Class, '{{ac}}', hook and shield]
+    - [Hit Points, '{{hp}}', '{{hit_dice}} Hit Dice']
+    - [Spell DC, '{{dc}}', 'attack {{sgn(atk)}}']
+    - [Wisdom, '{{score.wis}}', '{{sgn(mod.wis)}} modifier']
+- table:
+    widths: [0.3, 0.4, 0.3]
+    header: [Stat, Value, Notes]
+    rows:
+    - [Saves, 'Wisdom {{sgn(save.wis)}}, Constitution {{sgn(save.con)}}', '']
+    - [Skills, 'Medicine {{sgn(skill(''Medicine''))}}, Riverlore {{sgn(skill(''Riverlore''))}}', 'Passive Perception {{10 + skill(''Perception'')}}']
+    - [Armour Class, '{{ac}} / {{ac_modes.no_shield}} without shield', '{{ac_modes.warded}} warded']
+    highlight_rows: [1]
+- checklist:
+  - Fill the lantern
+  - Check the knots
+- gap: 4
+- cond_page_break: 3in
+- spell_table:
+    header: [Spell, Cast, What it does, Rating]
+    rows:
+    - [Spark, Action, '60 ft: 1d8 radiant', Core]
+    - [Mend, Action, 'Touch: heal 1d6 + Wis', 'Good: your main heal']
+    - [Glimmer, Action, A soft light, Skip]
+- page_break

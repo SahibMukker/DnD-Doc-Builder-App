@@ -1,0 +1,15 @@
+- bar: Backstory
+- stages:
+  - [Childhood, 'Grew up on the **north ferry**, learning knots.']
+  - [Now, 'Keeps the lantern for the Ferry Guild at level {{level}}.']
+- callout:
+    colour: green
+    content:
+    - subhead: What Tess wants
+    - space: 2
+    - para:
+        text: To find the *other* shore.
+        style: small
+    - bullets:
+      - A map
+      - A reason

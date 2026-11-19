@@ -1,0 +1,12 @@
+- include:
+    name: warden
+    slots:
+      number: 2
+      notes:
+      - Tess took the **Keeper** order at level 1.
+      - She plans to stay a warden.
+      extra:
+      - callout:
+          text: Every warden feature scales with your proficiency bonus.
+          title: Scaling
+- page_break

@@ -1,0 +1,28 @@
+- bar: Features & Traits
+- feature_cards:
+    groups:
+    - heading: Warden
+      features: [Lantern Bearer, Kindle]
+    - heading: Lantern Path
+      features: [Keeper's Watch, Deep Lantern]
+    - features: [Riverborn]
+    tips:
+      Lantern Bearer: null
+      Riverborn: Useful when the ferry sinks.
+    overrides:
+      Kindle:
+        uses: '{{2 if warden_level < 6 else 3}} per long rest'
+- two_cols:
+    left:
+    - subhead: Tess in one sentence
+    - para:
+        text: A *calm* ferryhand who keeps the light on.
+        style: small
+    right:
+    - bullets:
+      - Stands at the **rail**
+      - Never lets the lantern go out
+- glossary:
+  - [Reach, A weapon that hits 10 ft away.]
+  - [Bonus action, A quick extra action. One per turn.]
+- page_break

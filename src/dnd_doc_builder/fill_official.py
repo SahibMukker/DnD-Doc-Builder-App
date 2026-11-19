@@ -21,6 +21,10 @@ from reportlab.pdfbase.pdfmetrics import stringWidth
 from .common import ABILS, ABIL_NAMES, SKILLS, load_yaml, sgn  # noqa: F401
 from .paths import OFFICIAL_MAP, blank_sheet
 
+
+class OfficialSheetError(ValueError):
+    """The character's data doesn't fit the official sheet (e.g. more spells than its lines)."""
+
 MAP = json.loads(OFFICIAL_MAP.read_text(encoding="utf-8"))
 WEAPON_FIELDS = [("Wpn Name", "Wpn1 AtkBonus", "Wpn1 Damage"),
                  ("Wpn Name 2", "Wpn2 AtkBonus ", "Wpn2 Damage "),
@@ -118,7 +122,7 @@ def build_values(ch, off):
         for lvl, names in by_level.items():
             spec = MAP["spell_levels"][str(lvl)]
             if len(names) > len(spec["lines"]):
-                raise SystemExit(f"Too many level {lvl} spells for the sheet ({len(names)} > {len(spec['lines'])})")
+                raise OfficialSheetError(f"Too many level {lvl} spells for the sheet ({len(names)} > {len(spec['lines'])})")
             for line, nm in zip(spec["lines"], names):
                 V[line["field"]] = nm
                 if line["box"]:
