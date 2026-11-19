@@ -385,7 +385,8 @@ class Character:
         ns = dict(pb=self.pb, level=self.level, mod=self.mod, score=self.score, save=self.save,
                   dc=self.dc, atk=self.atk, cast_mod=self.cast_mod, name=self.name, short=self.short,
                   sgn=sgn, half=_half, floor=math.floor, ceil=math.ceil, max=max, min=min, num=num,
-                  hp=self.hp_max, player=self.player, ac=self.d["ac"]["value"], hit_dice=self.hit_dice)
+                  hp=self.hp_max, player=self.player, ac=self.d["ac"]["value"], hit_dice=self.hit_dice,
+                  initiative=self.initiative, speed=self.d.get("speed", 30))
         for c in self.classes:
             ns[slug(c["class"]).replace("-", "_") + "_level"] = c["level"]
         sc = self.spellcasting or {}

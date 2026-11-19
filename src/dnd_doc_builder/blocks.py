@@ -47,10 +47,10 @@ class Block(BaseModel):
     @model_validator(mode="before")
     @classmethod
     def _short_form(cls, v: Any):
-        if cls.short is not None and not isinstance(v, dict):
-            return {cls.short: v}
         if v is None:
             return {}
+        if cls.short is not None and not isinstance(v, dict):
+            return {cls.short: v}
         return v
 
 

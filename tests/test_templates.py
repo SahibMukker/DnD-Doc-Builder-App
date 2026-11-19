@@ -46,6 +46,7 @@ def ch(tmp_path_factory):
     ("{{sgn(skill('Instinct'))}}", "+5"),
     ("{{skill_line('Instinct')}}", "You're not proficient, so it's d20 + your Wisdom modifier (+5)."),
     ("{{player}} {{ac}} {{hit_dice}} {{hp}}", "Pat 18 4d8 35"),
+    ("{{sgn(initiative)}} {{speed}}", "+0 30"),
     ("{{-mod.int}} {{score.str * 15}}", "1 225"),
     ("{{'a' + 'b'}}", "ab"),
     ("no templates", "no templates"),
