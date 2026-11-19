@@ -21,6 +21,8 @@ from reportlab.platypus import (BaseDocTemplate, CondPageBreak, Flowable, Frame,
                                 PageTemplate, Paragraph, Spacer, Table, TableStyle)
 
 from .common import ABIL_NAMES, ABILS, SKILLS, register_fonts, sgn  # noqa: E402
+# Every paragraph goes through the markup allowlist (markdown_lite.check_paragraph_markup).
+from .markdown_lite import GuardedParagraph as Paragraph  # noqa: E402,F811
 
 register_fonts()
 

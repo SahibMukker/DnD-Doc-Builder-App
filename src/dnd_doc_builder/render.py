@@ -1,8 +1,11 @@
 """Build a character's documents.
 
   official  the official 5E fillable sheet (fill_official.py + official.yaml)
-  v2        the readable sheet (the character's v2.py)
-  guide     the "Playing <name>" guide (the character's guide.py)
+  v2        the readable sheet (the character's v2/ YAML folder, else v2.py)
+  guide     the "Playing <name>" guide (the character's guide/ YAML folder, else guide.py)
+
+The YAML folders (content_render.py) are the content format from Phase 1b. The Python scripts
+are the older format, kept for now as the reference the YAML path is tested against.
 
 Default: every document whose source file exists in the character folder.
 
@@ -22,7 +25,7 @@ from pathlib import Path
 
 from reportlab import rl_config
 
-from . import common, guide_lib, v2_lib
+from . import common, content_render, guide_lib, v2_lib
 from .carry_over import carry_over
 from .common import Character
 from .fill_official import fill_official
@@ -48,8 +51,22 @@ def names(ch):
 
 
 def source_file(ch, doc):
-    """The file a document is built from (for v2 / guide: the first file of a multi-part set)."""
-    return os.path.join(ch.folder, "official.yaml" if doc == "official" else f"{doc}.py")
+    """What a document is built from: official.yaml; for v2 / guide the YAML content folder
+    (v2/, guide/) when it exists, else the first file of the Python set (v2.py, guide.py)."""
+    if doc == "official":
+        return os.path.join(ch.folder, "official.yaml")
+    folder = os.path.join(ch.folder, doc)
+    return folder if os.path.isdir(folder) else os.path.join(ch.folder, f"{doc}.py")
+
+
+def run_yaml_content(folder, doc, ch, out):
+    """Build v2 / the guide from a YAML content folder (content_render.py)."""
+    guide_lib.reset_state()
+    with invariant_mode():
+        if doc == "v2":
+            content_render.build_v2(ch, folder, out)
+        else:
+            content_render.build_guide(ch, folder, out)
 
 
 @contextlib.contextmanager
@@ -138,7 +155,10 @@ def build_documents(folder, out_dir, docs=None, library_dirs=(), campaign_dirs=(
         if d == "official":
             fill_official(ch, out, template=template, log=log)
         else:
-            run_content(src, ch, out)
+            if os.path.isdir(src):
+                run_yaml_content(src, d, ch, out)
+            else:
+                run_content(src, ch, out)
             log(f"wrote {out}")
             played = carry_from or os.path.join(ch.folder, "played_v2.pdf")
             if d == "v2" and os.path.exists(played):

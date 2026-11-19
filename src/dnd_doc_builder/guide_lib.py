@@ -25,6 +25,8 @@ from reportlab.platypus.tableofcontents import TableOfContents
 
 
 from .common import register_fonts, sgn  # noqa: E402
+# Every paragraph goes through the markup allowlist (markdown_lite.check_paragraph_markup).
+from .markdown_lite import GuardedParagraph as Paragraph  # noqa: E402,F811
 
 register_fonts()
 

@@ -5,17 +5,19 @@ Every renderer imports this. Nothing in here is specific to one character.
 `{{ }}` templates are evaluated by safe_eval(): a small whitelist over Python's ast (the builtin eval is never used).
 """
 import ast
+import contextlib
 import glob
 import math
 import os
 import re
 from collections.abc import Mapping
 
-import yaml
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.pdfmetrics import registerFontFamily
 from reportlab.pdfbase.ttfonts import TTFont
 
+from .content_yaml import load_data
+from .markdown_lite import Markup, escape
 from .paths import FONTS_DIR
 
 ABILS = ["str", "dex", "con", "int", "wis", "cha"]
@@ -61,8 +63,9 @@ def register_fonts():
 
 # ---------------------------------------------------------------- data
 def load_yaml(path):
-    with open(path, encoding="utf-8") as f:
-        return yaml.safe_load(f) or {}
+    """A user YAML file (character, official, library, campaign): safe loader, no anchors or
+    aliases, 256 KB cap (content_yaml)."""
+    return load_data(path) or {}
 
 
 def sgn(n):
@@ -281,6 +284,9 @@ class Character:
         self.folder = os.path.abspath(folder)
         self.library_dirs = [os.path.abspath(p) for p in library_dirs]
         self.campaign_dirs = [os.path.abspath(p) for p in campaign_dirs]
+        # True while building from YAML content: library text is Markdown-lite (rendered when
+        # loaded), and t() / tt() pass already-rendered text through unchanged. See markdown_text().
+        self.markdown = False
         self.d = load_yaml(os.path.join(self.folder, "character.yaml"))
         d = self.d
         self.name = d["name"]
@@ -428,7 +434,7 @@ class Character:
         for base in self.library_folders():
             for p in sorted(glob.glob(os.path.join(base, "spells*.yaml"))):
                 for s in load_yaml(p).get("spells", []):
-                    sp[s["name"]] = s
+                    sp[s["name"]] = self._library_entry(s, p)
         return sp
 
     def features(self):
@@ -437,10 +443,56 @@ class Character:
             for p in sorted(glob.glob(os.path.join(base, "features", "*.yaml"))):
                 doc = load_yaml(p)
                 for f in doc.get("features", []):
-                    f = dict(f)
+                    f = dict(self._library_entry(f, p))
                     f.setdefault("source", doc.get("source"))
                     ft[f["name"]] = f
         return ft
+
+    def _library_entry(self, entry, path):
+        """In Markdown mode, a library entry with every text field rendered (Markdown-lite and
+        templates); otherwise the entry as loaded."""
+        if not self.markdown:
+            return entry
+        return self.render_tree(entry, f"{path}: {entry.get('name', '?')}")
+
+    def render_tree(self, obj, where):
+        """md() through nested lists / dicts (keys are kept as they are)."""
+        if isinstance(obj, str):
+            return self.md(obj, where)
+        if isinstance(obj, list):
+            return [self.render_tree(x, f"{where}[{i}]") for i, x in enumerate(obj)]
+        if isinstance(obj, dict):
+            return {k: self.render_tree(v, f"{where}.{k}") for k, v in obj.items()}
+        return obj
+
+    def md(self, text, where=None):
+        """Markdown-lite paragraph text -> ReportLab markup, templates filled (results escaped)."""
+        from .markdown_lite import MarkdownError, MarkupError, md_to_rl
+        ns = self.ns()
+        try:
+            return md_to_rl(text, fill=lambda e: self.eval_template(e, where, ns))
+        except (MarkdownError, MarkupError) as e:
+            raise type(e)(f"{where + ': ' if where else ''}{e}") from None
+
+    def plain(self, text, where=None):
+        """A plain-text field (drawn as is): templates filled, no markup allowed."""
+        from .markdown_lite import MarkdownError, plain
+        ns = self.ns()
+        try:
+            return plain(text, fill=lambda e: self.eval_template(e, where, ns))
+        except MarkdownError as e:
+            raise MarkdownError(f"{where + ': ' if where else ''}{e}") from None
+
+    @contextlib.contextmanager
+    def markdown_text(self):
+        """While building v2 / guide from YAML content: library text is Markdown-lite, and the
+        layout kits' own t() / tt() calls receive text the block renderer already rendered."""
+        old = self.markdown
+        self.markdown = True
+        try:
+            yield self
+        finally:
+            self.markdown = old
 
     def eval_template(self, expr, where=None, ns=None):
         """One {{ }} expression's value (safe_eval). Errors name `where` (file and block)."""
@@ -451,13 +503,15 @@ class Character:
 
     def t(self, text, where=None):
         """Fill {{ expression }} placeholders, e.g. 'DC {{8 + pb + mod.cha}}' -> 'DC 9'."""
-        if not isinstance(text, str) or "{{" not in text:
+        if self.markdown or not isinstance(text, str) or "{{" not in text:
             return text
         ns = self.ns()
         return TEMPLATE_RE.sub(lambda m: str(self.eval_template(m.group(1), where, ns)), text)
 
     def tt(self, obj, where=None):
         """Apply t() through nested lists / dicts."""
+        if self.markdown:
+            return obj
         if isinstance(obj, str):
             return self.t(obj, where)
         if isinstance(obj, list):
@@ -468,7 +522,9 @@ class Character:
 
 
 def and_list_bold(items):
-    """['A','B','C','D'] -> '<b>A, B, C</b> and <b>D</b>'"""
+    """['A','B','C','D'] -> '<b>A, B, C</b> and <b>D</b>' (Markup: the names are escaped, so the
+    result is safe ReportLab markup and Markdown-lite inserts it as is)."""
+    items = [escape(str(i)) for i in items]
     if len(items) == 1:
-        return f"<b>{items[0]}</b>"
-    return f"<b>{', '.join(items[:-1])}</b> and <b>{items[-1]}</b>"
+        return Markup(f"<b>{items[0]}</b>")
+    return Markup(f"<b>{', '.join(items[:-1])}</b> and <b>{items[-1]}</b>")

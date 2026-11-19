@@ -12,6 +12,7 @@ CHARACTER_FILE_LIMIT = 40 * 1024
 
 # Files in a character folder that go into a Claude project.
 CHARACTER_DATA_GLOBS = ("character.yaml", "official.yaml", "v2*.py", "guide*.py", "build_notes*.md",
+                        "v2/*.yaml", "guide/*.yaml",
                         "library/**/*.yaml", "library/**/*.py", "library/**/*.md")
 
 
