@@ -68,10 +68,17 @@ class CondPageBreakB(Block):
     height: Length
 
 
-class ReservedInclude(Block):
-    """A library guide section with slots and defaults (Part B). Reserved: not rendered yet."""
-    name: StrictStr
-    slots: dict[StrictStr, Any] = {}
+SLOT_NAME = Annotated[StrictStr, Field(pattern=r"^[a-z][a-z0-9_]*$")]
+# A condition: exactly one {{ }} template whose value is true or false ("{{pb == 2}}").
+Condition = Annotated[StrictStr, Field(pattern=r"^\{\{[^{}]+\}\}$")]
+
+
+class IncludeB(Block):
+    """A library guide section (<library>/guide/<name>.yaml) with its slots filled in. Slots not
+    given keep the section's defaults. See include.py."""
+    short = "name"
+    name: Annotated[StrictStr, Field(pattern=r"^[a-z0-9][a-z0-9_-]*$")]
+    slots: dict[SLOT_NAME, Any] = {}
 
 
 # ---------------------------------------------------------------- v2 blocks
@@ -280,10 +287,18 @@ class ChecklistB(Block):
     items: list[Text]
 
 
+class TableRow(Part):
+    """A guide table row with conditions: `when` false leaves the row out; `highlight` true
+    highlights it (as highlight_rows does, counted after rows left out)."""
+    cells: list[Text]
+    when: Condition | None = None
+    highlight: Condition | None = None
+
+
 class GuideTableB(Block):
     widths: list[Number]
     header: list[Text] | None = None
-    rows: list[list[Text]]
+    rows: list[Union[list[Text], TableRow]]
     bold_first: StrictBool = True
     highlight_rows: list[StrictInt] = []        # table row indexes, as tbl(): the header is row 0
 
@@ -291,8 +306,9 @@ class GuideTableB(Block):
     def _shape(self):
         n = len(self.widths)
         for i, r in enumerate(([self.header] if self.header else []) + self.rows):
-            if len(r) != n:
-                raise ValueError(f"row {i} has {len(r)} cells, widths has {n}")
+            cells = r.cells if isinstance(r, TableRow) else r
+            if len(cells) != n:
+                raise ValueError(f"row {i} has {len(cells)} cells, widths has {n}")
         return self
 
 
@@ -378,7 +394,7 @@ GUIDE_BLOCKS: dict[str, type[Block]] = {
     "checklist": ChecklistB, "table": GuideTableB, "callout": GuideCalloutB, "gap": GapB,
     "spell_table": SpellTableB, "stat_tiles": StatTilesB, "path_cards": PathCardsB,
     "summary_table": SummaryTableB, "turn_flow": TurnFlowB, "level_timeline": LevelTimelineB,
-    "page_break": PageBreakB, "cond_page_break": CondPageBreakB, "include": ReservedInclude,
+    "page_break": PageBreakB, "cond_page_break": CondPageBreakB, "include": IncludeB,
 }
 GUIDE_CALLOUT_ITEMS = {"para", "bullets"}
 
@@ -394,6 +410,13 @@ class GuideDoc(Part):
     title: Plain
     author: Plain
     footer: Plain
+
+
+class LibrarySection(Part):
+    """<library>/guide/<name>.yaml: a guide section other characters include.
+    slots: name -> default value (null: no default; the slot is empty unless given)."""
+    slots: dict[SLOT_NAME, Any] = {}
+    blocks: list[Any]
 
 
 # ---------------------------------------------------------------- parsing

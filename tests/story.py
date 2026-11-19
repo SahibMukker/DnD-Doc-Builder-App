@@ -130,20 +130,35 @@ def story(items: list) -> list[dict]:
 
 
 # ---------------------------------------------------------------- capture
+class Recording(dict):
+    """{doc: {"settings", "story"}}, plus .spans: {doc: [[start, end, spot], ...]} for YAML builds."""
+
+    def __init__(self):
+        super().__init__()
+        self.spans: dict[str, list] = {}
+
 @contextlib.contextmanager
 def recording(build: bool = True):
     """Record every v2 / guide story built inside the block: {"v2": {...}, "guide": {...}}.
+    A story built from YAML content also leaves its block spans in rec.spans[doc] (see
+    content_render.Story), for locate().
 
     build=False skips writing the PDF (faster, for story-only comparisons)."""
-    rec: dict[str, dict] = {}
+    rec = Recording()
     orig_v2, orig_guide = v2_lib.build, guide_lib.build_guide
+
+    def spans(doc, items):
+        if getattr(items, "spans", None) is not None:
+            rec.spans[doc] = [list(s) for s in items.spans]
 
     def v2_build(ch, items, out):
         rec["v2"] = {"settings": {"name": ch.name, "player": ch.player}, "story": story(items)}
+        spans("v2", items)
         return orig_v2(ch, items, out) if build else out
 
     def guide_build(items, out, footer, title, author):
         rec["guide"] = {"settings": {"footer": footer, "title": title, "author": author}, "story": story(items)}
+        spans("guide", items)
         return orig_guide(items, out, footer=footer, title=title, author=author) if build else out
 
     v2_lib.build, guide_lib.build_guide = v2_build, guide_build
@@ -209,3 +224,28 @@ def _diff(a, b, path, out, limit):
             out.append(f"{path}: length {len(a)} != {len(b)}; first extra on the {side}: {_label(extra[0])}")
     elif a != b:
         out.append(f"{path or '<root>'}: {_short(a)} != {_short(b)}")
+
+
+# ---------------------------------------------------------------- where a difference comes from
+def locate(path: str, spans: list | None) -> str:
+    """A diff path in a YAML-built story -> the block it came from:
+    "story[12].cells[1][2].frags[0].text" -> "v2/01-attacks.yaml block 3: [0].cells[1][2].frags[0].text"
+    (the index inside the block's flowables, then the rest of the path). Other paths are kept."""
+    import re
+    m = re.match(r"^story\[(\d+)\](.*)$", path)
+    if not m or not spans:
+        return path
+    n = int(m.group(1))
+    for start, end, spot in spans:
+        if start <= n < end:
+            return f"{spot}: [{n - start}]{m.group(2)}"
+    return path
+
+
+def diff_spots(a: dict, b: dict, spans: list | None, limit: int = 10_000) -> list[str]:
+    """Every place two recordings of one document differ, located by block, without the text."""
+    out = []
+    for line in diff(a, b, limit=limit):
+        path = line.split(": ", 1)[0] if not line.startswith("...") else line
+        out.append(locate(path, spans))
+    return out

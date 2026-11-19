@@ -396,6 +396,7 @@ class Character:
         dom = [s["name"] for s in sc.get("spells", []) if s.get("domain")]
         ns["domain_spells_b"] = and_list_bold(dom) if dom else ""
         ns["species"] = self.d.get("species", "")
+        ns["order"] = (self.classes[0].get("order") or "").lower()      # Divine Order etc., lower case
         cl = self.cls_level("Cleric")
         ns["divine_spark_dice"] = f"{1 if cl < 7 else 2 if cl < 13 else 3 if cl < 18 else 4}d8"
         ns["skill"] = self.skill_bonus

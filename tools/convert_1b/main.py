@@ -32,6 +32,10 @@ SKILL_ZIP = Path("01-skill/dnd-character-docs-skill.zip")
 LIVE = Path("02-elias-golden/live-data")
 SLUG = "elias-lumeri"
 COPIED = ("character.yaml", "official.yaml", "build_notes.md")
+# What this tool rewrites. Everything else in content-1b is kept: library/guide/*.yaml (the library
+# guide sections, converted by hand), level-shift-expected.yaml, snapshots/.
+GENERATED = ("characters", "campaigns", "library/features")
+GENERATED_GLOBS = ("library/spells*.yaml",)
 
 # Step 5: in the guide's section 1 (stat tiles and the "at a glance" paragraph only), a hard-coded
 # number that equals a derived value becomes a template. Rules use rules vocabulary only, and a
@@ -293,8 +297,12 @@ def main(argv=None):
         with zipfile.ZipFile(res / SKILL_ZIP) as z:
             z.extractall(tmp)
         skill = tmp / "dnd-character-docs"
-        if out.exists():
-            shutil.rmtree(out)
+        for gen in GENERATED:
+            if (out / gen).exists():
+                shutil.rmtree(out / gen)
+        for pattern in GENERATED_GLOBS:
+            for f in out.glob(pattern):
+                f.unlink()
         char_out = out / "characters" / SLUG
         char_out.mkdir(parents=True)
         for f in COPIED:

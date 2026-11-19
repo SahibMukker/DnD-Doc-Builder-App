@@ -19,7 +19,7 @@ from pathlib import Path
 from reportlab.platypus import CondPageBreak, NextPageTemplate, PageBreak, Spacer
 
 from . import blocks as B
-from . import guide_lib, v2_lib
+from . import guide_lib, include, v2_lib
 from .content_yaml import ContentError, load
 
 DOC_FILE = "_doc.yaml"
@@ -104,8 +104,12 @@ class _Renderer:
     def b_cond_page_break(self, m, where):
         return [CondPageBreak(self.length(m.height))]
 
-    def b_include(self, m, where):
-        raise ContentError(f"{where}: include blocks are reserved and not supported yet")
+    def cond(self, c, where):
+        """A Condition ("{{pb == 2}}") -> True / False."""
+        v = self.ch.eval_template(c[2:-2], where)
+        if not isinstance(v, bool):
+            raise ContentError(f"{where}: {c} must be true or false (a comparison), got {v!r}")
+        return v
 
 
 # ---------------------------------------------------------------- v2
@@ -254,9 +258,31 @@ class GuideRenderer(_Renderer):
         return guide_lib.checklist([self.md(t, f"{where} item {i + 1}") for i, t in enumerate(m.items)])
 
     def b_table(self, m, where):
-        rows = self.rows(([m.header] if m.header else []) + m.rows, where)
+        kept, highlight = [], list(m.highlight_rows)
+        first = 1 if m.header else 0
+        for r, row in enumerate(m.rows):
+            if isinstance(row, B.TableRow):
+                w = f"{where} row {r + 1}"
+                if row.when is not None and not self.cond(row.when, f"{w} when"):
+                    continue
+                if row.highlight is not None and self.cond(row.highlight, f"{w} highlight"):
+                    highlight.append(first + len(kept))
+                row = row.cells
+            kept.append(row)
+        rows = self.rows(([m.header] if m.header else []) + kept, where)
         return guide_lib.tbl(rows, list(m.widths), bold_first=m.bold_first, header=bool(m.header),
-                             highlight_rows=tuple(m.highlight_rows))
+                             highlight_rows=tuple(highlight))
+
+    def b_include(self, m, where):
+        path, items = include.expand(self.ch, m, where)
+        out = []
+        for j, item in enumerate(items):
+            w = f"{where} > guide/{path.name} block {j + 1}"
+            name, model = B.parse_block(item, self.kinds, w)
+            if name == "include":
+                raise ContentError(f"{w}: an included section can't include another one")
+            out += self.render(name, model, w)
+        return out
 
     def b_spell_table(self, m, where):
         return guide_lib.spell_tbl(self.rows([m.header] + m.rows, where), widths=tuple(m.widths))
@@ -293,11 +319,26 @@ class GuideRenderer(_Renderer):
 
 
 # ---------------------------------------------------------------- documents
-def _story(renderer, folder, sections):
-    story = []
+class Story(list):
+    """The flowables a content folder builds, plus .spans: one (start, end, spot) per top-level
+    block, where story[start:end] came from that block and spot is "<folder>/<file> block <n>".
+    Used by the tests to say which YAML block a story difference comes from."""
+
+    def __init__(self):
+        super().__init__()
+        self.spans: list[tuple[int, int, str]] = []
+
+    def add(self, items, spot):
+        start = len(self)
+        self.extend(items)
+        self.spans.append((start, len(self), spot))
+
+
+def _story(renderer, folder, sections, story=None):
+    story = Story() if story is None else story
     for path in section_files(folder, sections):
-        for where, name, model in read_section(path, renderer.kinds):
-            story += renderer.render(name, model, where)
+        for i, (where, name, model) in enumerate(read_section(path, renderer.kinds)):
+            story.add(renderer.render(name, model, where), f"{path.parent.name}/{path.name} block {i + 1}")
     return story
 
 
@@ -317,9 +358,10 @@ def build_guide(ch, folder, out):
     w = f"{Path(folder).name}/{p.name}"
     with ch.markdown_text():
         c = doc.cover
-        story = guide_lib.cover(r.md(c.title, f"{w} cover.title"), r.md(c.subtitle, f"{w} cover.subtitle"),
-                                r.md(c.line, f"{w} cover.line"), r.C[c.colour])
-        story += [NextPageTemplate("body"), PageBreak()]
-        story += _story(r, folder, doc.sections)
+        story = Story()
+        story.add(guide_lib.cover(r.md(c.title, f"{w} cover.title"), r.md(c.subtitle, f"{w} cover.subtitle"),
+                                  r.md(c.line, f"{w} cover.line"), r.C[c.colour]) + [NextPageTemplate("body"), PageBreak()],
+                  f"{w} cover")
+        _story(r, folder, doc.sections, story)
         return guide_lib.build_guide(story, str(out), footer=r.plain(doc.footer, f"{w} footer"),
                                      title=r.plain(doc.title, f"{w} title"), author=r.plain(doc.author, f"{w} author"))
