@@ -75,8 +75,12 @@ def cmd_schema(a):
 
 
 def cmd_format(a):
-    from .content_yaml import format_tree
-    changed = format_tree(a.folder, check=a.check)
+    from .content_yaml import ContentError, format_tree
+    try:
+        changed = format_tree(a.folder, check=a.check)
+    except ContentError as e:
+        print(f"error: {e}")
+        return 1
     for p in changed:
         print(("not canonical: " if a.check else "rewrote ") + str(p))
     print(f"{len(changed)} file(s) {'not canonical' if a.check else 'rewritten'}")

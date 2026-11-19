@@ -1,0 +1,18 @@
+- section:
+    title: Introduction
+    sub: What this guide covers
+    colour: intro
+- para: This guide is an **invented** example. It exists so the tests can build every block without private data.
+- h3: The short version
+- callout:
+    text: You keep the light on, and you heal with **Kindle**.
+    title: Short
+    strong: true
+- bullets:
+  - '**At the table:** read section 1 first.'
+  - Then skim the rest.
+- numbered:
+  - Light the lantern
+  - Watch the rail
+  - Kindle the fallen
+- page_break

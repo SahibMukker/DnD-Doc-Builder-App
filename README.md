@@ -7,14 +7,16 @@ character levels up or changes gear, spells or buffs, without losing what the pl
 2. A readable "v2" sheet with fillable trackers.
 3. A long, personalised "Playing <name>" guide.
 
-Status: early development. Phase 1 (engine) is done: the `dnd_doc_builder` package rebuilds the
-reference character identical to his approved documents, checked automatically. Scope and phases:
-[docs/SCOPE.md](docs/SCOPE.md). Character folder format: [docs/DATA_FORMAT.md](docs/DATA_FORMAT.md).
+Status: early development. Phases 1 (engine) and 1b (content format) are done: the
+`dnd_doc_builder` package builds the reference character from YAML content, identical to his
+approved documents, checked automatically, and never runs code from a character folder. Scope and
+phases: [docs/SCOPE.md](docs/SCOPE.md). Character folder format: [docs/DATA_FORMAT.md](docs/DATA_FORMAT.md).
 
 ```bash
 python -m venv .venv
 .venv/Scripts/python.exe -m pip install -e ".[test]"
-.venv/Scripts/python.exe -m pytest
+.venv/Scripts/python.exe -m pytest                 # or: -m "not slow" for a quick run
+.venv/Scripts/dnd-doc-builder validate <character folder> --library <dir> --campaigns <dir>
 .venv/Scripts/dnd-doc-builder render <character folder> --out out --library <dir> --campaigns <dir>
 ```
 

@@ -1,0 +1,11 @@
+- bar:
+    title: Spellcasting
+    sub: spell save DC {{dc}}  |  spell attack {{sgn(atk)}}
+- spell_strip
+- space: 4
+- spell_cards:
+    notes:
+      Spark: Your ranged option when the boat is boarded.
+      Mend: '**{{3.5 + mod.wis}}** on average.'
+    order: [Spark, Glimmer, Mend, Steady Light, Lantern Ward]
+- page_break

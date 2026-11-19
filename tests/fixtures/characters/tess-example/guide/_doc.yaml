@@ -1,0 +1,13 @@
+sections:
+- 00-introduction.yaml
+- 01-at-a-glance.yaml
+- 02-the-warden-class.yaml
+- 03-playing.yaml
+cover:
+  title: Playing Tess
+  subtitle: A Lantern Path Warden guide
+  line: Level {{level}} · invented test character
+  colour: intro
+title: 'Playing Tess: A Lantern Path Warden Guide'
+author: '{{player}}'
+footer: Playing Tess  |  Test fixture

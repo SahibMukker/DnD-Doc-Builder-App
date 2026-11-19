@@ -1,0 +1,94 @@
+# Tess Example: an invented test character (tests/test_fixture.py). Everything here is made up:
+# the class, features and spells are not rules content from any book.
+name: Tess Example
+short_name: Tess
+player: Pat
+campaign: hollow
+rules: '2024'
+classes:
+- class: Warden
+  subclass: Lantern Path
+  level: 4
+  hit_die: 8
+  order: Keeper
+species: Fenling
+background: Ferryhand
+alignment: Neutral Good
+xp: Milestone (level 4)
+faction: The Ferry Guild
+class_line: Warden (Lantern Path, **Keeper** order)
+abilities:
+  str: 14
+  dex: 12
+  con: 15
+  int: 10
+  wis: 17
+  cha: 8
+save_proficiencies:
+- wis
+- con
+skill_proficiencies:
+  Medicine: Ferryhand
+  Insight: Warden
+  Perception: Warden
+expertise: []
+extra_skills:
+- name: Riverlore
+  ability: wis
+  proficient: true
+  note: Hollow skill
+skill_notes:
+  Stealth: Disadv. (*heavy coat*)
+speed: 30
+ac:
+  value: 16
+  parts:
+    armor: 13
+    dex_cap: 2
+    shield: 2
+    other: 0
+  modes:
+    no_shield: 14
+    warded: 18
+  sub: 14 without shield
+spellcasting:
+  class: Warden
+  subclass_label: Warden (Lantern Path)
+  ability: wis
+  focus: A brass lantern
+  prepared_count: 2
+  slots:
+    1: 4
+    2: 2
+  cantrips:
+  - name: Spark
+  - name: Glimmer
+    source: Fenling
+  spells:
+  - name: Mend
+    level: 1
+    domain: true
+  - name: Steady Light
+    level: 1
+  - name: Lantern Ward
+    level: 2
+proficiencies:
+  armour: light, medium, shields
+  weapons: simple, the boathook
+  tools: rope-maker's tools
+  languages: Common, Riverspeak
+  senses: Low-light sight 30 ft
+money:
+  cp: 3
+  sp: 14
+  ep: 0
+  gp: 21
+  pp: 0
+details:
+  age: '31'
+  height: 5'6"
+  weight: ''
+  eyes: Grey
+  hair: Black, braided
+  skin: ''
+vars: {}

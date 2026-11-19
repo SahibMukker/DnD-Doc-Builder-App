@@ -1,0 +1,24 @@
+- bar:
+    title: Attacks
+    sub: attack roll = d20 + to-hit vs AC  |  save = target rolls vs your DC {{dc}}
+- table:
+    widths: [0.2, 0.12, 0.24, 0.14, 0.3]
+    header: [Attack, To hit / DC, Damage, Range, Notes]
+    cols: [cell/b, cellc/b, cell, cell, small]
+    rows:
+    - [Boathook, '{{sgn(pb + mod.str)}}', '1d8{{sgn(mod.str)}} piercing', Reach 10 ft, Free (Attack action). Pulls a target 5 ft closer.]
+    - [Spark, 'DC {{dc}} Dex', 1d8 radiant, 60 ft, 'Cantrip, unlimited.']
+    - [{text: Kindle, style: cell/i}, '-', '{{pb}}d4 healing', Sight, Bonus action]
+- space: 4
+- callout: '**Keeper''s Watch:** your reaction adds **{{sgn(mod.wis)}}** to an ally''s AC when they are hit.'
+- space: 6
+- bar: Two Stances
+- table:
+    widths: [0.3, 0.1, 0.6]
+    header: [Stance, AC, When to use it]
+    cols: [cell, cellbc/b, small]
+    rows:
+    - ['**Hook and shield** (default)', '{{ac}}', Your standard stance at the rail.]
+    - [{text: No shield, style: cell/b}, '{{ac_modes.no_shield}}', When both hands are on the rope.]
+    - [Warded, '{{ac_modes.warded}}', Lantern Ward on yourself.]
+- cond_page_break: 2.5in

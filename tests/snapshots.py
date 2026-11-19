@@ -29,9 +29,28 @@ def payload(rec) -> dict:
     return out
 
 
+def _compact(v) -> str:
+    return json.dumps(v, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+
+
+def text(rec) -> str:
+    """The snapshot file's text: compact JSON with one flowable per line (small, and a changed
+    flowable is one changed line)."""
+    data = payload(rec)
+    parts = []
+    for key in sorted(data):
+        v = data[key]
+        if key in DOCS:
+            body = ",\n".join("  " + _compact(f) for f in v["story"])
+            parts.append(f' {json.dumps(key)}: {{"settings": {_compact(v["settings"])}, "story": [\n{body}\n ]}}')
+        else:
+            parts.append(f" {json.dumps(key)}: {_compact(v)}")
+    return "{\n" + ",\n".join(parts) + "\n}\n"
+
+
 def write(path: Path, rec) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(story.dumps(payload(rec)) + "\n", encoding="utf-8", newline="\n")
+    path.write_text(text(rec), encoding="utf-8", newline="\n")
 
 
 def read(path: Path) -> dict:

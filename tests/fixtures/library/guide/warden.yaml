@@ -1,0 +1,43 @@
+# An invented library guide section for the test fixture (include blocks).
+slots:
+  number: 2
+  intro: A warden carries a lantern and keeps the party's light burning.
+  notes: null
+  extra: []
+blocks:
+- section:
+    number:
+      slot: number
+    title: The Warden class
+    sub: Every feature by level, for {{short}}
+    colour: class
+- para:
+    slot: intro
+- h3: Features by level
+- table:
+    widths: [0.15, 0.3, 0.55]
+    header: [Level, Feature, What it does]
+    rows:
+    - cells: ['1', Lantern Bearer, Bright light 20 ft; you can't be surprised]
+      highlight: '{{warden_level < 2}}'
+    - cells: ['2', Kindle, 'Heal {{pb}}d4 as a bonus action']
+      highlight: '{{2 <= warden_level < 3}}'
+    - cells: ['3', Keeper's Watch, Reaction AC boost for an ally]
+      highlight: '{{3 <= warden_level < 6}}'
+    - cells: ['6', Deep Lantern, Lantern light to 40 ft]
+      when: '{{warden_level >= 5}}'
+      highlight: '{{warden_level >= 6}}'
+- table:
+    widths: [0.5, 0.5]
+    header: [Order, What it gives]
+    rows:
+    - cells: ['Keeper{{'' (yours)'' if order == ''keeper'' else ''''}}', A reaction to protect allies]
+      highlight: '{{order == ''keeper''}}'
+    - cells: ['Seeker{{'' (yours)'' if order == ''seeker'' else ''''}}', Better Perception]
+      highlight: '{{order == ''seeker''}}'
+- if_slot: notes
+  then:
+  - h3: Notes for {{short}}
+  - bullets:
+      slot: notes
+- slot: extra
