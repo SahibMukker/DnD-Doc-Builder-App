@@ -53,12 +53,22 @@ def test_custom_flowable_attributes():
 
 
 def test_guide_box_records_its_colour():
-    guide_lib.reset_state()
-    guide_lib.section(1, "T", "s", guide_lib.SECTION_COLOURS["combat"])
-    r = rec(guide_lib.checklist(["one"]))
+    with guide_lib.build_state():
+        guide_lib.section(1, "T", "s", guide_lib.SECTION_COLOURS["combat"])
+        r = rec(guide_lib.checklist(["one"]))
     box = r[0]["cells"][0][0]
     assert box["type"] == "Box" and box["snapshot_colour"]["colour"][0] == pytest.approx(0x8A / 255)
-    guide_lib.reset_state()
+
+
+def test_guide_state_is_per_build():
+    """Story helpers need a build state; one build's section colour never reaches another."""
+    with pytest.raises(RuntimeError, match="build_state"):
+        guide_lib.h3("outside a build")
+    with guide_lib.build_state():
+        guide_lib.section(1, "T", "s", guide_lib.SECTION_COLOURS["combat"])
+        with guide_lib.build_state() as inner:
+            assert inner.color == guide_lib.State().color
+        assert guide_lib.h3("x").style.textColor == guide_lib.SECTION_COLOURS["combat"]
 
 
 def test_length_difference_names_the_extra_item():
@@ -72,28 +82,19 @@ def test_recording_is_json():
     assert json.loads(story.dumps({"story": r})) == {"story": r}
 
 
-# ---------------------------------------------------------------- Elias (oracle)
-@pytest.mark.parametrize("doc", ["v2", "guide"])
-def test_oracle_recording_is_deterministic(doc, resources, skill_workdir, oracle_stories, tmp_path):
-    """Recording the Python path twice in one process gives the same story (no state leaks)."""
-    from conftest import LIVE_DATA
+# ---------------------------------------------------------------- Elias
+def test_yaml_recording_is_deterministic(content_1b, yaml_stories, tmp_path):
+    """Recording the YAML build twice in one process gives the same story (no state leaks)."""
+    from conftest import yaml_build_args
     from dnd_doc_builder.render import build_documents
 
+    a = yaml_build_args(content_1b)
     with story.recording(build=False) as again:
-        build_documents(resources / LIVE_DATA, tmp_path, docs=[doc], library_dirs=[skill_workdir / "library"],
-                        campaign_dirs=[skill_workdir / "campaigns"], log=lambda *a: None)
-    assert story.diff(oracle_stories[doc], again[doc]) == []
-    assert len(oracle_stories[doc]["story"]) > 50
-
-
-# ---------------------------------------------------------------- YAML content vs the oracle
-@pytest.mark.parametrize("doc", ["v2", "guide"])
-def test_yaml_story_matches_oracle(doc, oracle_stories, yaml_stories):
-    """Zero story diff: the YAML content builds exactly what the Python content builds."""
-    if doc not in yaml_stories:
-        pytest.skip(f"{doc} is not converted to YAML yet")
-    d = story.diff(oracle_stories[doc], yaml_stories[doc])
-    assert d == [], "story differs (oracle != yaml):\n" + "\n".join(d)
+        build_documents(a["folder"], tmp_path, docs=["v2", "guide"], library_dirs=a["library_dirs"],
+                        campaign_dirs=a["campaign_dirs"], log=lambda *x: None)
+    for doc in ("v2", "guide"):
+        assert story.diff(yaml_stories[doc], again[doc]) == []
+        assert len(again[doc]["story"]) > 50
 
 
 # ---------------------------------------------------------------- YAML content vs its snapshot

@@ -1,17 +1,13 @@
 """Layout kit for the v2 ("easy to read") character sheet.
 
-A character's v2.py builds a `story` list with these helpers and calls build(ch, story, out).
+The block renderer (content_render.py) turns a character's v2/ YAML into calls to these helpers
+and calls build(ch, story, out).
 Computed blocks (page_one, spell_strip, spell_cards, feature_cards, coins) read the character's
 numbers; everything else is the character's own text.
 
 Look: US Letter, 0.5 in margins, Carlito body / Caladea headings, Lantern green + gold palette,
 green section bars with a one-line "how to read this" subtitle.
 """
-import os
-import sys
-# os and sys are unused here but stay imported: content scripts do `from v2_lib import *`, which
-# has always handed them these names too.
-
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_CENTER
 from reportlab.lib.pagesizes import letter
@@ -21,6 +17,7 @@ from reportlab.platypus import (BaseDocTemplate, CondPageBreak, Flowable, Frame,
                                 PageTemplate, Paragraph, Spacer, Table, TableStyle)
 
 from .common import ABIL_NAMES, ABILS, SKILLS, register_fonts, sgn  # noqa: E402
+from .content_yaml import ContentError  # noqa: E402
 # Every paragraph goes through the markup allowlist (markdown_lite.check_paragraph_markup).
 from .markdown_lite import GuardedParagraph as Paragraph  # noqa: E402,F811
 
@@ -532,7 +529,7 @@ def spell_cards(ch, notes=None, note_label=None, order=None):
             out.append(P(f"{names.get(lvl, f'{lvl}th')}-level spells  &middot;  {n} slots", h2))
         for s in groups[lvl]:
             if s["name"] not in lib:
-                raise SystemExit(f"Spell '{s['name']}' is not in the library. Add it to library/spells.yaml "
+                raise ContentError(f"Spell '{s['name']}' is not in the library. Add it to library/spells.yaml "
                                  f"(or the character's library/spells_extra.yaml) first.")
             L = ch.tt(lib[s["name"]])
             lvl_label = f"{LEVEL_NAMES.get(lvl, f'{lvl}th level')}  &middot;  {L['school']}"
@@ -591,7 +588,7 @@ def feature_cards(ch, groups, tips=None, overrides=None):
             out.append(P(heading, h2))
         for n in names:
             if n not in lib and n not in overrides:
-                raise SystemExit(f"Feature '{n}' is not in the library. Add it to library/features/*.yaml "
+                raise ContentError(f"Feature '{n}' is not in the library. Add it to library/features/*.yaml "
                                  f"(or the character's library/features/) first.")
             f = dict(lib.get(n, {}))
             f.update(overrides.get(n, {}))

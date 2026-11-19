@@ -35,3 +35,6 @@ dnd_doc_builder = ["official_map.json", "assets/fonts/*.ttf", "assets/fonts/LICE
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-ra"
+markers = [
+    "slow: builds or renders full PDFs (identical-rebuild, comparator, determinism, carry-over); quick run: pytest -m \"not slow\"",
+]

@@ -1,14 +1,16 @@
 """Level-shift test: faithfulness at numbers other than Elias's own.
 
-A zero story diff at level 4 can't show a number that the Python content computed but the YAML
-holds as a literal (both print the level 4 value). So Elias is shifted: level 5 and every ability
+A zero story diff at level 4 can't show a number that should follow the character but is held
+as a literal (both builds print the level 4 value). So Elias is shifted: level 5 and every ability
 score changed, so the proficiency bonus, every modifier, save, skill, DC, attack, slot count and
-HP move. Both content paths are built with the shifted character and their stories compared.
+HP move.
 
-Every difference must be a spot listed in content-1b/level-shift-expected.yaml: a number the
-YAML templates on purpose where the Python content had a literal (Phase 1b steps 5 and 8).
-Spots are "<folder>/<file> block <n>: <path inside the block's flowables>", no text. Any other
-difference fails, and so does a listed spot that no longer differs.
+Until the Python content path was removed (git tag pre-1b-python-removal), the Python and YAML
+builds of the shifted character were compared, and every difference had to be a spot listed in
+content-1b/level-shift-expected.yaml: a number the YAML templates on purpose (Phase 1b steps 5
+and 8). Now the shifted YAML build is compared against its snapshot
+(content-1b/snapshots/elias-shifted.json), and the expected list is kept honest: each spot in it
+must still move between the level 4 snapshot and the shifted one.
 """
 from __future__ import annotations
 
@@ -19,7 +21,7 @@ import pytest
 import yaml
 
 import story
-from conftest import ELIAS_SLUG, LIVE_DATA
+from conftest import ELIAS_SLUG
 
 EXPECTED_FILE = "level-shift-expected.yaml"
 
@@ -82,23 +84,6 @@ def shifted_yaml(content_1b, tmp_path_factory):
     return record(ym, content_1b / "library", content_1b / "campaigns", tmp_path_factory.mktemp("shift_out_yaml"))
 
 
-@pytest.fixture(scope="session")
-def shifted_stories(resources, skill_workdir, content_1b, shifted_yaml, tmp_path_factory):
-    """{"python": rec, "yaml": rec}: both content paths, built with the shifted character."""
-    char_yaml = content_1b / "characters" / ELIAS_SLUG / "character.yaml"
-    py = write_shifted(char_yaml, tmp_path_factory.mktemp("shift_py") / ELIAS_SLUG)
-    for pattern in ("v2*.py", "guide*.py"):
-        for f in (resources / LIVE_DATA).glob(pattern):
-            shutil.copy2(f, py / f.name)
-    rec = record(py, skill_workdir / "library", skill_workdir / "campaigns", tmp_path_factory.mktemp("shift_out_py"))
-    return {"python": rec, "yaml": shifted_yaml}
-
-
-def shift_spots(shifted: dict) -> dict[str, list[str]]:
-    py, ym = shifted["python"], shifted["yaml"]
-    return {doc: story.diff_spots(py[doc], ym[doc], ym.spans.get(doc)) for doc in ("v2", "guide")}
-
-
 def test_shift_moves_every_derived_number(resources, content_1b, tmp_path):
     """Sanity check on the shift itself: every number the content can template moves."""
     from dnd_doc_builder.common import ABILS, SKILLS, Character
@@ -116,20 +101,17 @@ def test_shift_moves_every_derived_number(resources, content_1b, tmp_path):
 
 
 @pytest.mark.parametrize("doc", ["v2", "guide"])
-def test_level_shift_differences_are_expected(doc, shifted_stories, content_1b):
-    expected_path = content_1b / EXPECTED_FILE
-    if not expected_path.exists():
-        pytest.fail(f"{expected_path} is missing; the differences found were:\n"
-                    + "\n".join(shift_spots(shifted_stories)[doc]))
+def test_expected_spots_still_move(doc, snapshot_dir, content_1b):
+    """Every templated spot in level-shift-expected.yaml differs between the level 4 and the
+    shifted snapshots (so the list still describes the content)."""
+    import snapshots
     from dnd_doc_builder.content_yaml import load_data
-    expected = load_data(expected_path).get(doc) or []
-    found = shift_spots(shifted_stories)[doc]
-    unexpected = [s for s in found if s not in expected]
-    gone = [s for s in expected if s not in found]
-    assert not unexpected and not gone, (
-        f"{doc}: level-shift differences don't match {EXPECTED_FILE}\n"
-        + "".join(f"  unexpected: {s}\n" for s in unexpected)
-        + "".join(f"  expected but not found: {s}\n" for s in gone))
+    level4, shifted = snapshots.read(snapshot_dir / "elias-level4.json"), snapshots.read(snapshot_dir / "elias-shifted.json")
+    moved = set(story.diff_spots(level4[doc], shifted[doc], shifted.get("spans", {}).get(doc)))
+    expected = load_data(content_1b / EXPECTED_FILE).get(doc) or []
+    assert expected, "the expected list is empty"
+    still = [s for s in expected if s not in moved]
+    assert not still, f"{doc}: these spots no longer move with the character:\n" + "\n".join(still)
 
 
 def test_shifted_yaml_matches_snapshot(shifted_yaml, snapshot_dir, update_snapshots):

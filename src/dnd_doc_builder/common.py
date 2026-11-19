@@ -316,11 +316,11 @@ def field_values(d, pattern):
 class Character:
     """Loads a character folder and works out every derived number.
 
-    The character folder holds character.yaml (and optionally official.yaml,
-    v2.py, guide.py). If character.yaml names a campaign, <campaign dir>/<name>/campaign.yaml
+    The character folder holds character.yaml (and optionally official.yaml and the v2/ and
+    guide/ content folders). If character.yaml names a campaign, <campaign dir>/<name>/campaign.yaml
     is loaded too, from the first of `campaign_dirs` that has it.
 
-    library_dirs: rules library folders (spells*.yaml, features/*.yaml, guide/*.py), in order;
+    library_dirs: rules library folders (spells*.yaml, features/*.yaml, guide/*.yaml), in order;
     the campaign's library/ and the character's own library/ are added after them (later wins).
     """
 
@@ -563,8 +563,9 @@ class Character:
             self.markdown = old
 
     def field_md(self, value, path):
-        """A Markdown-lite character.yaml field (MARKDOWN_FIELDS) for a Paragraph. Outside YAML
-        content builds the value is used as it is (the Python content path)."""
+        """A Markdown-lite character.yaml field (MARKDOWN_FIELDS) for a Paragraph. Outside a
+        content build (Character.markdown off: a layout kit used directly) the value is used as
+        it is."""
         if path not in MARKDOWN_FIELDS:
             raise KeyError(f"{path} is not a Markdown-lite character field (common.MARKDOWN_FIELDS)")
         if not self.markdown or value is None:

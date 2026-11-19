@@ -1,8 +1,7 @@
 """Story recorder: what a v2 / guide build hands to ReportLab, as plain JSON, and a readable diff.
 
 The recorder hooks v2_lib.build and guide_lib.build_guide, so it captures the story list right
-before the document is built, whichever path made it (a Python content script or the YAML
-block renderer). Per flowable it keeps:
+before the document is built. Per flowable it keeps:
 
   Paragraph   type, the full effective style, the text as ReportLab's parser fragments
               (adjacent fragments with the same attributes merged, so `&middot;` and `·`
@@ -16,8 +15,8 @@ block renderer). Per flowable it keeps:
 Two recordings of the same output compare equal; `diff()` lists where two recordings differ, by
 path (e.g. `story[12].cells[3][1].frags[0].text`).
 
-Elias's text is private, so recordings are never committed: the tests rebuild the oracle (the
-Python content path) in every run.
+Elias's text is private, so his recordings are never committed: they are kept as snapshots in the
+resources folder (tests/snapshots.py).
 """
 from __future__ import annotations
 
@@ -121,7 +120,7 @@ def flowable(f: Flowable) -> dict:
             continue
         out[k] = value(v)
     if isinstance(f, guide_lib.Box):
-        out["snapshot_colour"] = value(guide_lib.ST_color_snapshot.get(id(f)))
+        out["snapshot_colour"] = value(f._color)        # the section colour when it was made
     return out
 
 

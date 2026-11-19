@@ -1,9 +1,15 @@
 """Include blocks.
 
-Oracle (needs the resources folder): a small test guide that calls the skill library's aasimar,
-cleric and life_domain sections from Python, against the same guide written with include blocks
-(content-1b/library/guide/*.yaml), with the same slots: zero story diff. Run at Elias's numbers,
-at the level-shifted ones, at every level 1-20, and with each Divine Order.
+Snapshot (needs the resources folder): a small test guide that includes the library's aasimar,
+cleric and life_domain sections (content-1b/library/guide/*.yaml), with default and with custom
+slots, at Elias's numbers, at the level-shifted ones, at every level 1-20 and with each Divine
+Order. Until the Python content path was removed (git tag pre-1b-python-removal) these builds
+were compared against the skill library's Python sections (zero story diff); now they are
+compared against content-1b/snapshots/include-*.
+
+One difference from the Python sections is intended: blocks in an `extra` slot are built in
+place, in the section's own colour. (Python built `extra` flowables before the section function
+ran, so an h3 / bullets / table there took the previous section's colour.)
 
 Unit tests (no resources): slot substitution, defaults, if_slot, errors.
 """
@@ -21,31 +27,7 @@ from conftest import ELIAS_SLUG
 from dnd_doc_builder.content_yaml import ContentError, load_data
 from test_level_shift import shift_character
 
-# ---------------------------------------------------------------- the test guide, both ways
-PY_GUIDE = '''\
-from guide_lib import *  # noqa
-import aasimar, cleric, life_domain
-C = SECTION_COLOURS
-story = cover("Include test", "Library sections", "one line", C["intro"]) + [NextPageTemplate("body"), PageBreak()]
-{calls}
-build_guide(story, OUT, footer="Footer", title="Include test", author="Tests")
-'''
-PY_DEFAULT = """\
-story += aasimar.section(ch, C)
-story += cleric.section(ch, C)
-story += life_domain.section(ch, C)
-"""
-# `extra` holds only colour-independent blocks (para): Python builds the extra flowables before the
-# section function runs, so an h3 / bullets / table there would take the PREVIOUS section's colour.
-# An include block builds them in place, in the section's own colour (the intended result).
-PY_CUSTOM = """\
-story += aasimar.section(ch, C, number=5, intro="Custom <b>intro</b> for {0}.".format(ch.short),
-                         ties=["<b>Tie</b> one", "Tie two"], which_to_use="Use <i>wings</i> to fly.",
-                         extra=[para("Extra para.")])
-story += cleric.section(ch, C, number=6, intro="Cleric intro.", order_note="An <b>order</b> note.",
-                        extra=[para("Extra <b>para</b>."), para("More.")])
-story += life_domain.section(ch, C, number=None, intro="Life intro.", extra=[])
-"""
+# ---------------------------------------------------------------- the test guide
 YAML_DEFAULT = """\
 - include: aasimar
 - include: {name: cleric}
@@ -108,12 +90,6 @@ def build_yaml(data: dict, kind: str, root: Path, content_1b: Path):
     return _record(ym, content_1b / "library", content_1b / "campaigns", root / "out_yaml")
 
 
-def build_python(data: dict, kind: str, root: Path, skill_workdir: Path):
-    py = _write_character(root / "py" / ELIAS_SLUG, data)
-    (py / "guide.py").write_text(PY_GUIDE.format(calls=PY_DEFAULT if kind == "default" else PY_CUSTOM), encoding="utf-8")
-    return _record(py, skill_workdir / "library", skill_workdir / "campaigns", root / "out_py")
-
-
 @pytest.fixture(scope="session")
 def include_characters(content_1b):
     if not (content_1b / "library" / "guide").is_dir():
@@ -127,23 +103,6 @@ def include_yaml(include_characters, content_1b, tmp_path_factory):
     root = tmp_path_factory.mktemp("include_yaml")
     return {(kind, name): build_yaml(data, kind, root / kind / name, content_1b)
             for kind in ("default", "custom") for name, data in include_characters.items()}
-
-
-def _located(diffs, rec):
-    spans = rec.spans.get("guide")
-    return "\n".join("  " + story.locate(x.split(": ", 1)[0], spans) + ": " + x.split(": ", 1)[-1] for x in diffs)
-
-
-@pytest.mark.parametrize("kind", ["default", "custom"])
-def test_include_matches_python_sections(kind, include_characters, include_yaml, skill_workdir, tmp_path):
-    failures = []
-    for name, data in include_characters.items():
-        py = build_python(data, kind, tmp_path / name, skill_workdir)
-        ym = include_yaml[(kind, name)]
-        d = story.diff(py["guide"], ym["guide"], limit=10)
-        if d:
-            failures.append(f"{name}:\n" + _located(d, ym))
-    assert not failures, "include != Python section:\n" + "\n".join(failures)
 
 
 FULL_SNAPSHOTS = ("elias", "shifted")      # kept whole; every variant also has a digest
@@ -257,11 +216,9 @@ def test_table_row_conditions(tmp_path):
     def direct(rows, hl):
         """The same table from guide_lib.tbl with highlight_rows given directly."""
         from dnd_doc_builder import guide_lib
-        guide_lib.reset_state()
-        guide_lib.section(3, "x", "y", guide_lib.SECTION_COLOURS["class"])
-        t = story.story(guide_lib.tbl([["Level", "Bonus"]] + rows, [0.5, 0.5], highlight_rows=hl))[0]
-        guide_lib.reset_state()
-        return t
+        with guide_lib.build_state():
+            guide_lib.section(3, "x", "y", guide_lib.SECTION_COLOURS["class"])
+            return story.story(guide_lib.tbl([["Level", "Bonus"]] + rows, [0.5, 0.5], highlight_rows=hl))[0]
 
     one, two = table(1), table(2)
     assert one == direct([["1", "+2"], ["3", "+2"]], (1,))                 # row 2 left out, row 1 highlighted

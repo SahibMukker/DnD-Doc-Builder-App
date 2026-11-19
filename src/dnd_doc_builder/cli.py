@@ -23,7 +23,7 @@ from .render import DOCS, build_documents
 
 
 def _content_args(p):
-    p.add_argument("folder", help="the character folder (character.yaml, official.yaml, v2.py, guide.py)")
+    p.add_argument("folder", help="the character folder (character.yaml, official.yaml, v2/, guide/)")
     p.add_argument("--library", action="append", default=[], metavar="DIR",
                    help="a rules library folder (repeatable; later wins)")
     p.add_argument("--campaigns", action="append", default=[], metavar="DIR",

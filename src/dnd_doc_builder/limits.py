@@ -2,8 +2,8 @@
 
 claude.ai projects can't save a file over ~45 KB, so every file that goes into a Claude project
 (the character's data) should stay under 40 KB. Engine code and data aren't limited. Over the
-limit is a warning, not an error: the file still builds, but it should be split (guides and v2
-files into numbered parts, see parts.py).
+limit is a warning, not an error: the file still builds, but it should be split (a v2 / guide
+section file into two section files).
 """
 import warnings
 from pathlib import Path
@@ -11,9 +11,8 @@ from pathlib import Path
 CHARACTER_FILE_LIMIT = 40 * 1024
 
 # Files in a character folder that go into a Claude project.
-CHARACTER_DATA_GLOBS = ("character.yaml", "official.yaml", "v2*.py", "guide*.py", "build_notes*.md",
-                        "v2/*.yaml", "guide/*.yaml",
-                        "library/**/*.yaml", "library/**/*.py", "library/**/*.md")
+CHARACTER_DATA_GLOBS = ("character.yaml", "official.yaml", "build_notes*.md", "v2/*.yaml", "guide/*.yaml",
+                        "library/**/*.yaml", "library/**/*.md")
 
 
 class CharacterFileSizeWarning(UserWarning):

@@ -8,6 +8,8 @@ import pytest
 from conftest import APPROVED, ELIAS_DOCS
 from pdf_compare import CHECKS
 
+pytestmark = pytest.mark.slow      # renders every page of the PDFs
+
 # An earlier draft of the same three documents (before the session 2 corrections).
 DRAFT = APPROVED.parent / "archive" / "compass-draft-nov16"
 

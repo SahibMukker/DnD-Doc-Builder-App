@@ -1,5 +1,5 @@
-"""Shared fixtures: the resources folder, and the baseline build of Elias with the skill's
-unchanged scripts.
+"""Shared fixtures: the resources folder, the baseline build of Elias with the skill's unchanged
+scripts, and builds of Elias from his YAML content (content-1b).
 
 The resources folder (`dnd-app-resources`) is read by path only and never copied into the repo.
 Set DND_RESOURCES to point somewhere else; the default is the repo's sibling folder. Tests that
@@ -25,7 +25,7 @@ LIVE_DATA = Path("02-elias-golden/live-data")
 EDITED_SHEET = Path("02-elias-golden/edited_sheet.pdf")
 APPROVED = Path("02-elias-golden/approved-level4-session2")
 ELIAS_SLUG = "elias-lumeri"
-# Phase 1b YAML content, written by tools/convert_1b (generated, never committed).
+# Phase 1b YAML content, written by tools/convert_1b (private, never committed).
 CONTENT_1B = Path("content-1b")
 
 ELIAS_DOCS = {
@@ -122,41 +122,6 @@ def folder_snapshot(folder: Path) -> dict[str, tuple[int, int]]:
 
 
 @pytest.fixture(scope="session")
-def package_build(resources: Path, skill_workdir: Path, tmp_path_factory) -> Path:
-    """Build Elias with the package, reading his live data in place (nothing copied, nothing
-    written there). The rules library and the Sallow campaign still come from the skill zip
-    (they're not SRD-clean, so they never enter the repo)."""
-    from dnd_doc_builder.render import build_documents
-
-    live = resources / LIVE_DATA
-    before = folder_snapshot(live)
-    out = tmp_path_factory.mktemp("package_out")
-    written = build_documents(live, out, library_dirs=[skill_workdir / "library"],
-                              campaign_dirs=[skill_workdir / "campaigns"],
-                              template=resources / EDITED_SHEET)
-    assert folder_snapshot(live) == before, "the build changed files in the live-data folder"
-    assert {d: p.name for d, p in written.items()} == ELIAS_DOCS
-    return out
-
-
-@pytest.fixture(scope="session")
-def oracle_stories(resources: Path, skill_workdir: Path, tmp_path_factory) -> dict:
-    """The oracle for the YAML content path: Elias's v2 and guide stories recorded from his
-    Python content (live data + the skill's library), regenerated every run (Elias's text is
-    private, so no snapshot is committed). No PDFs are written."""
-    from dnd_doc_builder.render import build_documents
-    from story import recording
-
-    out = tmp_path_factory.mktemp("oracle_out")
-    with recording(build=False) as rec:
-        build_documents(resources / LIVE_DATA, out, docs=["v2", "guide"],
-                        library_dirs=[skill_workdir / "library"],
-                        campaign_dirs=[skill_workdir / "campaigns"], log=lambda *a: None)
-    assert set(rec) == {"v2", "guide"}
-    return rec
-
-
-@pytest.fixture(scope="session")
 def content_1b(resources: Path) -> Path:
     """The converted content folder (characters/, library/, campaigns/); skip if not generated."""
     root = resources / CONTENT_1B
@@ -198,4 +163,4 @@ def yaml_build(resources: Path, content_1b: Path, tmp_path_factory) -> Path:
     return out
 
 
-BUILDERS = ("baseline_build", "package_build", "yaml_build")
+BUILDERS = ("baseline_build", "yaml_build")

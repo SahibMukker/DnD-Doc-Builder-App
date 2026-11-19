@@ -1,15 +1,15 @@
 """Layout kit for the "Playing <name>" guide.
 
-A character's guide.py builds a story with these helpers and calls build_guide(...).
+The block renderer (content_render.py) turns a character's guide/ YAML into calls to these
+helpers, inside one `build_state()` per guide, then calls build_guide(...).
 Look: US Letter, 0.6 in margins, Carlito / Caladea, a cover with a green band and gold rule,
 clickable contents coloured per section, every numbered section on a new page in its own colour
 (header bar, table headings, callouts, top page band); footer shows the section name and page.
 """
+import contextlib
+import contextvars
 import math
-import os
-import sys
-# os and sys are unused here but stay imported: content scripts do `from guide_lib import *`, which
-# has always handed them these names too.
+
 from reportlab.lib.pagesizes import letter
 from reportlab.lib.units import inch
 from reportlab.lib import colors
@@ -20,7 +20,6 @@ from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfbase.pdfmetrics import registerFontFamily
 from reportlab.platypus import (BaseDocTemplate, PageTemplate, Frame, Paragraph, Spacer, Table,
                                 TableStyle, Flowable, KeepTogether, PageBreak, CondPageBreak)
-from reportlab.platypus import NextPageTemplate  # noqa: F401  (used by guide.py)
 from reportlab.platypus.tableofcontents import TableOfContents
 
 
@@ -47,18 +46,34 @@ def tint(c, t):
 
 
 class State:
-    color = colors.HexColor("#2E5A4C")
-    section = ""
+    """What the story helpers carry from one call to the next while a guide is built: the
+    current section's colour (h3, bullets, tables and callouts use it) and title."""
+
+    def __init__(self):
+        self.color = colors.HexColor("#2E5A4C")
+        self.section = ""
 
 
-ST = State()
+_STATE: contextvars.ContextVar[State] = contextvars.ContextVar("guide_lib_state")
 
 
-def reset_state():
-    """Back to the state a fresh import has, so one build can't leak into the next one run in
-    the same process (render.build_documents calls this before each guide)."""
-    ST.__dict__.clear()          # instance values go; the class defaults above show through
-    ST_color_snapshot.clear()
+@contextlib.contextmanager
+def build_state():
+    """A fresh State for one guide build: every story helper call happens inside one (the block
+    renderer opens it around a build), so no build can see another's section colour."""
+    token = _STATE.set(State())
+    try:
+        yield _STATE.get()
+    finally:
+        _STATE.reset(token)
+
+
+def _st() -> State:
+    try:
+        return _STATE.get()
+    except LookupError:
+        raise RuntimeError("guide_lib story helpers run inside `with guide_lib.build_state():` "
+                           "(one per guide build)") from None
 
 
 def S(name, **kw):
@@ -115,8 +130,9 @@ class SectionBar(Flowable):
 
 
 def section(number, title, sub, color, toc_title=None):
-    ST.color = color
-    ST.section = title
+    st = _st()
+    st.color = color
+    st.section = title
     bar = SectionBar(number, title, sub, color)
     bar.toc = (f"{number}. {title}" if number else title) if toc_title is None else toc_title
     bar.toc_color = color
@@ -125,7 +141,7 @@ def section(number, title, sub, color, toc_title=None):
 
 
 def h3(text):
-    st = S("h3", fontName="Head", fontSize=12, leading=15, textColor=ST.color, spaceBefore=8, spaceAfter=4, keepWithNext=1)
+    st = S("h3", fontName="Head", fontSize=12, leading=15, textColor=_st().color, spaceBefore=8, spaceAfter=4, keepWithNext=1)
     return P(text, st)
 
 
@@ -137,7 +153,7 @@ def bullets(items, style=None):
     out = []
     for i in items:
         base = bul if style is None else style
-        st = ParagraphStyle("b", parent=base, bulletColor=ST.color, leftIndent=13, bulletIndent=2, spaceAfter=2.5)
+        st = ParagraphStyle("b", parent=base, bulletColor=_st().color, leftIndent=13, bulletIndent=2, spaceAfter=2.5)
         out.append(Paragraph(i, st, bulletText="•"))
     return out
 
@@ -145,34 +161,32 @@ def bullets(items, style=None):
 def numbered(items):
     out = []
     for n, i in enumerate(items, 1):
-        st = ParagraphStyle("n", parent=num, bulletColor=ST.color, bulletFontName="Body-B")
+        st = ParagraphStyle("n", parent=num, bulletColor=_st().color, bulletFontName="Body-B")
         out.append(Paragraph(i, st, bulletText=f"{n}."))
     return out
 
 
 class Box(Flowable):
-    def __init__(self, size=8.5):
+    """A checklist tick box, outlined in the section colour current when it was made."""
+
+    def __init__(self, size=8.5, color=None):
         super().__init__()
         self.size = size
+        self._color = color if color is not None else _st().color
 
     def wrap(self, aw, ah):
         return self.size, self.size
 
     def draw(self):
-        self.canv.setStrokeColor(ST_color_snapshot.get(id(self), ST.color))
+        self.canv.setStrokeColor(self._color)
         self.canv.setLineWidth(0.9)
         self.canv.roundRect(0, 0, self.size, self.size, 1.5, stroke=1, fill=0)
-
-
-ST_color_snapshot = {}
 
 
 def checklist(items):
     rows = []
     for i in items:
-        b = Box()
-        ST_color_snapshot[id(b)] = ST.color
-        rows.append([b, P(i, body)])
+        rows.append([Box(), P(i, body)])
     t = Table(rows, colWidths=[16, CW - 16])
     t.setStyle(TableStyle([("VALIGN", (0, 0), (-1, -1), "TOP"), ("LEFTPADDING", (0, 0), (-1, -1), 2),
                            ("TOPPADDING", (0, 0), (0, -1), 3.5), ("BOTTOMPADDING", (0, 0), (-1, -1), 1.5)]))
@@ -187,7 +201,7 @@ def _cellify(v, bold=False):
 
 def tbl(rows, widths, bold_first=True, header=True, highlight_rows=()):
     """rows: list of lists of strings; widths: fractions of CW."""
-    color = ST.color
+    color = _st().color
     data = []
     for r, row in enumerate(rows):
         if header and r == 0:
@@ -215,7 +229,7 @@ def tbl(rows, widths, bold_first=True, header=True, highlight_rows=()):
 
 
 def callout(content, title=None, strong=False):
-    color = ST.color
+    color = _st().color
     parts = []
     if title:
         parts.append(P(f"<font name='Head' color='{color.hexval().replace('0x', '#')}'>{title}</font>", S("ct", fontSize=10.5, leading=13)))
@@ -503,7 +517,7 @@ def spell_tbl(rows, widths=(0.22, 0.15, 0.43, 0.20), cast=True):
 def path_cards(data, best=None):
     """Build-path cards in a 2-column grid. data = [(name, tagline, description), ...];
     best = name of the recommended path (gets a BEST FIT tag)."""
-    col = ST.color
+    col = _st().color
     w = (CW - 8) / 2
     cards = []
     for name, tag, desc in data:
@@ -560,6 +574,3 @@ def build_guide(story, out, footer, title, author):
     doc.multiBuild(story)
     return out
 
-
-# library section modules define their own `section()`, so they call the bar through this name
-section_bar = section

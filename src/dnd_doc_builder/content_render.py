@@ -356,7 +356,7 @@ def build_guide(ch, folder, out):
     doc, p = read_doc(folder, B.GuideDoc)
     r = GuideRenderer(ch)
     w = f"{Path(folder).name}/{p.name}"
-    with ch.markdown_text():
+    with ch.markdown_text(), guide_lib.build_state():
         c = doc.cover
         story = Story()
         story.add(guide_lib.cover(r.md(c.title, f"{w} cover.title"), r.md(c.subtitle, f"{w} cover.subtitle"),

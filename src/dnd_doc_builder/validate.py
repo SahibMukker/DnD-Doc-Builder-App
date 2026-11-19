@@ -29,6 +29,7 @@ from .common import MARKDOWN_FIELDS, PLAIN_FIELDS, TEMPLATE_RE, Character, field
 from .content_yaml import MAX_CONTENT_BYTES, ContentError, load
 from .include import _Fill
 from .limits import oversized_files
+from .render import PYTHON_CONTENT
 
 # What a content problem raises: all ValueError subclasses (ContentError, MarkdownError,
 # MarkupError, TemplateError, pydantic errors wrapped as ContentError).
@@ -143,17 +144,16 @@ def check_library_section(ch: Character, path: Path, rep: Report):
         rep.errors.append(_msg(e))
         return
     r = content_render.GuideRenderer(ch)
-    guide_lib.reset_state()
-    for j, item in enumerate(items):
-        where = f"{path} (default slots): block {j + 1}"
-        try:
-            name, model = B.parse_block(item, r.kinds, where)
-            if name == "include":
-                raise ContentError(f"{where}: an included section can't include another one")
-            r.render(name, model, where)
-        except PROBLEMS as e:
-            rep.errors.append(_msg(e))
-    guide_lib.reset_state()
+    with guide_lib.build_state():
+        for j, item in enumerate(items):
+            where = f"{path} (default slots): block {j + 1}"
+            try:
+                name, model = B.parse_block(item, r.kinds, where)
+                if name == "include":
+                    raise ContentError(f"{where}: an included section can't include another one")
+                r.render(name, model, where)
+            except PROBLEMS as e:
+                rep.errors.append(_msg(e))
 
 
 # ---------------------------------------------------------------- content folders
@@ -167,8 +167,7 @@ def check_content(ch: Character, doc: str, rep: Report):
     except PROBLEMS as e:
         rep.errors.append(_msg(e))
         return
-    guide_lib.reset_state()
-    with ch.markdown_text():
+    with ch.markdown_text(), guide_lib.build_state():
         if doc == "guide":
             w = f"{doc}/{dp.name}"
             for fld in ("title", "subtitle", "line"):
@@ -194,7 +193,6 @@ def check_content(ch: Character, doc: str, rep: Report):
                     renderer.render(name, m, where)
                 except PROBLEMS as e:
                     rep.errors.append(_msg(e))
-    guide_lib.reset_state()
 
 
 def _try(rep, fn):
@@ -222,7 +220,7 @@ def validate(folder, library_dirs=(), campaign_dirs=()) -> Report:
         rep.errors.append(f"{folder}: no character.yaml")
         return rep
     check_sizes(folder, rep)
-    py = sorted(p.name for p in folder.glob("*.py") if re.fullmatch(r"(v2|guide)(_\d+)?\.py", p.name))
+    py = sorted(p.name for p in folder.glob("*.py") if PYTHON_CONTENT.match(p.name))
     if py:
         rep.errors.append(f"{folder}: Python content ({', '.join(py)}) is no longer supported; convert it to YAML "
                           f"(see tools/convert_1b/README.md)")
