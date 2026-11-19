@@ -414,6 +414,27 @@ class Character:
         return hp + bonus
 
     @property
+    def ac_modes(self):
+        """character.yaml ac.modes: {snake_case name: AC}, e.g. {two_handed: 16, shield_of_faith: 20}."""
+        return {k: int(v) for k, v in ((self.d.get("ac") or {}).get("modes") or {}).items()}
+
+    def hp_range(self):
+        """(lowest, highest) hp_max a rolled character can have: the first level's die is its
+        maximum, every later level rolls 1..die (at least 1 HP per level after Con)."""
+        lo = hi = 0
+        first = True
+        for c in self.classes:
+            for _ in range(c["level"]):
+                if first:
+                    lo = hi = c["hit_die"] + self.mod.con
+                    first = False
+                else:
+                    lo += max(1, 1 + self.mod.con)
+                    hi += max(1, c["hit_die"] + self.mod.con)
+        bonus = self.d.get("hp_bonus_per_level", 0) * self.level
+        return lo + bonus, hi + bonus
+
+    @property
     def initiative(self):
         return self.mod.dex + int(self.d.get("initiative_bonus", 0))
 
@@ -430,7 +451,8 @@ class Character:
                   dc=self.dc, atk=self.atk, cast_mod=self.cast_mod, name=self.name, short=self.short,
                   sgn=sgn, half=_half, floor=math.floor, ceil=math.ceil, max=max, min=min, num=num,
                   hp=self.hp_max, player=self.player, ac=self.d["ac"]["value"], hit_dice=self.hit_dice,
-                  initiative=self.initiative, speed=self.d.get("speed", 30))
+                  initiative=self.initiative, speed=self.d.get("speed", 30),
+                  ac_modes=_Attr(self.ac_modes))
         for c in self.classes:
             ns[slug(c["class"]).replace("-", "_") + "_level"] = c["level"]
         sc = self.spellcasting or {}

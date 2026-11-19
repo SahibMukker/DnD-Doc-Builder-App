@@ -22,7 +22,7 @@ from pathlib import Path
 from dnd_doc_builder.common import Character
 from dnd_doc_builder.content_yaml import header_of, load, read_text, write
 
-from . import trace
+from . import step8, trace
 from .sym import SymCharacter
 from .text import Checker, ConvertError
 
@@ -242,7 +242,7 @@ def main(argv=None):
     ap.add_argument("--resources", required=True, type=Path)
     ap.add_argument("--out", required=True, type=Path, help="the content-1b folder to (re)write")
     ap.add_argument("--no-guide", action="store_true", help="convert v2 and the library only")
-    ap.add_argument("--no-templates", action="store_true", help="skip the step-5 templating of derived numbers")
+    ap.add_argument("--no-templates", action="store_true", help="skip the templating of derived numbers (steps 5 and 8)")
     a = ap.parse_args(argv)
     res, out = a.resources.resolve(), a.out.resolve()
     if out.name != "content-1b":
@@ -282,6 +282,12 @@ def main(argv=None):
         print("templated (step 5):")
         for s in checker.templated:
             print("  " + s)
+        step8.add_ac(char_out / "character.yaml")
+        if not a.no_templates and not a.no_guide:
+            checker8 = Checker(Character(char_out))         # Elias's numbers, with ac.modes
+            print("templated (step 8):")
+            for s in step8.apply(char_out, checker8, _swap):
+                print("  " + s)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 

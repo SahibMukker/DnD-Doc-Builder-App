@@ -1,7 +1,8 @@
 """`dnd-doc-builder validate <folder>`: check a character's content without building any PDF.
 
 Checks, collecting every problem (not stopping at the first):
-  - character.yaml loads; its Paragraph text fields follow Markdown-lite (common.MARKDOWN_FIELDS)
+  - character.yaml loads; AC parts / modes, HP and Hit Dice pass check_math's data checks; its
+    Paragraph text fields follow Markdown-lite (common.MARKDOWN_FIELDS)
     or plain text (common.PLAIN_FIELDS), and every template in them resolves for this character
   - official.yaml: every template resolves (its fields are plain and go to the official sheet)
   - the library (spells*.yaml, features/*.yaml, guide/*.yaml with their default slots) and the
@@ -233,6 +234,8 @@ def validate(folder, library_dirs=(), campaign_dirs=()) -> Report:
     if ch.d.get("campaign") and not ch.campaign:
         rep.warnings.append(f"character.yaml: campaign {ch.d['campaign']!r} not found in "
                             f"{', '.join(map(str, campaign_dirs)) or 'no --campaigns folder'}")
+    from .check_math import check_ac, check_hit_dice, check_hp
+    rep.errors += [f"character.yaml: {p}" for p in check_ac(ch) + check_hp(ch) + check_hit_dice(ch)]
     with ch.markdown_text():
         _try(rep, lambda: check_character_fields(ch, rep))
     _try(rep, lambda: check_official(ch, rep))

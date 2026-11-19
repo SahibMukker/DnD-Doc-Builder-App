@@ -17,15 +17,14 @@ from pydantic.json_schema import models_json_schema
 
 from . import blocks as B
 
+
 def _block_list(kinds: dict, defs_of: dict) -> dict:
     bare = sorted(n for n, m in kinds.items() if not any(f.is_required() for f in m.model_fields.values()))
     options = [{"type": "string", "enum": bare, "description": "a block with no fields, as a bare name"}]
     for name, model in sorted(kinds.items()):
-        ref = defs_of[model]
-        value = [ref]
-        if model.short is not None:
-            value.append(model.model_fields[model.short].annotation and
-                         _field_schema(model, model.short, defs_of))
+        value = [defs_of[model]]
+        if model.short is not None:                       # the short form: `- para: "text"`
+            value.append(_field_schema(model, model.short, defs_of))
         if not any(f.is_required() for f in model.model_fields.values()):
             value.append({"type": "null"})
         options.append({"type": "object", "properties": {name: {"anyOf": value}}, "required": [name],
