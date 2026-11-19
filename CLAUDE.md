@@ -61,13 +61,16 @@ Rules:
   - `03-other-characters/`
   - `04-campaign/`
   - `02-elias-golden/live-data/`: Elias's data contains the DM's campaign lore.
+  - `content-1b/`: Phase 1b's converted YAML copy of Elias, the skill library and the Sallow
+    campaign (written by `tools/convert_1b`; it holds the same private text).
   - The skill's `library/`, `characters/` and `campaigns/` folders (inside the skill zips).
     `library/` mixes SRD and non-SRD content (e.g. `aasimar.yaml`, `guide/aasimar.py`,
     `backgrounds.yaml` (Hermit), `feats.yaml` (Healer, War Caster), Toll the Dead and Word of
     Radiance in `spells.yaml`).
 - From the skill, **only the engine code (`scripts/`) may be committed**. A `library/` entry enters
   the repo only after it is confirmed as SRD 5.2.1 and tagged with its source.
-- Never create or modify anything inside `dnd-app-resources\`; it is read-only input.
+- Never create or modify anything inside `dnd-app-resources\`; it is read-only input. The one
+  exception is `content-1b\`, which `tools/convert_1b` regenerates (delete and rewrite) on request.
 - **The blank official 5E character sheet is Wizards' form, not covered by the SRD licence.** Read
   it by path from `01-skill/assets/official_sheet_blank.pdf`; never commit it.
 - The **Carlito and Caladea fonts (SIL OFL)** may be committed, together with their licence files

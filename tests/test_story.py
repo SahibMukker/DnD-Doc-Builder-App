@@ -84,3 +84,13 @@ def test_oracle_recording_is_deterministic(doc, resources, skill_workdir, oracle
                         campaign_dirs=[skill_workdir / "campaigns"], log=lambda *a: None)
     assert story.diff(oracle_stories[doc], again[doc]) == []
     assert len(oracle_stories[doc]["story"]) > 50
+
+
+# ---------------------------------------------------------------- YAML content vs the oracle
+@pytest.mark.parametrize("doc", ["v2", "guide"])
+def test_yaml_story_matches_oracle(doc, oracle_stories, yaml_stories):
+    """Zero story diff: the YAML content builds exactly what the Python content builds."""
+    if doc not in yaml_stories:
+        pytest.skip(f"{doc} is not converted to YAML yet")
+    d = story.diff(oracle_stories[doc], yaml_stories[doc])
+    assert d == [], "story differs (oracle != yaml):\n" + "\n".join(d)

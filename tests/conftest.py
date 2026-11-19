@@ -25,6 +25,8 @@ LIVE_DATA = Path("02-elias-golden/live-data")
 EDITED_SHEET = Path("02-elias-golden/edited_sheet.pdf")
 APPROVED = Path("02-elias-golden/approved-level4-session2")
 ELIAS_SLUG = "elias-lumeri"
+# Phase 1b YAML content, written by tools/convert_1b (generated, never committed).
+CONTENT_1B = Path("content-1b")
 
 ELIAS_DOCS = {
     "official": "Elias_Lumeri_Character_Sheet_Level4.pdf",
@@ -138,4 +140,46 @@ def oracle_stories(resources: Path, skill_workdir: Path, tmp_path_factory) -> di
     return rec
 
 
-BUILDERS = ("baseline_build", "package_build")
+@pytest.fixture(scope="session")
+def content_1b(resources: Path) -> Path:
+    """The converted content folder (characters/, library/, campaigns/); skip if not generated."""
+    root = resources / CONTENT_1B
+    if not (root / "characters" / ELIAS_SLUG / "character.yaml").exists():
+        pytest.skip(f"{root} not generated (run: python -m tools.convert_1b.main --resources ... --out .../content-1b)")
+    return root
+
+
+def yaml_build_args(content_1b: Path):
+    return dict(folder=content_1b / "characters" / ELIAS_SLUG, library_dirs=[content_1b / "library"],
+                campaign_dirs=[content_1b / "campaigns"])
+
+
+@pytest.fixture(scope="session")
+def yaml_stories(content_1b: Path, tmp_path_factory) -> dict:
+    """Elias's v2 / guide stories recorded from the YAML content (no PDFs written)."""
+    from dnd_doc_builder.render import build_documents
+    from story import recording
+
+    a = yaml_build_args(content_1b)
+    docs = [d for d in ("v2", "guide") if (a["folder"] / d).is_dir()]
+    with recording(build=False) as rec:
+        build_documents(a["folder"], tmp_path_factory.mktemp("yaml_story_out"), docs=docs,
+                        library_dirs=a["library_dirs"], campaign_dirs=a["campaign_dirs"], log=lambda *x: None)
+    return rec
+
+
+@pytest.fixture(scope="session")
+def yaml_build(resources: Path, content_1b: Path, tmp_path_factory) -> Path:
+    """Build Elias from the converted YAML content (content-1b), nothing written there."""
+    from dnd_doc_builder.render import build_documents
+
+    a = yaml_build_args(content_1b)
+    before = folder_snapshot(content_1b)
+    out = tmp_path_factory.mktemp("yaml_out")
+    build_documents(a["folder"], out, library_dirs=a["library_dirs"], campaign_dirs=a["campaign_dirs"],
+                    template=resources / EDITED_SHEET, log=lambda *x: None)
+    assert folder_snapshot(content_1b) == before, "the build changed files in content-1b"
+    return out
+
+
+BUILDERS = ("baseline_build", "package_build", "yaml_build")
