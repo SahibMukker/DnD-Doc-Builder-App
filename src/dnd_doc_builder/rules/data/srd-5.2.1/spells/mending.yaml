@@ -1,0 +1,29 @@
+# SRD 5.2.1 (CC-BY-4.0; attribution in _dataset.yaml). Written by tools/convert_srd from the PDF:
+# don't edit by hand (fix the converter or its overlay, then rerun it).
+id: mending
+kind: spell
+name: Mending
+source: srd-5.2.1
+page: 148
+level: 0
+school: Transmutation
+classes:
+- bard
+- cleric
+- druid
+- sorcerer
+- wizard
+casting_time:
+  unit: minute
+  amount: 1
+range:
+  kind: touch
+components:
+  v: true
+  s: true
+  m: two lodestones
+duration:
+  kind: instantaneous
+text:
+- This spell repairs a single break or tear in an object you touch, such as a broken chain link, two halves of a broken key, a torn cloak, or a leaking wineskin. As long as the break or tear is no larger than 1 foot in any dimension, you mend it, leaving no trace of the former damage.
+- This spell can physically repair a magic item, but it can’t restore magic to such an object.

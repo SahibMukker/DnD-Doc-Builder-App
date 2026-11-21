@@ -1,0 +1,257 @@
+"""Round trips: render an entry's structured fields back into the SRD's own lines and compare them,
+exactly, with the PDF.
+
+  spells    the level line and the four stat lines, from the lines under the spell's heading
+            ("Level 1 Enchantment (Cleric, Paladin)", "Casting Time: Action", "Range: 30 feet",
+            "Components: V, S, M (...)", "Duration: Concentration, up to 1 minute")
+  armour    its row of the Armor table (name, AC, Strength, Stealth, weight, cost) and the
+            category row above it ("Heavy Armor (10 Minutes to Don and 5 Minutes to Doff)")
+  weapons   its row of the Weapons table (name, damage, properties, mastery, weight, cost)
+  classes   every row of the class table (level, PB, features, the class's columns, slots)
+
+The PDF side is found independently of the converter: the heading line with the entry's name,
+or the table row whose first cell is the name, in the cached page text.
+"""
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(REPO))
+
+from tools.convert_srd import extract  # noqa: E402
+
+LABELS = ("Casting Time:", "Range:", "Components:", "Component:", "Duration:")
+
+
+def _norm(s):
+    return " ".join(s.replace("’", "'").split())
+
+
+# ---------------------------------------------------------------- formatting helpers
+def plural(n, unit):
+    return f"{n} {unit}{'' if n == 1 else 's'}"
+
+
+def title_id(i):
+    return " ".join(w.capitalize() for w in i.split("-"))
+
+
+def coins(gp) -> str:
+    """5 -> '5 GP', 0.5 -> '5 SP', 0.02 -> '2 CP', 1500 -> '1,500 GP'."""
+    for mult, unit in ((1, "GP"), (10, "SP"), (100, "CP")):
+        v = round(gp * mult, 6)
+        if abs(v - round(v)) < 1e-9:
+            return f"{int(round(v)):,} {unit}"
+    raise ValueError(f"cost {gp} GP isn't a whole number of GP, SP or CP")
+
+
+def pounds(lb) -> str:
+    """3 -> '3 lb.', 0.25 -> '1/4 lb.', None -> '—' (the tables' own forms)."""
+    if lb is None:
+        return "—"
+    if lb == int(lb):
+        return f"{int(lb)} lb."
+    from fractions import Fraction
+    return f"{Fraction(lb).limit_denominator(16)} lb."
+
+
+# ---------------------------------------------------------------- spells
+def spell_lines(e: dict) -> list[str]:
+    classes = ", ".join(title_id(c) for c in e["classes"])
+    level = (f"{e['school']} Cantrip ({classes})" if e["level"] == 0
+             else f"Level {e['level']} {e['school']} ({classes})")
+    ct = e["casting_time"]
+    unit = ct["unit"]
+    cast = {"action": "Action", "bonus_action": "Bonus Action", "reaction": "Reaction"}.get(unit)
+    if cast is None:
+        cast = plural(ct["amount"], unit)
+    if ct.get("trigger"):
+        cast += f", {ct['trigger']}"
+    if e.get("ritual"):
+        cast += " or Ritual"
+    r = e["range"]
+    if r["kind"] == "distance":
+        rng = f"{r['feet']} {'foot' if r['feet'] == 1 else 'feet'}" if r.get("feet") else plural(r["miles"], "mile")
+    else:
+        rng = r["kind"].capitalize()
+        if r.get("area"):
+            a = r["area"]
+            rng += f" ({a['size_ft']}-foot {a['shape'].capitalize()})"
+    c = e["components"]
+    comps = [x for x, on in (("V", c["v"]), ("S", c["s"])) if on]
+    if c.get("m"):
+        comps.append(f"M ({c['m']})")
+    d = e["duration"]
+    if d["kind"] == "timed":
+        dur = plural(d["amount"], d["unit"])
+        if d.get("concentration"):
+            dur = f"Concentration, up to {dur}"
+    else:
+        dur = {"instantaneous": "Instantaneous", "until_dispelled": "Until dispelled", "special": "Special"}[d["kind"]]
+    return [level, f"Casting Time: {cast}", f"Range: {rng}", f"Components: {', '.join(comps)}", f"Duration: {dur}"]
+
+
+def pdf_spell_lines(name: str, pages) -> list[str] | None:
+    """The level line and four stat lines under the heading `name` (12 pt Gill Sans SemiBold),
+    wrapped lines joined; None if the heading isn't on those pages."""
+    lines = [ln for n in pages for ln in extract.page(n)["lines"]]
+    for i, ln in enumerate(lines):
+        if ln["text"].strip() == name and ln["spans"][0][1].startswith("GillSans-SemiBold") and abs(ln["size"] - 12) < 0.3:
+            out, j = [], i + 1
+            # the level line: italic, possibly wrapped
+            parts = []
+            while j < len(lines) and lines[j]["spans"][0][1].startswith("Cambria-Italic"):
+                parts.append(lines[j]["text"].strip())
+                j += 1
+            out.append(" ".join(parts))
+            while j < len(lines) and len(out) < 5:
+                t = lines[j]["text"].strip()
+                if t.startswith(LABELS):
+                    out.append(t)
+                elif out and lines[j]["spans"][0][1].startswith("GillSans") and len(out) > 1:
+                    out[-1] += " " + t          # a wrapped stat value
+                else:
+                    break
+                j += 1
+            # a wrapped last stat line (Duration) continues in Gill Sans
+            while j < len(lines) and lines[j]["spans"][0][1] == "GillSans":
+                out[-1] += " " + lines[j]["text"].strip()
+                j += 1
+            return out
+    return None
+
+
+# ---------------------------------------------------------------- table rows
+def table_rows(pages):
+    for n in pages:
+        for t in extract.page(n)["tables"]:
+            for r in t["rows"]:
+                yield n, t, r
+
+
+def pdf_row(first_cell: str, pages, ncols=None) -> list[str] | None:
+    for _, t, r in table_rows(pages):
+        if _norm(r["cells"][0]) == _norm(first_cell) and (ncols is None or len(r["cells"]) == ncols):
+            return [c.strip() for c in r["cells"]]
+    return None
+
+
+def armour_row(e: dict) -> list[str]:
+    if e["category"] == "shield":
+        ac = f"+{e['ac_bonus']}"
+    else:
+        ac = str(e["base_ac"]) if e.get("dex_cap") == 0 else (
+            f"{e['base_ac']} + Dex modifier" + (f" (max {e['dex_cap']})" if e.get("dex_cap") else ""))
+    return [e["name"], ac, f"Str {e['str_req']}" if e.get("str_req") else "—",
+            "Disadvantage" if e.get("stealth_disadvantage") else "—", pounds(e.get("weight_lb")), coins(e["cost_gp"])]
+
+
+def armour_category_row(e: dict) -> str:
+    cat = {"light": "Light Armor", "medium": "Medium Armor", "heavy": "Heavy Armor", "shield": "Shield"}[e["category"]]
+    return f"{cat} ({e['don_doff']})"
+
+
+def pdf_armour_category(e: dict, pages) -> str | None:
+    """The category row above the armour's row in the Armor table."""
+    last = None
+    for _, t, r in table_rows(pages):
+        cells = [c.strip() for c in r["cells"]]
+        if cells[0] and not any(cells[1:]):
+            last = cells[0]
+        elif _norm(cells[0]) == _norm(e["name"]):
+            return last
+    return None
+
+
+def weapon_row(e: dict) -> list[str]:
+    dmg = f"{e['damage']['dice']} {e['damage']['type']}"
+    props = []
+    for p in e.get("properties", []):
+        if p == "Versatile" and e.get("versatile"):
+            props.append(f"Versatile ({e['versatile']})")
+        elif p in ("Thrown", "Ammunition") and e.get("range"):
+            rng = f"Range {e['range']['normal']}/{e['range']['long']}"
+            props.append(f"{p} ({rng}{'; ' + e['ammunition'] if p == 'Ammunition' and e.get('ammunition') else ''})")
+        else:
+            props.append(p)
+    return [e["name"], dmg, ", ".join(props) or "—", e["mastery"], pounds(e.get("weight_lb")), coins(e["cost_gp"])]
+
+
+def class_rows(e: dict) -> list[list[str]]:
+    names = {f["id"]: f["name"] for f in e["features"]}
+    out = []
+    for r in e["table"]:
+        feats = [names[f] for f in r.get("features", [])] + (["Subclass feature"] if r.get("subclass_feature") else [])
+        row = [str(r["level"]), f"+{r['pb']}", ", ".join(feats) or "—"]
+        for col in e.get("table_columns", []):
+            v = r.get(col["key"])
+            row.append("—" if v is None else str(v))
+        if any(x.get("slots") for x in e["table"]):
+            slots = r.get("slots") or {}
+            row += [str(slots[k]) if slots.get(k) else "—" for k in range(1, 10)]
+        out.append(row)
+    return out
+
+
+def pdf_class_rows(e: dict, pages) -> list[list[str]] | None:
+    """The class table's 20 level rows (first cell 1..20, PB in the second)."""
+    for n in pages:
+        for t in extract.page(n)["tables"]:
+            rows = [[c.strip() for c in r["cells"]] for r in t["rows"]]
+            body = [r for r in rows if r[0].isdigit() and r[1].startswith("+")]
+            if len(body) == 20 and [int(r[0]) for r in body] == list(range(1, 21)):
+                return body
+    return None
+
+
+def always_prepared_rows(e: dict) -> list[list[str]]:
+    """The subclass's always-prepared table rows: [class level, "Aid, Bless, ..."]; spell names
+    from their ids (title case, small words lower case as the SRD prints them)."""
+    small = {"of", "and", "the", "from", "with", "into", "or", "to"}
+
+    def name(i):
+        words = i.split("-")
+        return " ".join(w if (k and w in small) else w.capitalize() for k, w in enumerate(words))
+    return [[str(lvl), ", ".join(name(s) for s in ids)] for lvl, ids in sorted(e["always_prepared"].items())]
+
+
+def pdf_always_prepared(e: dict, pages) -> list[list[str]] | None:
+    for n in pages:
+        for t in extract.page(n)["tables"]:
+            if (t.get("caption") or "") == f"{e['name']} Spells":
+                return [[c.strip() for c in r["cells"]] for r in t["rows"] if r["cells"][0].strip().isdigit()]
+    return None
+
+
+def gear_row(e: dict) -> list[str]:
+    return [e["name"], pounds(e.get("weight_lb")), coins(e["cost_gp"])]
+
+
+def tool_lines(e: dict) -> list[str]:
+    """'Ability: Intelligence Weight: 3 lb.', 'Utilize: ...', 'Craft: ...' (craft names from ids;
+    an item named in the SRD with an apostrophe is matched with the quotes normalised)."""
+    abil = {"str": "Strength", "dex": "Dexterity", "con": "Constitution", "int": "Intelligence",
+            "wis": "Wisdom", "cha": "Charisma"}[e["ability"]]
+    lines = [f"Ability: {abil} Weight: {pounds(e['weight_lb'])}"] + [f"Utilize: {u}" for u in e["utilize"]]
+    if e.get("craft"):
+        lines.append("Craft: " + ", ".join(e["craft"]))
+    return lines
+
+
+def pdf_tool_lines(e: dict, pages) -> list[str] | None:
+    lines = [ln for n in pages for ln in extract.page(n)["lines"]]
+    for i, ln in enumerate(lines):
+        if ln["text"].strip().startswith(e["name"] + " (") and abs(ln["size"] - 12) < 0.3:
+            out = []
+            for x in lines[i + 1:]:
+                t = x["text"].strip()
+                if t.startswith(("Ability:", "Utilize:", "Craft:")):
+                    out.append(t)
+                elif out and x["spans"][0][1].startswith("GillSans") and x["size"] < 10:
+                    out[-1] += " " + t
+                else:
+                    break
+            return out
+    return None

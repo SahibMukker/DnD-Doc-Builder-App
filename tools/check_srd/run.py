@@ -1,0 +1,181 @@
+"""Run the SRD checks over the committed rules data.
+
+    python -m tools.check_srd.run [--entry spell:bless] [--check verbatim|statline|table]
+
+Checks (see verbatim.py and statlines.py):
+  verbatim   every paragraph is in the PDF text of the entry's page(s)
+  statline   spells: the level line and the four stat lines, rendered from the fields, equal the PDF
+  table      armour / weapon rows and the class table, rendered from the fields, equal the PDF rows
+Exceptions (tools/check_srd/exceptions.yaml) excuse a known difference; an exception that no longer
+matches anything is itself an error. The report goes to .cache/reports/check_srd.txt.
+"""
+from __future__ import annotations
+
+import argparse
+import re
+import sys
+from dataclasses import dataclass
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(REPO / "src"))
+sys.path.insert(0, str(REPO))
+
+from dnd_doc_builder.content_yaml import load  # noqa: E402
+from dnd_doc_builder.rules.loader import builtin_layers, load_layer, load_sources  # noqa: E402
+from tools.check_srd import statlines, verbatim  # noqa: E402
+
+EXCEPTIONS = Path(__file__).with_name("exceptions.yaml")
+REPORT = REPO / ".cache" / "reports" / "check_srd.txt"
+CHECKS = ("verbatim", "statline", "table")
+
+
+@dataclass
+class Problem:
+    entry: str        # kind:id
+    check: str
+    where: str        # a paragraph path, a stat line number, a table row
+    ours: str
+    pdf: str
+    page: str
+
+    def line(self):
+        return f"{self.entry} [{self.check}] {self.where} (p. {self.page}):\n    ours: {self.ours}\n    pdf:  {self.pdf}"
+
+
+def srd_entries():
+    """(entry dict, pages) for every committed SRD entry."""
+    out = []
+    problems = []
+    for layer in builtin_layers():
+        for x in load_layer(layer, load_sources(), problems):
+            out.append((x.entry.model_dump(by_alias=True, exclude_none=True), x.entry.page_list))
+    if problems:
+        raise SystemExit("the rules data doesn't load:\n" + "\n".join(problems))
+    return out
+
+
+def check(entry: dict, pages, checks=CHECKS) -> list[Problem]:
+    key = f"{entry['kind']}:{entry['id']}"
+    pg = ", ".join(map(str, pages))
+    out = []
+    if "verbatim" in checks:
+        hay = verbatim.haystack(pages)
+        for path, md in verbatim.paragraphs(entry):
+            if not verbatim.needle(md).search(hay):
+                out.append(Problem(key, "verbatim", ".".join(map(str, path)), verbatim.plain(md)[:200],
+                                   verbatim.closest(md, pages), pg))
+    if "statline" in checks and entry["kind"] == "spell":
+        ours = statlines.spell_lines(entry)
+        pdf = statlines.pdf_spell_lines(entry["name"], pages)
+        if pdf is None:
+            out.append(Problem(key, "statline", "heading", entry["name"], "(no heading with this name)", pg))
+        else:
+            for i, (a, b) in enumerate(zip(ours, pdf + [""] * 5)):
+                if a != b:
+                    out.append(Problem(key, "statline", f"line {i + 1}", a, b, pg))
+    if "table" in checks:
+        if entry["kind"] == "armour":
+            pdf = statlines.pdf_row(entry["name"], pages, ncols=6)
+            ours = statlines.armour_row(entry)
+            if pdf != ours:
+                out.append(Problem(key, "table", "row", " | ".join(ours), " | ".join(pdf or ["(no row)"]), pg))
+            cat = statlines.pdf_armour_category(entry, pages)
+            if cat != statlines.armour_category_row(entry):
+                out.append(Problem(key, "table", "category row", statlines.armour_category_row(entry), str(cat), pg))
+        elif entry["kind"] == "weapon":
+            pdf = statlines.pdf_row(entry["name"], pages, ncols=6)
+            ours = statlines.weapon_row(entry)
+            if pdf != ours:
+                out.append(Problem(key, "table", "row", " | ".join(ours), " | ".join(pdf or ["(no row)"]), pg))
+        elif entry["kind"] == "gear":
+            pdf = statlines.pdf_row(entry["name"], pages, ncols=3)
+            ours = statlines.gear_row(entry)
+            if pdf != ours:
+                out.append(Problem(key, "table", "row", " | ".join(ours), " | ".join(pdf or ["(no row)"]), pg))
+        elif entry["kind"] == "tool":
+            pdf = statlines.pdf_tool_lines(entry, pages)
+            ours = statlines.tool_lines(entry)
+            for i, (a, b) in enumerate(zip(ours, (pdf or []) + [""] * len(ours))):
+                if a != b and not _craft_matches(a, b):
+                    out.append(Problem(key, "statline", f"line {i + 1}", a, b, pg))
+        elif entry["kind"] == "subclass" and entry.get("always_prepared"):
+            pdf = statlines.pdf_always_prepared(entry, pages)
+            ours = statlines.always_prepared_rows(entry)
+            if pdf != ours:
+                out.append(Problem(key, "table", "always-prepared spells", str(ours), str(pdf), pg))
+        elif entry["kind"] == "class":
+            pdf = statlines.pdf_class_rows(entry, pages)
+            ours = statlines.class_rows(entry)
+            if pdf is None:
+                out.append(Problem(key, "table", "class table", "20 rows", "(no 20-row class table)", pg))
+            else:
+                for a, b in zip(ours, pdf):
+                    if a != b:
+                        out.append(Problem(key, "table", f"level {a[0]}", " | ".join(a), " | ".join(b), pg))
+    return out
+
+
+def _craft_matches(ours, pdf):
+    """The Craft line holds item ids (craft: [antitoxin, healers-kit]); the PDF has their names."""
+    if not (ours.startswith("Craft: ") and pdf.startswith("Craft: ")):
+        return False
+    from tools.convert_srd.spells import kebab
+    names = [kebab(x) for x in re.split(r", (?:and )?|, or | or ", pdf[len("Craft: "):])]
+    return names == ours[len("Craft: "):].split(", ")
+
+
+def load_exceptions():
+    data = load(EXCEPTIONS).data or {}
+    return data.get("exceptions") or []
+
+
+def excused(p: Problem, exceptions) -> dict | None:
+    for ex in exceptions:
+        if (ex["entry"] == p.entry and ex["check"] == p.check and ex.get("where", p.where) == p.where
+                and ex.get("ours", p.ours) == p.ours and ex.get("pdf", p.pdf) == p.pdf):
+            return ex
+    return None
+
+
+def run(only=(), checks=CHECKS, log=print, write_report=True):
+    exceptions = load_exceptions()
+    used = set()
+    errors, excused_lines = [], []
+    entries = srd_entries()
+    n = 0
+    for entry, pages in entries:
+        key = f"{entry['kind']}:{entry['id']}"
+        if only and key not in only:
+            continue
+        n += 1
+        for p in check(entry, pages, checks):
+            ex = excused(p, exceptions)
+            if ex:
+                used.add(id(ex))
+                excused_lines.append(f"excused: {p.entry} [{p.check}] {p.where}: {ex['reason']}")
+            else:
+                errors.append(p.line())
+    if not only and set(checks) == set(CHECKS):
+        for ex in exceptions:
+            if id(ex) not in used:
+                errors.append(f"stale exception (matches nothing): {ex['entry']} [{ex['check']}] {ex.get('where', '')}")
+    lines = [f"checked {n} entr{'y' if n == 1 else 'ies'} ({', '.join(checks)})"] + excused_lines + errors
+    lines.append(f"{len(errors)} problem(s), {len(excused_lines)} excused")
+    if write_report:
+        REPORT.parent.mkdir(parents=True, exist_ok=True)
+        REPORT.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    log("\n".join(lines))
+    return 0 if not errors else 1
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("--entry", action="append", default=[], help="kind:id (repeatable; default: all)")
+    ap.add_argument("--check", action="append", choices=CHECKS, help="default: all")
+    a = ap.parse_args(argv)
+    return run(only=a.entry, checks=tuple(a.check or CHECKS))
+
+
+if __name__ == "__main__":
+    sys.exit(main())

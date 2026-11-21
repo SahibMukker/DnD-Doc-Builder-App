@@ -1,0 +1,154 @@
+# SRD 5.2.1 (CC-BY-4.0; attribution in _dataset.yaml). Written by tools/convert_srd from the PDF:
+# don't edit by hand (fix the converter or its overlay, then rerun it).
+- id: padded-armor
+  kind: armour
+  name: Padded Armor
+  source: srd-5.2.1
+  page: 92
+  category: light
+  base_ac: 11
+  dex_cap: null
+  stealth_disadvantage: true
+  weight_lb: 8
+  cost_gp: 5
+  don_doff: 1 Minute to Don or Doff
+- id: leather-armor
+  kind: armour
+  name: Leather Armor
+  source: srd-5.2.1
+  page: 92
+  category: light
+  base_ac: 11
+  dex_cap: null
+  weight_lb: 10
+  cost_gp: 10
+  don_doff: 1 Minute to Don or Doff
+- id: studded-leather-armor
+  kind: armour
+  name: Studded Leather Armor
+  source: srd-5.2.1
+  page: 92
+  category: light
+  base_ac: 12
+  dex_cap: null
+  weight_lb: 13
+  cost_gp: 45
+  don_doff: 1 Minute to Don or Doff
+- id: hide-armor
+  kind: armour
+  name: Hide Armor
+  source: srd-5.2.1
+  page: 92
+  category: medium
+  base_ac: 12
+  dex_cap: 2
+  weight_lb: 12
+  cost_gp: 10
+  don_doff: 5 Minutes to Don and 1 Minute to Doff
+- id: chain-shirt
+  kind: armour
+  name: Chain Shirt
+  source: srd-5.2.1
+  page: 92
+  category: medium
+  base_ac: 13
+  dex_cap: 2
+  weight_lb: 20
+  cost_gp: 50
+  don_doff: 5 Minutes to Don and 1 Minute to Doff
+- id: scale-mail
+  kind: armour
+  name: Scale Mail
+  source: srd-5.2.1
+  page: 92
+  category: medium
+  base_ac: 14
+  dex_cap: 2
+  stealth_disadvantage: true
+  weight_lb: 45
+  cost_gp: 50
+  don_doff: 5 Minutes to Don and 1 Minute to Doff
+- id: breastplate
+  kind: armour
+  name: Breastplate
+  source: srd-5.2.1
+  page: 92
+  category: medium
+  base_ac: 14
+  dex_cap: 2
+  weight_lb: 20
+  cost_gp: 400
+  don_doff: 5 Minutes to Don and 1 Minute to Doff
+- id: half-plate-armor
+  kind: armour
+  name: Half Plate Armor
+  source: srd-5.2.1
+  page: 92
+  category: medium
+  base_ac: 15
+  dex_cap: 2
+  stealth_disadvantage: true
+  weight_lb: 40
+  cost_gp: 750
+  don_doff: 5 Minutes to Don and 1 Minute to Doff
+- id: ring-mail
+  kind: armour
+  name: Ring Mail
+  source: srd-5.2.1
+  page: 92
+  category: heavy
+  base_ac: 14
+  dex_cap: 0
+  stealth_disadvantage: true
+  weight_lb: 40
+  cost_gp: 30
+  don_doff: 10 Minutes to Don and 5 Minutes to Doff
+- id: chain-mail
+  kind: armour
+  name: Chain Mail
+  source: srd-5.2.1
+  page: 92
+  category: heavy
+  base_ac: 16
+  dex_cap: 0
+  str_req: 13
+  stealth_disadvantage: true
+  weight_lb: 55
+  cost_gp: 75
+  don_doff: 10 Minutes to Don and 5 Minutes to Doff
+- id: splint-armor
+  kind: armour
+  name: Splint Armor
+  source: srd-5.2.1
+  page: 92
+  category: heavy
+  base_ac: 17
+  dex_cap: 0
+  str_req: 15
+  stealth_disadvantage: true
+  weight_lb: 60
+  cost_gp: 200
+  don_doff: 10 Minutes to Don and 5 Minutes to Doff
+- id: plate-armor
+  kind: armour
+  name: Plate Armor
+  source: srd-5.2.1
+  page: 92
+  category: heavy
+  base_ac: 18
+  dex_cap: 0
+  str_req: 15
+  stealth_disadvantage: true
+  weight_lb: 65
+  cost_gp: 1500
+  don_doff: 10 Minutes to Don and 5 Minutes to Doff
+- id: shield
+  kind: armour
+  name: Shield
+  source: srd-5.2.1
+  page: 92
+  category: shield
+  ac_bonus: 2
+  weight_lb: 6
+  cost_gp: 10
+  don_doff: Utilize Action to Don or Doff

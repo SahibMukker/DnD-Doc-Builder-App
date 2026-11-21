@@ -1,0 +1,34 @@
+# Source registry: every rules entry's `source` is a key here.
+# shippable: true = may be committed and shipped (CC-BY-4.0); false = private layer only
+# (dnd-app-resources/private/rules/), never committed. Only the registry rows live here.
+sources:
+- key: srd-5.2.1
+  title: System Reference Document 5.2.1
+  edition: '2024'
+  licence: CC-BY-4.0
+  shippable: true
+- key: phb-2024
+  title: Player's Handbook (2024)
+  edition: '2024'
+  licence: proprietary (private use only)
+  shippable: false
+- key: phb-2014
+  title: Player's Handbook (2014)
+  edition: '2014'
+  licence: proprietary (private use only)
+  shippable: false
+- key: vrgr
+  title: Van Richten's Guide to Ravenloft
+  edition: '2014'
+  licence: proprietary (private use only)
+  shippable: false
+- key: ftod
+  title: Fizban's Treasury of Dragons
+  edition: '2014'
+  licence: proprietary (private use only)
+  shippable: false
+- key: homebrew-sallow
+  title: Sallow campaign homebrew
+  edition: null
+  licence: homebrew (private use only)
+  shippable: false

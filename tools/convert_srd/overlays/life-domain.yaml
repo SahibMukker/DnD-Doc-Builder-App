@@ -1,0 +1,3 @@
+# Hand-structured parts of the Life Domain (see overlays/cleric.yaml). Nothing yet: its features
+# are text (Preserve Life spends Channel Divinity uses; the healing bonuses are conditional).
+features: {}

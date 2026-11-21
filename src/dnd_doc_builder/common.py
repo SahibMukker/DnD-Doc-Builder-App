@@ -357,6 +357,14 @@ class Character:
         self.campaign = self._load_campaign()
 
     # ---- campaign
+    def campaign_folder(self):
+        """The folder holding this character's campaign.yaml (its rules/ layer lives there), or None."""
+        name = self.d.get("campaign")
+        for base in self.campaign_dirs if name else ():
+            if os.path.exists(os.path.join(base, name, "campaign.yaml")):
+                return os.path.join(base, name)
+        return None
+
     def _load_campaign(self):
         name = self.d.get("campaign")
         if not name:

@@ -1,0 +1,668 @@
+# SRD 5.2.1 (CC-BY-4.0; attribution in _dataset.yaml). Written by tools/convert_srd from the PDF:
+# don't edit by hand (fix the converter or its overlay, then rerun it).
+- id: club
+  kind: weapon
+  name: Club
+  source: srd-5.2.1
+  page: 91
+  category: simple
+  weapon_kind: melee
+  damage:
+    dice: 1d4
+    type: Bludgeoning
+  properties:
+  - Light
+  mastery: Slow
+  weight_lb: 2
+  cost_gp: 0.1
+- id: dagger
+  kind: weapon
+  name: Dagger
+  source: srd-5.2.1
+  page: 91
+  category: simple
+  weapon_kind: melee
+  damage:
+    dice: 1d4
+    type: Piercing
+  properties:
+  - Finesse
+  - Light
+  - Thrown
+  range:
+    normal: 20
+    long: 60
+  mastery: Nick
+  weight_lb: 1
+  cost_gp: 2
+- id: greatclub
+  kind: weapon
+  name: Greatclub
+  source: srd-5.2.1
+  page: 91
+  category: simple
+  weapon_kind: melee
+  damage:
+    dice: 1d8
+    type: Bludgeoning
+  properties:
+  - Two-Handed
+  mastery: Push
+  weight_lb: 10
+  cost_gp: 0.2
+- id: handaxe
+  kind: weapon
+  name: Handaxe
+  source: srd-5.2.1
+  page: 91
+  category: simple
+  weapon_kind: melee
+  damage:
+    dice: 1d6
+    type: Slashing
+  properties:
+  - Light
+  - Thrown
+  range:
+    normal: 20
+    long: 60
+  mastery: Vex
+  weight_lb: 2
+  cost_gp: 5
+- id: javelin
+  kind: weapon
+  name: Javelin
+  source: srd-5.2.1
+  page: 91
+  category: simple
+  weapon_kind: melee
+  damage:
+    dice: 1d6
+    type: Piercing
+  properties:
+  - Thrown
+  range:
+    normal: 30
+    long: 120
+  mastery: Slow
+  weight_lb: 2
+  cost_gp: 0.5
+- id: light-hammer
+  kind: weapon
+  name: Light Hammer
+  source: srd-5.2.1
+  page: 91
+  category: simple
+  weapon_kind: melee
+  damage:
+    dice: 1d4
+    type: Bludgeoning
+  properties:
+  - Light
+  - Thrown
+  range:
+    normal: 20
+    long: 60
+  mastery: Nick
+  weight_lb: 2
+  cost_gp: 2
+- id: mace
+  kind: weapon
+  name: Mace
+  source: srd-5.2.1
+  page: 91
+  category: simple
+  weapon_kind: melee
+  damage:
+    dice: 1d6
+    type: Bludgeoning
+  properties: []
+  mastery: Sap
+  weight_lb: 4
+  cost_gp: 5
+- id: quarterstaff
+  kind: weapon
+  name: Quarterstaff
+  source: srd-5.2.1
+  page: 91
+  category: simple
+  weapon_kind: melee
+  damage:
+    dice: 1d6
+    type: Bludgeoning
+  versatile: 1d8
+  properties:
+  - Versatile
+  mastery: Topple
+  weight_lb: 4
+  cost_gp: 0.2
+- id: sickle
+  kind: weapon
+  name: Sickle
+  source: srd-5.2.1
+  page: 91
+  category: simple
+  weapon_kind: melee
+  damage:
+    dice: 1d4
+    type: Slashing
+  properties:
+  - Light
+  mastery: Nick
+  weight_lb: 2
+  cost_gp: 1
+- id: spear
+  kind: weapon
+  name: Spear
+  source: srd-5.2.1
+  page: 91
+  category: simple
+  weapon_kind: melee
+  damage:
+    dice: 1d6
+    type: Piercing
+  versatile: 1d8
+  properties:
+  - Thrown
+  - Versatile
+  range:
+    normal: 20
+    long: 60
+  mastery: Sap
+  weight_lb: 3
+  cost_gp: 1
+- id: dart
+  kind: weapon
+  name: Dart
+  source: srd-5.2.1
+  page: 91
+  category: simple
+  weapon_kind: ranged
+  damage:
+    dice: 1d4
+    type: Piercing
+  properties:
+  - Finesse
+  - Thrown
+  range:
+    normal: 20
+    long: 60
+  mastery: Vex
+  weight_lb: 0.25
+  cost_gp: 0.05
+- id: light-crossbow
+  kind: weapon
+  name: Light Crossbow
+  source: srd-5.2.1
+  page: 91
+  category: simple
+  weapon_kind: ranged
+  damage:
+    dice: 1d8
+    type: Piercing
+  properties:
+  - Ammunition
+  - Loading
+  - Two-Handed
+  range:
+    normal: 80
+    long: 320
+  ammunition: Bolt
+  mastery: Slow
+  weight_lb: 5
+  cost_gp: 25
+- id: shortbow
+  kind: weapon
+  name: Shortbow
+  source: srd-5.2.1
+  page: 91
+  category: simple
+  weapon_kind: ranged
+  damage:
+    dice: 1d6
+    type: Piercing
+  properties:
+  - Ammunition
+  - Two-Handed
+  range:
+    normal: 80
+    long: 320
+  ammunition: Arrow
+  mastery: Vex
+  weight_lb: 2
+  cost_gp: 25
+- id: sling
+  kind: weapon
+  name: Sling
+  source: srd-5.2.1
+  page: 91
+  category: simple
+  weapon_kind: ranged
+  damage:
+    dice: 1d4
+    type: Bludgeoning
+  properties:
+  - Ammunition
+  range:
+    normal: 30
+    long: 120
+  ammunition: Bullet
+  mastery: Slow
+  weight_lb: null
+  cost_gp: 0.1
+- id: battleaxe
+  kind: weapon
+  name: Battleaxe
+  source: srd-5.2.1
+  page: 91
+  category: martial
+  weapon_kind: melee
+  damage:
+    dice: 1d8
+    type: Slashing
+  versatile: 1d10
+  properties:
+  - Versatile
+  mastery: Topple
+  weight_lb: 4
+  cost_gp: 10
+- id: flail
+  kind: weapon
+  name: Flail
+  source: srd-5.2.1
+  page: 91
+  category: martial
+  weapon_kind: melee
+  damage:
+    dice: 1d8
+    type: Bludgeoning
+  properties: []
+  mastery: Sap
+  weight_lb: 2
+  cost_gp: 10
+- id: glaive
+  kind: weapon
+  name: Glaive
+  source: srd-5.2.1
+  page: 91
+  category: martial
+  weapon_kind: melee
+  damage:
+    dice: 1d10
+    type: Slashing
+  properties:
+  - Heavy
+  - Reach
+  - Two-Handed
+  mastery: Graze
+  weight_lb: 6
+  cost_gp: 20
+- id: greataxe
+  kind: weapon
+  name: Greataxe
+  source: srd-5.2.1
+  page: 91
+  category: martial
+  weapon_kind: melee
+  damage:
+    dice: 1d12
+    type: Slashing
+  properties:
+  - Heavy
+  - Two-Handed
+  mastery: Cleave
+  weight_lb: 7
+  cost_gp: 30
+- id: greatsword
+  kind: weapon
+  name: Greatsword
+  source: srd-5.2.1
+  page: 91
+  category: martial
+  weapon_kind: melee
+  damage:
+    dice: 2d6
+    type: Slashing
+  properties:
+  - Heavy
+  - Two-Handed
+  mastery: Graze
+  weight_lb: 6
+  cost_gp: 50
+- id: halberd
+  kind: weapon
+  name: Halberd
+  source: srd-5.2.1
+  page: 91
+  category: martial
+  weapon_kind: melee
+  damage:
+    dice: 1d10
+    type: Slashing
+  properties:
+  - Heavy
+  - Reach
+  - Two-Handed
+  mastery: Cleave
+  weight_lb: 6
+  cost_gp: 20
+- id: lance
+  kind: weapon
+  name: Lance
+  source: srd-5.2.1
+  page: 91
+  category: martial
+  weapon_kind: melee
+  damage:
+    dice: 1d10
+    type: Piercing
+  properties:
+  - Heavy
+  - Reach
+  - Two-Handed (unless mounted)
+  mastery: Topple
+  weight_lb: 6
+  cost_gp: 10
+- id: longsword
+  kind: weapon
+  name: Longsword
+  source: srd-5.2.1
+  page: 91
+  category: martial
+  weapon_kind: melee
+  damage:
+    dice: 1d8
+    type: Slashing
+  versatile: 1d10
+  properties:
+  - Versatile
+  mastery: Sap
+  weight_lb: 3
+  cost_gp: 15
+- id: maul
+  kind: weapon
+  name: Maul
+  source: srd-5.2.1
+  page: 91
+  category: martial
+  weapon_kind: melee
+  damage:
+    dice: 2d6
+    type: Bludgeoning
+  properties:
+  - Heavy
+  - Two-Handed
+  mastery: Topple
+  weight_lb: 10
+  cost_gp: 10
+- id: morningstar
+  kind: weapon
+  name: Morningstar
+  source: srd-5.2.1
+  page: 91
+  category: martial
+  weapon_kind: melee
+  damage:
+    dice: 1d8
+    type: Piercing
+  properties: []
+  mastery: Sap
+  weight_lb: 4
+  cost_gp: 15
+- id: pike
+  kind: weapon
+  name: Pike
+  source: srd-5.2.1
+  page: 91
+  category: martial
+  weapon_kind: melee
+  damage:
+    dice: 1d10
+    type: Piercing
+  properties:
+  - Heavy
+  - Reach
+  - Two-Handed
+  mastery: Push
+  weight_lb: 18
+  cost_gp: 5
+- id: rapier
+  kind: weapon
+  name: Rapier
+  source: srd-5.2.1
+  page: 91
+  category: martial
+  weapon_kind: melee
+  damage:
+    dice: 1d8
+    type: Piercing
+  properties:
+  - Finesse
+  mastery: Vex
+  weight_lb: 2
+  cost_gp: 25
+- id: scimitar
+  kind: weapon
+  name: Scimitar
+  source: srd-5.2.1
+  page: 91
+  category: martial
+  weapon_kind: melee
+  damage:
+    dice: 1d6
+    type: Slashing
+  properties:
+  - Finesse
+  - Light
+  mastery: Nick
+  weight_lb: 3
+  cost_gp: 25
+- id: shortsword
+  kind: weapon
+  name: Shortsword
+  source: srd-5.2.1
+  page: 91
+  category: martial
+  weapon_kind: melee
+  damage:
+    dice: 1d6
+    type: Piercing
+  properties:
+  - Finesse
+  - Light
+  mastery: Vex
+  weight_lb: 2
+  cost_gp: 10
+- id: trident
+  kind: weapon
+  name: Trident
+  source: srd-5.2.1
+  page: 91
+  category: martial
+  weapon_kind: melee
+  damage:
+    dice: 1d8
+    type: Piercing
+  versatile: 1d10
+  properties:
+  - Thrown
+  - Versatile
+  range:
+    normal: 20
+    long: 60
+  mastery: Topple
+  weight_lb: 4
+  cost_gp: 5
+- id: warhammer
+  kind: weapon
+  name: Warhammer
+  source: srd-5.2.1
+  page: 91
+  category: martial
+  weapon_kind: melee
+  damage:
+    dice: 1d8
+    type: Bludgeoning
+  versatile: 1d10
+  properties:
+  - Versatile
+  mastery: Push
+  weight_lb: 5
+  cost_gp: 15
+- id: war-pick
+  kind: weapon
+  name: War Pick
+  source: srd-5.2.1
+  page: 91
+  category: martial
+  weapon_kind: melee
+  damage:
+    dice: 1d8
+    type: Piercing
+  versatile: 1d10
+  properties:
+  - Versatile
+  mastery: Sap
+  weight_lb: 2
+  cost_gp: 5
+- id: whip
+  kind: weapon
+  name: Whip
+  source: srd-5.2.1
+  page: 91
+  category: martial
+  weapon_kind: melee
+  damage:
+    dice: 1d4
+    type: Slashing
+  properties:
+  - Finesse
+  - Reach
+  mastery: Slow
+  weight_lb: 3
+  cost_gp: 2
+- id: blowgun
+  kind: weapon
+  name: Blowgun
+  source: srd-5.2.1
+  page: 91
+  category: martial
+  weapon_kind: ranged
+  damage:
+    dice: '1'
+    type: Piercing
+  properties:
+  - Ammunition
+  - Loading
+  range:
+    normal: 25
+    long: 100
+  ammunition: Needle
+  mastery: Vex
+  weight_lb: 1
+  cost_gp: 10
+- id: hand-crossbow
+  kind: weapon
+  name: Hand Crossbow
+  source: srd-5.2.1
+  page: 91
+  category: martial
+  weapon_kind: ranged
+  damage:
+    dice: 1d6
+    type: Piercing
+  properties:
+  - Ammunition
+  - Light
+  - Loading
+  range:
+    normal: 30
+    long: 120
+  ammunition: Bolt
+  mastery: Vex
+  weight_lb: 3
+  cost_gp: 75
+- id: heavy-crossbow
+  kind: weapon
+  name: Heavy Crossbow
+  source: srd-5.2.1
+  page: 91
+  category: martial
+  weapon_kind: ranged
+  damage:
+    dice: 1d10
+    type: Piercing
+  properties:
+  - Ammunition
+  - Heavy
+  - Loading
+  - Two-Handed
+  range:
+    normal: 100
+    long: 400
+  ammunition: Bolt
+  mastery: Push
+  weight_lb: 18
+  cost_gp: 50
+- id: longbow
+  kind: weapon
+  name: Longbow
+  source: srd-5.2.1
+  page: 91
+  category: martial
+  weapon_kind: ranged
+  damage:
+    dice: 1d8
+    type: Piercing
+  properties:
+  - Ammunition
+  - Heavy
+  - Two-Handed
+  range:
+    normal: 150
+    long: 600
+  ammunition: Arrow
+  mastery: Slow
+  weight_lb: 2
+  cost_gp: 50
+- id: musket
+  kind: weapon
+  name: Musket
+  source: srd-5.2.1
+  page: 91
+  category: martial
+  weapon_kind: ranged
+  damage:
+    dice: 1d12
+    type: Piercing
+  properties:
+  - Ammunition
+  - Loading
+  - Two-Handed
+  range:
+    normal: 40
+    long: 120
+  ammunition: Bullet
+  mastery: Slow
+  weight_lb: 10
+  cost_gp: 500
+- id: pistol
+  kind: weapon
+  name: Pistol
+  source: srd-5.2.1
+  page: 91
+  category: martial
+  weapon_kind: ranged
+  damage:
+    dice: 1d10
+    type: Piercing
+  properties:
+  - Ammunition
+  - Loading
+  range:
+    normal: 30
+    long: 90
+  ammunition: Bullet
+  mastery: Vex
+  weight_lb: 3
+  cost_gp: 250

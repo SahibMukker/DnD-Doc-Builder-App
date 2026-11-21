@@ -2,6 +2,8 @@
 (test_content.py's) for the unit tests; Elias's converted content must validate clean."""
 from __future__ import annotations
 
+import re
+
 import pytest
 
 import story
@@ -134,8 +136,48 @@ def test_field_values_patterns():
 
 
 # ---------------------------------------------------------------- Elias
+# Not in SRD 5.2.1: book content for the private layer (Phase 2b). Until then validate warns about
+# exactly these names.
+ELIAS_UNRESOLVED = [("species", "Aasimar"), ("background", "Hermit"), ("feat", "Healer"), ("feat", "War Caster"),
+                    ("spell", "Toll the Dead"), ("spell", "Word of Radiance")]
+UNRESOLVED_RE = re.compile(r"character\.yaml:\d+: (\w+) '(.+)' isn't in the rules data \(.*\): unresolved$")
+
+
 def test_elias_validates_clean(content_1b):
+    """No errors; the only warnings are the six expected unresolved names: no more, no fewer, no
+    other warnings."""
     a = yaml_build_args(content_1b)
     rep = validate(a["folder"], library_dirs=a["library_dirs"], campaign_dirs=a["campaign_dirs"])
-    assert rep.errors == [] and rep.warnings == [], rep.lines()
+    assert rep.errors == [], rep.lines()
+    got = [UNRESOLVED_RE.match(w) for w in rep.warnings]
+    assert all(got), rep.lines()
+    assert [(m.group(1), m.group(2)) for m in got] == ELIAS_UNRESOLVED
     assert (content_1b / "characters" / ELIAS_SLUG / "v2").is_dir()
+
+
+def test_elias_cli_exits_0_with_the_warnings(content_1b, capsys):
+    from dnd_doc_builder.cli import main
+    a = yaml_build_args(content_1b)
+    args = (["validate", str(a["folder"])] + [x for d in a["library_dirs"] for x in ("--library", str(d))]
+            + [x for d in a["campaign_dirs"] for x in ("--campaigns", str(d))])
+    assert main(args) == 0
+    assert "0 error(s), 6 warning(s)" in capsys.readouterr().out
+
+
+def test_a_private_layer_resolves_a_name(tmp_path):
+    """A rules entry in a private layer (or the character's rules/ folder) resolves the name."""
+    from dnd_doc_builder.content_yaml import dump
+    folder = tmp_path / "c"
+    folder.mkdir()
+    (folder / "character.yaml").write_text(
+        "name: X\nclasses: [{class: Cleric, level: 1, hit_die: 8}]\nspecies: Fenling\n"
+        "abilities: {str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10}\nac: {value: 10}\n", encoding="utf-8")
+    rep = validate(folder)
+    assert rep.warnings == ["character.yaml:3: species 'Fenling' isn't in the rules data (srd-5.2.1): unresolved"]
+    priv = tmp_path / "private"
+    priv.mkdir()
+    (priv / "fenling.yaml").write_text(dump({"id": "fenling", "kind": "species", "name": "Fenling",
+                                             "source": "homebrew-sallow", "page": 1, "verified": "memory",
+                                             "size": ["Small"], "speed": 30}), encoding="utf-8")
+    rep = validate(folder, private_rules=[priv])
+    assert rep.errors == [] and rep.warnings == [], rep.lines()

@@ -1,0 +1,29 @@
+# SRD 5.2.1 (CC-BY-4.0; attribution in _dataset.yaml). Written by tools/convert_srd from the PDF:
+# don't edit by hand (fix the converter or its overlay, then rerun it).
+id: light
+kind: spell
+name: Light
+source: srd-5.2.1
+page: 144
+level: 0
+school: Evocation
+classes:
+- bard
+- cleric
+- sorcerer
+- wizard
+casting_time:
+  unit: action
+range:
+  kind: touch
+components:
+  v: true
+  s: false
+  m: a firefly or phosphorescent moss
+duration:
+  kind: timed
+  amount: 1
+  unit: hour
+text:
+- You touch one Large or smaller object that isn’t being worn or carried by someone else. Until the spell ends, the object sheds Bright Light in a 20-foot radius and Dim Light for an additional 20 feet. The light can be colored as you like.
+- Covering the object with something opaque blocks the light. The spell ends if you cast it again.

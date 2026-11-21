@@ -1,0 +1,28 @@
+# SRD 5.2.1 (CC-BY-4.0; attribution in _dataset.yaml). Written by tools/convert_srd from the PDF:
+# don't edit by hand (fix the converter or its overlay, then rerun it).
+id: shield-of-faith
+kind: spell
+name: Shield of Faith
+source: srd-5.2.1
+page: 162
+level: 1
+school: Abjuration
+classes:
+- cleric
+- paladin
+casting_time:
+  unit: bonus_action
+range:
+  kind: distance
+  feet: 60
+components:
+  v: true
+  s: true
+  m: a prayer scroll
+duration:
+  kind: timed
+  amount: 10
+  unit: minute
+  concentration: true
+text:
+- A shimmering field surrounds a creature of your choice within range, granting it a +2 bonus to AC for the duration.

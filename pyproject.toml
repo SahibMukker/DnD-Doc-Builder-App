@@ -25,12 +25,17 @@ test = [
     "pypdfium2==5.15.2",  # page rendering (no pdftoppm / pdftotext on this machine)
     "Pillow==13.0.0",     # pixel comparison
 ]
+# Dev tools only (tools/convert_srd, tools/check_srd): not runtime dependencies.
+tools = [
+    "pdfplumber==0.11.10",  # column-aware SRD text extraction (resolves pdfminer.six==20260107)
+]
 
 [tool.setuptools.packages.find]
 where = ["src"]
 
 [tool.setuptools.package-data]
 dnd_doc_builder = ["official_map.json", "assets/fonts/*.ttf", "assets/fonts/LICENSE_*.txt"]
+"dnd_doc_builder.rules" = ["data/*.yaml", "data/*/*.yaml", "data/*/*/*.yaml"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

@@ -1,0 +1,506 @@
+# Rules data format
+
+Phase 2 turns SRD 5.2.1 into structured, attributed rules data. This is the format as built in
+Phase 2a (the foundation, proven on Elias's SRD content); Phase 2b adds the rest of the SRD and
+the private layer in the same format. The JSON Schema: [rules.schema.json](rules.schema.json)
+(`dnd-doc-builder rules schema`; a test keeps it current). The models: `src/dnd_doc_builder/rules/models.py`.
+
+```bash
+dnd-doc-builder rules validate [--private DIR]     # load every layer, report every problem
+dnd-doc-builder rules show <kind> <id> [--private DIR]
+dnd-doc-builder rules search <text> [--private DIR]
+dnd-doc-builder rules schema --out docs/rules.schema.json
+dnd-doc-builder validate <character folder> ... [--private DIR]   # also resolves rules names
+dnd-doc-builder check-library <library folder> [--private DIR]
+```
+
+## Layout and layers
+
+```
+src/dnd_doc_builder/rules/data/
+  sources.yaml                  the source registry
+  srd-5.2.1/                    a built-in dataset (shippable sources only)
+    _dataset.yaml               version, attribution, PDF sha256 and page count, page offset, converter commit
+    classes/<id>.yaml  subclasses/<id>.yaml  spells/<id>.yaml   one entry per file
+    equipment/armour.yaml  weapons.yaml  gear.yaml  tools.yaml  a list of entries per file
+```
+
+A layer is a folder of YAML files (anywhere below it); a file holds one entry (a mapping) or a
+list of entries. Layers, later wins (as the library does):
+
+1. **built-in**: `rules/data/<dataset>/`: SRD 5.2.1, shipped with the package.
+2. **private**: folders passed with `--private`, e.g. `dnd-app-resources/private/rules/`: book
+   content and homebrew, never committed (entries built in Phase 2b).
+3. **campaign**: `<campaign folder>/rules/`.
+4. **character**: `<character folder>/rules/`.
+
+An `id` is unique within its kind and layer. A later layer may use an earlier layer's id only with
+`replaces: <source>:<id>` naming that entry, which it then replaces; without it the same id is
+an error. Every file is loaded with the safe loader (`content_yaml`: no anchors / aliases /
+merge keys / duplicate keys, 256 KB cap) and every problem names the file and line.
+
+Rules enforced by `rules validate` (and every load):
+- built-in data cites shippable sources only, has no `verified`, cites its dataset's source,
+  and pages inside the PDF; a test also scans every committed YAML file for a non-shippable source;
+- a private (non-shippable) entry says how it was checked: `verified: memory | book`;
+- text is strict Markdown-lite with no `{{ }}` templates.
+
+## The source registry (`sources.yaml`)
+
+`key`, `title`, `edition` (`'2014'` | `'2024'` | null), `licence`, `shippable`. No publisher field: the SRD's only attribution is the exact statement in `_dataset.yaml`.
+
+| key | edition | shippable |
+|---|---|---|
+| `srd-5.2.1` | 2024 | yes (CC-BY-4.0) |
+| `phb-2024` | 2024 | no |
+| `phb-2014` | 2014 | no |
+| `vrgr` (Van Richten's Guide to Ravenloft) | 2014 | no |
+| `ftod` (Fizban's Treasury of Dragons) | 2014 | no |
+| `homebrew-sallow` | none | no |
+
+`_dataset.yaml` (built-in datasets): `source`, `version`, `attribution` (word for word as
+`LICENSE-SRD`; a test compares them), `pdf`, `pdf_sha256`, `pdf_pages`, `page_offset` (printed
+page = PDF index - offset; 0 for SRD 5.2.1, checked on all 364 pages by a test), `converter`,
+`converter_commit`.
+
+## Common fields (every entry)
+
+| Field | |
+|---|---|
+| `id` | kebab-case, unique within its kind |
+| `kind` | `class subclass species background feat spell weapon armour gear tool pack condition monster` (`monster`: reserved, common fields only) |
+| `name` | as printed |
+| `source` | a key in `sources.yaml` |
+| `page` / `pages: [a, b]` | the PDF page index, 1-based, as a PDF viewer shows it (exactly one of the two; `pages` ascending) |
+| `edition` | optional; defaults to the source's |
+| `verified` | private entries only: `memory` or `book` |
+| `text` | a list: a string is one Markdown-lite paragraph; `{table: {caption?, columns, rows}}` is a table (each row as long as `columns`) |
+| `replaces` | optional: `<source>:<id>` of the earlier-layer entry this one replaces |
+
+**Text is the SRD's wording, verbatim** (CC-BY-4.0 allows it with the attribution), so it keeps
+the SRD's US spelling ("armor", "colored"); field names use Canadian spelling (`armour`). In text:
+bold and bold-italic runs are `**x**` (Markdown-lite has no bold italic), italic is `*x*`; a
+heading inside an entry's text is a bold paragraph; bullets keep their `•`. A table with no header
+row (the Core Traits table) has blank column labels.
+
+**Choices and grants** (species, backgrounds, feats, features, options): `{choose: N, from: [...]}`
+picks N of the listed names / ids. `grants: {proficiencies: {armour, weapons, tools, skills,
+saves}, languages, senses: {darkvision: 60}, speed: {walk: 30}, resistances, asi, cantrips}`:
+simple, unconditional grants only (no effects engine: anything conditional stays text, and
+character.yaml keeps holding the numbers). `asi` is `{wis: 1}` or `[{choose, from, amount}]`.
+
+## Kinds in the slice
+
+### spell
+
+`level` (0 = cantrip), `school`, `classes` (ids), `casting_time` (`{unit: action | bonus_action |
+reaction | minute | hour, amount?, trigger?}`), `range` (`{kind: self | touch | distance | sight |
+unlimited | special, feet? | miles?, area?: {shape, size_ft}}`; an area goes with `self`),
+`components` (`{v, s, m?: material text verbatim, m_cost_gp?, m_consumed?}`), `duration`
+(`{kind: instantaneous | timed | until_dispelled | special, amount?, unit?: round | minute | hour |
+day, concentration}`), `ritual` (the SRD marks it as "or Ritual" in the casting time), `text`,
+`higher_level`: the "Using a Higher-Level Spell Slot." paragraph, or for a cantrip the "Cantrip
+Upgrade." one, verbatim without its run-in label (the label follows from `level`). Guidance,
+Light and Mending have neither, so they have no `higher_level`.
+
+```yaml
+id: bless
+kind: spell
+name: Bless
+source: srd-5.2.1
+page: 113
+level: 1
+school: Enchantment
+classes:
+- cleric
+- paladin
+casting_time:
+  unit: action
+range:
+  kind: distance
+  feet: 30
+components:
+  v: true
+  s: true
+  m: a Holy Symbol worth 5+ GP
+  m_cost_gp: 5
+duration:
+  kind: timed
+  amount: 1
+  unit: minute
+  concentration: true
+text:
+- You bless up to three creatures within range. Whenever a target makes an attack roll or a saving throw before the spell ends, the target adds 1d4 to the attack roll or save.
+higher_level: You can target one additional creature for each spell slot level above 1.
+```
+
+### class
+
+`hit_die`, `primary_ability`, `saves`, `proficiencies` (`armour`, `weapons`, `tools`, `skills` as
+`{choose, from}`), `starting_equipment` (options `{id: A, items: [ids], gp}`), `spellcasting`
+(`{ability, list, focus, prepares: long_rest | level_up}`), `subclass_level`, `text`,
+`table_columns` (the class's own table columns, `{key, label}`, in print order), `table` (exactly
+20 rows: `level`, `pb`, `features` (ids of the class features gained at that level; a feature
+gained again, like Ability Score Improvement, is listed again), `subclass_feature: true` where the
+table says "Subclass feature", the `table_columns` keys (a number, text or null for "—"), `slots:
+{spell level: count}`), `features`, `spell_list` (`{spell level: [spell ids]}`).
+
+A **feature**: `id`, `name`, `level`, `text`, `choices` (`[{id, choose, options: [{id, name, text,
+grants?}]}]`: the feature's run-in options that are a choice; their paragraphs move from `text`
+into the options), `uses` (`{count: N or {ability_mod, min} | from_table: <column key>, recharge:
+short | long, regain?: text}`), `grants`.
+
+The Cleric (`classes/cleric.yaml`, 573 lines), cut to its first table rows and two features:
+
+```yaml
+id: cleric
+kind: class
+name: Cleric
+source: srd-5.2.1
+pages: [36, 37, 38, 39, 40]
+hit_die: 8
+primary_ability:
+- wis
+saves:
+- wis
+- cha
+proficiencies:
+  armour:
+  - light
+  - medium
+  - shield
+  weapons:
+  - simple
+  skills:
+    choose: 2
+    from:
+    - history
+    - insight
+    - medicine
+    - persuasion
+    - religion
+starting_equipment:
+- id: A
+  items:
+  - chain-shirt
+  - shield
+  - mace
+  - holy-symbol
+  - priests-pack
+  gp: 7
+- id: B
+  gp: 110
+spellcasting:
+  ability: wis
+  list: cleric
+  focus: Holy Symbol
+  prepares: long_rest
+subclass_level: 3
+text:
+- table:
+    caption: Core Cleric Traits
+    columns:
+    - ''
+    - ''
+    rows:
+    - [Primary Ability, Wisdom]
+    - [Hit Point Die, D8 per Cleric level]
+    - [Saving Throw Proficiencies, Wisdom and Charisma]
+    - [Skill Proficiencies, 'Choose 2: History, Insight, Medicine, Persuasion, or Religion']
+    - [Weapon Proficiencies, Simple weapons]
+    - [Armor Training, Light and Medium armor and Shields]
+    - [Starting Equipment, 'Choose A or B: (A) Chain Shirt, Shield, Mace, Holy Symbol, Priest’s Pack, and 7 GP; or (B) 110 GP']
+- '**Becoming a Cleric …**'
+- …
+table_columns:
+- key: channel_divinity
+  label: Channel Divinity
+- key: cantrips
+  label: Cantrips
+- key: prepared
+  label: Prepared Spells
+table:
+- level: 1
+  pb: 2
+  features: [spellcasting, divine-order]
+  channel_divinity: null
+  cantrips: 3
+  prepared: 4
+  slots:
+    1: 2
+- level: 2
+  pb: 2
+  features: [channel-divinity]
+  channel_divinity: 2
+  cantrips: 3
+  prepared: 5
+  slots:
+    1: 3
+- level: 3
+  pb: 2
+  features: [cleric-subclass]
+  channel_divinity: 2
+  cantrips: 3
+  prepared: 6
+  slots:
+    1: 4
+    2: 2
+- level: 4
+  pb: 2
+  features: [ability-score-improvement]
+  channel_divinity: 2
+  cantrips: 4
+  prepared: 7
+  slots:
+    1: 4
+    2: 3
+- … (levels 5-20)
+features:
+- id: divine-order
+  name: Divine Order
+  level: 1
+  text:
+  - You have dedicated yourself to one of the following sacred roles of your choice.
+  choices:
+  - id: divine-order
+    choose: 1
+    options:
+    - id: protector
+      name: Protector
+      text:
+      - '**Protector.** Trained for battle, you gain proficiency with Martial weapons and training with Heavy armor.'
+      grants:
+        proficiencies:
+          armour:
+          - heavy
+          weapons:
+          - martial
+    - id: thaumaturge
+      name: Thaumaturge
+      text:
+      - '**Thaumaturge.** You know one extra cantrip from the Cleric spell list. In addition, your mystical connection to the divine gives you a bonus to your Intelligence (Arcana or Religion) checks. The bonus equals your Wisdom modifier (minimum of +1).'
+      grants:
+        cantrips:
+        - choose: 1
+          from:
+          - guidance
+          - light
+          - mending
+          - resistance
+          - sacred-flame
+          - spare-the-dying
+          - thaumaturgy
+- id: channel-divinity
+  name: Channel Divinity
+  level: 2
+  text:
+  - 'You can channel divine energy directly from the Outer Planes to fuel magical effects. You start with two such effects: Divine Spark and Turn Undead, each of which is described below. Each time you use this class’s Channel Divinity, choose which Channel Divinity effect from this class to create. You gain additional effect options at higher Cleric levels.'
+  - You can use this class’s Channel Divinity twice. You regain one of its expended uses when you finish a Short Rest, and you regain all expended uses when you finish a Long Rest. You gain additional uses when you reach certain Cleric levels, as shown in the Channel Divinity column of the Cleric Features table.
+  - If a Channel Divinity effect requires a saving throw, the DC equals the spell save DC from this class’s Spellcasting feature.
+  - '**Divine Spark.** As a Magic action, you point your Holy Symbol at another creature you can see within 30 feet of yourself and focus divine energy at it. Roll 1d8 and add your Wisdom modifier. You either restore Hit Points to the creature equal to that total or force the creature to make a Constitution saving throw. On a failed save, the creature takes Necrotic or Radiant damage (your choice) equal to that total. On a successful save, the creature takes half as much damage (round down).'
+  - You roll an additional d8 when you reach Cleric levels 7 (2d8), 13 (3d8), and 18 (4d8).
+  - '**Turn Undead.** As a Magic action, you present your Holy Symbol and censure Undead creatures. Each Undead of your choice within 30 feet of you must make a Wisdom saving throw. If the creature fails its save, it has the Frightened and Incapacitated conditions for 1 minute. For that duration, it tries to move as far from you as it can on its turns. This effect ends early on the creature if it takes any damage, if you have the Incapacitated condition, or if you die.'
+  uses:
+    from_table: channel_divinity
+    recharge: long
+    regain: one expended use when you finish a Short Rest
+- … (spellcasting, cleric-subclass, ability-score-improvement, sear-undead, blessed-strikes, divine-intervention, improved-blessed-strikes, epic-boon, greater-divine-intervention)
+spell_list:
+  0:
+  - guidance
+  - light
+  - mending
+  - resistance
+  - sacred-flame
+  - spare-the-dying
+  - thaumaturgy
+  1:
+  - …
+```
+
+### subclass
+
+`parent` (a class id), `text` (its tagline and introduction), `features` (same shape as a
+class's), `always_prepared` (`{class level: [spell ids]}`, from its spells table; the table also
+stays in the feature's text).
+
+```yaml
+id: life-domain
+kind: subclass
+name: Life Domain
+source: srd-5.2.1
+page: 40
+parent: cleric
+text:
+- '*Soothe the Hurts of the World*'
+- The Life Domain focuses on the positive energy that helps sustain all life in the multiverse. Clerics who tap into this domain are masters of healing, using that life force to cure many hurts.
+- Existence itself relies on the positive energy associated with this domain, so a Cleric of almost any religious tradition might choose it. This domain is particularly associated with agricultural deities, gods of healing or endurance, and gods of home and community. Religious orders of healing also seek the magic of this domain.
+features:
+- id: disciple-of-life
+  name: Disciple of Life
+  level: 3
+  text:
+  - When a spell you cast with a spell slot restores Hit Points to a creature, that creature regains additional Hit Points on the turn you cast the spell. The additional Hit Points equal 2 plus the spell slot’s level.
+- id: life-domain-spells
+  name: Life Domain Spells
+  level: 3
+  text:
+  - Your connection to this divine domain ensures you always have certain spells ready. When you reach a Cleric level specified in the Life Domain Spells table, you thereafter always have the listed spells prepared.
+  - table:
+      caption: Life Domain Spells
+      columns:
+      - Cleric Level
+      - Prepared Spells
+      rows:
+      - ['3', 'Aid, Bless, Cure Wounds, Lesser Restoration']
+      - ['5', 'Mass Healing Word, Revivify']
+      - ['7', 'Aura of Life, Death Ward']
+      - ['9', 'Greater Restoration, Mass Cure Wounds']
+- id: preserve-life
+  name: Preserve Life
+  level: 3
+  text:
+  - As a Magic action, you present your Holy Symbol and expend a use of your Channel Divinity to evoke healing energy that can restore a number of Hit Points equal to five times your Cleric level. Choose Bloodied creatures within 30 feet of yourself (which can include you), and divide those Hit Points among them. This feature can restore a creature to no more than half its Hit Point maximum.
+- id: blessed-healer
+  name: Blessed Healer
+  level: 6
+  text:
+  - The healing spells you cast on others heal you as well. Immediately after you cast a spell with a spell slot that restores Hit Points to one or more creatures other than yourself, you regain Hit Points equal to 2 plus the spell slot’s level.
+- id: supreme-healing
+  name: Supreme Healing
+  level: 17
+  text:
+  - When you would normally roll one or more dice to restore Hit Points to a creature with a spell or Channel Divinity, don’t roll those dice for the healing; instead use the highest number possible for each die. For example, instead of restoring 2d6 Hit Points to a creature with a spell, you restore 12.
+always_prepared:
+  3:
+  - aid
+  - bless
+  - cure-wounds
+  - lesser-restoration
+  5:
+  - mass-healing-word
+  - revivify
+  7:
+  - aura-of-life
+  - death-ward
+  9:
+  - greater-restoration
+  - mass-cure-wounds
+```
+
+### armour
+
+`category` (`light | medium | heavy | shield`), `base_ac` (a shield: `ac_bonus` instead),
+`dex_cap` (absent = the full Dex modifier, light; `2` medium; `0` heavy: Dex not added),
+`str_req`, `stealth_disadvantage`, `weight_lb`, `cost_gp`, `don_doff` (the category row's words).
+`equipment/armour.yaml` holds every row of the Armor table.
+
+```yaml
+id: chain-mail
+kind: armour
+name: Chain Mail
+source: srd-5.2.1
+page: 92
+category: heavy
+base_ac: 16
+dex_cap: 0
+str_req: 13
+stealth_disadvantage: true
+weight_lb: 55
+cost_gp: 75
+don_doff: 10 Minutes to Don and 5 Minutes to Doff
+```
+
+### weapon
+
+`category` (`simple | martial`), `weapon_kind` (`melee | ranged`; not `kind`, which every entry
+uses for its own kind), `damage: {dice, type}`, `versatile` (dice), `properties` (names, in
+print order), `range: {normal, long}` (Thrown / Ammunition), `ammunition`, `mastery`,
+`weight_lb` (null where the table shows "—"), `cost_gp` (SP and CP as fractions of a GP).
+`equipment/weapons.yaml` holds every row of the Weapons table.
+
+```yaml
+id: longsword
+kind: weapon
+name: Longsword
+source: srd-5.2.1
+page: 91
+category: martial
+weapon_kind: melee
+damage:
+  dice: 1d8
+  type: Slashing
+versatile: 1d10
+properties:
+- Versatile
+mastery: Sap
+weight_lb: 3
+cost_gp: 15
+```
+
+### gear and tool
+
+Gear: `cost_gp`, `weight_lb`, `text`. Tool: `cost_gp`, `weight_lb`, `ability`, `utilize` (the
+Utilize lines, verbatim), `craft` (item ids).
+
+```yaml
+id: healers-kit
+kind: gear
+name: Healer’s Kit
+source: srd-5.2.1
+pages: [95, 97]
+cost_gp: 5
+weight_lb: 3
+text:
+- A Healer’s Kit has ten uses. As a Utilize action, you can expend one of its uses to stabilize an Unconscious creature that has 0 Hit Points without needing to make a Wisdom (Medicine) check.
+```
+
+```yaml
+id: herbalism-kit
+kind: tool
+name: Herbalism Kit
+source: srd-5.2.1
+page: 94
+cost_gp: 5
+weight_lb: 3
+ability: int
+utilize:
+- Identify a plant (DC 10)
+craft:
+- antitoxin
+- candle
+- healers-kit
+- potion-of-healing
+```
+
+### Reserved for 2b
+
+`species` (`creature_type`, `size`, `speed`, `traits` (features), `grants`), `background`
+(`abilities` (3), `feat`, `equipment`, `grants`), `feat` (`category: origin | general |
+fighting_style | epic_boon`, `prerequisite`, `repeatable`, `grants`), `pack` (`cost_gp`,
+`weight_lb`, `contents`), `condition` (common fields), `monster` (common fields only).
+
+## Where the data comes from, and how it is checked
+
+`tools/convert_srd` converts the PDF (its README explains the column-aware extraction);
+hand structure (choices, uses, grants, the spellcasting block) lives in its `overlays/`, and the
+converter reproduces the committed files exactly (`main --check`, a test). `tools/check_srd`:
+
+- **verbatim**: every paragraph appears in the PDF text of its cited page(s), after normalising
+  whitespace, end-of-line hyphens, quotes and ligatures;
+- **round trips**: each spell's level line and stat lines, each armour / weapon / gear row, the
+  class table, the always-prepared table and the tool lines, rendered from the fields, equal the
+  PDF exactly;
+- **exceptions** (`tools/check_srd/exceptions.yaml`): each with a reason and a page; one so far
+  (Guidance's "Component:" typo, p. 138);
+- **oracle**: a diff against Open5e's `srd-2024` (data only checked against, never copied).
+
+## Name resolution
+
+`validate` matches character.yaml names (`classes[].class`, `classes[].subclass`, `species`,
+`background`, `feats[].name`, `spellcasting.cantrips[]` / `spells[].name`) to entries of that kind
+by name, ignoring case and curly quotes. A name that matches nothing is a warning, not an error.
+`check-library` compares library spell cards (level, school, casting time, range, duration,
+components, concentration, ritual; "30 ft" = 30 feet, "Bonus action" = bonus_action, "Up to 1
+minute" = 1 minute) and feature cards (level) with the entries they name; it never changes the
+library.

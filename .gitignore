@@ -20,6 +20,9 @@ env/
 .env
 .env.*
 
+# --- Local caches (SRD page text, fetched oracle data, check reports) ---
+.cache/
+
 # --- Generated output ---
 # All PDFs: generated documents, the approved golden PDFs and Wizards' blank sheet
 # are read from dnd-app-resources by path, never committed.

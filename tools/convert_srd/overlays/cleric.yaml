@@ -1,0 +1,53 @@
+# Hand-structured parts of the Cleric that the PDF states only in prose (D3: simple grants only;
+# anything conditional stays text). Read by tools/convert_srd/classes.py.
+#   spellcasting      the class's spellcasting block
+#   subclass_level    the level the subclass is chosen
+#   table_columns     class table header label: key (the class's own columns)
+#   features.<id>     uses, grants; choices: the feature's run-in options (by id) that are a choice,
+#                     each with optional grants. `from: spell_list:<level>` = the class's spells
+#                     of that level.
+spellcasting:
+  ability: wis
+  list: cleric
+  focus: Holy Symbol
+  prepares: long_rest
+subclass_level: 3
+table_columns:
+  Channel Divinity: channel_divinity
+  Cantrips: cantrips
+  Prepared Spells: prepared
+features:
+  divine-order:
+    choices:
+      choose: 1
+      options:
+        protector:
+          grants:
+            proficiencies:
+              armour: [heavy]
+              weapons: [martial]
+        thaumaturge:
+          grants:
+            cantrips:
+            - choose: 1
+              from: spell_list:0
+  channel-divinity:
+    uses:
+      from_table: channel_divinity
+      recharge: long
+      regain: one expended use when you finish a Short Rest
+  blessed-strikes:
+    choices:
+      choose: 1
+      options:
+        divine-strike: null
+        potent-spellcasting: null
+  divine-intervention:
+    uses:
+      count: 1
+      recharge: long
+  greater-divine-intervention:
+    uses:
+      count: 1
+      recharge: long
+      regain: only after 2d4 Long Rests

@@ -1,6 +1,8 @@
 """check_math: derived numbers, AC / HP / Hit Dice data checks, and stale DC / spell attack /
 AC / HP / Hit Dice mentions found with pypdf."""
+import shutil
 import textwrap
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
@@ -106,3 +108,56 @@ def test_elias_approved_pdfs(resources, skill_workdir, approved_dir, content_1b)
 def test_live_data_without_ac_parts(resources, skill_workdir):
     ch = Character(resources / LIVE_DATA, library_dirs=[skill_workdir / "library"])
     assert "  AC 18 (no ac.parts: not checked)" in check_math.derived_numbers(ch)
+
+
+# ---------------------------------------------------------------- ac.equipped (rules data lookup)
+FIXTURE = Path(__file__).parent / "fixtures" / "characters" / "tess-example"
+
+
+def fixture_with(tmp_path, equipped, **parts):
+    """The fixture character (Chain Shirt: 13 + Dex max 2, and a Shield) with ac.equipped / parts changed."""
+    from dnd_doc_builder.content_yaml import load, write
+    d = tmp_path / "tess"
+    shutil.copytree(FIXTURE, d)
+    data = load(d / "character.yaml").data
+    data["ac"]["parts"].update(parts)
+    for k in [k for k, v in parts.items() if v is None]:
+        del data["ac"]["parts"][k]
+    if equipped is not None:
+        data["ac"]["equipped"] = equipped
+    write(d / "character.yaml", data)
+    return Character(d)
+
+
+def test_equipped_matching_parts_pass(tmp_path):
+    assert check_math.check_equipped(fixture_with(tmp_path, {"armour": "Chain Shirt", "shield": "Shield"})) == []
+    assert check_math.check_equipped(fixture_with(tmp_path / "ids", {"armour": "chain-shirt", "shield": "shield"})) == []
+    assert check_math.check_equipped(fixture_with(tmp_path / "none", None)) == []      # nothing equipped: not checked
+
+
+@pytest.mark.parametrize("equipped, parts, problem", [
+    ({"armour": "Scale Mail", "shield": "Shield"}, {}, "ac.parts.armor is 13, but Scale Mail's base AC is 14"),
+    ({"armour": "Chain Shirt", "shield": "Shield"}, {"dex_cap": 0}, "Chain Shirt is medium armour: dex_cap: 2"),
+    ({"armour": "Chain Mail", "shield": "Shield"}, {"armor": 16}, "Chain Mail is heavy armour: dex_cap: 0"),
+    ({"armour": "Leather Armor", "shield": "Shield"}, {"armor": 11},
+     "Leather Armor is light armour: no dex_cap (the full Dex modifier)"),
+    ({"armour": "Chain Shirt", "shield": "Shield"}, {"shield": 3}, "ac.parts.shield is 3, but Shield gives +2"),
+    ({"armour": "Chain Shirt"}, {}, "ac.parts.shield is 2, but ac.equipped has no shield"),
+    ({"armour": "Mithral Coat", "shield": "Shield"}, {}, "'Mithral Coat' isn't armour in the rules data"),
+    ({"armour": "Shield", "shield": "Shield"}, {}, "Shield is a shield (put it under ac.equipped.shield)"),
+    ({"armour": "Chain Shirt", "shield": "Chain Mail"}, {}, "Chain Mail isn't a shield"),
+    ({"armour": "Chain Shirt", "shield": "Shield", "helm": "x"}, {}, "unknown key 'helm'"),
+])
+def test_equipped_mismatches(tmp_path, equipped, parts, problem):
+    ch = fixture_with(tmp_path, equipped, **parts)
+    problems = check_math.check_equipped(ch)
+    assert any(problem in p for p in problems), problems
+    assert any(problem in p for p in check_math.check_ac(ch))          # validate and check-math report it
+
+
+def test_elias_equipped_matches_the_rules_data(content_1b):
+    from conftest import yaml_build_args
+    a = yaml_build_args(content_1b)
+    ch = Character(a["folder"], library_dirs=a["library_dirs"], campaign_dirs=a["campaign_dirs"])
+    assert ch.d["ac"]["equipped"] == {"armour": "Chain Mail", "shield": "Shield"}
+    assert check_math.check_equipped(ch) == [] and check_math.check_ac(ch) == []

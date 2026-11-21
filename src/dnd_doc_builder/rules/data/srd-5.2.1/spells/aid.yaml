@@ -1,0 +1,31 @@
+# SRD 5.2.1 (CC-BY-4.0; attribution in _dataset.yaml). Written by tools/convert_srd from the PDF:
+# don't edit by hand (fix the converter or its overlay, then rerun it).
+id: aid
+kind: spell
+name: Aid
+source: srd-5.2.1
+page: 107
+level: 2
+school: Abjuration
+classes:
+- bard
+- cleric
+- druid
+- paladin
+- ranger
+casting_time:
+  unit: action
+range:
+  kind: distance
+  feet: 30
+components:
+  v: true
+  s: true
+  m: a strip of white cloth
+duration:
+  kind: timed
+  amount: 8
+  unit: hour
+text:
+- Choose up to three creatures within range. Each target’s Hit Point maximum and current Hit Points increase by 5 for the duration.
+higher_level: Each target’s Hit Points increase by 5 for each spell slot level above 2.

@@ -1,0 +1,222 @@
+"""The converter's view of the extracted pages: one stream of lines across pages, and the rules
+for turning body lines into Markdown-lite paragraphs.
+
+Paragraphs (body text is Cambria):
+  - a new paragraph starts at a first-line indent (8 pt), a bullet (•), after a heading, or after
+    a tagline (a single all-italic line without closing punctuation, e.g. a subclass's motto)
+  - a bullet's continuation lines are indented 11.5 pt
+  - a paragraph continues across a column or page break when the next line isn't indented
+  - font runs become markup: bold and bold italic -> **x**, italic -> *x*
+  - end-of-line hyphens: "x-" + "y" is joined as "x-y" when that compound appears elsewhere in
+    the SRD (mid-line), or when y starts with a capital; as "xy" otherwise
+"""
+from __future__ import annotations
+
+import functools
+import re
+from dataclasses import dataclass
+
+from . import extract
+
+COL_LEFT = {"L": 63.0, "R": 313.5, "F": 63.0}
+BODY_FONTS = ("Cambria",)
+WORD = re.compile(r"[A-Za-z]+(?:-[A-Za-z]+)+|[A-Za-z]+")
+
+
+@dataclass
+class Line:
+    page: int
+    col: str
+    base: float
+    x0: float
+    x1: float
+    size: float
+    text: str
+    spans: list
+    table: int | None
+
+    @property
+    def font(self):
+        return self.spans[0][1]
+
+    @property
+    def indent(self):
+        return self.x0 - COL_LEFT[self.col]
+
+    def is_body(self):
+        return self.table is None and all(s[1].startswith(BODY_FONTS) for s in self.spans if s[0].strip())
+
+    def heading(self, size=None):
+        f = self.font
+        ok = f.startswith("GillSans-SemiBold") and self.table is None
+        return ok and (size is None or abs(self.size - size) < 0.3)
+
+    def __repr__(self):
+        return f"<p{self.page} {self.col} {self.base} {self.font} {self.size}: {self.text[:50]}>"
+
+
+def lines(pages) -> list[Line]:
+    out = []
+    for n in pages:
+        for ln in extract.page(n)["lines"]:
+            out.append(Line(n, ln["col"], ln["base"], ln["x0"], ln["x1"], ln["size"], ln["text"], ln["spans"], ln["table"]))
+    return out
+
+
+def table(page, index):
+    return extract.page(page)["tables"][index]
+
+
+# ---------------------------------------------------------------- hyphenation
+@functools.lru_cache(maxsize=1)
+def vocabulary():
+    """(compounds seen mid-line, e.g. 'self-important'; plain words seen) over the whole SRD."""
+    compounds, words = set(), set()
+    n = 1
+    while (extract.CACHE / f"{n:03d}.json").exists():
+        for ln in extract.page(n)["lines"]:
+            t = ln["text"].rstrip()
+            if t.endswith("-"):
+                t = t.rsplit(" ", 1)[0] if " " in t else ""
+            for w in WORD.findall(t):
+                (compounds if "-" in w else words).add(w.lower())
+        n += 1
+    return compounds, words
+
+
+def join_hyphen(left: str, right: str) -> str:
+    """'Ne-' + 'crotic' -> 'Necrotic'; 'self-' + 'important' -> 'self-important'."""
+    a = re.search(r"([A-Za-z]+(?:-[A-Za-z]+)*)-$", left)
+    b = re.match(r"[A-Za-z]+", right)
+    if not a or not b:
+        return left + right
+    compounds, words = vocabulary()
+    x, y = a.group(1), b.group(0)
+    if f"{x}-{y}".lower() in compounds or y[0].isupper():
+        return left + right
+    return left[:-1] + right
+
+
+# ---------------------------------------------------------------- runs -> Markdown-lite
+def _style(font):
+    if "Bold" in font:                    # Bold, BoldItalic, SemiBold: Markdown-lite has no bold italic
+        return "b"
+    if "Italic" in font:
+        return "i"
+    return ""
+
+
+def _escape(t):
+    return t.replace("\\", "\\\\").replace("*", "\\*")
+
+
+def runs_of(line_list):
+    """[(text, style)] for a list of lines, joined (hyphens resolved, spaces between lines)."""
+    runs = []
+    for ln in line_list:
+        spans = [(s[0], _style(s[1])) for s in ln.spans]
+        if runs:
+            prev_text = runs[-1][0]
+            if re.search(r"[A-Za-z]-$", prev_text.rstrip()) and spans and spans[0][0][:1].isalpha():
+                joined = join_hyphen(prev_text.rstrip(), spans[0][0])
+                head_len = len(joined) - len(spans[0][0])
+                runs[-1] = (joined[:head_len], runs[-1][1])
+            else:
+                runs[-1] = (runs[-1][0].rstrip() + " ", runs[-1][1])
+        runs.extend(spans)
+    return runs
+
+
+def markup(runs) -> str:
+    """Runs -> Markdown-lite, with markers tight around the styled words."""
+    merged = []
+    for t, st in runs:
+        if merged and (merged[-1][1] == st or not t.strip()):
+            merged[-1] = (merged[-1][0] + t, merged[-1][1])
+        else:
+            merged.append((t, st))
+    out = []
+    for t, st in merged:
+        if not st:
+            out.append(_escape(t))
+            continue
+        lead = t[:len(t) - len(t.lstrip())]
+        trail = t[len(t.rstrip()):]
+        core = t.strip()
+        if not core:
+            out.append(t)
+            continue
+        mark = "**" if st == "b" else "*"
+        out.append(f"{lead}{mark}{_escape(core)}{mark}{trail}")
+    return " ".join("".join(out).split())
+
+
+def paragraphs(body_lines) -> list[str]:
+    """Body lines -> Markdown-lite paragraphs (see the module docstring)."""
+    paras, cur = [], []
+    bullet = False
+    for ln in body_lines:
+        ind = ln.indent
+        starts = ln.text.lstrip().startswith("•")
+        # a tagline: a one-line paragraph all in italic, without closing punctuation
+        tagline = (len(cur) == 1 and all("Italic" in s[1] for s in cur[0].spans if s[0].strip())
+                   and not cur[0].text.rstrip().endswith((".", ",", ";", ":")))
+        new = not cur or starts or tagline or 6 <= ind < 10.5 or (ind >= 10.5 and not bullet)
+        if 10.5 <= ind < 14 and bullet:
+            new = False
+        if new and cur:
+            paras.append(markup(runs_of(cur)))
+            cur = []
+        if new:
+            bullet = starts
+        cur.append(ln)
+    if cur:
+        paras.append(markup(runs_of(cur)))
+    return paras
+
+
+# ---------------------------------------------------------------- blocks (paragraphs and tables)
+class ConvertError(ValueError):
+    pass
+
+
+def table_block(t, header=True) -> dict | None:
+    """An extracted table -> {table: {caption?, columns, rows}}. header=False: the table has no
+    header row (e.g. Core Cleric Traits: label / value rows); its columns are left blank."""
+    rows = [r["cells"] for r in t["rows"]]
+    if not rows:
+        return None
+    if header:
+        cols, body = rows[0], rows[1:]
+    else:
+        cols, body = [""] * len(rows[0]), rows
+    tb = {"columns": cols, "rows": body}
+    if t.get("caption"):
+        tb = {"caption": t["caption"], **tb}
+    return {"table": tb}
+
+
+def blocks(body_lines, skip_tables=(), header=True) -> list:
+    """Body lines -> text items: Markdown-lite paragraphs and {table: ...} blocks, in order.
+    skip_tables: (page, table index) pairs to leave out (e.g. a class table stored elsewhere)."""
+    items, para, seen = [], [], set(skip_tables)
+
+    def flush():
+        if para:
+            items.extend(paragraphs(para))
+            para.clear()
+
+    for ln in body_lines:
+        if ln.table is not None:
+            key = (ln.page, ln.table)
+            if key not in seen:
+                flush()
+                seen.add(key)
+                tb = table_block(table(ln.page, ln.table), header=header)
+                if tb is None:
+                    raise ConvertError(f"p. {ln.page}: an empty table at {ln.text[:40]!r}")
+                items.append(tb)
+            continue
+        para.append(ln)
+    flush()
+    return items

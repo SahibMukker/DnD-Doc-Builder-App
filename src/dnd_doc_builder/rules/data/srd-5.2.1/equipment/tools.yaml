@@ -1,0 +1,17 @@
+# SRD 5.2.1 (CC-BY-4.0; attribution in _dataset.yaml). Written by tools/convert_srd from the PDF:
+# don't edit by hand (fix the converter or its overlay, then rerun it).
+- id: herbalism-kit
+  kind: tool
+  name: Herbalism Kit
+  source: srd-5.2.1
+  page: 94
+  cost_gp: 5
+  weight_lb: 3
+  ability: int
+  utilize:
+  - Identify a plant (DC 10)
+  craft:
+  - antitoxin
+  - candle
+  - healers-kit
+  - potion-of-healing
