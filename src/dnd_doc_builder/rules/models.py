@@ -447,12 +447,23 @@ class Species(Entry):
 
 
 class Background(Entry):
+    """A 2024 background has three Ability Scores and an origin feat (the loader checks: a 2014
+    background has neither, and may have a feature, e.g. Outlander's Wanderer)."""
     kind: Literal["background"]
-    abilities: list[Ability] = Field(min_length=3, max_length=3)
-    feat: Id
+    abilities: list[Ability] = Field(default=[], max_length=3)
+    feat: Id | None = None
     feat_choice: Id | None = None               # e.g. Magic Initiate (Cleric): one of the feat's choice_values
     equipment: list[EquipmentOption] = []
     grants: Grants | None = None
+    features: list[Feature] = []                # 2014: the background's feature (Wanderer, Heart of Darkness)
+
+    @model_validator(mode="after")
+    def _shape(self):
+        if self.abilities and len(self.abilities) != 3:
+            raise ValueError("abilities: the three Ability Scores (or none, for a 2014 background)")
+        if self.feat_choice and not self.feat:
+            raise ValueError("feat_choice needs feat")
+        return self
 
 
 class Feat(Entry):

@@ -130,6 +130,25 @@ def content_1b(resources: Path) -> Path:
     return root
 
 
+@pytest.fixture(scope="session")
+def private_rules(resources: Path) -> Path:
+    """dnd-app-resources/private/rules/ (the private rules layer, read by path); skip without it."""
+    root = resources / "private" / "rules"
+    if not root.is_dir():
+        pytest.skip(f"no private rules layer at {root}")
+    return root
+
+
+@pytest.fixture(scope="session")
+def phb_2024(resources: Path) -> Path:
+    """The 2024 Player's Handbook PDF in private/books/ (read by path, never copied); skip without it."""
+    books = sorted((resources / "private" / "books").glob("*Player*Handbook*.pdf")) if (resources / "private" / "books").is_dir() else []
+    if not books:
+        pytest.skip("no 2024 Player's Handbook PDF in private/books/")
+    pytest.importorskip("pdfplumber", reason="install the tools extra: python -m pip install -e .[tools]")
+    return books[0]
+
+
 SRD_PDF = Path("05-rules/SRD_CC_v5.2.1.pdf")
 
 

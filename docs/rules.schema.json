@@ -303,6 +303,7 @@
     },
     "Background": {
       "additionalProperties": false,
+      "description": "A 2024 background has three Ability Scores and an origin feat (the loader checks: a 2014\nbackground has neither, and may have a feature, e.g. Outlander's Wanderer).",
       "properties": {
         "id": {
           "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
@@ -427,6 +428,7 @@
           "title": "Replaces"
         },
         "abilities": {
+          "default": [],
           "items": {
             "enum": [
               "str",
@@ -439,14 +441,21 @@
             "type": "string"
           },
           "maxItems": 3,
-          "minItems": 3,
           "title": "Abilities",
           "type": "array"
         },
         "feat": {
-          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
-          "title": "Feat",
-          "type": "string"
+          "anyOf": [
+            {
+              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Feat"
         },
         "feat_choice": {
           "anyOf": [
@@ -479,15 +488,21 @@
             }
           ],
           "default": null
+        },
+        "features": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Feature"
+          },
+          "title": "Features",
+          "type": "array"
         }
       },
       "required": [
         "id",
         "kind",
         "name",
-        "source",
-        "abilities",
-        "feat"
+        "source"
       ],
       "title": "Background",
       "type": "object"

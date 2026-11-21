@@ -94,11 +94,22 @@ Rules:
     Radiance in `spells.yaml`).
 - From the skill, **only the engine code (`scripts/`) may be committed**. A `library/` entry enters
   the repo only after it is confirmed as SRD 5.2.1 and tagged with its source.
-- Never create or modify anything inside `dnd-app-resources\`; it is read-only input. The one
-  exception is `content-1b\`: Elias's YAML content lives there and is edited there, the snapshots
-  are rewritten there (`--update-snapshots`), and `tools/convert_1b` (only at the tag
-  `pre-1b-python-removal`) rewrites its `characters/`, `campaigns/`, `library/spells*.yaml` and
-  `library/features/`. `library/guide/*.yaml` there was converted by hand.
+- Never create or modify anything inside `dnd-app-resources\`; it is read-only input. The
+  exceptions:
+  - `content-1b\`: Elias's YAML content lives there and is edited there, the snapshots are
+    rewritten there (`--update-snapshots`), and `tools/convert_1b` (only at the tag
+    `pre-1b-python-removal`) rewrites its `characters/`, `campaigns/`, `library/spells*.yaml` and
+    `library/features/`. `library/guide/*.yaml` there was converted by hand. The Sallow campaign's
+    homebrew rules entries live in `content-1b/campaigns/sallow/rules/` (the campaign layer).
+  - `private/rules/` **may be written**: the private rules layer (book and homebrew stubs, with
+    structured fields from the rules and `text` in Sahib's own words), plus
+    `private/rules/phb-2024/_dataset.yaml` (the PHB's sha256 and page count, from
+    `tools/check_private`).
+  - `private/books/` is **read-only**: the 2024 Player's Handbook PDF.
+- **Nothing from `private/rules/` or `private/books/` may ever be committed, quoted in tests,
+  snapshots or committed docs, or copied into entry text.** Tests that use them read them by
+  path and skip without them; reports compare structured fields only (field, our value, the
+  book's value, the page), never the book's wording.
 - **The blank official 5E character sheet is Wizards' form, not covered by the SRD licence.** Read
   it by path from `01-skill/assets/official_sheet_blank.pdf`; never commit it.
 - The **Carlito and Caladea fonts (SIL OFL)** may be committed, together with their licence files

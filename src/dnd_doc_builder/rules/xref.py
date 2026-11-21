@@ -152,8 +152,9 @@ def cross_references(rules) -> list[XrefProblem]:
             features(e.traits, "trait")
             grants("species", e.grants)
         elif kind == "background":
-            need("feat", "feat", e.feat)
-            ft = rules.get("feat", e.feat)
+            if e.feat:
+                need("feat", "feat", e.feat)
+            ft = rules.get("feat", e.feat) if e.feat else None
             if ft is not None:
                 if e.feat_choice is not None and e.feat_choice not in ft.choice_values:
                     out.append(XrefProblem(x.where, owner, "feat_choice", "feat", e.feat,
@@ -166,6 +167,7 @@ def cross_references(rules) -> list[XrefProblem]:
                 for ref in _item_ids(opt.items):
                     need_item(f"equipment {opt.id}", ref)
             grants("background", e.grants)
+            features(e.features)
         elif kind in ("feat", "boon"):
             grants(kind, e.grants)
         elif kind == "tool":

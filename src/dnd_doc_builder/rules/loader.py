@@ -265,6 +265,8 @@ def _check_entry(e: Entry, layer: Layer, sources: dict, where: str, problems: li
     elif e.page_list:
         problems.append(f"{where}: {e.kind} {e.id}: source {e.source} has no page numbers (paged: false); "
                         f"say where it's written down with `ref`")
+    if e.kind == "background" and (e.edition or src.edition) == "2024" and (len(e.abilities) != 3 or not e.feat):
+        problems.append(f"{where}: background {e.id}: a 2024 background has three abilities and a feat")
     if layer.builtin:
         if not src.shippable:
             problems.append(f"{where}: {e.kind} {e.id}: source {e.source} isn't shippable; it belongs in a private layer")

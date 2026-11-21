@@ -58,6 +58,19 @@ def test_elias_domain_spells_card_has_its_rules_id(content_1b):
     assert card["rules_id"] == "srd-5.2.1:subclass:life-domain/life-domain-spells"
 
 
+def test_elias_library_with_the_private_and_campaign_layers(content_1b, private_rules, capsys):
+    """Every card resolves (by rules_id or by name); the one difference is Detect Poison and
+    Disease's range, to fix at Elias's next update."""
+    lib = content_1b / "library"
+    assert main(["check-library", str(lib), "--private", str(private_rules),
+                 "--campaign", str(content_1b / "campaigns" / "sallow")]) == 0
+    out = capsys.readouterr().out
+    assert "not checked" not in out, out
+    assert "35 card(s) checked against the rules data, 1 difference(s)" in out
+    assert "features/feats.yaml: feature 'War Caster' -> phb-2024:feat war-caster" in out
+    assert "spells.yaml: spell 'Word of Radiance' -> phb-2024:word-of-radiance" in out
+
+
 def test_elias_library(content_1b, capsys):
     lib = content_1b / "library"
     before = {p: hashlib.sha256(p.read_bytes()).hexdigest() for p in lib.rglob("*.yaml")}
