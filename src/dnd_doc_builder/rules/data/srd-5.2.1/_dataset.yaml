@@ -1,0 +1,11 @@
+# SRD 5.2.1 as structured rules data, converted from the PDF by tools/convert_srd.
+# The attribution below is required by CC-BY-4.0 (word for word as LICENSE-SRD).
+source: srd-5.2.1
+version: 5.2.1
+attribution: This work includes material from the System Reference Document 5.2.1 (“SRD 5.2.1”) by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd. The SRD 5.2.1 is licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode.
+pdf: SRD_CC_v5.2.1.pdf
+pdf_sha256: 8974902d109d6e63672d7c490bde9ccf052410503d9cfa768237154fbc5e3d87
+pdf_pages: 364
+page_offset: 0
+converter: tools/convert_srd
+converter_commit: none yet

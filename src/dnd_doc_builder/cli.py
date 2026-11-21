@@ -7,9 +7,10 @@
   validate       check a character's content (schema, Markdown-lite, templates, sizes); no PDFs
   schema         write the content format's JSON Schema
   format         rewrite every YAML file in a folder in the canonical form (--check: only list them)
+  rules          the rules data (SRD 5.2.1 + --private layers): validate | show <kind> <id> | search <text> | schema
 
 Library and campaign folders are passed explicitly (--library / --campaigns, repeatable): the
-engine ships no rules content of its own yet.
+engine's only built-in rules content is the SRD 5.2.1 rules data (`rules`).
 """
 import argparse
 import os
@@ -74,6 +75,34 @@ def cmd_schema(a):
         sys.stdout.write(text)
 
 
+def cmd_rules(a):
+    from .content_yaml import ContentError
+    from .rules import check
+    from .rules.loader import RulesError
+    if a.rules_command == "schema":
+        from .schema import rules_schema_text
+        text = rules_schema_text()
+        if a.out:
+            with open(a.out, "w", encoding="utf-8", newline="\n") as f:
+                f.write(text)
+            print(f"wrote {a.out}")
+        else:
+            sys.stdout.write(text)
+        return 0
+    if a.rules_command == "validate":
+        rep = check.validate_rules(private=a.private)
+        print("\n".join(rep.lines()))
+        return 0 if rep.ok else 1
+    try:
+        lines = (check.show_lines(a.kind, a.id, private=a.private) if a.rules_command == "show"
+                 else check.search_lines(a.text, private=a.private))
+    except (RulesError, ContentError, KeyError) as e:
+        print(f"error: {e.args[0] if isinstance(e, KeyError) else e}")
+        return 1
+    print("\n".join(lines))
+    return 0
+
+
 def cmd_format(a):
     from .content_yaml import ContentError, format_tree
     try:
@@ -127,6 +156,24 @@ def main(argv=None):
     p = sub.add_parser("schema", help="write the content format's JSON Schema")
     p.add_argument("--out", help="output file (default: print it)")
     p.set_defaults(func=cmd_schema)
+
+    p = sub.add_parser("rules", help="the rules data: validate | show | search | schema")
+    rsub = p.add_subparsers(dest="rules_command", required=True)
+    for name, hlp in (("validate", "load every rules layer and report every problem"),
+                      ("show", "print one entry"), ("search", "find entries by name, id or text"),
+                      ("schema", "write the rules data's JSON Schema")):
+        rp = rsub.add_parser(name, help=hlp)
+        if name != "schema":
+            rp.add_argument("--private", action="append", default=[], metavar="DIR",
+                            help="a private rules folder (repeatable; later wins), e.g. dnd-app-resources/private/rules")
+        if name == "show":
+            rp.add_argument("kind")
+            rp.add_argument("id")
+        if name == "search":
+            rp.add_argument("text")
+        if name == "schema":
+            rp.add_argument("--out", help="output file (default: print it)")
+    p.set_defaults(func=cmd_rules)
 
     p = sub.add_parser("format", help="rewrite YAML files in the canonical form")
     p.add_argument("folder")

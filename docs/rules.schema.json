@@ -1,0 +1,3449 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "dnd-doc-builder rules data (entry files, sources.yaml, _dataset.yaml)",
+  "description": "Generated from dnd_doc_builder/rules/models.py. Covers the shape only: Markdown-lite, layering (replaces) and the source rules are checked by `dnd-doc-builder rules validate`.",
+  "$defs": {
+    "Area": {
+      "additionalProperties": false,
+      "properties": {
+        "shape": {
+          "enum": [
+            "cone",
+            "cube",
+            "cylinder",
+            "emanation",
+            "line",
+            "sphere"
+          ],
+          "title": "Shape",
+          "type": "string"
+        },
+        "size_ft": {
+          "minimum": 1,
+          "title": "Size Ft",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "shape",
+        "size_ft"
+      ],
+      "title": "Area",
+      "type": "object"
+    },
+    "Armour": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "const": "armour",
+          "title": "Kind",
+          "type": "string"
+        },
+        "name": {
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "source": {
+          "minLength": 1,
+          "title": "Source",
+          "type": "string"
+        },
+        "page": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Page"
+        },
+        "pages": {
+          "anyOf": [
+            {
+              "items": {
+                "minimum": 1,
+                "type": "integer"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Pages"
+        },
+        "edition": {
+          "anyOf": [
+            {
+              "enum": [
+                "2014",
+                "2024"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Edition"
+        },
+        "verified": {
+          "anyOf": [
+            {
+              "enum": [
+                "memory",
+                "book"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Verified"
+        },
+        "text": {
+          "default": [],
+          "items": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "$ref": "#/$defs/TableBlock"
+              }
+            ]
+          },
+          "title": "Text",
+          "type": "array"
+        },
+        "replaces": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z0-9-]+:[a-z0-9]+(-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Replaces"
+        },
+        "category": {
+          "enum": [
+            "light",
+            "medium",
+            "heavy",
+            "shield"
+          ],
+          "title": "Category",
+          "type": "string"
+        },
+        "base_ac": {
+          "anyOf": [
+            {
+              "minimum": 10,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Base Ac"
+        },
+        "ac_bonus": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ac Bonus"
+        },
+        "dex_cap": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Dex Cap"
+        },
+        "str_req": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Str Req"
+        },
+        "stealth_disadvantage": {
+          "default": false,
+          "title": "Stealth Disadvantage",
+          "type": "boolean"
+        },
+        "weight_lb": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Weight Lb"
+        },
+        "cost_gp": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Cost Gp"
+        },
+        "don_doff": {
+          "title": "Don Doff",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "name",
+        "source",
+        "category",
+        "weight_lb",
+        "cost_gp",
+        "don_doff"
+      ],
+      "title": "Armour",
+      "type": "object"
+    },
+    "AsiChoice": {
+      "additionalProperties": false,
+      "description": "Ability score increases the player distributes: e.g. +2 / +1 among three abilities.",
+      "properties": {
+        "choose": {
+          "minimum": 1,
+          "title": "Choose",
+          "type": "integer"
+        },
+        "from": {
+          "items": {
+            "enum": [
+              "str",
+              "dex",
+              "con",
+              "int",
+              "wis",
+              "cha"
+            ],
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "From",
+          "type": "array"
+        },
+        "amount": {
+          "minimum": 1,
+          "title": "Amount",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "choose",
+        "from",
+        "amount"
+      ],
+      "title": "AsiChoice",
+      "type": "object"
+    },
+    "Background": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "const": "background",
+          "title": "Kind",
+          "type": "string"
+        },
+        "name": {
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "source": {
+          "minLength": 1,
+          "title": "Source",
+          "type": "string"
+        },
+        "page": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Page"
+        },
+        "pages": {
+          "anyOf": [
+            {
+              "items": {
+                "minimum": 1,
+                "type": "integer"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Pages"
+        },
+        "edition": {
+          "anyOf": [
+            {
+              "enum": [
+                "2014",
+                "2024"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Edition"
+        },
+        "verified": {
+          "anyOf": [
+            {
+              "enum": [
+                "memory",
+                "book"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Verified"
+        },
+        "text": {
+          "default": [],
+          "items": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "$ref": "#/$defs/TableBlock"
+              }
+            ]
+          },
+          "title": "Text",
+          "type": "array"
+        },
+        "replaces": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z0-9-]+:[a-z0-9]+(-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Replaces"
+        },
+        "abilities": {
+          "items": {
+            "enum": [
+              "str",
+              "dex",
+              "con",
+              "int",
+              "wis",
+              "cha"
+            ],
+            "type": "string"
+          },
+          "maxItems": 3,
+          "minItems": 3,
+          "title": "Abilities",
+          "type": "array"
+        },
+        "feat": {
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+          "title": "Feat",
+          "type": "string"
+        },
+        "equipment": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/EquipmentOption"
+          },
+          "title": "Equipment",
+          "type": "array"
+        },
+        "grants": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Grants"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "name",
+        "source",
+        "abilities",
+        "feat"
+      ],
+      "title": "Background",
+      "type": "object"
+    },
+    "CastingTime": {
+      "additionalProperties": false,
+      "properties": {
+        "unit": {
+          "enum": [
+            "action",
+            "bonus_action",
+            "reaction",
+            "minute",
+            "hour"
+          ],
+          "title": "Unit",
+          "type": "string"
+        },
+        "amount": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Amount"
+        },
+        "trigger": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Trigger"
+        }
+      },
+      "required": [
+        "unit"
+      ],
+      "title": "CastingTime",
+      "type": "object"
+    },
+    "Choose": {
+      "additionalProperties": false,
+      "description": "`{choose: N, from: [...]}`: pick N of the listed options (names or ids).",
+      "properties": {
+        "choose": {
+          "minimum": 1,
+          "title": "Choose",
+          "type": "integer"
+        },
+        "from": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "From",
+          "type": "array"
+        }
+      },
+      "required": [
+        "choose",
+        "from"
+      ],
+      "title": "Choose",
+      "type": "object"
+    },
+    "Class": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "const": "class",
+          "title": "Kind",
+          "type": "string"
+        },
+        "name": {
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "source": {
+          "minLength": 1,
+          "title": "Source",
+          "type": "string"
+        },
+        "page": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Page"
+        },
+        "pages": {
+          "anyOf": [
+            {
+              "items": {
+                "minimum": 1,
+                "type": "integer"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Pages"
+        },
+        "edition": {
+          "anyOf": [
+            {
+              "enum": [
+                "2014",
+                "2024"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Edition"
+        },
+        "verified": {
+          "anyOf": [
+            {
+              "enum": [
+                "memory",
+                "book"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Verified"
+        },
+        "text": {
+          "default": [],
+          "items": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "$ref": "#/$defs/TableBlock"
+              }
+            ]
+          },
+          "title": "Text",
+          "type": "array"
+        },
+        "replaces": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z0-9-]+:[a-z0-9]+(-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Replaces"
+        },
+        "hit_die": {
+          "enum": [
+            6,
+            8,
+            10,
+            12
+          ],
+          "title": "Hit Die",
+          "type": "integer"
+        },
+        "primary_ability": {
+          "items": {
+            "enum": [
+              "str",
+              "dex",
+              "con",
+              "int",
+              "wis",
+              "cha"
+            ],
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Primary Ability",
+          "type": "array"
+        },
+        "saves": {
+          "items": {
+            "enum": [
+              "str",
+              "dex",
+              "con",
+              "int",
+              "wis",
+              "cha"
+            ],
+            "type": "string"
+          },
+          "maxItems": 2,
+          "minItems": 2,
+          "title": "Saves",
+          "type": "array"
+        },
+        "proficiencies": {
+          "$ref": "#/$defs/ClassProficiencies"
+        },
+        "starting_equipment": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/EquipmentOption"
+          },
+          "title": "Starting Equipment",
+          "type": "array"
+        },
+        "spellcasting": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Spellcasting"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "subclass_level": {
+          "maximum": 20,
+          "minimum": 1,
+          "title": "Subclass Level",
+          "type": "integer"
+        },
+        "table_columns": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/TableColumn"
+          },
+          "title": "Table Columns",
+          "type": "array"
+        },
+        "table": {
+          "items": {
+            "$ref": "#/$defs/ClassLevel"
+          },
+          "maxItems": 20,
+          "minItems": 20,
+          "title": "Table",
+          "type": "array"
+        },
+        "features": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Feature"
+          },
+          "title": "Features",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "name",
+        "source",
+        "hit_die",
+        "primary_ability",
+        "saves",
+        "proficiencies",
+        "subclass_level",
+        "table"
+      ],
+      "title": "Class",
+      "type": "object"
+    },
+    "ClassLevel": {
+      "additionalProperties": true,
+      "description": "One row of a class table: level, pb, features (ids), slots, plus the class's own columns\n(snake_case keys; whole numbers, text or null).",
+      "properties": {
+        "level": {
+          "maximum": 20,
+          "minimum": 1,
+          "title": "Level",
+          "type": "integer"
+        },
+        "pb": {
+          "maximum": 6,
+          "minimum": 2,
+          "title": "Pb",
+          "type": "integer"
+        },
+        "features": {
+          "default": [],
+          "items": {
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "title": "Features",
+          "type": "array"
+        },
+        "slots": {
+          "anyOf": [
+            {
+              "additionalProperties": {
+                "type": "integer"
+              },
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Slots"
+        }
+      },
+      "required": [
+        "level",
+        "pb"
+      ],
+      "title": "ClassLevel",
+      "type": "object"
+    },
+    "ClassProficiencies": {
+      "additionalProperties": false,
+      "properties": {
+        "armour": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Armour",
+          "type": "array"
+        },
+        "weapons": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Weapons",
+          "type": "array"
+        },
+        "tools": {
+          "default": [],
+          "items": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "$ref": "#/$defs/Choose"
+              }
+            ]
+          },
+          "title": "Tools",
+          "type": "array"
+        },
+        "skills": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Choose"
+            },
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            }
+          ],
+          "default": [],
+          "title": "Skills"
+        }
+      },
+      "title": "ClassProficiencies",
+      "type": "object"
+    },
+    "Components": {
+      "additionalProperties": false,
+      "properties": {
+        "v": {
+          "title": "V",
+          "type": "boolean"
+        },
+        "s": {
+          "title": "S",
+          "type": "boolean"
+        },
+        "m": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "M"
+        },
+        "m_cost_gp": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "M Cost Gp"
+        },
+        "m_consumed": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "M Consumed"
+        }
+      },
+      "required": [
+        "v",
+        "s"
+      ],
+      "title": "Components",
+      "type": "object"
+    },
+    "Condition": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "const": "condition",
+          "title": "Kind",
+          "type": "string"
+        },
+        "name": {
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "source": {
+          "minLength": 1,
+          "title": "Source",
+          "type": "string"
+        },
+        "page": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Page"
+        },
+        "pages": {
+          "anyOf": [
+            {
+              "items": {
+                "minimum": 1,
+                "type": "integer"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Pages"
+        },
+        "edition": {
+          "anyOf": [
+            {
+              "enum": [
+                "2014",
+                "2024"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Edition"
+        },
+        "verified": {
+          "anyOf": [
+            {
+              "enum": [
+                "memory",
+                "book"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Verified"
+        },
+        "text": {
+          "default": [],
+          "items": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "$ref": "#/$defs/TableBlock"
+              }
+            ]
+          },
+          "title": "Text",
+          "type": "array"
+        },
+        "replaces": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z0-9-]+:[a-z0-9]+(-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Replaces"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "name",
+        "source"
+      ],
+      "title": "Condition",
+      "type": "object"
+    },
+    "Damage": {
+      "additionalProperties": false,
+      "properties": {
+        "dice": {
+          "pattern": "^(\\d+d\\d+|\\d+)$",
+          "title": "Dice",
+          "type": "string"
+        },
+        "type": {
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "dice",
+        "type"
+      ],
+      "title": "Damage",
+      "type": "object"
+    },
+    "Dataset": {
+      "additionalProperties": false,
+      "description": "<dataset>/_dataset.yaml: where a built-in dataset came from.",
+      "properties": {
+        "source": {
+          "title": "Source",
+          "type": "string"
+        },
+        "version": {
+          "title": "Version",
+          "type": "string"
+        },
+        "attribution": {
+          "title": "Attribution",
+          "type": "string"
+        },
+        "pdf": {
+          "title": "Pdf",
+          "type": "string"
+        },
+        "pdf_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Pdf Sha256",
+          "type": "string"
+        },
+        "pdf_pages": {
+          "minimum": 1,
+          "title": "Pdf Pages",
+          "type": "integer"
+        },
+        "page_offset": {
+          "title": "Page Offset",
+          "type": "integer"
+        },
+        "converter": {
+          "title": "Converter",
+          "type": "string"
+        },
+        "converter_commit": {
+          "title": "Converter Commit",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source",
+        "version",
+        "attribution",
+        "pdf",
+        "pdf_sha256",
+        "pdf_pages",
+        "page_offset",
+        "converter",
+        "converter_commit"
+      ],
+      "title": "Dataset",
+      "type": "object"
+    },
+    "Duration": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "instantaneous",
+            "timed",
+            "until_dispelled",
+            "special"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "amount": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Amount"
+        },
+        "unit": {
+          "anyOf": [
+            {
+              "enum": [
+                "round",
+                "minute",
+                "hour",
+                "day"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Unit"
+        },
+        "concentration": {
+          "default": false,
+          "title": "Concentration",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "title": "Duration",
+      "type": "object"
+    },
+    "EquipmentOption": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[A-Z]$",
+          "title": "Id",
+          "type": "string"
+        },
+        "items": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Items",
+          "type": "array"
+        },
+        "gp": {
+          "default": 0,
+          "title": "Gp",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "title": "EquipmentOption",
+      "type": "object"
+    },
+    "Feat": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "const": "feat",
+          "title": "Kind",
+          "type": "string"
+        },
+        "name": {
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "source": {
+          "minLength": 1,
+          "title": "Source",
+          "type": "string"
+        },
+        "page": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Page"
+        },
+        "pages": {
+          "anyOf": [
+            {
+              "items": {
+                "minimum": 1,
+                "type": "integer"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Pages"
+        },
+        "edition": {
+          "anyOf": [
+            {
+              "enum": [
+                "2014",
+                "2024"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Edition"
+        },
+        "verified": {
+          "anyOf": [
+            {
+              "enum": [
+                "memory",
+                "book"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Verified"
+        },
+        "text": {
+          "default": [],
+          "items": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "$ref": "#/$defs/TableBlock"
+              }
+            ]
+          },
+          "title": "Text",
+          "type": "array"
+        },
+        "replaces": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z0-9-]+:[a-z0-9]+(-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Replaces"
+        },
+        "category": {
+          "enum": [
+            "origin",
+            "general",
+            "fighting_style",
+            "epic_boon"
+          ],
+          "title": "Category",
+          "type": "string"
+        },
+        "prerequisite": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Prerequisite"
+        },
+        "repeatable": {
+          "default": false,
+          "title": "Repeatable",
+          "type": "boolean"
+        },
+        "grants": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Grants"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "name",
+        "source",
+        "category"
+      ],
+      "title": "Feat",
+      "type": "object"
+    },
+    "Feature": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "level": {
+          "maximum": 20,
+          "minimum": 1,
+          "title": "Level",
+          "type": "integer"
+        },
+        "text": {
+          "default": [],
+          "items": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "$ref": "#/$defs/TableBlock"
+              }
+            ]
+          },
+          "title": "Text",
+          "type": "array"
+        },
+        "choices": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/FeatureChoice"
+          },
+          "title": "Choices",
+          "type": "array"
+        },
+        "uses": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Uses"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "grants": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Grants"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "level"
+      ],
+      "title": "Feature",
+      "type": "object"
+    },
+    "FeatureChoice": {
+      "additionalProperties": false,
+      "description": "A choice inside a feature, e.g. Divine Order: choose 1 of Protector / Thaumaturge.",
+      "properties": {
+        "id": {
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "choose": {
+          "minimum": 1,
+          "title": "Choose",
+          "type": "integer"
+        },
+        "options": {
+          "items": {
+            "$ref": "#/$defs/Option"
+          },
+          "minItems": 1,
+          "title": "Options",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "choose",
+        "options"
+      ],
+      "title": "FeatureChoice",
+      "type": "object"
+    },
+    "Gear": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "const": "gear",
+          "title": "Kind",
+          "type": "string"
+        },
+        "name": {
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "source": {
+          "minLength": 1,
+          "title": "Source",
+          "type": "string"
+        },
+        "page": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Page"
+        },
+        "pages": {
+          "anyOf": [
+            {
+              "items": {
+                "minimum": 1,
+                "type": "integer"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Pages"
+        },
+        "edition": {
+          "anyOf": [
+            {
+              "enum": [
+                "2014",
+                "2024"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Edition"
+        },
+        "verified": {
+          "anyOf": [
+            {
+              "enum": [
+                "memory",
+                "book"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Verified"
+        },
+        "text": {
+          "default": [],
+          "items": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "$ref": "#/$defs/TableBlock"
+              }
+            ]
+          },
+          "title": "Text",
+          "type": "array"
+        },
+        "replaces": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z0-9-]+:[a-z0-9]+(-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Replaces"
+        },
+        "cost_gp": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cost Gp"
+        },
+        "weight_lb": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Weight Lb"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "name",
+        "source"
+      ],
+      "title": "Gear",
+      "type": "object"
+    },
+    "GrantedProficiencies": {
+      "additionalProperties": false,
+      "properties": {
+        "armour": {
+          "default": [],
+          "items": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "$ref": "#/$defs/Choose"
+              }
+            ]
+          },
+          "title": "Armour",
+          "type": "array"
+        },
+        "weapons": {
+          "default": [],
+          "items": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "$ref": "#/$defs/Choose"
+              }
+            ]
+          },
+          "title": "Weapons",
+          "type": "array"
+        },
+        "tools": {
+          "default": [],
+          "items": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "$ref": "#/$defs/Choose"
+              }
+            ]
+          },
+          "title": "Tools",
+          "type": "array"
+        },
+        "skills": {
+          "default": [],
+          "items": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "$ref": "#/$defs/Choose"
+              }
+            ]
+          },
+          "title": "Skills",
+          "type": "array"
+        },
+        "saves": {
+          "default": [],
+          "items": {
+            "enum": [
+              "str",
+              "dex",
+              "con",
+              "int",
+              "wis",
+              "cha"
+            ],
+            "type": "string"
+          },
+          "title": "Saves",
+          "type": "array"
+        }
+      },
+      "title": "GrantedProficiencies",
+      "type": "object"
+    },
+    "Grants": {
+      "additionalProperties": false,
+      "description": "Simple, unconditional grants. Anything conditional stays text.",
+      "properties": {
+        "proficiencies": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/GrantedProficiencies"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "languages": {
+          "default": [],
+          "items": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "$ref": "#/$defs/Choose"
+              }
+            ]
+          },
+          "title": "Languages",
+          "type": "array"
+        },
+        "senses": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "default": {},
+          "title": "Senses",
+          "type": "object"
+        },
+        "speed": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "default": {},
+          "title": "Speed",
+          "type": "object"
+        },
+        "resistances": {
+          "default": [],
+          "items": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "$ref": "#/$defs/Choose"
+              }
+            ]
+          },
+          "title": "Resistances",
+          "type": "array"
+        },
+        "asi": {
+          "anyOf": [
+            {
+              "additionalProperties": {
+                "type": "integer"
+              },
+              "propertyNames": {
+                "enum": [
+                  "str",
+                  "dex",
+                  "con",
+                  "int",
+                  "wis",
+                  "cha"
+                ]
+              },
+              "type": "object"
+            },
+            {
+              "items": {
+                "$ref": "#/$defs/AsiChoice"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Asi"
+        },
+        "cantrips": {
+          "default": [],
+          "items": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "$ref": "#/$defs/Choose"
+              }
+            ]
+          },
+          "title": "Cantrips",
+          "type": "array"
+        }
+      },
+      "title": "Grants",
+      "type": "object"
+    },
+    "Monster": {
+      "additionalProperties": false,
+      "description": "Reserved: monsters aren't converted in Phase 2 (common fields only).",
+      "properties": {
+        "id": {
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "const": "monster",
+          "title": "Kind",
+          "type": "string"
+        },
+        "name": {
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "source": {
+          "minLength": 1,
+          "title": "Source",
+          "type": "string"
+        },
+        "page": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Page"
+        },
+        "pages": {
+          "anyOf": [
+            {
+              "items": {
+                "minimum": 1,
+                "type": "integer"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Pages"
+        },
+        "edition": {
+          "anyOf": [
+            {
+              "enum": [
+                "2014",
+                "2024"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Edition"
+        },
+        "verified": {
+          "anyOf": [
+            {
+              "enum": [
+                "memory",
+                "book"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Verified"
+        },
+        "text": {
+          "default": [],
+          "items": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "$ref": "#/$defs/TableBlock"
+              }
+            ]
+          },
+          "title": "Text",
+          "type": "array"
+        },
+        "replaces": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z0-9-]+:[a-z0-9]+(-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Replaces"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "name",
+        "source"
+      ],
+      "title": "Monster",
+      "type": "object"
+    },
+    "Option": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "text": {
+          "default": [],
+          "items": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "$ref": "#/$defs/TableBlock"
+              }
+            ]
+          },
+          "title": "Text",
+          "type": "array"
+        },
+        "grants": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Grants"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "id",
+        "name"
+      ],
+      "title": "Option",
+      "type": "object"
+    },
+    "Pack": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "const": "pack",
+          "title": "Kind",
+          "type": "string"
+        },
+        "name": {
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "source": {
+          "minLength": 1,
+          "title": "Source",
+          "type": "string"
+        },
+        "page": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Page"
+        },
+        "pages": {
+          "anyOf": [
+            {
+              "items": {
+                "minimum": 1,
+                "type": "integer"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Pages"
+        },
+        "edition": {
+          "anyOf": [
+            {
+              "enum": [
+                "2014",
+                "2024"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Edition"
+        },
+        "verified": {
+          "anyOf": [
+            {
+              "enum": [
+                "memory",
+                "book"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Verified"
+        },
+        "text": {
+          "default": [],
+          "items": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "$ref": "#/$defs/TableBlock"
+              }
+            ]
+          },
+          "title": "Text",
+          "type": "array"
+        },
+        "replaces": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z0-9-]+:[a-z0-9]+(-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Replaces"
+        },
+        "cost_gp": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Cost Gp"
+        },
+        "weight_lb": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Weight Lb"
+        },
+        "contents": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Contents",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "name",
+        "source",
+        "cost_gp",
+        "weight_lb"
+      ],
+      "title": "Pack",
+      "type": "object"
+    },
+    "Range": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "self",
+            "touch",
+            "distance",
+            "sight",
+            "unlimited",
+            "special"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "feet": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Feet"
+        },
+        "miles": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Miles"
+        },
+        "area": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Area"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "title": "Range",
+      "type": "object"
+    },
+    "Source": {
+      "additionalProperties": false,
+      "properties": {
+        "key": {
+          "pattern": "^[a-z0-9]+(-[a-z0-9.]+)*$",
+          "title": "Key",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "edition": {
+          "anyOf": [
+            {
+              "enum": [
+                "2014",
+                "2024"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Edition"
+        },
+        "publisher": {
+          "title": "Publisher",
+          "type": "string"
+        },
+        "licence": {
+          "title": "Licence",
+          "type": "string"
+        },
+        "shippable": {
+          "title": "Shippable",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "key",
+        "title",
+        "edition",
+        "publisher",
+        "licence",
+        "shippable"
+      ],
+      "title": "Source",
+      "type": "object"
+    },
+    "SourcesFile": {
+      "additionalProperties": false,
+      "properties": {
+        "sources": {
+          "items": {
+            "$ref": "#/$defs/Source"
+          },
+          "minItems": 1,
+          "title": "Sources",
+          "type": "array"
+        }
+      },
+      "required": [
+        "sources"
+      ],
+      "title": "SourcesFile",
+      "type": "object"
+    },
+    "Species": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "const": "species",
+          "title": "Kind",
+          "type": "string"
+        },
+        "name": {
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "source": {
+          "minLength": 1,
+          "title": "Source",
+          "type": "string"
+        },
+        "page": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Page"
+        },
+        "pages": {
+          "anyOf": [
+            {
+              "items": {
+                "minimum": 1,
+                "type": "integer"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Pages"
+        },
+        "edition": {
+          "anyOf": [
+            {
+              "enum": [
+                "2014",
+                "2024"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Edition"
+        },
+        "verified": {
+          "anyOf": [
+            {
+              "enum": [
+                "memory",
+                "book"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Verified"
+        },
+        "text": {
+          "default": [],
+          "items": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "$ref": "#/$defs/TableBlock"
+              }
+            ]
+          },
+          "title": "Text",
+          "type": "array"
+        },
+        "replaces": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z0-9-]+:[a-z0-9]+(-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Replaces"
+        },
+        "creature_type": {
+          "default": "Humanoid",
+          "title": "Creature Type",
+          "type": "string"
+        },
+        "size": {
+          "items": {
+            "enum": [
+              "Tiny",
+              "Small",
+              "Medium",
+              "Large"
+            ],
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Size",
+          "type": "array"
+        },
+        "speed": {
+          "minimum": 0,
+          "title": "Speed",
+          "type": "integer"
+        },
+        "traits": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Feature"
+          },
+          "title": "Traits",
+          "type": "array"
+        },
+        "grants": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Grants"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "name",
+        "source",
+        "size",
+        "speed"
+      ],
+      "title": "Species",
+      "type": "object"
+    },
+    "Spell": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "const": "spell",
+          "title": "Kind",
+          "type": "string"
+        },
+        "name": {
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "source": {
+          "minLength": 1,
+          "title": "Source",
+          "type": "string"
+        },
+        "page": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Page"
+        },
+        "pages": {
+          "anyOf": [
+            {
+              "items": {
+                "minimum": 1,
+                "type": "integer"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Pages"
+        },
+        "edition": {
+          "anyOf": [
+            {
+              "enum": [
+                "2014",
+                "2024"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Edition"
+        },
+        "verified": {
+          "anyOf": [
+            {
+              "enum": [
+                "memory",
+                "book"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Verified"
+        },
+        "text": {
+          "default": [],
+          "items": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "$ref": "#/$defs/TableBlock"
+              }
+            ]
+          },
+          "title": "Text",
+          "type": "array"
+        },
+        "replaces": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z0-9-]+:[a-z0-9]+(-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Replaces"
+        },
+        "level": {
+          "maximum": 9,
+          "minimum": 0,
+          "title": "Level",
+          "type": "integer"
+        },
+        "school": {
+          "enum": [
+            "Abjuration",
+            "Conjuration",
+            "Divination",
+            "Enchantment",
+            "Evocation",
+            "Illusion",
+            "Necromancy",
+            "Transmutation"
+          ],
+          "title": "School",
+          "type": "string"
+        },
+        "classes": {
+          "items": {
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Classes",
+          "type": "array"
+        },
+        "casting_time": {
+          "$ref": "#/$defs/CastingTime"
+        },
+        "range": {
+          "$ref": "#/$defs/Range"
+        },
+        "components": {
+          "$ref": "#/$defs/Components"
+        },
+        "duration": {
+          "$ref": "#/$defs/Duration"
+        },
+        "ritual": {
+          "default": false,
+          "title": "Ritual",
+          "type": "boolean"
+        },
+        "higher_level": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Higher Level"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "name",
+        "source",
+        "level",
+        "school",
+        "classes",
+        "casting_time",
+        "range",
+        "components",
+        "duration"
+      ],
+      "title": "Spell",
+      "type": "object"
+    },
+    "Spellcasting": {
+      "additionalProperties": false,
+      "properties": {
+        "ability": {
+          "enum": [
+            "str",
+            "dex",
+            "con",
+            "int",
+            "wis",
+            "cha"
+          ],
+          "title": "Ability",
+          "type": "string"
+        },
+        "list": {
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+          "title": "List",
+          "type": "string"
+        },
+        "focus": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Focus"
+        },
+        "prepares": {
+          "enum": [
+            "long_rest",
+            "level_up"
+          ],
+          "title": "Prepares",
+          "type": "string"
+        }
+      },
+      "required": [
+        "ability",
+        "list",
+        "prepares"
+      ],
+      "title": "Spellcasting",
+      "type": "object"
+    },
+    "Subclass": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "const": "subclass",
+          "title": "Kind",
+          "type": "string"
+        },
+        "name": {
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "source": {
+          "minLength": 1,
+          "title": "Source",
+          "type": "string"
+        },
+        "page": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Page"
+        },
+        "pages": {
+          "anyOf": [
+            {
+              "items": {
+                "minimum": 1,
+                "type": "integer"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Pages"
+        },
+        "edition": {
+          "anyOf": [
+            {
+              "enum": [
+                "2014",
+                "2024"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Edition"
+        },
+        "verified": {
+          "anyOf": [
+            {
+              "enum": [
+                "memory",
+                "book"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Verified"
+        },
+        "text": {
+          "default": [],
+          "items": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "$ref": "#/$defs/TableBlock"
+              }
+            ]
+          },
+          "title": "Text",
+          "type": "array"
+        },
+        "replaces": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z0-9-]+:[a-z0-9]+(-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Replaces"
+        },
+        "parent": {
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+          "title": "Parent",
+          "type": "string"
+        },
+        "features": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Feature"
+          },
+          "title": "Features",
+          "type": "array"
+        },
+        "always_prepared": {
+          "additionalProperties": {
+            "items": {
+              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "default": {},
+          "title": "Always Prepared",
+          "type": "object"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "name",
+        "source",
+        "parent"
+      ],
+      "title": "Subclass",
+      "type": "object"
+    },
+    "Table": {
+      "additionalProperties": false,
+      "properties": {
+        "caption": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Caption"
+        },
+        "columns": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Columns",
+          "type": "array"
+        },
+        "rows": {
+          "items": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": "array"
+          },
+          "title": "Rows",
+          "type": "array"
+        }
+      },
+      "required": [
+        "columns",
+        "rows"
+      ],
+      "title": "Table",
+      "type": "object"
+    },
+    "TableBlock": {
+      "additionalProperties": false,
+      "properties": {
+        "table": {
+          "$ref": "#/$defs/Table"
+        }
+      },
+      "required": [
+        "table"
+      ],
+      "title": "TableBlock",
+      "type": "object"
+    },
+    "TableColumn": {
+      "additionalProperties": false,
+      "properties": {
+        "key": {
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "title": "Key",
+          "type": "string"
+        },
+        "label": {
+          "title": "Label",
+          "type": "string"
+        }
+      },
+      "required": [
+        "key",
+        "label"
+      ],
+      "title": "TableColumn",
+      "type": "object"
+    },
+    "Tool": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "const": "tool",
+          "title": "Kind",
+          "type": "string"
+        },
+        "name": {
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "source": {
+          "minLength": 1,
+          "title": "Source",
+          "type": "string"
+        },
+        "page": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Page"
+        },
+        "pages": {
+          "anyOf": [
+            {
+              "items": {
+                "minimum": 1,
+                "type": "integer"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Pages"
+        },
+        "edition": {
+          "anyOf": [
+            {
+              "enum": [
+                "2014",
+                "2024"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Edition"
+        },
+        "verified": {
+          "anyOf": [
+            {
+              "enum": [
+                "memory",
+                "book"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Verified"
+        },
+        "text": {
+          "default": [],
+          "items": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "$ref": "#/$defs/TableBlock"
+              }
+            ]
+          },
+          "title": "Text",
+          "type": "array"
+        },
+        "replaces": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z0-9-]+:[a-z0-9]+(-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Replaces"
+        },
+        "cost_gp": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Cost Gp"
+        },
+        "weight_lb": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Weight Lb"
+        },
+        "ability": {
+          "enum": [
+            "str",
+            "dex",
+            "con",
+            "int",
+            "wis",
+            "cha"
+          ],
+          "title": "Ability",
+          "type": "string"
+        },
+        "utilize": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Utilize",
+          "type": "array"
+        },
+        "craft": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Craft",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "name",
+        "source",
+        "cost_gp",
+        "weight_lb",
+        "ability"
+      ],
+      "title": "Tool",
+      "type": "object"
+    },
+    "Uses": {
+      "additionalProperties": false,
+      "properties": {
+        "count": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "$ref": "#/$defs/UsesCount"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Count"
+        },
+        "from_table": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "From Table"
+        },
+        "recharge": {
+          "enum": [
+            "short",
+            "long"
+          ],
+          "title": "Recharge",
+          "type": "string"
+        },
+        "regain": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Regain"
+        }
+      },
+      "required": [
+        "recharge"
+      ],
+      "title": "Uses",
+      "type": "object"
+    },
+    "UsesCount": {
+      "additionalProperties": false,
+      "properties": {
+        "ability_mod": {
+          "enum": [
+            "str",
+            "dex",
+            "con",
+            "int",
+            "wis",
+            "cha"
+          ],
+          "title": "Ability Mod",
+          "type": "string"
+        },
+        "min": {
+          "default": 1,
+          "title": "Min",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "ability_mod"
+      ],
+      "title": "UsesCount",
+      "type": "object"
+    },
+    "Weapon": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "const": "weapon",
+          "title": "Kind",
+          "type": "string"
+        },
+        "name": {
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "source": {
+          "minLength": 1,
+          "title": "Source",
+          "type": "string"
+        },
+        "page": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Page"
+        },
+        "pages": {
+          "anyOf": [
+            {
+              "items": {
+                "minimum": 1,
+                "type": "integer"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Pages"
+        },
+        "edition": {
+          "anyOf": [
+            {
+              "enum": [
+                "2014",
+                "2024"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Edition"
+        },
+        "verified": {
+          "anyOf": [
+            {
+              "enum": [
+                "memory",
+                "book"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Verified"
+        },
+        "text": {
+          "default": [],
+          "items": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "$ref": "#/$defs/TableBlock"
+              }
+            ]
+          },
+          "title": "Text",
+          "type": "array"
+        },
+        "replaces": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z0-9-]+:[a-z0-9]+(-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Replaces"
+        },
+        "category": {
+          "enum": [
+            "simple",
+            "martial"
+          ],
+          "title": "Category",
+          "type": "string"
+        },
+        "weapon_kind": {
+          "enum": [
+            "melee",
+            "ranged"
+          ],
+          "title": "Weapon Kind",
+          "type": "string"
+        },
+        "damage": {
+          "$ref": "#/$defs/Damage"
+        },
+        "versatile": {
+          "anyOf": [
+            {
+              "pattern": "^\\d+d\\d+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Versatile"
+        },
+        "properties": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "title": "Properties"
+        },
+        "range": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/WeaponRange"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "ammunition": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ammunition"
+        },
+        "mastery": {
+          "title": "Mastery",
+          "type": "string"
+        },
+        "weight_lb": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Weight Lb"
+        },
+        "cost_gp": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Cost Gp"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "name",
+        "source",
+        "category",
+        "weapon_kind",
+        "damage",
+        "mastery",
+        "weight_lb",
+        "cost_gp"
+      ],
+      "title": "Weapon",
+      "type": "object"
+    },
+    "WeaponRange": {
+      "additionalProperties": false,
+      "properties": {
+        "normal": {
+          "minimum": 1,
+          "title": "Normal",
+          "type": "integer"
+        },
+        "long": {
+          "minimum": 1,
+          "title": "Long",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "normal",
+        "long"
+      ],
+      "title": "WeaponRange",
+      "type": "object"
+    },
+    "dataset_file": {
+      "$ref": "#/$defs/Dataset"
+    },
+    "entry": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/Class"
+        },
+        {
+          "$ref": "#/$defs/Subclass"
+        },
+        {
+          "$ref": "#/$defs/Species"
+        },
+        {
+          "$ref": "#/$defs/Background"
+        },
+        {
+          "$ref": "#/$defs/Feat"
+        },
+        {
+          "$ref": "#/$defs/Spell"
+        },
+        {
+          "$ref": "#/$defs/Weapon"
+        },
+        {
+          "$ref": "#/$defs/Armour"
+        },
+        {
+          "$ref": "#/$defs/Gear"
+        },
+        {
+          "$ref": "#/$defs/Tool"
+        },
+        {
+          "$ref": "#/$defs/Pack"
+        },
+        {
+          "$ref": "#/$defs/Condition"
+        },
+        {
+          "$ref": "#/$defs/Monster"
+        }
+      ]
+    },
+    "entry_file": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/entry"
+        },
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/entry"
+          }
+        }
+      ]
+    },
+    "sources_file": {
+      "$ref": "#/$defs/SourcesFile"
+    }
+  }
+}
