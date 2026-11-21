@@ -8,16 +8,35 @@ Install its dependency once: `python -m pip install -e .[tools]` (pdfplumber, pi
 
 ```bash
 python -m tools.convert_srd.extract            # cache every page's text (.cache/srd-pages/, ~90 s)
-python -m tools.convert_srd.main               # write the rules data (step 3 onward)
+python -m tools.convert_srd.main               # write the rules data (--check: only report changes)
 python -m tools.check_srd.run                  # verbatim check + round trips (tools/check_srd)
+python -m tools.check_srd.oracle               # diff against Open5e srd-2024 (cached in .cache/oracles/)
 ```
+
+The converter is meant to produce the committed data exactly (a test runs `main --check`). Hand
+structure goes in `overlays/<id>.yaml` (choices, uses, grants, the spellcasting block), never into
+the data files. `_dataset.yaml`'s `converter_commit` is the commit the converter ran at
+(`-dirty` if `tools/convert_srd` had uncommitted changes).
 
 ## Files
 
 | File | Does |
 |---|---|
 | `extract.py` | Column-aware text per page: baselines, footer, tables from row shading, full-width bands, reading order (see its docstring) |
-| `stream.py` | Lines across pages; body lines -> Markdown-lite paragraphs (indents, bullets, font runs, end-of-line hyphens) |
+| `stream.py` | Lines across pages; body lines -> Markdown-lite paragraphs (indents, bullets, taglines, font runs, end-of-line hyphens) and table blocks |
+| `spells.py` | The Spell Descriptions chapter -> spells (level line, stat lines, body, `higher_level`) |
+| `classes.py` | A class chapter -> the class (traits table, class table, features, spell list) and its subclasses |
+| `overlays/` | What the PDF says only in prose: choices, uses, grants, spellcasting, table column keys |
+| `main.py` | Writes `srd-5.2.1/` (what is converted is listed there) |
+| `../check_srd/` | `verbatim.py`, `statlines.py` (round trips), `run.py`, `exceptions.yaml`, `oracle.py` |
+
+## Known gaps (Phase 2b)
+
+The spell parser reads 324 of the chapter's 339 spells; the other 15 need: summon stat-block
+tables (Animate Objects, Find Steed, Giant Insect, Summon Dragon), durations "Up to 8 hours" /
+"Up to 1 minute" / "Until dispelled or triggered" / "Concentration up to 10 minutes" (no comma,
+Protection from Evil and Good), Bonus Action triggers with a hyphen broken across lines (the smite
+spells, Ensnaring Strike), and Plant Growth's two casting times.
 
 ## How column joining works
 

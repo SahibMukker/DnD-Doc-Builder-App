@@ -310,6 +310,7 @@ class Class(Entry):
     table_columns: list[TableColumn] = []        # the class's own table columns, in print order
     table: list[ClassLevel] = Field(min_length=20, max_length=20)
     features: list[Feature] = []
+    spell_list: dict[int, list[Id]] = {}         # spell level (0 = cantrips): spell ids
 
     @model_validator(mode="after")
     def _table(self):

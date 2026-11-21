@@ -1,0 +1,31 @@
+# SRD 5.2.1 (CC-BY-4.0; attribution in _dataset.yaml). Written by tools/convert_srd from the PDF:
+# don't edit by hand (fix the converter or its overlay, then rerun it).
+id: detect-poison-and-disease
+kind: spell
+name: Detect Poison and Disease
+source: srd-5.2.1
+page: 123
+level: 1
+school: Divination
+classes:
+- cleric
+- druid
+- paladin
+- ranger
+casting_time:
+  unit: action
+range:
+  kind: self
+components:
+  v: true
+  s: true
+  m: a yew leaf
+duration:
+  kind: timed
+  amount: 10
+  unit: minute
+  concentration: true
+ritual: true
+text:
+- For the duration, you sense the location of poisons, poisonous or venomous creatures, and magical contagions within 30 feet of yourself. You sense the kind of poison, creature, or contagion in each case.
+- The spell is blocked by 1 foot of stone, dirt, or wood; 1 inch of metal; or a thin sheet of lead.

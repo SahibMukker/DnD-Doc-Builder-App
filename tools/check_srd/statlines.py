@@ -200,3 +200,22 @@ def pdf_class_rows(e: dict, pages) -> list[list[str]] | None:
             if len(body) == 20 and [int(r[0]) for r in body] == list(range(1, 21)):
                 return body
     return None
+
+
+def always_prepared_rows(e: dict) -> list[list[str]]:
+    """The subclass's always-prepared table rows: [class level, "Aid, Bless, ..."]; spell names
+    from their ids (title case, small words lower case as the SRD prints them)."""
+    small = {"of", "and", "the", "from", "with", "into", "or", "to"}
+
+    def name(i):
+        words = i.split("-")
+        return " ".join(w if (k and w in small) else w.capitalize() for k, w in enumerate(words))
+    return [[str(lvl), ", ".join(name(s) for s in ids)] for lvl, ids in sorted(e["always_prepared"].items())]
+
+
+def pdf_always_prepared(e: dict, pages) -> list[list[str]] | None:
+    for n in pages:
+        for t in extract.page(n)["tables"]:
+            if (t.get("caption") or "") == f"{e['name']} Spells":
+                return [[c.strip() for c in r["cells"]] for r in t["rows"] if r["cells"][0].strip().isdigit()]
+    return None

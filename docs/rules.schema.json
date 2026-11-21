@@ -731,6 +731,18 @@
           },
           "title": "Features",
           "type": "array"
+        },
+        "spell_list": {
+          "additionalProperties": {
+            "items": {
+              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "default": {},
+          "title": "Spell List",
+          "type": "object"
         }
       },
       "required": [

@@ -8,4 +8,4 @@ pdf_sha256: 8974902d109d6e63672d7c490bde9ccf052410503d9cfa768237154fbc5e3d87
 pdf_pages: 364
 page_offset: 0
 converter: tools/convert_srd
-converter_commit: none yet
+converter_commit: 01e3f39-dirty

@@ -55,6 +55,7 @@ def test_dataset_attribution_is_license_srd_word_for_word():
 def test_committed_rules_data_validates():
     rules = load_rules()                      # strict: raises on any problem
     assert [l.name for l in rules.layers] == ["srd-5.2.1"]
+    assert rules.all() and all(rules.sources[e.source].shippable for e in rules.all())
 
 
 def test_committed_rules_schema_is_current():
@@ -91,7 +92,8 @@ def test_a_private_layer_loads(tmp_path):
 
 def test_a_list_file_holds_several_entries(tmp_path):
     write(tmp_path / "p", "two.yaml", [spell(), spell("glow", "Glow")])
-    assert {e.id for e in load_rules(private=[tmp_path / "p"]).all("spell")} == {"glimmer", "glow"}
+    rules = load_rules(private=[tmp_path / "p"])
+    assert {e.id for e in rules.all("spell") if e.source == "phb-2024"} == {"glimmer", "glow"}
 
 
 def test_same_id_in_a_later_layer_needs_replaces(tmp_path):

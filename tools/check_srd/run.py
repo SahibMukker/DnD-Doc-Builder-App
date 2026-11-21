@@ -87,6 +87,11 @@ def check(entry: dict, pages, checks=CHECKS) -> list[Problem]:
             ours = statlines.weapon_row(entry)
             if pdf != ours:
                 out.append(Problem(key, "table", "row", " | ".join(ours), " | ".join(pdf or ["(no row)"]), pg))
+        elif entry["kind"] == "subclass" and entry.get("always_prepared"):
+            pdf = statlines.pdf_always_prepared(entry, pages)
+            ours = statlines.always_prepared_rows(entry)
+            if pdf != ours:
+                out.append(Problem(key, "table", "always-prepared spells", str(ours), str(pdf), pg))
         elif entry["kind"] == "class":
             pdf = statlines.pdf_class_rows(entry, pages)
             ours = statlines.class_rows(entry)

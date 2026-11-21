@@ -1,0 +1,26 @@
+# SRD 5.2.1 (CC-BY-4.0; attribution in _dataset.yaml). Written by tools/convert_srd from the PDF:
+# don't edit by hand (fix the converter or its overlay, then rerun it).
+id: lesser-restoration
+kind: spell
+name: Lesser Restoration
+source: srd-5.2.1
+page: 144
+level: 2
+school: Abjuration
+classes:
+- bard
+- cleric
+- druid
+- paladin
+- ranger
+casting_time:
+  unit: bonus_action
+range:
+  kind: touch
+components:
+  v: true
+  s: true
+duration:
+  kind: instantaneous
+text:
+- 'You touch a creature and end one condition on it: Blinded, Deafened, Paralyzed, or Poisoned.'

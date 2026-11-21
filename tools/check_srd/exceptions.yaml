@@ -1,4 +1,11 @@
 # Known differences between our rules data and the SRD 5.2.1 PDF that the checks excuse.
 # Each: entry (kind:id), check (verbatim | statline | table), where, ours, pdf, page, reason.
 # An exception that no longer matches anything is reported as an error. Keep this list short.
-exceptions: []
+exceptions:
+- entry: spell:guidance
+  check: statline
+  where: line 4
+  ours: 'Components: V, S'
+  pdf: 'Component: V, S'
+  page: 138
+  reason: 'SRD typo: every other spell says "Components:". The data holds the components (v, s), not the label.'

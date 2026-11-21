@@ -2,7 +2,8 @@
 for turning body lines into Markdown-lite paragraphs.
 
 Paragraphs (body text is Cambria):
-  - a new paragraph starts at a first-line indent (8 pt), a bullet (•), or after a heading
+  - a new paragraph starts at a first-line indent (8 pt), a bullet (•), after a heading, or after
+    a tagline (a single all-italic line without closing punctuation, e.g. a subclass's motto)
   - a bullet's continuation lines are indented 11.5 pt
   - a paragraph continues across a column or page break when the next line isn't indented
   - font runs become markup: bold and bold italic -> **x**, italic -> *x*
@@ -157,7 +158,10 @@ def paragraphs(body_lines) -> list[str]:
     for ln in body_lines:
         ind = ln.indent
         starts = ln.text.lstrip().startswith("•")
-        new = not cur or starts or 6 <= ind < 10.5 or (ind >= 10.5 and not bullet)
+        # a tagline: a one-line paragraph all in italic, without closing punctuation
+        tagline = (len(cur) == 1 and all("Italic" in s[1] for s in cur[0].spans if s[0].strip())
+                   and not cur[0].text.rstrip().endswith((".", ",", ";", ":")))
+        new = not cur or starts or tagline or 6 <= ind < 10.5 or (ind >= 10.5 and not bullet)
         if 10.5 <= ind < 14 and bullet:
             new = False
         if new and cur:
@@ -169,3 +173,50 @@ def paragraphs(body_lines) -> list[str]:
     if cur:
         paras.append(markup(runs_of(cur)))
     return paras
+
+
+# ---------------------------------------------------------------- blocks (paragraphs and tables)
+class ConvertError(ValueError):
+    pass
+
+
+def table_block(t, header=True) -> dict | None:
+    """An extracted table -> {table: {caption?, columns, rows}}. header=False: the table has no
+    header row (e.g. Core Cleric Traits: label / value rows); its columns are left blank."""
+    rows = [r["cells"] for r in t["rows"]]
+    if not rows:
+        return None
+    if header:
+        cols, body = rows[0], rows[1:]
+    else:
+        cols, body = [""] * len(rows[0]), rows
+    tb = {"columns": cols, "rows": body}
+    if t.get("caption"):
+        tb = {"caption": t["caption"], **tb}
+    return {"table": tb}
+
+
+def blocks(body_lines, skip_tables=(), header=True) -> list:
+    """Body lines -> text items: Markdown-lite paragraphs and {table: ...} blocks, in order.
+    skip_tables: (page, table index) pairs to leave out (e.g. a class table stored elsewhere)."""
+    items, para, seen = [], [], set(skip_tables)
+
+    def flush():
+        if para:
+            items.extend(paragraphs(para))
+            para.clear()
+
+    for ln in body_lines:
+        if ln.table is not None:
+            key = (ln.page, ln.table)
+            if key not in seen:
+                flush()
+                seen.add(key)
+                tb = table_block(table(ln.page, ln.table), header=header)
+                if tb is None:
+                    raise ConvertError(f"p. {ln.page}: an empty table at {ln.text[:40]!r}")
+                items.append(tb)
+            continue
+        para.append(ln)
+    flush()
+    return items

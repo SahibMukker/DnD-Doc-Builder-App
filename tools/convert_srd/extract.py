@@ -40,7 +40,7 @@ import re
 import sys
 from pathlib import Path
 
-EXTRACTOR_VERSION = 9
+EXTRACTOR_VERSION = 10
 REPO = Path(__file__).resolve().parents[2]
 CACHE = REPO / ".cache" / "srd-pages"
 SRD_PDF_IN_RESOURCES = Path("05-rules") / "SRD_CC_v5.2.1.pdf"
@@ -245,6 +245,17 @@ def _table_font(chars):
     return bool(chars) and all(font_name(c).startswith("GillSans") and c["size"] <= 10.6 for c in chars)
 
 
+def _join_cell(parts):
+    """A cell's lines: "Na-" + "ture" -> "Nature" (a lower-case continuation); else a space."""
+    out = ""
+    for p in parts:
+        if re.search(r"[A-Za-z]-$", out) and p[:1].islower():
+            out = out[:-1] + p
+        else:
+            out = f"{out} {p}" if out else p
+    return out
+
+
 def _fill_table(t, chars):
     """Rows (shaded, and the unshaded gaps between) with one text per column. A chunk of text
     (split at gaps wider than cell padding) goes in the column where it starts, so a merged cell
@@ -273,7 +284,7 @@ def _fill_table(t, chars):
                 cells[i].append(text)
         if any(cells):
             t["rows"].append({"top": round(top, 1), "bottom": round(bottom, 1), "shaded": shaded,
-                              "cells": [" ".join(c) for c in cells]})
+                              "cells": [_join_cell(c) for c in cells]})
     del t["shaded"]
 
 

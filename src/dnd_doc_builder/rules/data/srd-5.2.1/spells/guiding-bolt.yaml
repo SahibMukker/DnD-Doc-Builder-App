@@ -1,0 +1,26 @@
+# SRD 5.2.1 (CC-BY-4.0; attribution in _dataset.yaml). Written by tools/convert_srd from the PDF:
+# don't edit by hand (fix the converter or its overlay, then rerun it).
+id: guiding-bolt
+kind: spell
+name: Guiding Bolt
+source: srd-5.2.1
+page: 138
+level: 1
+school: Evocation
+classes:
+- cleric
+casting_time:
+  unit: action
+range:
+  kind: distance
+  feet: 120
+components:
+  v: true
+  s: true
+duration:
+  kind: timed
+  amount: 1
+  unit: round
+text:
+- You hurl a bolt of light toward a creature within range. Make a ranged spell attack against the target. On a hit, it takes 4d6 Radiant damage, and the next attack roll made against it before the end of your next turn has Advantage.
+higher_level: The damage increases by 1d6 for each spell slot level above 1.
