@@ -5,36 +5,30 @@ sources:
 - key: srd-5.2.1
   title: System Reference Document 5.2.1
   edition: '2024'
-  publisher: Wizards of the Coast LLC
   licence: CC-BY-4.0
   shippable: true
 - key: phb-2024
   title: Player's Handbook (2024)
   edition: '2024'
-  publisher: Wizards of the Coast LLC
   licence: proprietary (private use only)
   shippable: false
 - key: phb-2014
   title: Player's Handbook (2014)
   edition: '2014'
-  publisher: Wizards of the Coast LLC
   licence: proprietary (private use only)
   shippable: false
 - key: vrgr
   title: Van Richten's Guide to Ravenloft
   edition: '2014'
-  publisher: Wizards of the Coast LLC
   licence: proprietary (private use only)
   shippable: false
 - key: ftod
   title: Fizban's Treasury of Dragons
   edition: '2014'
-  publisher: Wizards of the Coast LLC
   licence: proprietary (private use only)
   shippable: false
 - key: homebrew-sallow
   title: Sallow campaign homebrew
   edition: null
-  publisher: the Sallow campaign's DM
   licence: homebrew (private use only)
   shippable: false

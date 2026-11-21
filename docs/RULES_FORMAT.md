@@ -47,7 +47,7 @@ Rules enforced by `rules validate` (and every load):
 
 ## The source registry (`sources.yaml`)
 
-`key`, `title`, `edition` (`'2014'` | `'2024'` | null), `publisher`, `licence`, `shippable`.
+`key`, `title`, `edition` (`'2014'` | `'2024'` | null), `licence`, `shippable`. No publisher field: the SRD's only attribution is the exact statement in `_dataset.yaml`.
 
 | key | edition | shippable |
 |---|---|---|

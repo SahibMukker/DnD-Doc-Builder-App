@@ -2226,10 +2226,6 @@
           ],
           "title": "Edition"
         },
-        "publisher": {
-          "title": "Publisher",
-          "type": "string"
-        },
         "licence": {
           "title": "Licence",
           "type": "string"
@@ -2243,7 +2239,6 @@
         "key",
         "title",
         "edition",
-        "publisher",
         "licence",
         "shippable"
       ],

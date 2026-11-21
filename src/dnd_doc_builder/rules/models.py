@@ -459,7 +459,6 @@ class Source(Model):
     key: str = Field(pattern=r"^[a-z0-9]+(-[a-z0-9.]+)*$")
     title: str
     edition: Edition | None
-    publisher: str
     licence: str
     shippable: bool
 

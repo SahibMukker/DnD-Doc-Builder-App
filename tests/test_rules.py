@@ -42,6 +42,8 @@ def test_sources_registry():
     assert s["srd-5.2.1"].edition == "2024" and s["srd-5.2.1"].licence == "CC-BY-4.0"
     assert s["vrgr"].edition == s["ftod"].edition == s["phb-2014"].edition == "2014"
     assert s["homebrew-sallow"].edition is None
+    # no publisher field: the SRD's only attribution is the exact statement in _dataset.yaml
+    assert "publisher" not in type(s["srd-5.2.1"]).model_fields
 
 
 def test_dataset_attribution_is_license_srd_word_for_word():
