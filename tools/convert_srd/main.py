@@ -27,10 +27,8 @@ OUT = DATA_DIR / "srd-5.2.1"
 HEADER = ("# SRD 5.2.1 (CC-BY-4.0; attribution in _dataset.yaml). Written by tools/convert_srd from the PDF:\n"
           "# don't edit by hand (fix the converter or its overlay, then rerun it).")
 
-# Phase 2a: what Elias's documents use.
 CLASSES = [("Cleric", 36, 41)]
-SPELLS = ["Guidance", "Light", "Mending", "Bless", "Cure Wounds", "Healing Word", "Guiding Bolt", "Shield of Faith",
-          "Detect Poison and Disease", "Sanctuary", "Aid", "Lesser Restoration", "Spiritual Weapon", "Prayer of Healing"]
+SPELL_COUNT = 339                 # every spell in the Spell Descriptions chapter
 
 
 def clean(v):
@@ -38,7 +36,8 @@ def clean(v):
     if isinstance(v, dict):
         out = {}
         for k, x in v.items():
-            if k in ("concentration", "ritual", "m_consumed", "subclass_feature") and x is False:
+            if k in ("concentration", "ritual", "m_consumed", "subclass_feature", "up_to", "or_triggered",
+                     "repeatable", "pact_magic") and x is False:
                 continue
             out[k] = clean(x)
         return out
@@ -56,12 +55,9 @@ def files() -> dict[Path, object]:
         for s in subs:
             out[OUT / "subclasses" / f"{s['id']}.yaml"] = clean(s)
     parsed, problems = spells.all_spells()
-    by_name = {s["name"]: s for s in parsed}
-    missing = [n for n in SPELLS if n not in by_name]
-    if missing:
-        raise SystemExit(f"spells not parsed: {missing}\n" + "\n".join(problems))
-    for n in SPELLS:
-        s = by_name[n]
+    if problems or len(parsed) != SPELL_COUNT:
+        raise SystemExit(f"{len(parsed)} of {SPELL_COUNT} spells parsed\n" + "\n".join(problems))
+    for s in parsed:
         out[OUT / "spells" / f"{s['id']}.yaml"] = clean(s)
     try:
         from tools.convert_srd import equipment

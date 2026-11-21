@@ -1,0 +1,28 @@
+# SRD 5.2.1 (CC-BY-4.0; attribution in _dataset.yaml). Written by tools/convert_srd from the PDF:
+# don't edit by hand (fix the converter or its overlay, then rerun it).
+id: wind-walk
+kind: spell
+name: Wind Walk
+source: srd-5.2.1
+page: 174
+level: 6
+school: Transmutation
+classes:
+- druid
+casting_time:
+  unit: minute
+  amount: 1
+range:
+  kind: distance
+  feet: 30
+components:
+  v: true
+  s: true
+  m: a candle
+duration:
+  kind: timed
+  amount: 8
+  unit: hour
+text:
+- You and up to ten willing creatures of your choice within range assume gaseous forms for the duration, appearing as wisps of cloud. While in this cloud form, a target has a Fly Speed of 300 feet and can hover; it has Immunity to the Prone condition; and it has Resistance to Bludgeoning, Piercing, and Slashing damage. The only actions a target can take in this form are the Dash action or a Magic action to begin reverting to its normal form. Reverting takes 1 minute, during which the target has the Stunned condition. Until the spell ends, the target can revert to cloud form, which also requires a Magic action followed by a 1-minute transformation.
+- If a target is in cloud form and flying when the effect ends, the target descends 60 feet per round for 1 minute until it lands, which it does safely. If it can’t land after 1 minute, it falls the remaining distance.

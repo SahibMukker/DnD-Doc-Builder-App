@@ -1,0 +1,25 @@
+# SRD 5.2.1 (CC-BY-4.0; attribution in _dataset.yaml). Written by tools/convert_srd from the PDF:
+# don't edit by hand (fix the converter or its overlay, then rerun it).
+id: ray-of-sickness
+kind: spell
+name: Ray of Sickness
+source: srd-5.2.1
+page: 158
+level: 1
+school: Necromancy
+classes:
+- sorcerer
+- wizard
+casting_time:
+  unit: action
+range:
+  kind: distance
+  feet: 60
+components:
+  v: true
+  s: true
+duration:
+  kind: instantaneous
+text:
+- You shoot a greenish ray at a creature within range. Make a ranged spell attack against the target. On a hit, the target takes 2d8 Poison damage and has the Poisoned condition until the end of your next turn.
+higher_level: The damage increases by 1d8 for each spell slot level above 1.

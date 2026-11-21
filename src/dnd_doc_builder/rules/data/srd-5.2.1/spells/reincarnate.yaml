@@ -1,0 +1,39 @@
+# SRD 5.2.1 (CC-BY-4.0; attribution in _dataset.yaml). Written by tools/convert_srd from the PDF:
+# don't edit by hand (fix the converter or its overlay, then rerun it).
+id: reincarnate
+kind: spell
+name: Reincarnate
+source: srd-5.2.1
+page: 158
+level: 5
+school: Necromancy
+classes:
+- druid
+casting_time:
+  unit: hour
+  amount: 1
+range:
+  kind: touch
+components:
+  v: true
+  s: true
+  m: rare oils worth 1,000+ GP, which the spell consumes
+  m_cost_gp: 1000
+  m_consumed: true
+duration:
+  kind: instantaneous
+text:
+- You touch a dead Humanoid or a piece of one. If the creature has been dead no longer than 10 days, the spell forms a new body for it and calls the soul to enter that body. Roll 1d10 and consult the table below to determine the body’s species, or the GM chooses another playable species.
+- table:
+    columns:
+    - 1d10
+    - Species
+    - 1d10
+    - Species
+    rows:
+    - ['1', Roll again., '6', Goliath]
+    - ['2', Dragonborn, '7', Halfling]
+    - ['3', Dwarf, '8', Human]
+    - ['4', Elf, '9', Orc]
+    - ['5', Gnome, '10', Tiefling]
+- The reincarnated creature makes any choices that a species’ description offers, and the creature recalls its former life. It retains the capabilities it had in its original form, except it loses the traits of its previous species and gains the traits of its new one.

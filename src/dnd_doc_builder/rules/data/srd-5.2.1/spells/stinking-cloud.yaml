@@ -1,0 +1,30 @@
+# SRD 5.2.1 (CC-BY-4.0; attribution in _dataset.yaml). Written by tools/convert_srd from the PDF:
+# don't edit by hand (fix the converter or its overlay, then rerun it).
+id: stinking-cloud
+kind: spell
+name: Stinking Cloud
+source: srd-5.2.1
+page: 165
+level: 3
+school: Conjuration
+classes:
+- bard
+- sorcerer
+- wizard
+casting_time:
+  unit: action
+range:
+  kind: distance
+  feet: 90
+components:
+  v: true
+  s: true
+  m: a rotten egg
+duration:
+  kind: timed
+  amount: 1
+  unit: minute
+  concentration: true
+text:
+- You create a 20-foot-radius Sphere of yellow, nauseating gas centered on a point within range. The cloud is Heavily Obscured. The cloud lingers in the air for the duration or until a strong wind (such as the one created by *Gust of Wind*) disperses it.
+- Each creature that starts its turn in the Sphere must succeed on a Constitution saving throw or have the Poisoned condition until the end of the current turn. While Poisoned in this way, the creature can’t take an action or a Bonus Action.

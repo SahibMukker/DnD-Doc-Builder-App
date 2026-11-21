@@ -1,0 +1,29 @@
+# SRD 5.2.1 (CC-BY-4.0; attribution in _dataset.yaml). Written by tools/convert_srd from the PDF:
+# don't edit by hand (fix the converter or its overlay, then rerun it).
+id: telepathic-bond
+kind: spell
+name: Telepathic Bond
+source: srd-5.2.1
+page: 168
+level: 5
+school: Divination
+classes:
+- bard
+- wizard
+casting_time:
+  unit: action
+range:
+  kind: distance
+  feet: 30
+components:
+  v: true
+  s: true
+  m: two eggs
+duration:
+  kind: timed
+  amount: 1
+  unit: hour
+ritual: true
+text:
+- You forge a telepathic link among up to eight willing creatures of your choice within range, psychically linking each creature to all the others for the duration. Creatures that can’t communicate in any languages aren’t affected by this spell.
+- Until the spell ends, the targets can communicate telepathically through the bond whether or not they share a language. The communication is possible over any distance, though it can’t extend to other planes of existence.

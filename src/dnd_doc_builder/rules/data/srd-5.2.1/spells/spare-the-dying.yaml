@@ -1,0 +1,25 @@
+# SRD 5.2.1 (CC-BY-4.0; attribution in _dataset.yaml). Written by tools/convert_srd from the PDF:
+# don't edit by hand (fix the converter or its overlay, then rerun it).
+id: spare-the-dying
+kind: spell
+name: Spare the Dying
+source: srd-5.2.1
+page: 163
+level: 0
+school: Necromancy
+classes:
+- cleric
+- druid
+casting_time:
+  unit: action
+range:
+  kind: distance
+  feet: 15
+components:
+  v: true
+  s: true
+duration:
+  kind: instantaneous
+text:
+- Choose a creature within range that has 0 Hit Points and isn’t dead. The creature becomes Stable.
+higher_level: The range doubles when you reach levels 5 (30 feet), 11 (60 feet), and 17 (120 feet).

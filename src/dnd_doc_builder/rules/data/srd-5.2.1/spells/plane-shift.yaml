@@ -1,0 +1,29 @@
+# SRD 5.2.1 (CC-BY-4.0; attribution in _dataset.yaml). Written by tools/convert_srd from the PDF:
+# don't edit by hand (fix the converter or its overlay, then rerun it).
+id: plane-shift
+kind: spell
+name: Plane Shift
+source: srd-5.2.1
+page: 153
+level: 7
+school: Conjuration
+classes:
+- cleric
+- druid
+- sorcerer
+- warlock
+- wizard
+casting_time:
+  unit: action
+range:
+  kind: touch
+components:
+  v: true
+  s: true
+  m: a forked, metal rod worth 250+ GP and attuned to a plane of existence
+  m_cost_gp: 250
+duration:
+  kind: instantaneous
+text:
+- You and up to eight willing creatures who link hands in a circle are transported to a different plane of existence. You can specify a target destination in general terms, such as a specific city on the Elemental Plane of Fire or palace on the second level of the Nine Hells, and you appear in or near that destination, as determined by the GM.
+- Alternatively, if you know the sigil sequence of a teleportation circle on another plane of existence, this spell can take you to that circle. If the teleportation circle is too small to hold all the creatures you transported, they appear in the closest unoccupied spaces next to the circle.

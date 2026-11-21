@@ -1,0 +1,26 @@
+# SRD 5.2.1 (CC-BY-4.0; attribution in _dataset.yaml). Written by tools/convert_srd from the PDF:
+# don't edit by hand (fix the converter or its overlay, then rerun it).
+id: barkskin
+kind: spell
+name: Barkskin
+source: srd-5.2.1
+page: 112
+level: 2
+school: Transmutation
+classes:
+- druid
+- ranger
+casting_time:
+  unit: bonus_action
+range:
+  kind: touch
+components:
+  v: true
+  s: true
+  m: a handful of bark
+duration:
+  kind: timed
+  amount: 1
+  unit: hour
+text:
+- You touch a willing creature. Until the spell ends, the target’s skin assumes a bark-like appearance, and the target has an Armor Class of 17 if its AC is lower than that.

@@ -1,0 +1,30 @@
+# SRD 5.2.1 (CC-BY-4.0; attribution in _dataset.yaml). Written by tools/convert_srd from the PDF:
+# don't edit by hand (fix the converter or its overlay, then rerun it).
+id: heat-metal
+kind: spell
+name: Heat Metal
+source: srd-5.2.1
+pages: [139, 140]
+level: 2
+school: Transmutation
+classes:
+- bard
+- druid
+casting_time:
+  unit: action
+range:
+  kind: distance
+  feet: 60
+components:
+  v: true
+  s: true
+  m: a piece of iron and a flame
+duration:
+  kind: timed
+  amount: 1
+  unit: minute
+  concentration: true
+text:
+- Choose a manufactured metal object, such as a metal weapon or a suit of Heavy or Medium metal armor, that you can see within range. You cause the object to glow red-hot. Any creature in physical contact with the object takes 2d8 Fire damage when you cast the spell. Until the spell ends, you can take a Bonus Action on each of your later turns to deal this damage again if the object is within range.
+- If a creature is holding or wearing the object and takes the damage from it, the creature must succeed on a Constitution saving throw or drop the object if it can. If it doesn’t drop the object, it has Disadvantage on attack rolls and ability checks until the start of your next turn.
+higher_level: The damage increases by 1d8 for each spell slot level above 2.

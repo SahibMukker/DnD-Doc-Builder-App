@@ -1,0 +1,26 @@
+# SRD 5.2.1 (CC-BY-4.0; attribution in _dataset.yaml). Written by tools/convert_srd from the PDF:
+# don't edit by hand (fix the converter or its overlay, then rerun it).
+id: locate-animals-or-plants
+kind: spell
+name: Locate Animals or Plants
+source: srd-5.2.1
+page: 144
+level: 2
+school: Divination
+classes:
+- bard
+- druid
+- ranger
+casting_time:
+  unit: action
+range:
+  kind: self
+components:
+  v: true
+  s: true
+  m: fur from a bloodhound
+duration:
+  kind: instantaneous
+ritual: true
+text:
+- Describe or name a specific kind of Beast, Plant creature, or nonmagical plant. You learn the direction and distance to the closest creature or plant of that kind within 5 miles, if any are present.

@@ -1,0 +1,25 @@
+# SRD 5.2.1 (CC-BY-4.0; attribution in _dataset.yaml). Written by tools/convert_srd from the PDF:
+# don't edit by hand (fix the converter or its overlay, then rerun it).
+id: magic-missile
+kind: spell
+name: Magic Missile
+source: srd-5.2.1
+page: 146
+level: 1
+school: Evocation
+classes:
+- sorcerer
+- wizard
+casting_time:
+  unit: action
+range:
+  kind: distance
+  feet: 120
+components:
+  v: true
+  s: true
+duration:
+  kind: instantaneous
+text:
+- You create three glowing darts of magical force. Each dart strikes a creature of your choice that you can see within range. A dart deals 1d4 + 1 Force damage to its target. The darts all strike simultaneously, and you can direct them to hit one creature or several.
+higher_level: The spell creates one more dart for each spell slot level above 1.

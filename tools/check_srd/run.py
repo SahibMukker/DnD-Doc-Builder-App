@@ -65,6 +65,11 @@ def check(entry: dict, pages, checks=CHECKS) -> list[Problem]:
             if not verbatim.needle(md).search(hay):
                 out.append(Problem(key, "verbatim", ".".join(map(str, path)), verbatim.plain(md)[:200],
                                    verbatim.closest(md, pages), pg))
+        cells = verbatim.pdf_cells(pages)
+        for path, cell, ci in verbatim.table_cells(entry):
+            if not verbatim.cell_found(cell, hay, cells, ci):
+                out.append(Problem(key, "verbatim", ".".join(map(str, path)), cell[:200],
+                                   "(not a table cell or text on these pages)", pg))
     if "statline" in checks and entry["kind"] == "spell":
         ours = statlines.spell_lines(entry)
         pdf = statlines.pdf_spell_lines(entry["name"], pages)
@@ -130,10 +135,23 @@ def load_exceptions():
     return data.get("exceptions") or []
 
 
+def exception_entries(ex) -> dict:
+    """{kind:id: page} that an exception covers: `entry` + `page`, or `entries: {kind:id: page}`
+    (one difference that several entries share, e.g. the "Component:" label)."""
+    return dict(ex["entries"]) if "entries" in ex else {ex["entry"]: ex["page"]}
+
+
 def excused(p: Problem, exceptions) -> dict | None:
+    """The exception that excuses this problem: same entry, check and place; and either the
+    exact `ours` / `pdf` text, or `replace: [a, b]`: the PDF has ours with a replaced by b."""
     for ex in exceptions:
-        if (ex["entry"] == p.entry and ex["check"] == p.check and ex.get("where", p.where) == p.where
-                and ex.get("ours", p.ours) == p.ours and ex.get("pdf", p.pdf) == p.pdf):
+        if p.entry not in exception_entries(ex) or ex["check"] != p.check or ex.get("where", p.where) != p.where:
+            continue
+        if "replace" in ex:
+            a, b = ex["replace"]
+            if a in p.ours and p.ours.replace(a, b) == p.pdf:
+                return ex
+        elif ex.get("ours", p.ours) == p.ours and ex.get("pdf", p.pdf) == p.pdf:
             return ex
     return None
 
@@ -152,14 +170,15 @@ def run(only=(), checks=CHECKS, log=print, write_report=True):
         for p in check(entry, pages, checks):
             ex = excused(p, exceptions)
             if ex:
-                used.add(id(ex))
+                used.add((id(ex), p.entry))
                 excused_lines.append(f"excused: {p.entry} [{p.check}] {p.where}: {ex['reason']}")
             else:
                 errors.append(p.line())
     if not only and set(checks) == set(CHECKS):
         for ex in exceptions:
-            if id(ex) not in used:
-                errors.append(f"stale exception (matches nothing): {ex['entry']} [{ex['check']}] {ex.get('where', '')}")
+            for key in exception_entries(ex):
+                if (id(ex), key) not in used:
+                    errors.append(f"stale exception (matches nothing): {key} [{ex['check']}] {ex.get('where', '')}")
     lines = [f"checked {n} entr{'y' if n == 1 else 'ies'} ({', '.join(checks)})"] + excused_lines + errors
     lines.append(f"{len(errors)} problem(s), {len(excused_lines)} excused")
     if write_report:

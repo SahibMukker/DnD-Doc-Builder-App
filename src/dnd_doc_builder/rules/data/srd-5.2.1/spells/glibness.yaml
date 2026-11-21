@@ -1,0 +1,25 @@
+# SRD 5.2.1 (CC-BY-4.0; attribution in _dataset.yaml). Written by tools/convert_srd from the PDF:
+# don't edit by hand (fix the converter or its overlay, then rerun it).
+id: glibness
+kind: spell
+name: Glibness
+source: srd-5.2.1
+page: 136
+level: 8
+school: Enchantment
+classes:
+- bard
+- warlock
+casting_time:
+  unit: action
+range:
+  kind: self
+components:
+  v: true
+  s: false
+duration:
+  kind: timed
+  amount: 1
+  unit: hour
+text:
+- Until the spell ends, when you make a Charisma check, you can replace the number you roll with a 15. Additionally, no matter what you say, magic that would determine if you are telling the truth indicates that you are being truthful.

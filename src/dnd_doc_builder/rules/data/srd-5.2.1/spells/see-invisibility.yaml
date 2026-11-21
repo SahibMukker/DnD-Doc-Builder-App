@@ -1,0 +1,27 @@
+# SRD 5.2.1 (CC-BY-4.0; attribution in _dataset.yaml). Written by tools/convert_srd from the PDF:
+# don't edit by hand (fix the converter or its overlay, then rerun it).
+id: see-invisibility
+kind: spell
+name: See Invisibility
+source: srd-5.2.1
+page: 160
+level: 2
+school: Divination
+classes:
+- bard
+- sorcerer
+- wizard
+casting_time:
+  unit: action
+range:
+  kind: self
+components:
+  v: true
+  s: true
+  m: a pinch of talc
+duration:
+  kind: timed
+  amount: 1
+  unit: hour
+text:
+- For the duration, you see creatures and objects that have the Invisible condition as if they were visible, and you can see into the Ethereal Plane. Creatures and objects there appear ghostly.

@@ -1,4 +1,4 @@
-"""The committed SRD 5.2.1 rules data (Phase 2a: Elias's SRD content). The data tests need no
+"""The committed SRD 5.2.1 rules data. The data tests need no
 resources; the PDF tests (verbatim check, round trips, the converter reproducing the data) skip
 without the SRD PDF."""
 import sys
@@ -22,13 +22,93 @@ def rules():
 def test_the_slice_is_there(rules):
     assert [e.id for e in rules.all("class")] == ["cleric"]
     assert [e.id for e in rules.all("subclass")] == ["life-domain"]
-    assert sorted(e.id for e in rules.all("spell")) == sorted(SLICE_SPELLS)
+    assert set(SLICE_SPELLS) <= {e.id for e in rules.all("spell")}
     assert all(e.source == "srd-5.2.1" and rules.edition(e) == "2024" for e in rules.all())
+
+
+# ---------------------------------------------------------------- all 339 spells (Phase 2b step 2)
+def test_every_spell(rules):
+    sp = rules.all("spell")
+    assert len(sp) == 339
+    assert sum(e.level == 0 for e in sp) == 27 and {e.level for e in sp} == set(range(10))
+
+
+def test_summon_stat_blocks_are_verbatim_tables(rules):
+    for sid, name, grid_row in [("animate-objects", "Animated Object", ["Str", "16", "+3", "+3"]),
+                                ("find-steed", "Otherworldly Steed", ["Str", "18", "+4", "+4"]),
+                                ("giant-insect", "Giant Insect", ["Str", "17", "+3", "+3"]),
+                                ("summon-dragon", "Draconic Spirit", ["Str", "19", "+4", "+4"])]:
+        tables = [t.table for t in rules.get("spell", sid).text if not isinstance(t, str)]
+        head = next(t for t in tables if t.caption == name)
+        assert [r[0] for r in head.rows][:3] == ["", "AC", "HP"], sid
+        grid = next(t for t in tables if t.columns == ["", "", "MOD", "SAVE"])
+        assert grid.rows[0] == grid_row and [r[0] for r in grid.rows] == ["Str", "Dex", "Con", "Int", "Wis", "Cha"]
+    steed = rules.get("spell", "find-steed").text
+    assert "**Bonus Actions**" in steed
+    assert any(isinstance(t, str) and t.startswith("**Fey Step (Fey Only; Recharges after a Long Rest).**") for t in steed)
+    tail = next(t.table for t in steed if not isinstance(t, str) and t.table.rows[0][0] == "Senses")
+    assert tail.rows[-1] == ["CR", "None (XP 0; PB equals your Proficiency Bonus)"]
+
+
+def test_unusual_durations(rules):
+    d = rules.get("spell", "etherealness").duration
+    assert (d.kind, d.amount, d.unit, d.up_to, d.concentration) == ("timed", 8, "hour", True, False)
+    assert rules.get("spell", "prestidigitation").duration.up_to
+    assert rules.get("spell", "thaumaturgy").duration.amount == 1 and rules.get("spell", "thaumaturgy").duration.up_to
+    for sid in ("glyph-of-warding", "symbol"):
+        d = rules.get("spell", sid).duration
+        assert (d.kind, d.or_triggered) == ("until_dispelled", True)
+    pfeg = rules.get("spell", "protection-from-evil-and-good").duration
+    assert (pfeg.amount, pfeg.unit, pfeg.concentration, pfeg.up_to) == (10, "minute", True, False)
+
+
+def test_bonus_action_triggers(rules):
+    for sid in ("divine-smite", "ensnaring-strike", "searing-smite", "shining-smite"):
+        ct = rules.get("spell", sid).casting_time
+        assert ct.unit == "bonus_action" and ct.trigger.startswith("which you take immediately after hitting"), sid
+        assert "- " not in ct.trigger and "immedi-" not in ct.trigger
+
+
+def test_plant_growth_has_two_casting_times(rules):
+    ct = rules.get("spell", "plant-growth").casting_time
+    assert (ct.unit, ct.label) == ("action", "Overgrowth")
+    assert (ct.alternative.unit, ct.alternative.amount, ct.alternative.label) == ("hour", 8, "Enrichment")
+
+
+def test_cantrip_upgrade_is_higher_level(rules):
+    fb = rules.get("spell", "fire-bolt")
+    assert fb.level == 0 and fb.higher_level.startswith("The damage increases by 1d10 when you reach levels 5")
+    assert not any(isinstance(t, str) and "Cantrip Upgrade" in t for t in fb.text)
+    upgrades = [e for e in rules.all("spell") if e.level == 0 and e.higher_level]
+    assert len(upgrades) >= 15
+
+
+def test_hanging_indent_options_are_one_paragraph(rules):
+    text = rules.get("spell", "create-or-destroy-water").text
+    assert text[0] == "You do one of the following:"
+    assert text[1].startswith("**Create Water.** You create up to 10 gallons") and text[1].endswith("exposed flames there.")
+
+
+def test_em_dash_at_a_line_end_joins_without_a_space(rules):
+    assert "creature type—Celestial, Fey, or Fiend—which determines" in rules.get("spell", "find-steed").text[1]
+
+
+def test_a_changed_table_cell_fails_the_verbatim_check(srd_pdf):
+    sys.path.insert(0, str(REPO))
+    from tools.check_srd.run import check, srd_entries
+    e, pages = next((e, p) for e, p in srd_entries() if e["id"] == "find-steed")
+    assert check(e, pages) == [] or all(p.check == "statline" for p in check(e, pages))
+    grid = next(t["table"] for t in e["text"] if isinstance(t, dict) and t["table"]["columns"][2:] == ["MOD", "SAVE"])
+    grid["rows"][0][1] = "17"
+    head = next(t["table"] for t in e["text"] if isinstance(t, dict) and t["table"].get("caption"))
+    head["rows"][1][1] = "11 + 1 per spell level"
+    got = [p.where for p in check(e, pages) if p.check == "verbatim"]
+    assert got == ["text.4.rows.1.1", "text.5.rows.0.1"], got
 
 
 # What the SRD data refers to but doesn't have yet, by kind. Phase 2b fills it in step by step
 # (spells: step 2, classes: step 4, items: step 5); by the end of step 5 this is empty.
-SRD_NOT_YET_CONVERTED = {"class", "spell", "item"}
+SRD_NOT_YET_CONVERTED = {"class", "item"}
 
 
 def test_srd_cross_references(rules):

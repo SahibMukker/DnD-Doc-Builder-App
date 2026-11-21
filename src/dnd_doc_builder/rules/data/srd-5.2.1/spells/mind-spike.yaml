@@ -1,0 +1,29 @@
+# SRD 5.2.1 (CC-BY-4.0; attribution in _dataset.yaml). Written by tools/convert_srd from the PDF:
+# don't edit by hand (fix the converter or its overlay, then rerun it).
+id: mind-spike
+kind: spell
+name: Mind Spike
+source: srd-5.2.1
+page: 149
+level: 2
+school: Divination
+classes:
+- sorcerer
+- warlock
+- wizard
+casting_time:
+  unit: action
+range:
+  kind: distance
+  feet: 120
+components:
+  v: false
+  s: true
+duration:
+  kind: timed
+  amount: 1
+  unit: hour
+  concentration: true
+text:
+- You drive a spike of psionic energy into the mind of one creature you can see within range. The target makes a Wisdom saving throw, taking 3d8 Psychic damage on a failed save or half as much damage on a successful one. On a failed save, you also always know the target’s location until the spell ends, but only while the two of you are on the same plane of existence. While you have this knowledge, the target can’t become hidden from you, and if it has the Invisible condition, it gains no benefit from that condition against you.
+higher_level: The damage increases by 1d8 for each spell slot level above 2.

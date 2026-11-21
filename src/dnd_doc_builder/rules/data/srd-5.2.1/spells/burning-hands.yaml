@@ -1,0 +1,25 @@
+# SRD 5.2.1 (CC-BY-4.0; attribution in _dataset.yaml). Written by tools/convert_srd from the PDF:
+# don't edit by hand (fix the converter or its overlay, then rerun it).
+id: burning-hands
+kind: spell
+name: Burning Hands
+source: srd-5.2.1
+page: 114
+level: 1
+school: Evocation
+classes:
+- sorcerer
+- wizard
+casting_time:
+  unit: action
+range:
+  kind: self
+components:
+  v: true
+  s: true
+duration:
+  kind: instantaneous
+text:
+- A thin sheet of flames shoots forth from you. Each creature in a 15-foot Cone makes a Dexterity saving throw, taking 3d6 Fire damage on a failed save or half as much damage on a successful one.
+- Flammable objects in the Cone that aren’t being worn or carried start burning.
+higher_level: The damage increases by 1d6 for each spell slot level above 1.

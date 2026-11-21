@@ -130,14 +130,29 @@ A benefit the DM or the campaign grants (homebrew, e.g. a campaign mark): the co
 ### spell
 
 `level` (0 = cantrip), `school`, `classes` (ids), `casting_time` (`{unit: action | bonus_action |
-reaction | minute | hour, amount?, trigger?}`), `range` (`{kind: self | touch | distance | sight |
-unlimited | special, feet? | miles?, area?: {shape, size_ft}}`; an area goes with `self`),
-`components` (`{v, s, m?: material text verbatim, m_cost_gp?, m_consumed?}`), `duration`
-(`{kind: instantaneous | timed | until_dispelled | special, amount?, unit?: round | minute | hour |
-day, concentration}`), `ritual` (the SRD marks it as "or Ritual" in the casting time), `text`,
-`higher_level`: the "Using a Higher-Level Spell Slot." paragraph, or for a cantrip the "Cantrip
-Upgrade." one, verbatim without its run-in label (the label follows from `level`). Guidance,
-Light and Mending have neither, so they have no `higher_level`.
+reaction | minute | hour, amount?, trigger?, label?, alternative?}`: `trigger` for a reaction or a
+bonus action ("which you take immediately after hitting a target …", the smite spells);
+`alternative` is a second casting time and `label` what each is for: Plant Growth is
+`{unit: action, label: Overgrowth, alternative: {unit: hour, amount: 8, label: Enrichment}}`),
+`range` (`{kind: self | touch | distance | sight | unlimited | special, feet? | miles?, area?:
+{shape, size_ft}}`; an area goes with `self`), `components` (`{v, s, m?: material text verbatim,
+m_cost_gp?, m_consumed?}`; `m_cost_gp` is the first GP cost the material names: Astral
+Projection, Clone, Legend Lore and Secret Chest name two, both in `m`), `duration` (`{kind:
+instantaneous | timed | until_dispelled | special, amount?, unit?: round | minute | hour | day,
+concentration, up_to?, or_triggered?}`: `up_to` is "Up to 8 hours" without concentration
+(Etherealness, Prestidigitation, Thaumaturgy; refused with concentration, which is always "up
+to"); `or_triggered` is "Until dispelled or triggered" (Glyph of Warding, Symbol)), `ritual`
+(the SRD marks it as "or Ritual" in the casting time), `text`, `higher_level`: the "Using a
+Higher-Level Spell Slot." paragraph, or for a cantrip the "Cantrip Upgrade." one, verbatim
+without its run-in label (the label follows from `level`). Guidance, Light and Mending have
+neither, so they have no `higher_level`.
+
+**Stat blocks** (Animate Objects, Find Steed, Giant Insect, Summon Dragon) stay in `text`,
+verbatim, as three tables and paragraphs (no monster fields; `monster` is reserved): a table
+captioned with the creature's name (`['', <type line>]`, then `[AC, …]`, `[HP, …]`, `[Speed,
+…]`), the ability table (columns `['', '', MOD, SAVE]`, rows `[Str, '16', '+3', '+3']` … `Cha`),
+a table of the lines after it (`[Immunities, …]`, `[Senses, …]`, `[Languages, …]`, `[CR, …]`),
+then `**Traits**` / `**Actions**` / `**Bonus Actions**` and their run-in paragraphs.
 
 ```yaml
 id: bless
@@ -527,8 +542,12 @@ converter reproduces the committed files exactly (`main --check`, a test). `tool
 - **round trips**: each spell's level line and stat lines, each armour / weapon / gear row, the
   class table, the always-prepared table and the tool lines, rendered from the fields, equal the
   PDF exactly;
-- **exceptions** (`tools/check_srd/exceptions.yaml`): each with a reason and a page; one so far
-  (Guidance's "Component:" typo, p. 138);
+- **exceptions** (`tools/check_srd/exceptions.yaml`): each with a reason and its page(s); one
+  exception can cover several entries (`entries: {kind:id: page}`) and excuse a label with
+  `replace: [ours, pdf]`. Two: the "Component:" label in 12 spells, and Protection from Evil and
+  Good's "Concentration up to" without the comma (p. 157);
+- **table cells** in `text` (captions, column labels, cells) are verbatim too: each is a cell the
+  extractor found in a table on its pages, or appears in their text;
 - **oracle**: a diff against Open5e's `srd-2024` (data only checked against, never copied).
 
 ## Name resolution

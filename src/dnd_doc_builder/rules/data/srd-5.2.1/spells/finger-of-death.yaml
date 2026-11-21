@@ -1,0 +1,26 @@
+# SRD 5.2.1 (CC-BY-4.0; attribution in _dataset.yaml). Written by tools/convert_srd from the PDF:
+# don't edit by hand (fix the converter or its overlay, then rerun it).
+id: finger-of-death
+kind: spell
+name: Finger of Death
+source: srd-5.2.1
+page: 131
+level: 7
+school: Necromancy
+classes:
+- sorcerer
+- warlock
+- wizard
+casting_time:
+  unit: action
+range:
+  kind: distance
+  feet: 60
+components:
+  v: true
+  s: true
+duration:
+  kind: instantaneous
+text:
+- You unleash negative energy toward a creature you can see within range. The target makes a Constitution saving throw, taking 7d8 + 30 Necrotic damage on a failed save or half as much damage on a successful one.
+- A Humanoid killed by this spell rises at the start of your next turn as a **Zombie** (see “Monsters”) that follows your verbal orders.

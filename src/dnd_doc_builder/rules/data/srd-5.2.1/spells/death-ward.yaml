@@ -1,0 +1,26 @@
+# SRD 5.2.1 (CC-BY-4.0; attribution in _dataset.yaml). Written by tools/convert_srd from the PDF:
+# don't edit by hand (fix the converter or its overlay, then rerun it).
+id: death-ward
+kind: spell
+name: Death Ward
+source: srd-5.2.1
+page: 122
+level: 4
+school: Abjuration
+classes:
+- cleric
+- paladin
+casting_time:
+  unit: action
+range:
+  kind: touch
+components:
+  v: true
+  s: true
+duration:
+  kind: timed
+  amount: 8
+  unit: hour
+text:
+- You touch a creature and grant it a measure of protection from death. The first time the target would drop to 0 Hit Points before the spell ends, the target instead drops to 1 Hit Point, and the spell ends.
+- If the spell is still in effect when the target is subjected to an effect that would kill it instantly without dealing damage, that effect is negated against the target, and the spell ends.

@@ -1,0 +1,26 @@
+# SRD 5.2.1 (CC-BY-4.0; attribution in _dataset.yaml). Written by tools/convert_srd from the PDF:
+# don't edit by hand (fix the converter or its overlay, then rerun it).
+id: cone-of-cold
+kind: spell
+name: Cone of Cold
+source: srd-5.2.1
+page: 117
+level: 5
+school: Evocation
+classes:
+- druid
+- sorcerer
+- wizard
+casting_time:
+  unit: action
+range:
+  kind: self
+components:
+  v: true
+  s: true
+  m: a small crystal or glass cone
+duration:
+  kind: instantaneous
+text:
+- You unleash a blast of cold air. Each creature in a 60-foot Cone originating from you makes a Constitution saving throw, taking 8d8 Cold damage on a failed save or half as much damage on a successful one. A creature killed by this spell becomes a frozen statue until it thaws.
+higher_level: The damage increases by 1d8 for each spell slot level above 5.

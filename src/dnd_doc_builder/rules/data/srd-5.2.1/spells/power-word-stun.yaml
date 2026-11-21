@@ -1,0 +1,27 @@
+# SRD 5.2.1 (CC-BY-4.0; attribution in _dataset.yaml). Written by tools/convert_srd from the PDF:
+# don't edit by hand (fix the converter or its overlay, then rerun it).
+id: power-word-stun
+kind: spell
+name: Power Word Stun
+source: srd-5.2.1
+page: 154
+level: 8
+school: Enchantment
+classes:
+- bard
+- sorcerer
+- warlock
+- wizard
+casting_time:
+  unit: action
+range:
+  kind: distance
+  feet: 60
+components:
+  v: true
+  s: false
+duration:
+  kind: instantaneous
+text:
+- You overwhelm the mind of one creature you can see within range. If the target has 150 Hit Points or fewer, it has the Stunned condition. Otherwise, its Speed is 0 until the start of your next turn.
+- The Stunned target makes a Constitution saving throw at the end of each of its turns, ending the condition on itself on a success.

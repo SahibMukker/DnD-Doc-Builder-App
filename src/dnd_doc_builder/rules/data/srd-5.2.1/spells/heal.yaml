@@ -1,0 +1,25 @@
+# SRD 5.2.1 (CC-BY-4.0; attribution in _dataset.yaml). Written by tools/convert_srd from the PDF:
+# don't edit by hand (fix the converter or its overlay, then rerun it).
+id: heal
+kind: spell
+name: Heal
+source: srd-5.2.1
+page: 139
+level: 6
+school: Abjuration
+classes:
+- cleric
+- druid
+casting_time:
+  unit: action
+range:
+  kind: distance
+  feet: 60
+components:
+  v: true
+  s: true
+duration:
+  kind: instantaneous
+text:
+- Choose a creature that you can see within range. Positive energy washes through the target, restoring 70 Hit Points. This spell also ends the Blinded, Deafened, and Poisoned conditions on the target.
+higher_level: The healing increases by 10 for each spell slot level above 6.

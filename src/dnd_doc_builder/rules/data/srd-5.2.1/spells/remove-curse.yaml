@@ -1,0 +1,25 @@
+# SRD 5.2.1 (CC-BY-4.0; attribution in _dataset.yaml). Written by tools/convert_srd from the PDF:
+# don't edit by hand (fix the converter or its overlay, then rerun it).
+id: remove-curse
+kind: spell
+name: Remove Curse
+source: srd-5.2.1
+page: 158
+level: 3
+school: Abjuration
+classes:
+- cleric
+- paladin
+- warlock
+- wizard
+casting_time:
+  unit: action
+range:
+  kind: touch
+components:
+  v: true
+  s: true
+duration:
+  kind: instantaneous
+text:
+- At your touch, all curses affecting one creature or object end. If the object is a cursed magic item, its curse remains, but the spell breaks its owner’s Attunement to the object so it can be removed or discarded.

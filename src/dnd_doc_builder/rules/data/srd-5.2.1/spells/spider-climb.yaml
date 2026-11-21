@@ -1,0 +1,29 @@
+# SRD 5.2.1 (CC-BY-4.0; attribution in _dataset.yaml). Written by tools/convert_srd from the PDF:
+# don't edit by hand (fix the converter or its overlay, then rerun it).
+id: spider-climb
+kind: spell
+name: Spider Climb
+source: srd-5.2.1
+page: 164
+level: 2
+school: Transmutation
+classes:
+- sorcerer
+- warlock
+- wizard
+casting_time:
+  unit: action
+range:
+  kind: touch
+components:
+  v: true
+  s: true
+  m: a drop of bitumen and a spider
+duration:
+  kind: timed
+  amount: 1
+  unit: hour
+  concentration: true
+text:
+- Until the spell ends, one willing creature you touch gains the ability to move up, down, and across vertical surfaces and along ceilings, while leaving its hands free. The target also gains a Climb Speed equal to its Speed.
+higher_level: You can target one additional creature for each spell slot level above 2.

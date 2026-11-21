@@ -1,0 +1,29 @@
+# SRD 5.2.1 (CC-BY-4.0; attribution in _dataset.yaml). Written by tools/convert_srd from the PDF:
+# don't edit by hand (fix the converter or its overlay, then rerun it).
+id: blindness-deafness
+kind: spell
+name: Blindness/Deafness
+source: srd-5.2.1
+page: 113
+level: 2
+school: Transmutation
+classes:
+- bard
+- cleric
+- sorcerer
+- wizard
+casting_time:
+  unit: action
+range:
+  kind: distance
+  feet: 120
+components:
+  v: true
+  s: false
+duration:
+  kind: timed
+  amount: 1
+  unit: minute
+text:
+- One creature that you can see within range must succeed on a Constitution saving throw, or it has the Blinded or Deafened condition (your choice) for the duration. At the end of each of its turns, the target repeats the save, ending the spell on itself on a success.
+higher_level: You can target one additional creature for each spell slot level above 2.

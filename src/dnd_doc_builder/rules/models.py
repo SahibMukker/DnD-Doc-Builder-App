@@ -166,6 +166,7 @@ class CastingTime(Model):
     amount: int | None = Field(default=None, ge=1)    # minutes / hours
     trigger: str | None = None                       # reaction / bonus action: "which you take when ..."
     alternative: CastingTime | None = None           # a second casting time ("Action or 8 hours")
+    label: str | None = None                         # what this casting time is for: "Action (Overgrowth)"
 
     @model_validator(mode="after")
     def _shape(self):

@@ -1,0 +1,31 @@
+# SRD 5.2.1 (CC-BY-4.0; attribution in _dataset.yaml). Written by tools/convert_srd from the PDF:
+# don't edit by hand (fix the converter or its overlay, then rerun it).
+id: animal-messenger
+kind: spell
+name: Animal Messenger
+source: srd-5.2.1
+page: 108
+level: 2
+school: Enchantment
+classes:
+- bard
+- druid
+- ranger
+casting_time:
+  unit: action
+range:
+  kind: distance
+  feet: 30
+components:
+  v: true
+  s: true
+  m: a morsel of food
+duration:
+  kind: timed
+  amount: 24
+  unit: hour
+ritual: true
+text:
+- A Tiny Beast of your choice that you can see within range must succeed on a Charisma saving throw, or it attempts to deliver a message for you (if the target’s Challenge Rating isn’t 0, it automatically succeeds). You specify a location you have visited and a recipient who matches a general description, such as “a person dressed in the uniform of the town guard” or “a red-haired dwarf wearing a pointed hat.” You also communicate a message of up to twenty-five words. The Beast travels for the duration toward the specified location, covering about 25 miles per 24 hours or 50 miles if the Beast can fly.
+- When the Beast arrives, it delivers your message to the creature that you described, mimicking your communication. If the Beast doesn’t reach its destination before the spell ends, the message is lost, and the Beast returns to where you cast the spell.
+higher_level: The spell’s duration increases by 48 hours for each spell slot level above 2.

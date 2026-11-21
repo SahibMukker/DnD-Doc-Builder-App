@@ -1,0 +1,28 @@
+# SRD 5.2.1 (CC-BY-4.0; attribution in _dataset.yaml). Written by tools/convert_srd from the PDF:
+# don't edit by hand (fix the converter or its overlay, then rerun it).
+id: blight
+kind: spell
+name: Blight
+source: srd-5.2.1
+page: 113
+level: 4
+school: Necromancy
+classes:
+- druid
+- sorcerer
+- warlock
+- wizard
+casting_time:
+  unit: action
+range:
+  kind: distance
+  feet: 30
+components:
+  v: true
+  s: true
+duration:
+  kind: instantaneous
+text:
+- A creature that you can see within range makes a Constitution saving throw, taking 8d8 Necrotic damage on a failed save or half as much damage on a successful one. A Plant creature automatically fails the save.
+- Alternatively, target a nonmagical plant that isn’t a creature, such as a tree or shrub. It doesn’t make a save; it simply withers and dies.
+higher_level: The damage increases by 1d8 for each spell slot level above 4.

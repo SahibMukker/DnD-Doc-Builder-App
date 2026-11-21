@@ -1,0 +1,27 @@
+# SRD 5.2.1 (CC-BY-4.0; attribution in _dataset.yaml). Written by tools/convert_srd from the PDF:
+# don't edit by hand (fix the converter or its overlay, then rerun it).
+id: fireball
+kind: spell
+name: Fireball
+source: srd-5.2.1
+page: 131
+level: 3
+school: Evocation
+classes:
+- sorcerer
+- wizard
+casting_time:
+  unit: action
+range:
+  kind: distance
+  feet: 150
+components:
+  v: true
+  s: true
+  m: a ball of bat guano and sulfur
+duration:
+  kind: instantaneous
+text:
+- A bright streak flashes from you to a point you choose within range and then blossoms with a low roar into a fiery explosion. Each creature in a 20-foot-radius Sphere centered on that point makes a Dexterity saving throw, taking 8d6 Fire damage on a failed save or half as much damage on a successful one.
+- Flammable objects in the area that aren’t being worn or carried start burning.
+higher_level: The damage increases by 1d6 for each spell slot level above 3.

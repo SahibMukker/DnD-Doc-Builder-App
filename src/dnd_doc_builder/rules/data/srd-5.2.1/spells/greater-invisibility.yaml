@@ -1,0 +1,27 @@
+# SRD 5.2.1 (CC-BY-4.0; attribution in _dataset.yaml). Written by tools/convert_srd from the PDF:
+# don't edit by hand (fix the converter or its overlay, then rerun it).
+id: greater-invisibility
+kind: spell
+name: Greater Invisibility
+source: srd-5.2.1
+page: 137
+level: 4
+school: Illusion
+classes:
+- bard
+- sorcerer
+- wizard
+casting_time:
+  unit: action
+range:
+  kind: touch
+components:
+  v: true
+  s: true
+duration:
+  kind: timed
+  amount: 1
+  unit: minute
+  concentration: true
+text:
+- A creature you touch has the Invisible condition until the spell ends.

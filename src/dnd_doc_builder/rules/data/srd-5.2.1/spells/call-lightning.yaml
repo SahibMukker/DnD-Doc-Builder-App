@@ -1,0 +1,30 @@
+# SRD 5.2.1 (CC-BY-4.0; attribution in _dataset.yaml). Written by tools/convert_srd from the PDF:
+# don't edit by hand (fix the converter or its overlay, then rerun it).
+id: call-lightning
+kind: spell
+name: Call Lightning
+source: srd-5.2.1
+page: 114
+level: 3
+school: Conjuration
+classes:
+- druid
+casting_time:
+  unit: action
+range:
+  kind: distance
+  feet: 120
+components:
+  v: true
+  s: true
+duration:
+  kind: timed
+  amount: 10
+  unit: minute
+  concentration: true
+text:
+- A storm cloud appears at a point within range that you can see above yourself. It takes the shape of a Cylinder that is 10 feet tall with a 60-foot radius.
+- When you cast the spell, choose a point you can see under the cloud. A lightning bolt shoots from the cloud to that point. Each creature within 5 feet of that point makes a Dexterity saving throw, taking 3d10 Lightning damage on a failed save or half as much damage on a successful one.
+- Until the spell ends, you can take a Magic action to call down lightning in that way again, targeting the same point or a different one.
+- If you’re outdoors in a storm when you cast this spell, the spell gives you control over that storm instead of creating a new one. Under such conditions, the spell’s damage increases by 1d10.
+higher_level: The damage increases by 1d10 for each spell slot level above 3.

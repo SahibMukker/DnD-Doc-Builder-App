@@ -24,6 +24,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -44,10 +45,27 @@ def fetch(name, url, refresh=False):
     path = CACHE / f"{name}.json"
     if refresh or not path.exists():
         CACHE.mkdir(parents=True, exist_ok=True)
-        req = urllib.request.Request(url + ("&" if "?" in url else "?") + "format=json", headers={"User-Agent": UA})
-        with urllib.request.urlopen(req, timeout=30) as r:
-            path.write_bytes(r.read())
+        path.write_bytes(http_get(url + ("&" if "?" in url else "?") + "format=json"))
     return json.loads(path.read_text(encoding="utf-8"))
+
+
+def http_get(url, ua=UA) -> bytes:
+    """GET with a generic User-Agent. If Python's OpenSSL can't verify the server's certificate
+    chain (seen on Windows: "certificate has expired" for a chain the system store accepts), fall
+    back to curl, which verifies it with the system's TLS stack. Certificates are always checked."""
+    import ssl
+    req = urllib.request.Request(url, headers={"User-Agent": ua})
+    try:
+        with urllib.request.urlopen(req, timeout=30) as r:
+            return r.read()
+    except urllib.error.URLError as e:
+        if not isinstance(e.reason, ssl.SSLCertVerificationError):
+            raise
+    import subprocess
+    done = subprocess.run(["curl", "-sS", "--fail", "--max-time", "30", "-A", ua, url], capture_output=True)
+    if done.returncode != 0:
+        raise OSError(f"curl {url}: {done.stderr.decode(errors='replace').strip()}")
+    return done.stdout
 
 
 def kebab(s):
@@ -66,16 +84,21 @@ def ours_spell(e):
     c = e["components"]
     return {"level": e["level"], "school": e["school"], "classes": sorted(e["classes"]),
             "casting_time": cast, "range": lines[2][len("Range: "):],
-            "v": c["v"], "s": c["s"], "m": bool(c.get("m")), "material": c.get("m") or "",
+            "v": c["v"], "s": c["s"], "m": bool(c.get("m")), "material": quotes(c.get("m") or ""),
             "material_cost": c.get("m_cost_gp"), "material_consumed": bool(c.get("m_consumed")),
             "duration": dur, "concentration": bool(d.get("concentration")), "ritual": bool(e.get("ritual"))}
+
+
+def quotes(s):
+    """Curly quotes -> straight (the oracle straightens them; the PDF has curly ones)."""
+    return s.replace("’", "'").replace("‘", "'").replace("“", '"').replace("”", '"')
 
 
 def oracle_spell(o):
     return {"level": o["level"], "school": o["school"]["name"],
             "classes": sorted(kebab(c["name"]) for c in o["classes"]),
             "casting_time": o["casting_time"], "range": o["range_text"],
-            "v": o["verbal"], "s": o["somatic"], "m": o["material"], "material": o["material_specified"] or "",
+            "v": o["verbal"], "s": o["somatic"], "m": o["material"], "material": quotes(o["material_specified"] or ""),
             "material_cost": o["material_cost"], "material_consumed": bool(o["material_consumed"]),
             "duration": (o["duration"] or "").lower(), "concentration": o["concentration"], "ritual": o["ritual"]}
 
@@ -87,15 +110,37 @@ def pdf_evidence(e, pages, field):
     return lines[idx] if idx < len(lines) else "(not found)"
 
 
+_SPELLS = {}
+
+
+def oracle_spells(refresh=False) -> dict:
+    """{key: spell} for the whole srd-2024 document, from the paged list endpoint (cached per page)."""
+    if _SPELLS and not refresh:
+        return _SPELLS
+    url, n = f"{API}/spells/?document__key=srd-2024&limit=100", 1
+    while url:
+        data = fetch(f"spells-srd-2024-page-{n}", url, refresh)
+        for o in data["results"]:
+            _SPELLS[o["key"]] = o
+        url, n = data.get("next"), n + 1
+        if url:
+            url = url.replace("&format=json", "").replace("?format=json&", "?")
+    return _SPELLS
+
+
 def spell_diffs(e, pages, refresh):
-    o = fetch(f"spell-{e['id']}", f"{API}/spells/srd-2024_{e['id']}/", refresh)
+    # the oracle's keys drop a slash's hyphen: Enlarge/Reduce is srd-2024_enlargereduce
+    o = oracle_spells(refresh).get(f"srd-2024_{kebab(e['name'].replace('/', ''))}")
+    if o is None:
+        return [f"spell {e['name']} (p. {', '.join(map(str, pages))}): not in the oracle as srd-2024_{e['id']}"]
     a, b = ours_spell(e), oracle_spell(o)
     out = []
     for k in a:
         if a[k] != b[k]:
             pdf = pdf_evidence(e, pages, k)
             rendered = statlines.spell_lines(e)
-            verdict = "PDF agrees with ours" if pdf in rendered else "check by hand"
+            # the "Component:" label typo (exceptions.yaml) doesn't change what the line says
+            verdict = "PDF agrees with ours" if pdf.replace("Component:", "Components:") in rendered else "check by hand"
             if k == "material_consumed":
                 verdict = ("PDF agrees with ours (the material line doesn't say the spell consumes it)"
                            if "consume" not in pdf else "PDF agrees with the oracle")

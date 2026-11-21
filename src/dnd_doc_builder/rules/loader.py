@@ -199,7 +199,30 @@ def _file_entries(path: Path):
     raise ContentError(f"{path}: a rules file is one entry (a mapping) or a list of entries")
 
 
+_BUILTIN_CACHE: dict = {}
+
+
 def load_layer(layer: Layer, sources: dict, problems: list) -> list[Located]:
+    """Every entry of one layer (problems appended to `problems`). A built-in layer (package
+    data) is parsed once per process: the cache key is every file's path, size and mtime (and the
+    source registry), so a changed file is read again."""
+    if layer.builtin:
+        files = sorted(p for p in layer.path.rglob("*.yaml") if p.name != DATASET_FILE)
+        key = (str(layer.path), tuple((str(p), p.stat().st_size, p.stat().st_mtime_ns) for p in files),
+               tuple(sorted((k, v.model_dump_json()) for k, v in sources.items())))
+        hit = _BUILTIN_CACHE.get(key)
+        if hit is None:
+            found: list = []
+            hit = (_load_layer(layer, sources, found), found)
+            _BUILTIN_CACHE.clear()
+            _BUILTIN_CACHE[key] = hit
+        located, found = hit
+        problems.extend(found)
+        return [Located(x.entry, layer, x.file, x.line) for x in located]
+    return _load_layer(layer, sources, problems)
+
+
+def _load_layer(layer: Layer, sources: dict, problems: list) -> list[Located]:
     out = []
     files = sorted(p for p in layer.path.rglob("*.yaml") if p.name != DATASET_FILE)
     for path in files:

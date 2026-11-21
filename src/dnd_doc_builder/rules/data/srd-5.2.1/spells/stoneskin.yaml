@@ -1,0 +1,31 @@
+# SRD 5.2.1 (CC-BY-4.0; attribution in _dataset.yaml). Written by tools/convert_srd from the PDF:
+# don't edit by hand (fix the converter or its overlay, then rerun it).
+id: stoneskin
+kind: spell
+name: Stoneskin
+source: srd-5.2.1
+page: 165
+level: 4
+school: Transmutation
+classes:
+- druid
+- ranger
+- sorcerer
+- wizard
+casting_time:
+  unit: action
+range:
+  kind: touch
+components:
+  v: true
+  s: true
+  m: diamond dust worth 100+ GP, which the spell consumes
+  m_cost_gp: 100
+  m_consumed: true
+duration:
+  kind: timed
+  amount: 1
+  unit: hour
+  concentration: true
+text:
+- Until the spell ends, one willing creature you touch has Resistance to Bludgeoning, Piercing, and Slashing damage.

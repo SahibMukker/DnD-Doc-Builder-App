@@ -1,0 +1,30 @@
+# SRD 5.2.1 (CC-BY-4.0; attribution in _dataset.yaml). Written by tools/convert_srd from the PDF:
+# don't edit by hand (fix the converter or its overlay, then rerun it).
+id: flame-blade
+kind: spell
+name: Flame Blade
+source: srd-5.2.1
+page: 132
+level: 2
+school: Evocation
+classes:
+- druid
+- sorcerer
+casting_time:
+  unit: bonus_action
+range:
+  kind: self
+components:
+  v: true
+  s: true
+  m: a sumac leaf
+duration:
+  kind: timed
+  amount: 10
+  unit: minute
+  concentration: true
+text:
+- You evoke a fiery blade in your free hand. The blade is similar in size and shape to a scimitar, and it lasts for the duration. If you let go of the blade, it disappears, but you can evoke it again as a Bonus Action.
+- As a Magic action, you can make a melee spell attack with the fiery blade. On a hit, the target takes Fire damage equal to 3d6 plus your spellcasting ability modifier.
+- The flaming blade sheds Bright Light in a 10-foot radius and Dim Light for an additional 10 feet.
+higher_level: The damage increases by 1d6 for each spell slot level above 2.

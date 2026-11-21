@@ -25,18 +25,19 @@ the data files. `_dataset.yaml`'s `converter_commit` is the commit the converter
 | `extract.py` | Column-aware text per page: baselines, footer, tables from row shading, full-width bands, reading order (see its docstring) |
 | `stream.py` | Lines across pages; body lines -> Markdown-lite paragraphs (indents, bullets, taglines, font runs, end-of-line hyphens) and table blocks |
 | `spells.py` | The Spell Descriptions chapter -> spells (level line, stat lines, body, `higher_level`) |
+| `statblock.py` | A stat block inside a spell (summons) -> verbatim tables and paragraphs |
 | `classes.py` | A class chapter -> the class (traits table, class table, features, spell list) and its subclasses |
 | `overlays/` | What the PDF says only in prose: choices, uses, grants, spellcasting, table column keys |
 | `main.py` | Writes `srd-5.2.1/` (what is converted is listed there) |
 | `../check_srd/` | `verbatim.py`, `statlines.py` (round trips), `run.py`, `exceptions.yaml`, `oracle.py` |
 
-## Known gaps (Phase 2b)
+## Known gaps
 
-The spell parser reads 324 of the chapter's 339 spells; the other 15 need: summon stat-block
-tables (Animate Objects, Find Steed, Giant Insect, Summon Dragon), durations "Up to 8 hours" /
-"Up to 1 minute" / "Until dispelled or triggered" / "Concentration up to 10 minutes" (no comma,
-Protection from Evil and Good), Bonus Action triggers with a hyphen broken across lines (the smite
-spells, Ensnaring Strike), and Plant Growth's two casting times.
+All 339 spells convert (Phase 2b step 2): summon stat blocks (`statblock.py`), "Up to" durations
+without concentration, "Until dispelled or triggered", Bonus Action triggers wrapped with a broken
+hyphen, Plant Growth's two labelled casting times, hanging-indent run-in options (Create or
+Destroy Water), and em dashes at a line end (closed up). Classes other than the Cleric, species,
+backgrounds, feats, conditions and the rest of the equipment: Phase 2b steps 4-5.
 
 ## How column joining works
 

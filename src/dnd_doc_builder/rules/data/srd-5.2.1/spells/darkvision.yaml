@@ -1,0 +1,28 @@
+# SRD 5.2.1 (CC-BY-4.0; attribution in _dataset.yaml). Written by tools/convert_srd from the PDF:
+# don't edit by hand (fix the converter or its overlay, then rerun it).
+id: darkvision
+kind: spell
+name: Darkvision
+source: srd-5.2.1
+page: 122
+level: 2
+school: Transmutation
+classes:
+- druid
+- ranger
+- sorcerer
+- wizard
+casting_time:
+  unit: action
+range:
+  kind: touch
+components:
+  v: true
+  s: true
+  m: a dried carrot
+duration:
+  kind: timed
+  amount: 8
+  unit: hour
+text:
+- For the duration, a willing creature you touch has Darkvision with a range of 150 feet.

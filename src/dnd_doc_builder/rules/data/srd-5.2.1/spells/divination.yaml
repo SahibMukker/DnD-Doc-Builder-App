@@ -1,0 +1,29 @@
+# SRD 5.2.1 (CC-BY-4.0; attribution in _dataset.yaml). Written by tools/convert_srd from the PDF:
+# don't edit by hand (fix the converter or its overlay, then rerun it).
+id: divination
+kind: spell
+name: Divination
+source: srd-5.2.1
+page: 125
+level: 4
+school: Divination
+classes:
+- cleric
+- druid
+- wizard
+casting_time:
+  unit: action
+range:
+  kind: self
+components:
+  v: true
+  s: true
+  m: incense worth 25+ GP, which the spell consumes
+  m_cost_gp: 25
+  m_consumed: true
+duration:
+  kind: instantaneous
+ritual: true
+text:
+- This spell puts you in contact with a god or a god’s servants. You ask one question about a specific goal, event, or activity to occur within 7 days. The GM offers a truthful reply, which might be a short phrase or cryptic rhyme. The spell doesn’t account for circumstances that might change the answer, such as the casting of other spells.
+- If you cast the spell more than once before finishing a Long Rest, there is a cumulative 25 percent chance for each casting after the first that you get no answer.

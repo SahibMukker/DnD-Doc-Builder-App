@@ -1,0 +1,26 @@
+# SRD 5.2.1 (CC-BY-4.0; attribution in _dataset.yaml). Written by tools/convert_srd from the PDF:
+# don't edit by hand (fix the converter or its overlay, then rerun it).
+id: blur
+kind: spell
+name: Blur
+source: srd-5.2.1
+page: 114
+level: 2
+school: Illusion
+classes:
+- sorcerer
+- wizard
+casting_time:
+  unit: action
+range:
+  kind: self
+components:
+  v: true
+  s: false
+duration:
+  kind: timed
+  amount: 1
+  unit: minute
+  concentration: true
+text:
+- Your body becomes blurred. For the duration, any creature has Disadvantage on attack rolls against you. An attacker is immune to this effect if it perceives you with Blindsight or Truesight.

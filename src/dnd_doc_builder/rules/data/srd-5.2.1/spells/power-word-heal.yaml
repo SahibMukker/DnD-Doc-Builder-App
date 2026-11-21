@@ -1,0 +1,24 @@
+# SRD 5.2.1 (CC-BY-4.0; attribution in _dataset.yaml). Written by tools/convert_srd from the PDF:
+# don't edit by hand (fix the converter or its overlay, then rerun it).
+id: power-word-heal
+kind: spell
+name: Power Word Heal
+source: srd-5.2.1
+page: 154
+level: 9
+school: Enchantment
+classes:
+- bard
+- cleric
+casting_time:
+  unit: action
+range:
+  kind: distance
+  feet: 60
+components:
+  v: true
+  s: false
+duration:
+  kind: instantaneous
+text:
+- A wave of healing energy washes over one creature you can see within range. The target regains all its Hit Points. If the creature has the Charmed, Frightened, Paralyzed, Poisoned, or Stunned condition, the condition ends. If the creature has the Prone condition, it can use its Reaction to stand up.

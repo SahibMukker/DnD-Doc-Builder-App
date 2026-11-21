@@ -1,0 +1,29 @@
+# SRD 5.2.1 (CC-BY-4.0; attribution in _dataset.yaml). Written by tools/convert_srd from the PDF:
+# don't edit by hand (fix the converter or its overlay, then rerun it).
+id: spike-growth
+kind: spell
+name: Spike Growth
+source: srd-5.2.1
+page: 164
+level: 2
+school: Transmutation
+classes:
+- druid
+- ranger
+casting_time:
+  unit: action
+range:
+  kind: distance
+  feet: 150
+components:
+  v: true
+  s: true
+  m: seven thorns
+duration:
+  kind: timed
+  amount: 10
+  unit: minute
+  concentration: true
+text:
+- The ground in a 20-foot-radius Sphere centered on a point within range sprouts hard spikes and thorns. The area becomes Difficult Terrain for the duration. When a creature moves into or within the area, it takes 2d4 Piercing damage for every 5 feet it travels.
+- The transformation of the ground is camouflaged to look natural. Any creature that can’t see the area when the spell is cast must take a Search action and succeed on a Wisdom (Perception or Survival) check against your spell save DC to recognize the terrain as hazardous before entering it.

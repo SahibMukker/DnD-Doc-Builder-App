@@ -21,6 +21,7 @@ REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO))
 
 from tools.convert_srd import extract  # noqa: E402
+from tools.convert_srd.spells import join_wrapped  # noqa: E402
 
 LABELS = ("Casting Time:", "Range:", "Components:", "Component:", "Duration:")
 
@@ -62,13 +63,21 @@ def spell_lines(e: dict) -> list[str]:
     classes = ", ".join(title_id(c) for c in e["classes"])
     level = (f"{e['school']} Cantrip ({classes})" if e["level"] == 0
              else f"Level {e['level']} {e['school']} ({classes})")
+    def one_time(ct):
+        unit = ct["unit"]
+        cast = {"action": "Action", "bonus_action": "Bonus Action", "reaction": "Reaction"}.get(unit)
+        if cast is None:
+            cast = plural(ct["amount"], unit)
+        if ct.get("trigger"):
+            cast += f", {ct['trigger']}"
+        if ct.get("label"):
+            cast += f" ({ct['label']})"
+        return cast
+
     ct = e["casting_time"]
-    unit = ct["unit"]
-    cast = {"action": "Action", "bonus_action": "Bonus Action", "reaction": "Reaction"}.get(unit)
-    if cast is None:
-        cast = plural(ct["amount"], unit)
-    if ct.get("trigger"):
-        cast += f", {ct['trigger']}"
+    cast = one_time(ct)
+    if ct.get("alternative"):
+        cast += " or " + one_time(ct["alternative"])
     if e.get("ritual"):
         cast += " or Ritual"
     r = e["range"]
@@ -88,8 +97,12 @@ def spell_lines(e: dict) -> list[str]:
         dur = plural(d["amount"], d["unit"])
         if d.get("concentration"):
             dur = f"Concentration, up to {dur}"
+        elif d.get("up_to"):
+            dur = f"Up to {dur}"
     else:
         dur = {"instantaneous": "Instantaneous", "until_dispelled": "Until dispelled", "special": "Special"}[d["kind"]]
+        if d.get("or_triggered"):
+            dur += " or triggered"
     return [level, f"Casting Time: {cast}", f"Range: {rng}", f"Components: {', '.join(comps)}", f"Duration: {dur}"]
 
 
@@ -111,13 +124,13 @@ def pdf_spell_lines(name: str, pages) -> list[str] | None:
                 if t.startswith(LABELS):
                     out.append(t)
                 elif out and lines[j]["spans"][0][1].startswith("GillSans") and len(out) > 1:
-                    out[-1] += " " + t          # a wrapped stat value
+                    out[-1] = join_wrapped(out[-1], t)          # a wrapped stat value
                 else:
                     break
                 j += 1
             # a wrapped last stat line (Duration) continues in Gill Sans
             while j < len(lines) and lines[j]["spans"][0][1] == "GillSans":
-                out[-1] += " " + lines[j]["text"].strip()
+                out[-1] = join_wrapped(out[-1], lines[j]["text"].strip())
                 j += 1
             return out
     return None

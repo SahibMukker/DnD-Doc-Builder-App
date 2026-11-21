@@ -1,0 +1,29 @@
+# SRD 5.2.1 (CC-BY-4.0; attribution in _dataset.yaml). Written by tools/convert_srd from the PDF:
+# don't edit by hand (fix the converter or its overlay, then rerun it).
+id: feather-fall
+kind: spell
+name: Feather Fall
+source: srd-5.2.1
+page: 130
+level: 1
+school: Transmutation
+classes:
+- bard
+- sorcerer
+- wizard
+casting_time:
+  unit: reaction
+  trigger: which you take when you or a creature you can see within 60 feet of you falls
+range:
+  kind: distance
+  feet: 60
+components:
+  v: true
+  s: false
+  m: a small feather or piece of down
+duration:
+  kind: timed
+  amount: 1
+  unit: minute
+text:
+- Choose up to five falling creatures within range. A falling creature’s rate of descent slows to 60 feet per round until the spell ends. If a creature lands before the spell ends, the creature takes no damage from the fall, and the spell ends for that creature.

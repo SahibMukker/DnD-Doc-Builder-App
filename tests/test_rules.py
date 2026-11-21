@@ -223,4 +223,5 @@ def test_cli_rules_validate_fails_on_problems(tmp_path, capsys):
     write(tmp_path / "p", "x.yaml", spell(text=["**x"]))
     assert main(["rules", "validate", "--private", str(tmp_path / "p")]) == 1
     out = capsys.readouterr().out
-    assert sum("x.yaml" in line for line in out.splitlines() if line.startswith("error:")) == 1, out
+    mine = str(tmp_path / "p" / "x.yaml")
+    assert sum(mine in line for line in out.splitlines() if line.startswith("error:")) == 1, out

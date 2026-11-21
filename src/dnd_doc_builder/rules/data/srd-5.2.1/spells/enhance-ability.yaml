@@ -1,0 +1,32 @@
+# SRD 5.2.1 (CC-BY-4.0; attribution in _dataset.yaml). Written by tools/convert_srd from the PDF:
+# don't edit by hand (fix the converter or its overlay, then rerun it).
+id: enhance-ability
+kind: spell
+name: Enhance Ability
+source: srd-5.2.1
+page: 127
+level: 2
+school: Transmutation
+classes:
+- bard
+- cleric
+- druid
+- ranger
+- sorcerer
+- wizard
+casting_time:
+  unit: action
+range:
+  kind: touch
+components:
+  v: true
+  s: true
+  m: fur or a feather
+duration:
+  kind: timed
+  amount: 1
+  unit: hour
+  concentration: true
+text:
+- You touch a creature and choose Strength, Dexterity, Intelligence, Wisdom, or Charisma. For the duration, the target has Advantage on ability checks using the chosen ability.
+higher_level: You can target one additional creature for each spell slot level above 2. You can choose a different ability for each target.

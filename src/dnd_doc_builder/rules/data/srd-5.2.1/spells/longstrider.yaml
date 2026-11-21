@@ -1,0 +1,29 @@
+# SRD 5.2.1 (CC-BY-4.0; attribution in _dataset.yaml). Written by tools/convert_srd from the PDF:
+# don't edit by hand (fix the converter or its overlay, then rerun it).
+id: longstrider
+kind: spell
+name: Longstrider
+source: srd-5.2.1
+page: 145
+level: 1
+school: Transmutation
+classes:
+- bard
+- druid
+- ranger
+- wizard
+casting_time:
+  unit: action
+range:
+  kind: touch
+components:
+  v: true
+  s: true
+  m: a pinch of dirt
+duration:
+  kind: timed
+  amount: 1
+  unit: hour
+text:
+- You touch a creature. The target’s Speed increases by 10 feet until the spell ends.
+higher_level: You can target one additional creature for each spell slot level above 1.

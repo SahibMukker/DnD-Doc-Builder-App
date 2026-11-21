@@ -9,6 +9,8 @@ Paragraphs (body text is Cambria):
   - font runs become markup: bold and bold italic -> **x**, italic -> *x*
   - end-of-line hyphens: "x-" + "y" is joined as "x-y" when that compound appears elsewhere in
     the SRD (mid-line), or when y starts with a capital; as "xy" otherwise
+  - an em dash at a line end joins the next line without a space ("type—" + "Celestial"): the
+    SRD sets em dashes closed up in prose
 """
 from __future__ import annotations
 
@@ -121,6 +123,8 @@ def runs_of(line_list):
                 joined = join_hyphen(prev_text.rstrip(), spans[0][0])
                 head_len = len(joined) - len(spans[0][0])
                 runs[-1] = (joined[:head_len], runs[-1][1])
+            elif re.search(r"\S—$", prev_text.rstrip()) and spans and spans[0][0][:1].isalnum():
+                runs[-1] = (runs[-1][0].rstrip(), runs[-1][1])
             else:
                 runs[-1] = (runs[-1][0].rstrip() + " ", runs[-1][1])
         runs.extend(spans)
@@ -151,17 +155,34 @@ def markup(runs) -> str:
     return " ".join("".join(out).split())
 
 
+def run_in_label(ln) -> bool:
+    """The line starts with a bold run-in label ending in a period ("Create Water. You ...")."""
+    first = next((s for s in ln.spans if s[0].strip()), None)
+    return bool(first and "Bold" in first[1] and re.match(r"^\s*[A-Z][^.]{0,60}\.", first[0]))
+
+
 def paragraphs(body_lines) -> list[str]:
-    """Body lines -> Markdown-lite paragraphs (see the module docstring)."""
+    """Body lines -> Markdown-lite paragraphs (see the module docstring). A hanging-indent option
+    (a flush line starting with a bold run-in label, its continuation lines indented 8 pt, e.g.
+    Create or Destroy Water's "Create Water.") is one paragraph."""
     paras, cur = [], []
     bullet = False
+    hanging = False
     for ln in body_lines:
         ind = ln.indent
         starts = ln.text.lstrip().startswith("•")
         # a tagline: a one-line paragraph all in italic, without closing punctuation
         tagline = (len(cur) == 1 and all("Italic" in s[1] for s in cur[0].spans if s[0].strip())
                    and not cur[0].text.rstrip().endswith((".", ",", ";", ":")))
+        flush_label = ind < 2 and run_in_label(ln)
+        if cur and len(cur) == 1 and cur[0].indent < 2 and run_in_label(cur[0]) and 6 <= ind < 10.5 \
+                and not run_in_label(ln) and cur[0].col == ln.col:
+            hanging = True                             # the second line of a hanging-indent option
         new = not cur or starts or tagline or 6 <= ind < 10.5 or (ind >= 10.5 and not bullet)
+        if hanging and 6 <= ind < 10.5 and not run_in_label(ln):
+            new = False
+        if flush_label and cur and not bullet:
+            new = True
         if 10.5 <= ind < 14 and bullet:
             new = False
         if new and cur:
@@ -169,6 +190,7 @@ def paragraphs(body_lines) -> list[str]:
             cur = []
         if new:
             bullet = starts
+            hanging = False
         cur.append(ln)
     if cur:
         paras.append(markup(runs_of(cur)))
@@ -206,13 +228,27 @@ def blocks(body_lines, skip_tables=(), header=True) -> list:
             items.extend(paragraphs(para))
             para.clear()
 
-    for ln in body_lines:
+    from . import statblock
+    body_lines = list(body_lines)
+    i = 0
+    while i < len(body_lines):
+        ln = body_lines[i]
+        i += 1
         if ln.table is not None:
             key = (ln.page, ln.table)
             if key not in seen:
                 flush()
                 seen.add(key)
                 tb = table_block(table(ln.page, ln.table), header=header)
+                if tb is None and statblock.is_title(ln):
+                    # a stat block: its title bar is a caption-only table (statblock.py)
+                    j = i
+                    while j < len(body_lines) and statblock.is_part(body_lines[j]):
+                        seen.add((body_lines[j].page, body_lines[j].table))
+                        j += 1
+                    items.extend(statblock.parse(ln, body_lines[i:j]))
+                    i = j
+                    continue
                 if tb is None:
                     raise ConvertError(f"p. {ln.page}: an empty table at {ln.text[:40]!r}")
                 items.append(tb)

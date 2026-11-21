@@ -1,0 +1,33 @@
+# SRD 5.2.1 (CC-BY-4.0; attribution in _dataset.yaml). Written by tools/convert_srd from the PDF:
+# don't edit by hand (fix the converter or its overlay, then rerun it).
+id: divine-word
+kind: spell
+name: Divine Word
+source: srd-5.2.1
+page: 125
+level: 7
+school: Evocation
+classes:
+- cleric
+casting_time:
+  unit: bonus_action
+range:
+  kind: distance
+  feet: 30
+components:
+  v: true
+  s: false
+duration:
+  kind: instantaneous
+text:
+- You utter a word imbued with power from the Upper Planes. Each creature of your choice in range makes a Charisma saving throw. On a failed save, a target that has 50 Hit Points or fewer suffers an effect based on its current Hit Points, as shown in the Divine Word Effects table. Regardless of its Hit Points, a Celestial, an Elemental, a Fey, or a Fiend target that fails its save is forced back to its plane of origin (if it isn’t there already) and can’t return to the current plane for 24 hours by any means short of a *Wish* spell.
+- table:
+    caption: Divine Word Effects
+    columns:
+    - Hit Points
+    - Effect
+    rows:
+    - [0–20, The target dies.]
+    - [21–30, 'The target has the Blinded, Deafened, and Stunned conditions for 1 hour.']
+    - [31–40, The target has the Blinded and Deafened conditions for 10 minutes.]
+    - [41–50, The target has the Deafened condition for 1 minute.]
