@@ -302,7 +302,22 @@ def item_text(ref, items: dict) -> str:
     "Arcane Focus (orb)" (a variant entry), "Traveler’s Clothes" (natural order)."""
     if isinstance(ref, str):
         ref = {"id": ref}
-    e = items[ref["id"]]
+    if "from" in ref:
+        # a choice of a group: the variants of one tool ("Musical Instrument of your choice"), or
+        # the artisan's tools and instruments ("Artisan’s Tools or Musical Instrument chosen ...")
+        groups = []
+        for i in ref["from"]:
+            t = items[i]
+            g = items[t["variant_of"]]["name"] if t.get("variant_of") else (
+                "Artisan’s Tools" if t.get("group") == "artisans_tools" else t["name"])
+            if g not in groups:
+                groups.append(g)
+        text = " or ".join(groups)
+        return f"{text} {ref['note']}" if ref.get("note") else f"{text} of your choice"
+    if ref["id"] not in items:       # an item the SRD names without an entry (_dataset known_inconsistencies)
+        e = {"kind": "gear", "name": " ".join(w.capitalize() for w in ref["id"].split("-"))}
+    else:
+        e = items[ref["id"]]
     name = _natural(e["name"])
     if e["kind"] == "gear" and e.get("category") and e["category"] != "Ammunition":
         name = f"{e['category']} ({re.sub(r' [(].+[)]$', '', e['name']).lower()})"

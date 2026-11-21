@@ -153,6 +153,13 @@ def check(entry: dict, pages, checks=CHECKS) -> list[Problem]:
                 for a, b in zip(ours, pdf):
                     if a != b:
                         out.append(Problem(key, "table", f"level {a[0]}", " | ".join(a), " | ".join(b), pg))
+            # the starting equipment, rendered from its item references, vs the traits table's cell
+            ours = statlines.equipment_line(entry["starting_equipment"], _items(), last_and=True)
+            traits = entry["text"][0]["table"]["rows"] if entry.get("text") and isinstance(entry["text"][0], dict) else []
+            cell = next((r[1] for r in traits if r[0] == "Starting Equipment"), None)
+            pdf_cell = statlines.pdf_row("Starting Equipment", pages, ncols=2)
+            if ours != cell or (pdf_cell and pdf_cell[1] != cell):
+                out.append(Problem(key, "statline", "starting equipment", ours, str(pdf_cell[1] if pdf_cell else cell), pg))
     return out
 
 
