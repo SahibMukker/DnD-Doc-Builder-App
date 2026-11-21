@@ -1,0 +1,11 @@
+# SRD 5.2.1 (CC-BY-4.0; attribution in _dataset.yaml). Written by tools/convert_srd from the PDF:
+# don't edit by hand (fix the converter or its overlay, then rerun it).
+- id: healers-kit
+  kind: gear
+  name: Healer’s Kit
+  source: srd-5.2.1
+  pages: [95, 97]
+  cost_gp: 5
+  weight_lb: 3
+  text:
+  - A Healer’s Kit has ten uses. As a Utilize action, you can expend one of its uses to stabilize an Unconscious creature that has 0 Hit Points without needing to make a Wisdom (Medicine) check.

@@ -409,7 +409,7 @@ class Weapon(Entry):
     range: WeaponRange | None = None
     ammunition: str | None = None
     mastery: str
-    weight_lb: Number
+    weight_lb: Number | None = None               # null: the table shows "—" (Sling)
     cost_gp: Number
 
 

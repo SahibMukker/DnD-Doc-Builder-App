@@ -89,6 +89,12 @@ files the app writes and their diffs are stable.
 - **`ac`**: `value`, plus optionally
   - `parts: {armor, dex_cap, shield, other}`: must add up to `value`, with the Dex modifier capped at
     `dex_cap` (`0` = heavy armour, Dex not added at all; no `dex_cap` = the full modifier);
+  - `equipped: {armour, shield}`: what the character wears, by name or rules id (`Chain Mail`,
+    `chain-mail`). Optional; when given, `check-math` and `validate` look it up in the rules data
+    (built-in SRD, plus the campaign's and the character's `rules/` folders) and check that
+    `parts.armor` is the armour's base AC, `parts.dex_cap` matches its category (light: no
+    `dex_cap`, medium: `2`, heavy: `0`) and `parts.shield` is the shield's bonus (0 or absent
+    without a shield). Needs `parts`;
   - `modes: {snake_case_name: AC}`: the character's other ACs, e.g. `two_handed: 16`,
     `shield_of_faith: 20` (template names `ac_modes.<name>`);
   - `sub` (line under the AC box), `note`.
@@ -101,7 +107,8 @@ files the app writes and their diffs are stable.
 
 **Derived, never typed**: modifiers, saves, skill bonuses, passives, proficiency bonus, spell DC
 and attack, Hit Dice, fixed-average HP, initiative, carrying capacity (`common.Character`).
-`check-math` and `validate` check AC parts, a rolled `hp_max` and the Hit Dice.
+`check-math` and `validate` check AC parts (and `ac.equipped` against the rules data), a rolled
+`hp_max` and the Hit Dice.
 
 **Text that reaches the v2 sheet** follows one of two rules (`common.MARKDOWN_FIELDS` /
 `PLAIN_FIELDS`):

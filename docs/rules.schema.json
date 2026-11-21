@@ -3348,8 +3348,12 @@
             },
             {
               "type": "number"
+            },
+            {
+              "type": "null"
             }
           ],
+          "default": null,
           "title": "Weight Lb"
         },
         "cost_gp": {
@@ -3373,7 +3377,6 @@
         "weapon_kind",
         "damage",
         "mastery",
-        "weight_lb",
         "cost_gp"
       ],
       "title": "Weapon",

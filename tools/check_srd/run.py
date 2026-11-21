@@ -12,6 +12,7 @@ matches anything is itself an error. The report goes to .cache/reports/check_srd
 from __future__ import annotations
 
 import argparse
+import re
 import sys
 from dataclasses import dataclass
 from pathlib import Path
@@ -87,6 +88,17 @@ def check(entry: dict, pages, checks=CHECKS) -> list[Problem]:
             ours = statlines.weapon_row(entry)
             if pdf != ours:
                 out.append(Problem(key, "table", "row", " | ".join(ours), " | ".join(pdf or ["(no row)"]), pg))
+        elif entry["kind"] == "gear":
+            pdf = statlines.pdf_row(entry["name"], pages, ncols=3)
+            ours = statlines.gear_row(entry)
+            if pdf != ours:
+                out.append(Problem(key, "table", "row", " | ".join(ours), " | ".join(pdf or ["(no row)"]), pg))
+        elif entry["kind"] == "tool":
+            pdf = statlines.pdf_tool_lines(entry, pages)
+            ours = statlines.tool_lines(entry)
+            for i, (a, b) in enumerate(zip(ours, (pdf or []) + [""] * len(ours))):
+                if a != b and not _craft_matches(a, b):
+                    out.append(Problem(key, "statline", f"line {i + 1}", a, b, pg))
         elif entry["kind"] == "subclass" and entry.get("always_prepared"):
             pdf = statlines.pdf_always_prepared(entry, pages)
             ours = statlines.always_prepared_rows(entry)
@@ -102,6 +114,15 @@ def check(entry: dict, pages, checks=CHECKS) -> list[Problem]:
                     if a != b:
                         out.append(Problem(key, "table", f"level {a[0]}", " | ".join(a), " | ".join(b), pg))
     return out
+
+
+def _craft_matches(ours, pdf):
+    """The Craft line holds item ids (craft: [antitoxin, healers-kit]); the PDF has their names."""
+    if not (ours.startswith("Craft: ") and pdf.startswith("Craft: ")):
+        return False
+    from tools.convert_srd.spells import kebab
+    names = [kebab(x) for x in re.split(r", (?:and )?|, or | or ", pdf[len("Craft: "):])]
+    return names == ours[len("Craft: "):].split(", ")
 
 
 def load_exceptions():

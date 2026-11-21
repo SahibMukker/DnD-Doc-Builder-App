@@ -48,9 +48,13 @@ def coins(gp) -> str:
 
 
 def pounds(lb) -> str:
+    """3 -> '3 lb.', 0.25 -> '1/4 lb.', None -> '—' (the tables' own forms)."""
+    if lb is None:
+        return "—"
     if lb == int(lb):
         return f"{int(lb)} lb."
-    return f"{lb:g} lb."
+    from fractions import Fraction
+    return f"{Fraction(lb).limit_denominator(16)} lb."
 
 
 # ---------------------------------------------------------------- spells
@@ -138,10 +142,10 @@ def armour_row(e: dict) -> list[str]:
     if e["category"] == "shield":
         ac = f"+{e['ac_bonus']}"
     else:
-        ac = str(e["base_ac"]) if e["dex_cap"] == 0 else (
+        ac = str(e["base_ac"]) if e.get("dex_cap") == 0 else (
             f"{e['base_ac']} + Dex modifier" + (f" (max {e['dex_cap']})" if e.get("dex_cap") else ""))
     return [e["name"], ac, f"Str {e['str_req']}" if e.get("str_req") else "—",
-            "Disadvantage" if e.get("stealth_disadvantage") else "—", pounds(e["weight_lb"]), coins(e["cost_gp"])]
+            "Disadvantage" if e.get("stealth_disadvantage") else "—", pounds(e.get("weight_lb")), coins(e["cost_gp"])]
 
 
 def armour_category_row(e: dict) -> str:
@@ -172,7 +176,7 @@ def weapon_row(e: dict) -> list[str]:
             props.append(f"{p} ({rng}{'; ' + e['ammunition'] if p == 'Ammunition' and e.get('ammunition') else ''})")
         else:
             props.append(p)
-    return [e["name"], dmg, ", ".join(props) or "—", e["mastery"], pounds(e["weight_lb"]), coins(e["cost_gp"])]
+    return [e["name"], dmg, ", ".join(props) or "—", e["mastery"], pounds(e.get("weight_lb")), coins(e["cost_gp"])]
 
 
 def class_rows(e: dict) -> list[list[str]]:
@@ -218,4 +222,36 @@ def pdf_always_prepared(e: dict, pages) -> list[list[str]] | None:
         for t in extract.page(n)["tables"]:
             if (t.get("caption") or "") == f"{e['name']} Spells":
                 return [[c.strip() for c in r["cells"]] for r in t["rows"] if r["cells"][0].strip().isdigit()]
+    return None
+
+
+def gear_row(e: dict) -> list[str]:
+    return [e["name"], pounds(e.get("weight_lb")), coins(e["cost_gp"])]
+
+
+def tool_lines(e: dict) -> list[str]:
+    """'Ability: Intelligence Weight: 3 lb.', 'Utilize: ...', 'Craft: ...' (craft names from ids;
+    an item named in the SRD with an apostrophe is matched with the quotes normalised)."""
+    abil = {"str": "Strength", "dex": "Dexterity", "con": "Constitution", "int": "Intelligence",
+            "wis": "Wisdom", "cha": "Charisma"}[e["ability"]]
+    lines = [f"Ability: {abil} Weight: {pounds(e['weight_lb'])}"] + [f"Utilize: {u}" for u in e["utilize"]]
+    if e.get("craft"):
+        lines.append("Craft: " + ", ".join(e["craft"]))
+    return lines
+
+
+def pdf_tool_lines(e: dict, pages) -> list[str] | None:
+    lines = [ln for n in pages for ln in extract.page(n)["lines"]]
+    for i, ln in enumerate(lines):
+        if ln["text"].strip().startswith(e["name"] + " (") and abs(ln["size"] - 12) < 0.3:
+            out = []
+            for x in lines[i + 1:]:
+                t = x["text"].strip()
+                if t.startswith(("Ability:", "Utilize:", "Craft:")):
+                    out.append(t)
+                elif out and x["spans"][0][1].startswith("GillSans") and x["size"] < 10:
+                    out[-1] += " " + t
+                else:
+                    break
+            return out
     return None

@@ -83,3 +83,29 @@ def test_the_converter_reproduces_the_committed_data(srd_pdf):
     sys.path.insert(0, str(REPO))
     from tools.convert_srd.main import main
     assert main(["--check"]) == 0
+
+
+def test_armour_and_weapons_tables(rules):
+    armour = {e.id: e for e in rules.all("armour")}
+    assert len(armour) == 13 and len(rules.all("weapon")) == 38
+    cm = armour["chain-mail"]
+    assert (cm.category, cm.base_ac, cm.dex_cap, cm.str_req, cm.stealth_disadvantage, cm.weight_lb, cm.cost_gp) == \
+        ("heavy", 16, 0, 13, True, 55, 75)
+    assert cm.don_doff == "10 Minutes to Don and 5 Minutes to Doff"
+    assert armour["shield"].ac_bonus == 2 and armour["shield"].category == "shield"
+    assert armour["leather-armor"].dex_cap is None and armour["half-plate-armor"].dex_cap == 2
+    ls = rules.get("weapon", "longsword")
+    assert (ls.category, ls.weapon_kind, ls.damage.dice, ls.damage.type, ls.versatile, ls.mastery) == \
+        ("martial", "melee", "1d8", "Slashing", "1d10", "Sap")
+    lc = rules.get("weapon", "light-crossbow")
+    assert lc.properties == ["Ammunition", "Loading", "Two-Handed"] and lc.range.long == 320 and lc.ammunition == "Bolt"
+    assert rules.get("weapon", "dart").weight_lb == 0.25 and rules.get("weapon", "club").cost_gp == 0.1
+    assert rules.get("weapon", "sling").weight_lb is None
+
+
+def test_elias_gear(rules):
+    hk = rules.get("gear", "healers-kit")
+    assert (hk.cost_gp, hk.weight_lb) == (5, 3) and hk.text[0].startswith("A Healer’s Kit has ten uses.")
+    herb = rules.get("tool", "herbalism-kit")
+    assert (herb.ability, herb.cost_gp, herb.weight_lb) == ("int", 5, 3)
+    assert herb.utilize == ["Identify a plant (DC 10)"] and "healers-kit" in herb.craft

@@ -12,6 +12,9 @@ attack; AC = ac.value or any ac.modes value; HP = hp_max; Hit Dice = the current
 Data checks (problems are listed with "!!"):
   - AC: ac.parts (armor, dex_cap, shield, other) add up to ac.value, with the Dex modifier capped
     at dex_cap (0 = heavy armour: Dex doesn't count; no dex_cap = the full modifier)
+  - ac.equipped {armour, shield} (names or ids, looked up in the rules data): parts.armor is the
+    armour's base AC, parts.dex_cap matches its category (light: none, medium: 2, heavy: 0), and
+    parts.shield is the shield's bonus (0 / absent with no shield)
   - ac.modes: snake_case names, whole numbers
   - HP: the fixed average, or a rolled hp_max inside the range the Hit Dice allow
   - Hit Dice: the dice add up to the character's level
@@ -113,6 +116,64 @@ def check_ac(ch):
             out.append(f"ac.modes: {k!r} must be snake_case (it is a template name: ac_modes.{k})")
         if isinstance(v, bool) or not isinstance(v, int):
             out.append(f"ac.modes.{k} must be a whole number")
+    return out + check_equipped(ch)
+
+
+EQUIPPED = ("armour", "shield")
+
+
+def _rules(ch):
+    """The rules data for this character: built-in, plus its campaign's and its own rules/ layers."""
+    from .rules.loader import load_rules
+    campaign = ch.campaign_folder() if hasattr(ch, "campaign_folder") else None
+    return load_rules(campaign=campaign, character=getattr(ch, "folder", None), strict=False)
+
+
+def _item(rules, ref):
+    """An armour entry by id or by name."""
+    if not isinstance(ref, str) or not ref.strip():
+        return None
+    return rules.get("armour", ref) or rules.by_name("armour", ref)
+
+
+def check_equipped(ch, rules=None):
+    """Problems with ac.equipped against ac.parts (empty list: fine, or nothing equipped)."""
+    ac = ch.d.get("ac") or {}
+    eq = ac.get("equipped")
+    if eq is None:
+        return []
+    if not isinstance(eq, dict):
+        return ["ac.equipped must be a mapping (armour, shield)"]
+    out = [f"ac.equipped: unknown key {k!r} (allowed: armour, shield)" for k in eq if k not in EQUIPPED]
+    parts = ac.get("parts")
+    if not isinstance(parts, dict):
+        return out + ["ac.equipped needs ac.parts (armor, dex_cap, shield) to check against"]
+    rules = rules or _rules(ch)
+    armour_ref, shield_ref = eq.get("armour"), eq.get("shield")
+    if armour_ref is not None:
+        a = _item(rules, armour_ref)
+        if a is None:
+            out.append(f"ac.equipped.armour: {armour_ref!r} isn't armour in the rules data")
+        elif a.category == "shield":
+            out.append(f"ac.equipped.armour: {a.name} is a shield (put it under ac.equipped.shield)")
+        else:
+            if parts.get("armor") != a.base_ac:
+                out.append(f"ac.parts.armor is {parts.get('armor')}, but {a.name}'s base AC is {a.base_ac}")
+            want = a.dex_cap
+            if parts.get("dex_cap") != want:
+                rule = {None: "no dex_cap (the full Dex modifier)", 0: "dex_cap: 0 (Dex not added)"}.get(
+                    want, f"dex_cap: {want}")
+                out.append(f"ac.parts.dex_cap is {parts.get('dex_cap')}, but {a.name} is {a.category} armour: {rule}")
+    if shield_ref is not None:
+        sh = _item(rules, shield_ref)
+        if sh is None:
+            out.append(f"ac.equipped.shield: {shield_ref!r} isn't armour in the rules data")
+        elif sh.category != "shield":
+            out.append(f"ac.equipped.shield: {sh.name} isn't a shield")
+        elif parts.get("shield", 0) != sh.ac_bonus:
+            out.append(f"ac.parts.shield is {parts.get('shield', 0)}, but {sh.name} gives +{sh.ac_bonus}")
+    elif parts.get("shield"):
+        out.append(f"ac.parts.shield is {parts['shield']}, but ac.equipped has no shield")
     return out
 
 
@@ -130,6 +191,9 @@ def ac_lines(ch):
         lines.append(f"  AC {ac.get('value')} (no ac.parts: not checked)")
     if ac.get("modes"):
         lines.append("  AC modes: " + ", ".join(f"{k} {v}" for k, v in ac["modes"].items()))
+    eq = ac.get("equipped")
+    if isinstance(eq, dict):
+        lines.append("  Equipped: " + ", ".join(f"{k} {v}" for k, v in eq.items()) + " (checked against the rules data)")
     return lines + [f"  !! {p}" for p in check_ac(ch)]
 
 
