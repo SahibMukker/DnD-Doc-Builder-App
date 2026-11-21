@@ -1,0 +1,40 @@
+# SRD 5.2.1 (CC-BY-4.0; attribution in _dataset.yaml). Written by tools/convert_srd from the PDF:
+# don't edit by hand (fix the converter or its overlay, then rerun it).
+id: soldier
+kind: background
+name: Soldier
+source: srd-5.2.1
+page: 83
+abilities:
+- str
+- dex
+- con
+feat: savage-attacker
+equipment:
+- id: A
+  items:
+  - spear
+  - shortbow
+  - id: arrows
+    count: 20
+  - id: gaming-set
+    note: same as above
+  - healers-kit
+  - quiver
+  - travelers-clothes
+  gp: 14
+- id: B
+  gp: 50
+grants:
+  proficiencies:
+    skills:
+    - athletics
+    - intimidation
+    tools:
+    - choose: 1
+      from:
+      - dice
+      - dragonchess
+      - playing-cards
+      - three-dragon-ante
+text: []

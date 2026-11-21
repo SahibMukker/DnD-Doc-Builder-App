@@ -14,6 +14,7 @@ or the table row whose first cell is the name, in the cached page text.
 """
 from __future__ import annotations
 
+import re
 import sys
 from pathlib import Path
 
@@ -49,11 +50,14 @@ def coins(gp) -> str:
 
 
 def pounds(lb) -> str:
-    """3 -> '3 lb.', 0.25 -> '1/4 lb.', None -> '—' (the tables' own forms)."""
+    """3 -> '3 lb.', 0.25 -> '1/4 lb.', 1.5 -> '1½ lb.', None -> '—' (the tables' own forms: a
+    fraction under 1 lb. is written 1/2, a half pound above it ½)."""
     if lb is None:
         return "—"
     if lb == int(lb):
         return f"{int(lb)} lb."
+    if lb > 1 and lb * 2 == int(lb * 2):
+        return f"{int(lb)}½ lb."
     from fractions import Fraction
     return f"{Fraction(lb).limit_denominator(16)} lb."
 
@@ -270,7 +274,155 @@ def pdf_always_prepared(e: dict, pages) -> list[list[str]] | None:
 
 
 def gear_row(e: dict) -> list[str]:
-    return [e["name"], pounds(e.get("weight_lb")), coins(e["cost_gp"])]
+    """The entry's row in its table: Item / Weight / Cost (Adventuring Gear, the focus tables), or
+    Type / Amount / Storage / Weight / Cost (Ammunition). A group row (cost null) is "Varies"."""
+    if e.get("cost_gp") is None:
+        return [e["name"], "Varies", "Varies"]
+    w = pounds(e.get("weight_lb")) + (f" ({e['weight_note']})" if e.get("weight_note") else "")
+    if e.get("category") == "Ammunition":
+        return [e["name"], str(e["amount"]), e["storage"], w, coins(e["cost_gp"])]
+    return [e["name"], w, coins(e["cost_gp"])]
+
+
+def _natural(n):
+    if ", " in n:
+        a, b = n.split(", ", 1)
+        return f"{b} {a}"
+    return n
+
+
+def _plural(n):
+    if n.endswith("s"):
+        return n
+    return n + ("es" if n.endswith(("ch", "sh", "x")) else "s")
+
+
+def item_text(ref, items: dict) -> str:
+    """An item reference as an equipment line prints it: "Robe", "2 Daggers", "Book (prayers)",
+    "Arcane Focus (orb)" (a variant entry), "Traveler’s Clothes" (natural order)."""
+    if isinstance(ref, str):
+        ref = {"id": ref}
+    e = items[ref["id"]]
+    name = _natural(e["name"])
+    if e["kind"] == "gear" and e.get("category") and e["category"] != "Ammunition":
+        name = f"{e['category']} ({re.sub(r' [(].+[)]$', '', e['name']).lower()})"
+    if ref.get("count"):
+        name = f"{ref['count']} {_plural(name)}"
+    if ref.get("note"):
+        name = f"{name} ({ref['note']})"
+    return name
+
+
+def equipment_line(options, items: dict, last_and=False) -> str:
+    """'Choose A or B: (A) ..., 8 GP; or (B) 50 GP' (classes write "and 7 GP": last_and)."""
+    parts = []
+    for o in options:
+        things = [item_text(r, items) for r in o.get("items", [])]
+        if o.get("gp"):
+            things.append(f"{o['gp']:,} GP")
+        if last_and and len(things) > 1:
+            things[-1] = "and " + things[-1]
+        parts.append(f"({o['id']}) " + ", ".join(things))
+    letters = [o["id"] for o in options]
+    head = "Choose " + (", ".join(letters[:-1]) + (", or " if len(letters) > 2 else " or ") + letters[-1])
+    return f"{head}: " + "; ".join(parts[:-1]) + "; or " + parts[-1]
+
+
+SKILL_NAMES = {"acrobatics": "Acrobatics", "animal-handling": "Animal Handling", "arcana": "Arcana",
+               "athletics": "Athletics", "deception": "Deception", "history": "History", "insight": "Insight",
+               "intimidation": "Intimidation", "investigation": "Investigation", "medicine": "Medicine",
+               "nature": "Nature", "perception": "Perception", "performance": "Performance",
+               "persuasion": "Persuasion", "religion": "Religion", "sleight-of-hand": "Sleight of Hand",
+               "stealth": "Stealth", "survival": "Survival"}
+ABILITY_NAMES = {"str": "Strength", "dex": "Dexterity", "con": "Constitution", "int": "Intelligence",
+                 "wis": "Wisdom", "cha": "Charisma"}
+
+
+def background_lines(e: dict, items: dict, feats: dict) -> list[str]:
+    feat = feats[e["feat"]]["name"] + (f" ({e['feat_choice'].capitalize()})" if e.get("feat_choice") else "")
+    prof = e["grants"]["proficiencies"]
+    tool = prof["tools"][0]
+    if isinstance(tool, dict):
+        parent = items[items[tool["from"][0]]["variant_of"]]["name"]
+        tool_text = f"Choose one kind of {parent} (see “Equipment”)"
+    else:
+        tool_text = items[tool]["name"]
+    return [f"Ability Scores: {', '.join(ABILITY_NAMES[a] for a in e['abilities'])}",
+            f"Feat: {feat} (see “Feats”)",
+            f"Skill Proficiencies: {' and '.join(SKILL_NAMES[s] for s in prof['skills'])}",
+            f"Tool Proficiency: {tool_text}",
+            f"Equipment: {equipment_line(e['equipment'], items)}"]
+
+
+def species_lines(e: dict) -> list[str]:
+    size = " or ".join(f"{s} ({e['height'][s]})" for s in e["size"])
+    if e.get("size_note"):
+        size += f", {e['size_note']}"
+    return [f"Creature Type: {e['creature_type']}", f"Size: {size}", f"Speed: {e['speed']} feet"]
+
+
+def feat_line(e: dict) -> str:
+    cat = {"origin": "Origin Feat", "general": "General Feat", "fighting_style": "Fighting Style Feat",
+           "epic_boon": "Epic Boon Feat"}[e["category"]]
+    return cat + (f" (Prerequisite: {e['prerequisite']})" if e.get("prerequisite") else "")
+
+
+def pdf_labelled_lines(name: str, pages, labels) -> list[str] | None:
+    """The "Label: value" lines under a 12 pt heading `name` (wrapped values joined)."""
+    lines = [ln for n in pages for ln in extract.page(n)["lines"]]
+    for i, ln in enumerate(lines):
+        if ln["text"].strip() == name and abs(ln["size"] - 12) < 0.3 and ln["spans"][0][1].startswith("GillSans-SemiBold"):
+            out = []
+            for x in lines[i + 1:]:
+                t = x["text"].strip()
+                if t.startswith(tuple(f"{lb}:" for lb in labels)):
+                    out.append(t)
+                elif out and x["spans"][0][1] == "GillSans":
+                    out[-1] = join_wrapped(out[-1], t)
+                else:
+                    break
+            return out
+    return None
+
+
+def pdf_feat_line(name: str, pages) -> str | None:
+    lines = [ln for n in pages for ln in extract.page(n)["lines"]]
+    for i, ln in enumerate(lines):
+        if ln["text"].strip() == name and abs(ln["size"] - 12) < 0.3:
+            out = ""
+            for x in lines[i + 1:]:
+                if not x["spans"][0][1].startswith("Cambria-Italic"):
+                    break
+                out = f"{out} {x['text'].strip()}".strip()
+                if out.count("(") <= out.count(")"):
+                    break
+            return out
+    return None
+
+
+def pack_contents_line(e: dict, names: dict) -> str:
+    """The pack's "contains the following items: ..." list, from its contents and the items'
+    names (natural order: "Hooded Lantern"; a count: "10 Candles", "7 flasks of Oil")."""
+    def natural(n):
+        if ", " in n:
+            a, b = n.split(", ", 1)
+            return f"{b} {a}"
+        return n
+
+    def plural(n):
+        if n.endswith("s"):
+            return n
+        return n + ("es" if n.endswith(("ch", "sh", "x")) else "s")
+
+    parts = []
+    for ref in e["contents"]:
+        if isinstance(ref, str):
+            parts.append(natural(names[ref]))
+        elif ref.get("note"):
+            parts.append(f"{ref['count']} {ref['note']} of {natural(names[ref['id']])}")
+        else:
+            parts.append(f"{ref['count']} {plural(natural(names[ref['id']]))}")
+    return ", ".join(parts[:-1]) + ", and " + parts[-1]
 
 
 def tool_lines(e: dict) -> list[str]:
@@ -278,9 +430,18 @@ def tool_lines(e: dict) -> list[str]:
     an item named in the SRD with an apostrophe is matched with the quotes normalised)."""
     abil = {"str": "Strength", "dex": "Dexterity", "con": "Constitution", "int": "Intelligence",
             "wis": "Wisdom", "cha": "Charisma"}[e["ability"]]
-    lines = [f"Ability: {abil} Weight: {pounds(e['weight_lb'])}"] + [f"Utilize: {u}" for u in e["utilize"]]
+    weight = "Varies" if e.get("cost_gp") is None and e.get("_variants") and any(
+        v.get("weight_lb") for v in e["_variants"]) else pounds(e.get("weight_lb"))
+    lines = [f"Ability: {abil} Weight: {weight}"] + [f"Utilize: {u}" for u in e["utilize"]]
     if e.get("craft"):
-        lines.append("Craft: " + ", ".join(e["craft"]))
+        lines.append("Craft: " + ", ".join(c if isinstance(c, str) else c["group"] for c in e["craft"]))
+    if e.get("_variants"):
+        parts = []
+        for i, v in enumerate(e["_variants"]):
+            n = v["name"] if i == 0 else v["name"][:1].lower() + v["name"][1:]
+            stats = coins(v["cost_gp"]) + (f", {pounds(v['weight_lb'])}" if v.get("weight_lb") is not None else "")
+            parts.append(f"{n} ({stats})")
+        lines.append("Variants: " + ", ".join(parts))
     return lines
 
 
@@ -291,10 +452,10 @@ def pdf_tool_lines(e: dict, pages) -> list[str] | None:
             out = []
             for x in lines[i + 1:]:
                 t = x["text"].strip()
-                if t.startswith(("Ability:", "Utilize:", "Craft:")):
+                if t.startswith(("Ability:", "Utilize:", "Craft:", "Variants:")):
                     out.append(t)
                 elif out and x["spans"][0][1].startswith("GillSans") and x["size"] < 10:
-                    out[-1] += " " + t
+                    out[-1] = join_wrapped(out[-1], t)
                 else:
                     break
             return out

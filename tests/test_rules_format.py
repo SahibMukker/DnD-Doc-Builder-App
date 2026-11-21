@@ -84,16 +84,16 @@ def test_fixture_layer_shapes():
     (("subclass", "lantern-path"), {"parent": "seeker"}, "subclass lantern-path: parent: no class 'seeker'"),
     (("subclass", "lantern-path"), {"always_prepared": {3: ["mend", "nope"]}},
      "subclass always_prepared 3: no spell 'nope'"),
-    (("class", "warden"), {"starting_equipment": [{"id": "A", "items": ["leather-armor", {"id": "rope", "count": 2}]}]},
-     "class warden: starting_equipment A: no item 'rope'"),
+    (("class", "warden"), {"starting_equipment": [{"id": "A", "items": ["leather-armor", {"id": "sky-hook", "count": 2}]}]},
+     "class warden: starting_equipment A: no item 'sky-hook'"),
     (("class", "warden"), {"spellcasting": {"ability": "wis", "list": "seeker", "prepares": "long_rest"}},
      "spellcasting.list: no class 'seeker'"),
     (("background", "ferryhand"), {"feat": "missing-feat", "feat_choice": None},
      "background ferryhand: feat: no feat 'missing-feat'"),
     (("background", "ferryhand"), {"feat_choice": "sea"}, "feat_choice 'sea' isn't one of feat river-sense's"),
     (("background", "ferryhand"), {"feat_choice": None}, "feat river-sense needs a feat_choice"),
-    (("background", "ferryhand"), {"equipment": [{"id": "A", "items": [{"choose": 1, "from": ["dagger", "lute"]}]}]},
-     "background ferryhand: equipment A: no item 'lute'"),
+    (("background", "ferryhand"), {"equipment": [{"id": "A", "items": [{"choose": 1, "from": ["dagger", "river-harp"]}]}]},
+     "background ferryhand: equipment A: no item 'river-harp'"),
     (("species", "fenling"), {"grants": {"cantrips": ["mend"]}}, "spell 'mend' is level 1, not a cantrip"),
     (("species", "fenling"), {"grants": {"cantrips": [{"choose": 1, "from": ["glimmer", "zap"]}]}},
      "species grants.cantrips: no spell 'zap'"),
@@ -135,9 +135,10 @@ def test_from_feats_needs_a_feat_of_that_category(tmp_path):
     w = copy.deepcopy(fixture_entries()[("class", "warden")])
     asi = next(f for f in w["features"] if f["id"] == "ability-score-improvement")
     asi["choices"][0]["from_feats"] = {"category": "epic_boon"}
-    rules = load_rules(private=[layer_with(tmp_path, {("class", "warden"): w})])
-    assert [str(p).split(": ", 2)[-1] for p in fixture_problems(rules)] == [
-        "feature ability-score-improvement choice feat from_feats: no feat of category epic_boon"]
+    # without the SRD layer (which has feats of every category); the fixture has origin feats only
+    rules = load_rules(private=[layer_with(tmp_path, {("class", "warden"): w})], builtin=False, strict=False)
+    got = [str(p).split(": ", 2)[-1] for p in cross_references(rules) if p.kind == "feat"]
+    assert got == ["feature ability-score-improvement choice feat from_feats: no feat of category epic_boon"]
 
 
 def test_rules_validate_reports_cross_references(tmp_path):

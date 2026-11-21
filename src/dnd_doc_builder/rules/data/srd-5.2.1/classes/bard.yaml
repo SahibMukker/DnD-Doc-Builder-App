@@ -38,14 +38,36 @@ proficiencies:
     - stealth
     - survival
   tools:
-  - Choose 3 Musical Instruments (see “Equipment”)
+  - choose: 3
+    from:
+    - bagpipes
+    - drum
+    - dulcimer
+    - flute
+    - horn
+    - lute
+    - lyre
+    - pan-flute
+    - shawm
+    - viol
 starting_equipment:
 - id: A
   items:
   - leather-armor
   - id: dagger
     count: 2
-  - musical-instrument-of-your-choice
+  - choose: 1
+    from:
+    - bagpipes
+    - drum
+    - dulcimer
+    - flute
+    - horn
+    - lute
+    - lyre
+    - pan-flute
+    - shawm
+    - viol
   - entertainers-pack
   gp: 19
 - id: B

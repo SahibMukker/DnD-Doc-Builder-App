@@ -1,0 +1,34 @@
+# SRD 5.2.1 (CC-BY-4.0; attribution in _dataset.yaml). Written by tools/convert_srd from the PDF:
+# don't edit by hand (fix the converter or its overlay, then rerun it).
+id: acolyte
+kind: background
+name: Acolyte
+source: srd-5.2.1
+page: 83
+abilities:
+- int
+- wis
+- cha
+feat: magic-initiate
+feat_choice: cleric
+equipment:
+- id: A
+  items:
+  - calligraphers-supplies
+  - id: book
+    note: prayers
+  - holy-symbol
+  - id: parchment
+    note: 10 sheets
+  - robe
+  gp: 8
+- id: B
+  gp: 50
+grants:
+  proficiencies:
+    skills:
+    - insight
+    - religion
+    tools:
+    - calligraphers-supplies
+text: []

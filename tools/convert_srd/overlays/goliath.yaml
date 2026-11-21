@@ -1,0 +1,16 @@
+# Hand-structured parts of the Goliath species that the PDF states only in prose: species-level
+# grants, and per trait (by id) grants / uses / a choice. A choice's options are the trait's bold
+# run-in paragraphs (options: {id: extra}) or a table's rows (from_table: <caption>). Read by
+# tools/convert_srd/origins.py.
+traits:
+  giant-ancestry:
+    choices:
+      id: giant-ancestry
+      choose: 1
+      options:
+        clouds-jaunt-cloud-giant: null
+        fires-burn-fire-giant: null
+        frosts-chill-frost-giant: null
+        hills-tumble-hill-giant: null
+        stones-endurance-stone-giant: null
+        storms-thunder-storm-giant: null

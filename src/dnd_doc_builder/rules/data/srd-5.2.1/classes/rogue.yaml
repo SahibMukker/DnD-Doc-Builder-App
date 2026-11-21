@@ -30,7 +30,7 @@ proficiencies:
     - sleight-of-hand
     - stealth
   tools:
-  - Thieves’ Tools
+  - thieves-tools
 starting_equipment:
 - id: A
   items:

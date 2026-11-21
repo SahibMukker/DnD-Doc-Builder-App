@@ -1,0 +1,36 @@
+# Hand-structured parts of the Tiefling species that the PDF states only in prose: species-level
+# grants, and per trait (by id) grants / uses / a choice. A choice's options are the trait's bold
+# run-in paragraphs (options: {id: extra}) or a table's rows (from_table: <caption>). Read by
+# tools/convert_srd/origins.py.
+grants:
+  senses:
+    darkvision: 60
+traits:
+  fiendish-legacy:
+    choices:
+      id: fiendish-legacy
+      choose: 1
+      from_table: Fiendish Legacies
+      options:
+        abyssal:
+          grants:
+            resistances:
+            - Poison
+            cantrips:
+            - poison-spray
+        chthonic:
+          grants:
+            resistances:
+            - Necrotic
+            cantrips:
+            - chill-touch
+        infernal:
+          grants:
+            resistances:
+            - Fire
+            cantrips:
+            - fire-bolt
+  otherworldly-presence:
+    grants:
+      cantrips:
+      - thaumaturgy

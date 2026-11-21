@@ -1,0 +1,10 @@
+# SRD 5.2.1 (CC-BY-4.0; attribution in _dataset.yaml). Written by tools/convert_srd from the PDF:
+# don't edit by hand (fix the converter or its overlay, then rerun it).
+id: poisoned
+kind: condition
+name: Poisoned
+source: srd-5.2.1
+page: 186
+text:
+- While you have the Poisoned condition, you experience the following effect.
+- '**Ability Checks and Attacks Affected.** You have Disadvantage on attack rolls and ability checks.'

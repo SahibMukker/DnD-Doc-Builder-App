@@ -129,7 +129,7 @@ fighting_style}`), or a mix.
 A benefit the DM or the campaign grants (homebrew, e.g. a campaign mark): the common fields plus
 `uses` (as a feature's) and `grants`.
 
-## Kinds in the slice
+## Kinds
 
 ### spell
 
@@ -521,8 +521,25 @@ cost_gp: 15
 
 ### gear and tool
 
-Gear: `cost_gp`, `weight_lb`, `text`. Tool: `cost_gp`, `weight_lb`, `ability`, `utilize` (the
-Utilize lines, verbatim), `craft` (item ids).
+Gear (`equipment/gear.yaml`: every row of the Adventuring Gear table and of the Ammunition,
+Arcane Focuses, Druidic Focuses and Holy Symbols tables): `cost_gp`, `weight_lb` (null for "—"
+or "Varies"; a group row like Arcane Focus has null cost and weight: "Varies"), `weight_note`
+("full": Waterskin), `category` (a variant table's group: Ammunition, Arcane Focus, Druidic
+Focus, Holy Symbol), `amount` and `storage` (ammunition), `text` (the item's description). A row
+"X, Y" ("Lantern, Hooded") keeps its printed name and has the id of its natural order
+(`hooded-lantern`), the form equipment lists and Craft lines use; a variant's id is prefixed
+by its group (`arcane-focus-orb`, `holy-symbol-amulet`).
+
+Tool (`equipment/tools.yaml`, every tool and every variant): `group` (`artisans_tools` |
+`other`), `variant_of` (a variant, e.g. `lute` of `musical-instrument`, `dice` of `gaming-set`,
+has its own cost and weight and the parent's ability and Utilize), `cost_gp`, `weight_lb`,
+`ability`, `utilize` (the Utilize line, verbatim), `craft` (item ids, or `{group: text}` for a
+group of items: "Any Melee weapon (except Club, Greatclub, Quarterstaff, and Whip)", in print
+order).
+
+Pack (`equipment/packs.yaml`): `cost_gp`, `weight_lb`, `contents` (item references, from "A
+Burglar's Pack contains the following items: ...": "10 Candles" is `{id: candle, count: 10}`,
+"7 flasks of Oil" `{id: oil, count: 7, note: flasks}`), `text`.
 
 ```yaml
 id: healers-kit
@@ -554,12 +571,41 @@ craft:
 - potion-of-healing
 ```
 
-### Reserved for 2b
+### species
 
-`species` (`creature_type`, `size`, `speed`, `traits` (features), `grants`), `background`
-(`abilities` (3), `feat`, `equipment`, `grants`), `feat` (`category: origin | general |
-fighting_style | epic_boon`, `prerequisite`, `repeatable`, `grants`), `pack` (`cost_gp`,
-`weight_lb`, `contents`), `condition` (common fields), `monster` (common fields only).
+`creature_type`, `size` (`[Medium]` or `[Medium, Small]`), `height` (`{Medium: about 4–7 feet
+tall}`, verbatim), `size_note` ("chosen when you select this species"), `speed`, `text` ("As a
+Human, you have these special traits."), `traits` (features at level 1: a trait is a
+bold-italic run-in paragraph and what follows it up to the next one: paragraphs, tables, bold
+run-in options), `grants` (species-level: `senses: {darkvision: 60}`). A trait's choice is
+options from its run-in paragraphs (Gnomish Lineage: Forest Gnome / Rock Gnome; Giant
+Ancestry: the six giants) or from a table's rows (Draconic Ancestors: ten dragons, each
+`grants.resistances: [its damage type]`; Elven Lineages / Fiendish Legacies: `always_prepared`
+from the Level 3 / Level 5 columns, keyed by character level, and the level 1 benefit's
+cantrip, resistance, darkvision or speed as `grants`). A table a trait chooses from belongs to
+that trait's text, even where the PDF sets it next to another trait.
+
+### background
+
+`abilities` (the three Ability Scores), `feat` (a feat id) and `feat_choice` (Magic Initiate
+(Cleric): `cleric`, one of the feat's `choice_values`), `grants.proficiencies.skills` and
+`.tools` (an id, or `{choose: 1, from: [the Gaming Set variants]}`), `equipment` (options A /
+B of item references, as a class's starting equipment), `text` (the description).
+
+### feat
+
+`category` (`origin | general | fighting_style | epic_boon`, from the italic line "General Feat
+(Prerequisite: Level 4+)"), `prerequisite` (verbatim), `repeatable` (the feat has a
+"Repeatable." paragraph), `choice_values` (what a background's `feat_choice` may name: Magic
+Initiate's `cleric`, `druid`, `wizard`), `grants`, `text`.
+
+### condition
+
+The common fields: the Rules Glossary's "<Name> [Condition]" entries (15).
+
+### monster
+
+Reserved: common fields only (summoned creatures' stat blocks stay in their spells' text).
 
 ## Where the data comes from, and how it is checked
 

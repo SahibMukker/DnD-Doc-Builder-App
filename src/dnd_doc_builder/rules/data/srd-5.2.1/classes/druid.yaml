@@ -29,7 +29,7 @@ proficiencies:
     - religion
     - survival
   tools:
-  - Herbalism Kit
+  - herbalism-kit
 starting_equipment:
 - id: A
   items:

@@ -1,0 +1,11 @@
+# SRD 5.2.1 (CC-BY-4.0; attribution in _dataset.yaml). Written by tools/convert_srd from the PDF:
+# don't edit by hand (fix the converter or its overlay, then rerun it).
+id: frightened
+kind: condition
+name: Frightened
+source: srd-5.2.1
+page: 182
+text:
+- While you have the Frightened condition, you experience the following effects.
+- '**Ability Checks and Attacks Affected.** You have Disadvantage on ability checks and attack rolls while the source of fear is within line of sight.'
+- '**Can’t Approach.** You can’t willingly move closer to the source of fear.'

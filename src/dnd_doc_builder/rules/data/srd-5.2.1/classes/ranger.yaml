@@ -41,8 +41,7 @@ starting_equipment:
   - id: arrows
     count: 20
   - quiver
-  - id: druidic-focus
-    note: sprig of mistletoe
+  - druidic-focus-sprig-of-mistletoe
   - explorers-pack
   gp: 7
 - id: B

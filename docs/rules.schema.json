@@ -1390,6 +1390,21 @@
       "title": "Condition",
       "type": "object"
     },
+    "CraftGroup": {
+      "additionalProperties": false,
+      "description": "A Craft entry that names a group of items, verbatim: \"Any Melee weapon (except Club, ...)\".",
+      "properties": {
+        "group": {
+          "title": "Group",
+          "type": "string"
+        }
+      },
+      "required": [
+        "group"
+      ],
+      "title": "CraftGroup",
+      "type": "object"
+    },
     "Damage": {
       "additionalProperties": false,
       "properties": {
@@ -2054,6 +2069,18 @@
           "default": null,
           "title": "Replaces"
         },
+        "category": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Category"
+        },
         "cost_gp": {
           "anyOf": [
             {
@@ -2083,6 +2110,43 @@
           ],
           "default": null,
           "title": "Weight Lb"
+        },
+        "weight_note": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Weight Note"
+        },
+        "amount": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Amount"
+        },
+        "storage": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Storage"
         }
       },
       "required": [
@@ -2318,6 +2382,18 @@
           ],
           "default": null,
           "title": "Count"
+        },
+        "note": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Note"
         }
       },
       "required": [
@@ -3047,6 +3123,26 @@
           "title": "Size",
           "type": "array"
         },
+        "height": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "default": {},
+          "title": "Height",
+          "type": "object"
+        },
+        "size_note": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Size Note"
+        },
         "speed": {
           "minimum": 0,
           "title": "Speed",
@@ -3707,6 +3803,27 @@
           "default": null,
           "title": "Replaces"
         },
+        "group": {
+          "enum": [
+            "artisans_tools",
+            "other"
+          ],
+          "title": "Group",
+          "type": "string"
+        },
+        "variant_of": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Variant Of"
+        },
         "cost_gp": {
           "anyOf": [
             {
@@ -3714,8 +3831,12 @@
             },
             {
               "type": "number"
+            },
+            {
+              "type": "null"
             }
           ],
+          "default": null,
           "title": "Cost Gp"
         },
         "weight_lb": {
@@ -3725,8 +3846,12 @@
             },
             {
               "type": "number"
+            },
+            {
+              "type": "null"
             }
           ],
+          "default": null,
           "title": "Weight Lb"
         },
         "ability": {
@@ -3752,8 +3877,15 @@
         "craft": {
           "default": [],
           "items": {
-            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
-            "type": "string"
+            "anyOf": [
+              {
+                "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+                "type": "string"
+              },
+              {
+                "$ref": "#/$defs/CraftGroup"
+              }
+            ]
           },
           "title": "Craft",
           "type": "array"
@@ -3764,8 +3896,7 @@
         "kind",
         "name",
         "source",
-        "cost_gp",
-        "weight_lb",
+        "group",
         "ability"
       ],
       "title": "Tool",

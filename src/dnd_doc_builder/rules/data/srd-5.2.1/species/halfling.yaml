@@ -1,0 +1,36 @@
+# SRD 5.2.1 (CC-BY-4.0; attribution in _dataset.yaml). Written by tools/convert_srd from the PDF:
+# don't edit by hand (fix the converter or its overlay, then rerun it).
+id: halfling
+kind: species
+name: Halfling
+source: srd-5.2.1
+page: 86
+creature_type: Humanoid
+size:
+- Small
+height:
+  Small: about 2–3 feet tall
+speed: 30
+text:
+- As a Halfling, you have these special traits.
+traits:
+- id: brave
+  name: Brave
+  level: 1
+  text:
+  - '**Brave.** You have Advantage on saving throws you make to avoid or end the Frightened condition.'
+- id: halfling-nimbleness
+  name: Halfling Nimbleness
+  level: 1
+  text:
+  - '**Halfling Nimbleness.** You can move through the space of any creature that is a size larger than you, but you can’t stop in the same space.'
+- id: luck
+  name: Luck
+  level: 1
+  text:
+  - '**Luck.** When you roll a 1 on the d20 of a D20 Test, you can reroll the die, and you must use the new roll.'
+- id: naturally-stealthy
+  name: Naturally Stealthy
+  level: 1
+  text:
+  - '**Naturally Stealthy.** You can take the Hide action even when you are obscured only by a creature that is at least one size larger than you.'

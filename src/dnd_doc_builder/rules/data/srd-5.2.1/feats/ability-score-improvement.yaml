@@ -1,0 +1,13 @@
+# SRD 5.2.1 (CC-BY-4.0; attribution in _dataset.yaml). Written by tools/convert_srd from the PDF:
+# don't edit by hand (fix the converter or its overlay, then rerun it).
+id: ability-score-improvement
+kind: feat
+name: Ability Score Improvement
+source: srd-5.2.1
+page: 87
+category: general
+prerequisite: Level 4+
+text:
+- Increase one ability score of your choice by 2, or increase two ability scores of your choice by 1. This feat can’t increase an ability score above 20.
+- '**Repeatable.** You can take this feat more than once.'
+repeatable: true

@@ -41,6 +41,17 @@ def item_ref(text: str, known: set[str], groups: dict[str, list[str]] | None = N
     """One item of an equipment list -> an item reference (id, {id, count?, note?} or a choice).
     groups: {group name: [ids]} for "<group> of your choice" (Musical Instrument, Gaming Set, ...)."""
     t = text.strip()
+    # "Artisan’s Tools or Musical Instrument chosen for the tool proficiency above" (Monk)
+    m = re.fullmatch(r"(.+?) or (.+?) (chosen for .+)", t)
+    if m and groups:
+        ids = []
+        for part in (m.group(1), m.group(2)):
+            g = next((v for k, v in groups.items() if singular(kebab(k)) == singular(kebab(part))), None)
+            if g is None:
+                break
+            ids += g
+        else:
+            return {"choose": 1, "from": ids, "note": m.group(3)}
     count = None
     m = COUNT_RE.match(t)
     if m:

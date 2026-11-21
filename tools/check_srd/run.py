@@ -94,17 +94,42 @@ def check(entry: dict, pages, checks=CHECKS) -> list[Problem]:
             ours = statlines.weapon_row(entry)
             if pdf != ours:
                 out.append(Problem(key, "table", "row", " | ".join(ours), " | ".join(pdf or ["(no row)"]), pg))
-        elif entry["kind"] == "gear":
-            pdf = statlines.pdf_row(entry["name"], pages, ncols=3)
+        elif entry["kind"] in ("gear", "pack"):
             ours = statlines.gear_row(entry)
+            pdf = statlines.pdf_row(entry["name"], pages, ncols=len(ours))
             if pdf != ours:
                 out.append(Problem(key, "table", "row", " | ".join(ours), " | ".join(pdf or ["(no row)"]), pg))
-        elif entry["kind"] == "tool":
+            if entry["kind"] == "pack":
+                names = _item_names()
+                ours = statlines.pack_contents_line(entry, names)
+                para = next((verbatim.plain(t) for t in entry["text"] if isinstance(t, str)
+                             and "contains the following items:" in t), "")
+                listed = para.split("contains the following items: ", 1)[-1].rstrip(".")
+                if listed != ours:
+                    out.append(Problem(key, "statline", "contents", ours, listed, pg))
+        elif entry["kind"] == "tool" and not entry.get("variant_of"):
             pdf = statlines.pdf_tool_lines(entry, pages)
-            ours = statlines.tool_lines(entry)
+            ours = statlines.tool_lines({**entry, "_variants": _variants_of(entry["id"])})
             for i, (a, b) in enumerate(zip(ours, (pdf or []) + [""] * len(ours))):
                 if a != b and not _craft_matches(a, b):
                     out.append(Problem(key, "statline", f"line {i + 1}", a, b, pg))
+        if entry["kind"] == "background":
+            labels = ("Ability Scores", "Feat", "Skill Proficiencies", "Tool Proficiency", "Equipment")
+            ours = statlines.background_lines(entry, _items(), _feats())
+            pdf = statlines.pdf_labelled_lines(entry["name"], pages, labels) or []
+            for i, (a, b) in enumerate(zip(ours, pdf + [""] * len(ours))):
+                if a != b:
+                    out.append(Problem(key, "statline", f"line {i + 1}", a, b, pg))
+        elif entry["kind"] == "species":
+            ours = statlines.species_lines(entry)
+            pdf = statlines.pdf_labelled_lines(entry["name"], pages, ("Creature Type", "Size", "Speed")) or []
+            for i, (a, b) in enumerate(zip(ours, pdf + [""] * len(ours))):
+                if a != b:
+                    out.append(Problem(key, "statline", f"line {i + 1}", a, b, pg))
+        elif entry["kind"] == "feat":
+            ours, pdf = statlines.feat_line(entry), statlines.pdf_feat_line(entry["name"], pages)
+            if ours != pdf:
+                out.append(Problem(key, "statline", "category line", ours, str(pdf), pg))
         if entry["kind"] == "subclass":
             for f in entry.get("features", []):
                 for ch in f.get("choices", []):
@@ -131,13 +156,61 @@ def check(entry: dict, pages, checks=CHECKS) -> list[Problem]:
     return out
 
 
+_NAMES = {}
+
+
+def _item_names() -> dict:
+    """{item id: name} for every weapon, armour, gear, tool and pack in the SRD data."""
+    if not _NAMES:
+        for e, _ in srd_entries():
+            if e["kind"] in ("weapon", "armour", "gear", "tool", "pack"):
+                _NAMES[e["id"]] = e["name"]
+    return _NAMES
+
+
+_ITEMS, _FEATS = {}, {}
+
+
+def _items() -> dict:
+    """{item id: entry dict} for every weapon, armour, gear, tool and pack."""
+    if not _ITEMS:
+        for e, _ in srd_entries():
+            if e["kind"] in ("weapon", "armour", "gear", "tool", "pack"):
+                _ITEMS[e["id"]] = e
+    return _ITEMS
+
+
+def _feats() -> dict:
+    if not _FEATS:
+        _FEATS.update({e["id"]: e for e, _ in srd_entries() if e["kind"] == "feat"})
+    return _FEATS
+
+
+_VARIANTS = {}
+
+
+def _variants_of(tool_id) -> list[dict]:
+    if not _VARIANTS:
+        _VARIANTS[None] = []
+        for e, _ in srd_entries():
+            if e["kind"] == "tool" and e.get("variant_of"):
+                _VARIANTS.setdefault(e["variant_of"], []).append(e)
+    return _VARIANTS.get(tool_id, [])
+
+
 def _craft_matches(ours, pdf):
     """The Craft line holds item ids (craft: [antitoxin, healers-kit]); the PDF has their names."""
     if not (ours.startswith("Craft: ") and pdf.startswith("Craft: ")):
         return False
     from tools.convert_srd.spells import kebab
-    names = [kebab(x) for x in re.split(r", (?:and )?|, or | or ", pdf[len("Craft: "):])]
-    return names == ours[len("Craft: "):].split(", ")
+    from tools.convert_srd.gear import natural_id
+    from tools.convert_srd.items import split_items
+    def norm(x):
+        return x if " " in x or "(" in x else x       # an id, or a group's text
+    pdf_items = [natural_id(x) for x in split_items(pdf[len("Craft: "):])]
+    ours_items = split_items(ours[len("Craft: "):])
+    return len(pdf_items) == len(ours_items) and all(
+        a == b or kebab(a) == b or natural_id(a) == b for a, b in zip(ours_items, pdf_items))
 
 
 def load_exceptions():

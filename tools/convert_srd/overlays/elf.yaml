@@ -1,0 +1,39 @@
+# Hand-structured parts of the Elf species that the PDF states only in prose: species-level
+# grants, and per trait (by id) grants / uses / a choice. A choice's options are the trait's bold
+# run-in paragraphs (options: {id: extra}) or a table's rows (from_table: <caption>). Read by
+# tools/convert_srd/origins.py.
+grants:
+  senses:
+    darkvision: 60
+traits:
+  elven-lineage:
+    choices:
+      id: elven-lineage
+      choose: 1
+      from_table: Elven Lineages
+      options:
+        drow:
+          grants:
+            senses:
+              darkvision: 120
+            cantrips:
+            - dancing-lights
+        high-elf:
+          grants:
+            cantrips:
+            - prestidigitation
+        wood-elf:
+          grants:
+            speed:
+              walk: 35
+            cantrips:
+            - druidcraft
+  keen-senses:
+    grants:
+      proficiencies:
+        skills:
+        - choose: 1
+          from:
+          - insight
+          - perception
+          - survival

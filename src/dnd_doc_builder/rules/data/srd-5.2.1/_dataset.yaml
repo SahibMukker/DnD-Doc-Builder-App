@@ -8,7 +8,7 @@ pdf_sha256: 8974902d109d6e63672d7c490bde9ccf052410503d9cfa768237154fbc5e3d87
 pdf_pages: 364
 page_offset: 0
 converter: tools/convert_srd
-converter_commit: 1ea66e7
+converter_commit: 1224eb5-dirty
 known_inconsistencies:
 - entry: spell:phantasmal-force
   ref: bard
@@ -26,3 +26,7 @@ known_inconsistencies:
   ref: sorcerer
   pages: [68, 149]
   reason: the spell's level line names the class, but the class's Level 2 spell table doesn't list it; the data keeps both as printed
+- entry: class:wizard
+  ref: spellbook
+  pages: [77, 95]
+  reason: the Wizard's starting equipment names a Spellbook, but the Adventuring Gear table has no Spellbook (the Wizard's Spellcasting feature describes it); the data keeps the item id as printed

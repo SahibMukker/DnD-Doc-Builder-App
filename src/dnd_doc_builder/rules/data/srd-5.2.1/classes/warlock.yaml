@@ -33,8 +33,7 @@ starting_equipment:
   - sickle
   - id: dagger
     count: 2
-  - id: arcane-focus
-    note: orb
+  - arcane-focus-orb
   - id: book
     note: occult lore
   - scholars-pack

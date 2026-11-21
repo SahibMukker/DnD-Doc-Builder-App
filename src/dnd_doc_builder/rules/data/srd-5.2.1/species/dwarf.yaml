@@ -1,0 +1,43 @@
+# SRD 5.2.1 (CC-BY-4.0; attribution in _dataset.yaml). Written by tools/convert_srd from the PDF:
+# don't edit by hand (fix the converter or its overlay, then rerun it).
+id: dwarf
+kind: species
+name: Dwarf
+source: srd-5.2.1
+page: 84
+creature_type: Humanoid
+size:
+- Medium
+height:
+  Medium: about 4–5 feet tall
+speed: 30
+text:
+- As a Dwarf, you have these special traits.
+traits:
+- id: darkvision
+  name: Darkvision
+  level: 1
+  text:
+  - '**Darkvision.** You have Darkvision with a range of 120 feet.'
+- id: dwarven-resilience
+  name: Dwarven Resilience
+  level: 1
+  text:
+  - '**Dwarven Resilience.** You have Resistance to Poison damage. You also have Advantage on saving throws you make to avoid or end the Poisoned condition.'
+  grants:
+    resistances:
+    - Poison
+- id: dwarven-toughness
+  name: Dwarven Toughness
+  level: 1
+  text:
+  - '**Dwarven Toughness.** Your Hit Point maximum increases by 1, and it increases by 1 again whenever you gain a level.'
+- id: stonecunning
+  name: Stonecunning
+  level: 1
+  text:
+  - '**Stonecunning.** As a Bonus Action, you gain Tremorsense with a range of 60 feet for 10 minutes. You must be on a stone surface or touching a stone surface to use this Tremorsense. The stone can be natural or worked.'
+  - You can use this Bonus Action a number of times equal to your Proficiency Bonus, and you regain all expended uses when you finish a Long Rest.
+grants:
+  senses:
+    darkvision: 120

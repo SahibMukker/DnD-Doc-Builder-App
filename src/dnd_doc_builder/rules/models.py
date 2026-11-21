@@ -86,6 +86,7 @@ class ItemChoice(Model):
     choose: int = Field(ge=1)
     from_: list[Id] = Field(alias="from", min_length=1)
     count: int | None = Field(default=None, ge=1)
+    note: str | None = None          # "chosen for the tool proficiency above"
 
     @model_validator(mode="after")
     def _enough(self):
@@ -438,6 +439,8 @@ class Species(Entry):
     kind: Literal["species"]
     creature_type: str = "Humanoid"
     size: list[Literal["Tiny", "Small", "Medium", "Large"]] = Field(min_length=1)
+    height: dict[str, str] = {}                  # {Medium: "about 4–7 feet tall"}, verbatim
+    size_note: str | None = None                 # "chosen when you select this species"
     speed: int = Field(ge=0)
     traits: list[Feature] = []
     grants: Grants | None = None
@@ -521,24 +524,35 @@ class Weapon(Entry):
 
 class Gear(Entry):
     kind: Literal["gear"]
-    cost_gp: Number | None = None
-    weight_lb: Number | None = None
+    category: str | None = None      # a variant table's group: Ammunition, Arcane Focus, Druidic Focus, Holy Symbol
+    cost_gp: Number | None = None    # null: "Varies" (a group row: Ammunition, Arcane Focus, ...)
+    weight_lb: Number | None = None  # null: "—" or "Varies"
+    weight_note: str | None = None   # "full" (Waterskin: "5 lb. (full)")
+    amount: int | None = Field(default=None, ge=1)   # ammunition: how many for the cost (Arrows: 20)
+    storage: str | None = None       # ammunition: what holds it (Quiver, Case, Pouch)
+
+
+class CraftGroup(Model):
+    """A Craft entry that names a group of items, verbatim: "Any Melee weapon (except Club, ...)"."""
+    group: str
 
 
 class Tool(Entry):
     kind: Literal["tool"]
-    cost_gp: Number
-    weight_lb: Number
+    group: Literal["artisans_tools", "other"]
+    variant_of: Id | None = None     # a variant (Dice, Lute) of a tool with variants (Gaming Set, Musical Instrument)
+    cost_gp: Number | None = None    # null: "Varies"
+    weight_lb: Number | None = None  # null: "—" or "Varies"
     ability: Ability
     utilize: list[str] = []          # the Utilize uses, verbatim (with their DCs)
-    craft: list[Id] = []             # item ids it can craft
+    craft: list[Union[Id, CraftGroup]] = []   # item ids it can craft, or a group of items, in print order
 
 
 class Pack(Entry):
     kind: Literal["pack"]
     cost_gp: Number
     weight_lb: Number
-    contents: list[ItemRef] = []
+    contents: list[ItemRef] = []     # "10 Candles" -> {id: candle, count: 10}; "7 flasks of Oil" -> {id: oil, count: 7, note: flasks}
 
 
 class Condition(Entry):

@@ -170,7 +170,8 @@ def cross_references(rules) -> list[XrefProblem]:
             grants(kind, e.grants)
         elif kind == "tool":
             for ref in e.craft:
-                need_item("craft", ref)
+                if isinstance(ref, str):
+                    need_item("craft", ref)
         elif kind == "pack":
             for ref in _item_ids(e.contents):
                 need_item("contents", ref)

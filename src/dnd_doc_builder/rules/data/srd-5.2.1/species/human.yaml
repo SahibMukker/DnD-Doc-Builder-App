@@ -1,0 +1,62 @@
+# SRD 5.2.1 (CC-BY-4.0; attribution in _dataset.yaml). Written by tools/convert_srd from the PDF:
+# don't edit by hand (fix the converter or its overlay, then rerun it).
+id: human
+kind: species
+name: Human
+source: srd-5.2.1
+page: 86
+creature_type: Humanoid
+size:
+- Medium
+- Small
+height:
+  Medium: about 4–7 feet tall
+  Small: about 2–4 feet tall
+size_note: chosen when you select this species
+speed: 30
+text:
+- As a Human, you have these special traits.
+traits:
+- id: resourceful
+  name: Resourceful
+  level: 1
+  text:
+  - '**Resourceful.** You gain Heroic Inspiration whenever you finish a Long Rest.'
+- id: skillful
+  name: Skillful
+  level: 1
+  text:
+  - '**Skillful.** You gain proficiency in one skill of your choice.'
+  grants:
+    proficiencies:
+      skills:
+      - choose: 1
+        from:
+        - acrobatics
+        - animal-handling
+        - arcana
+        - athletics
+        - deception
+        - history
+        - insight
+        - intimidation
+        - investigation
+        - medicine
+        - nature
+        - perception
+        - performance
+        - persuasion
+        - religion
+        - sleight-of-hand
+        - stealth
+        - survival
+- id: versatile
+  name: Versatile
+  level: 1
+  text:
+  - '**Versatile.** You gain an Origin feat of your choice (see “Feats”). Skilled is recommended.'
+  choices:
+  - id: origin-feat
+    choose: 1
+    from_feats:
+      category: origin

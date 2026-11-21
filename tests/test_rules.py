@@ -208,7 +208,7 @@ def test_armour_shapes(tmp_path):
 # ---------------------------------------------------------------- CLI
 def test_cli_rules_validate_show_search(tmp_path, capsys):
     write(tmp_path / "p", "glimmer.yaml", spell())
-    main(["rules", "validate", "--private", str(tmp_path / "p")])   # exit status: test_rules_srd (cross-references)
+    assert main(["rules", "validate", "--private", str(tmp_path / "p")]) == 0
     out = capsys.readouterr().out
     assert "layer private" in out and "glimmer.yaml" not in out
     assert main(["rules", "show", "spell", "glimmer", "--private", str(tmp_path / "p")]) == 0

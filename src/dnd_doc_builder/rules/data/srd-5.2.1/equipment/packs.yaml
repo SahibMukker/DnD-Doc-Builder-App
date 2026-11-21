@@ -1,0 +1,170 @@
+# SRD 5.2.1 (CC-BY-4.0; attribution in _dataset.yaml). Written by tools/convert_srd from the PDF:
+# don't edit by hand (fix the converter or its overlay, then rerun it).
+- id: priests-pack
+  kind: pack
+  name: Priest’s Pack
+  source: srd-5.2.1
+  pages: [95, 99]
+  cost_gp: 33
+  weight_lb: 29
+  text:
+  - 'A Priest’s Pack contains the following items: Backpack, Blanket, Holy Water, Lamp, 7 days of Rations, Robe, and Tinderbox.'
+  contents:
+  - backpack
+  - blanket
+  - holy-water
+  - lamp
+  - id: rations
+    count: 7
+    note: days
+  - robe
+  - tinderbox
+- id: scholars-pack
+  kind: pack
+  name: Scholar’s Pack
+  source: srd-5.2.1
+  pages: [95, 99]
+  cost_gp: 40
+  weight_lb: 22
+  text:
+  - 'A Scholar’s Pack contains the following items: Backpack, Book, Ink, Ink Pen, Lamp, 10 flasks of Oil, 10 sheets of Parchment, and Tinderbox.'
+  contents:
+  - backpack
+  - book
+  - ink
+  - ink-pen
+  - lamp
+  - id: oil
+    count: 10
+    note: flasks
+  - id: parchment
+    count: 10
+    note: sheets
+  - tinderbox
+- id: burglars-pack
+  kind: pack
+  name: Burglar’s Pack
+  source: srd-5.2.1
+  pages: [95, 96]
+  cost_gp: 16
+  weight_lb: 42
+  text:
+  - 'A Burglar’s Pack contains the following items: Backpack, Ball Bearings, Bell, 10 Candles, Crowbar, Hooded Lantern, 7 flasks of Oil, 5 days of Rations, Rope, Tinderbox, and Waterskin.'
+  contents:
+  - backpack
+  - ball-bearings
+  - bell
+  - id: candle
+    count: 10
+  - crowbar
+  - hooded-lantern
+  - id: oil
+    count: 7
+    note: flasks
+  - id: rations
+    count: 5
+    note: days
+  - rope
+  - tinderbox
+  - waterskin
+- id: diplomats-pack
+  kind: pack
+  name: Diplomat’s Pack
+  source: srd-5.2.1
+  pages: [95, 97]
+  cost_gp: 39
+  weight_lb: 39
+  text:
+  - 'A Diplomat’s Pack contains the following items: Chest, Fine Clothes, Ink, 5 Ink Pens, Lamp, 2 Map or Scroll Cases, 4 flasks of Oil, 5 sheets of Paper, 5 sheets of Parchment, Perfume, and Tinderbox.'
+  contents:
+  - chest
+  - fine-clothes
+  - ink
+  - id: ink-pen
+    count: 5
+  - lamp
+  - id: map-or-scroll-case
+    count: 2
+  - id: oil
+    count: 4
+    note: flasks
+  - id: paper
+    count: 5
+    note: sheets
+  - id: parchment
+    count: 5
+    note: sheets
+  - perfume
+  - tinderbox
+- id: dungeoneers-pack
+  kind: pack
+  name: Dungeoneer’s Pack
+  source: srd-5.2.1
+  pages: [95, 97]
+  cost_gp: 12
+  weight_lb: 55
+  text:
+  - 'A Dungeoneer’s Pack contains the following items: Backpack, Caltrops, Crowbar, 2 flasks of Oil, 10 days of Rations, Rope, Tinderbox, 10 Torches, and Waterskin.'
+  contents:
+  - backpack
+  - caltrops
+  - crowbar
+  - id: oil
+    count: 2
+    note: flasks
+  - id: rations
+    count: 10
+    note: days
+  - rope
+  - tinderbox
+  - id: torch
+    count: 10
+  - waterskin
+- id: entertainers-pack
+  kind: pack
+  name: Entertainer’s Pack
+  source: srd-5.2.1
+  pages: [95, 97]
+  cost_gp: 40
+  weight_lb: 58.5
+  text:
+  - 'An Entertainer’s Pack contains the following items: Backpack, Bedroll, Bell, Bullseye Lantern, 3 Costumes, Mirror, 8 flasks of Oil, 9 days of Rations, Tinderbox, and Waterskin.'
+  contents:
+  - backpack
+  - bedroll
+  - bell
+  - bullseye-lantern
+  - id: costume
+    count: 3
+  - mirror
+  - id: oil
+    count: 8
+    note: flasks
+  - id: rations
+    count: 9
+    note: days
+  - tinderbox
+  - waterskin
+- id: explorers-pack
+  kind: pack
+  name: Explorer’s Pack
+  source: srd-5.2.1
+  pages: [95, 97]
+  cost_gp: 10
+  weight_lb: 55
+  text:
+  - 'An Explorer’s Pack contains the following items: Backpack, Bedroll, 2 flasks of Oil, 10 days of Rations, Rope, Tinderbox, 10 Torches, and Waterskin.'
+  contents:
+  - backpack
+  - bedroll
+  - id: oil
+    count: 2
+    note: flasks
+  - id: rations
+    count: 10
+    note: days
+  - rope
+  - tinderbox
+  - id: torch
+    count: 10
+  - waterskin

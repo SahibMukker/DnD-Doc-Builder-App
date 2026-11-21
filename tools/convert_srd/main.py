@@ -72,6 +72,12 @@ def files() -> dict[Path, object]:
         out[OUT / "classes" / f"{cls['id']}.yaml"] = clean(cls)
         for s in subs:
             out[OUT / "subclasses" / f"{s['id']}.yaml"] = clean(s)
+    from tools.convert_srd import origins
+    for kind, folder, entries in (("background", "backgrounds", origins.backgrounds(equipment.groups())),
+                                  ("species", "species", origins.species()), ("feat", "feats", origins.feats()),
+                                  ("condition", "conditions", origins.conditions())):
+        for e in entries:
+            out[OUT / folder / f"{e['id']}.yaml"] = clean(e)
     parsed, problems = spells.all_spells()
     if problems or len(parsed) != SPELL_COUNT:
         raise SystemExit(f"{len(parsed)} of {SPELL_COUNT} spells parsed\n" + "\n".join(problems))

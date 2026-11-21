@@ -1,0 +1,5 @@
+# Magic Initiate (feat): the spell lists a background's feat_choice may name ("Magic Initiate (Cleric)").
+choice_values:
+- cleric
+- druid
+- wizard

@@ -30,8 +30,7 @@ starting_equipment:
   - spear
   - id: dagger
     count: 2
-  - id: arcane-focus
-    note: crystal
+  - arcane-focus-crystal
   - dungeoneers-pack
   gp: 28
 - id: B

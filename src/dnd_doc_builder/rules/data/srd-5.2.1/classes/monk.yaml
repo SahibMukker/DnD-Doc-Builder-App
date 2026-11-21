@@ -26,14 +26,71 @@ proficiencies:
     - religion
     - stealth
   tools:
-  - Choose one type of Artisan’s Tools or Musical Instrument (see “Equipment”)
+  - choose: 1
+    from:
+    - alchemists-supplies
+    - brewers-supplies
+    - calligraphers-supplies
+    - carpenters-tools
+    - cartographers-tools
+    - cobblers-tools
+    - cooks-utensils
+    - glassblowers-tools
+    - jewelers-tools
+    - leatherworkers-tools
+    - masons-tools
+    - painters-supplies
+    - potters-tools
+    - smiths-tools
+    - tinkers-tools
+    - weavers-tools
+    - woodcarvers-tools
+    - bagpipes
+    - drum
+    - dulcimer
+    - flute
+    - horn
+    - lute
+    - lyre
+    - pan-flute
+    - shawm
+    - viol
 starting_equipment:
 - id: A
   items:
   - spear
   - id: dagger
     count: 5
-  - artisans-tools-or-musical-instrument-chosen-for-the-tool-proficiency-above
+  - choose: 1
+    from:
+    - alchemists-supplies
+    - brewers-supplies
+    - calligraphers-supplies
+    - carpenters-tools
+    - cartographers-tools
+    - cobblers-tools
+    - cooks-utensils
+    - glassblowers-tools
+    - jewelers-tools
+    - leatherworkers-tools
+    - masons-tools
+    - painters-supplies
+    - potters-tools
+    - smiths-tools
+    - tinkers-tools
+    - weavers-tools
+    - woodcarvers-tools
+    - bagpipes
+    - drum
+    - dulcimer
+    - flute
+    - horn
+    - lute
+    - lyre
+    - pan-flute
+    - shawm
+    - viol
+    note: chosen for the tool proficiency above
   - explorers-pack
   gp: 11
 - id: B

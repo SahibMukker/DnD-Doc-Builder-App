@@ -113,11 +113,6 @@ def test_a_changed_table_cell_fails_the_verbatim_check(srd_pdf):
     assert got == ["text.4.rows.1.1", "text.5.rows.0.1"], got
 
 
-# What the SRD data refers to but doesn't have yet, by kind. Phase 2b fills it in step by step
-# (spells: step 2, classes: step 4, items: step 5); by the end of step 5 this is empty.
-SRD_NOT_YET_CONVERTED = {"item", "feat"}
-
-
 def test_srd_cross_references(rules):
     """Every id the SRD data uses exists, except the source's own known inconsistencies
     (_dataset.yaml: spells whose level line names a class whose spell table omits them)."""
@@ -125,12 +120,23 @@ def test_srd_cross_references(rules):
     problems, known, stale = split_known(rules, cross_references(rules))
     assert stale == []
     assert sorted((p.owner, p.ref) for p, _ in known) == [
-        ("spell mind-spike", "sorcerer"), ("spell phantasmal-force", "bard"),
+        ("class wizard", "spellbook"), ("spell mind-spike", "sorcerer"), ("spell phantasmal-force", "bard"),
         ("spell phantasmal-force", "sorcerer"), ("spell phantasmal-force", "wizard")]
-    other = [str(p) for p in problems if p.kind not in SRD_NOT_YET_CONVERTED]
-    assert other == [], "\n".join(other)
-    if not SRD_NOT_YET_CONVERTED:
-        assert problems == []
+    assert [str(p) for p in problems] == []
+
+
+def test_counts_per_kind(rules):
+    """Phase 2 "done when" 1: every kind in scope, every row of the equipment tables in scope."""
+    counts = {}
+    for e in rules.all():
+        counts[e.kind] = counts.get(e.kind, 0) + 1
+    assert counts == {"class": 12, "subclass": 12, "species": 9, "background": 4, "feat": 17, "spell": 339,
+                      "weapon": 38, "armour": 13, "gear": 91, "tool": 39, "pack": 7, "condition": 15}
+    gear = rules.all("gear")
+    assert sum(1 for g in gear if not g.category) == 75            # the Adventuring Gear table, packs aside
+    assert sorted({g.category for g in gear if g.category}) == ["Ammunition", "Arcane Focus", "Druidic Focus",
+                                                                "Holy Symbol"]
+    assert sum(1 for t in rules.all("tool") if t.variant_of) == 14
 
 
 def test_cleric_table(rules):
@@ -315,3 +321,73 @@ def test_starting_equipment_counts_and_notes(rules):
     assert f["A"].items[3].model_dump() == {"id": "javelin", "count": 8, "note": None}
     w = {o.id: o for o in rules.get("class", "warlock").starting_equipment}
     assert {"id": "dagger", "count": 2, "note": None} in [i.model_dump() for i in w["A"].items if not isinstance(i, str)]
+
+
+
+# ---------------------------------------------------------------- origins, feats, conditions, gear (step 5)
+def test_backgrounds(rules):
+    a = rules.get("background", "acolyte")
+    assert (a.abilities, a.feat, a.feat_choice) == (["int", "wis", "cha"], "magic-initiate", "cleric")
+    assert a.grants.proficiencies.skills == ["insight", "religion"] and a.grants.proficiencies.tools == ["calligraphers-supplies"]
+    eq = {o.id: o for o in a.equipment}
+    assert [i if isinstance(i, str) else i.model_dump(exclude_none=True) for i in eq["A"].items] == [
+        "calligraphers-supplies", {"id": "book", "note": "prayers"}, "holy-symbol",
+        {"id": "parchment", "note": "10 sheets"}, "robe"]
+    assert (eq["A"].gp, eq["B"].gp) == (8, 50)
+    soldier = rules.get("background", "soldier").grants.proficiencies.tools[0]
+    assert soldier.choose == 1 and soldier.from_ == ["dice", "dragonchess", "playing-cards", "three-dragon-ante"]
+    assert rules.get("feat", "magic-initiate").choice_values == ["cleric", "druid", "wizard"]
+
+
+def test_species(rules):
+    human = rules.get("species", "human")
+    assert human.size == ["Medium", "Small"] and human.height["Small"] == "about 2–4 feet tall"
+    assert human.size_note == "chosen when you select this species"
+    assert rules.get("species", "goliath").speed == 35
+    assert rules.get("species", "dwarf").grants.senses == {"darkvision": 120}
+    dragon = {t.id: t for t in rules.get("species", "dragonborn").traits}
+    anc = dragon["draconic-ancestry"].choices[0].options
+    assert len(anc) == 10 and {o.id: o.grants.resistances for o in anc}["gold"] == ["Fire"]
+    assert any(not isinstance(x, str) and x.table.caption == "Draconic Ancestors" for x in dragon["draconic-ancestry"].text)
+    elf = {t.id: t for t in rules.get("species", "elf").traits}["elven-lineage"].choices[0].options
+    drow = next(o for o in elf if o.id == "drow")
+    assert drow.always_prepared == {3: ["faerie-fire"], 5: ["darkness"]} and drow.grants.cantrips == ["dancing-lights"]
+    gob = {t.id: t for t in rules.get("species", "goliath").traits}["giant-ancestry"].choices[0].options
+    assert [o.id for o in gob][0] == "clouds-jaunt-cloud-giant" and len(gob) == 6
+    versatile = {t.id: t for t in rules.get("species", "human").traits}["versatile"].choices[0]
+    assert versatile.from_feats.category == "origin"
+
+
+def test_feats(rules):
+    f = {e.id: e for e in rules.all("feat")}
+    assert sorted({e.category for e in f.values()}) == ["epic_boon", "fighting_style", "general", "origin"]
+    assert [e.id for e in f.values() if e.category == "fighting_style"] == [
+        "archery", "defense", "great-weapon-fighting", "two-weapon-fighting"]
+    assert f["grappler"].prerequisite == "Level 4+, Strength or Dexterity 13+"
+    assert f["magic-initiate"].repeatable and f["ability-score-improvement"].repeatable and not f["alert"].repeatable
+
+
+def test_conditions(rules):
+    c = [e.id for e in rules.all("condition")]
+    assert c == ["blinded", "charmed", "deafened", "exhaustion", "frightened", "grappled", "incapacitated", "invisible",
+                 "paralyzed", "petrified", "poisoned", "prone", "restrained", "stunned", "unconscious"]
+    assert rules.get("condition", "blinded").page == 177
+
+
+def test_gear_packs_and_tools(rules):
+    assert rules.get("gear", "hooded-lantern").name == "Lantern, Hooded"            # natural-order ids
+    arrows = rules.get("gear", "arrows")
+    assert (arrows.category, arrows.amount, arrows.storage, arrows.cost_gp) == ("Ammunition", 20, "Quiver", 1)
+    assert rules.get("gear", "arcane-focus-orb").name == "Orb" and rules.get("gear", "arcane-focus").cost_gp is None
+    assert rules.get("gear", "waterskin").weight_note == "full" and rules.get("pack", "entertainers-pack").weight_lb == 58.5
+    burglar = rules.get("pack", "burglars-pack").contents
+    assert {"id": "oil", "count": 7, "note": "flasks"} in [c.model_dump() for c in burglar if not isinstance(c, str)]
+    lute = rules.get("tool", "lute")
+    assert (lute.variant_of, lute.cost_gp, lute.weight_lb, lute.ability) == ("musical-instrument", 35, 2, "cha")
+    smith = rules.get("tool", "smiths-tools")
+    assert smith.craft[0].group.startswith("Any Melee weapon (except Club") and "iron-pot" in smith.craft
+    bard = rules.get("class", "bard").proficiencies.tools[0]
+    assert bard.choose == 3 and "lute" in bard.from_
+    monk = rules.get("class", "monk").starting_equipment[0].items
+    choice = next(i for i in monk if not isinstance(i, str) and getattr(i, "from_", None))
+    assert choice.note == "chosen for the tool proficiency above" and "lute" in choice.from_ and "smiths-tools" in choice.from_

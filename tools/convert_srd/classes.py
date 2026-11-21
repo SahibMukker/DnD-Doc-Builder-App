@@ -91,6 +91,23 @@ def _equipment(text):
     return out
 
 
+def tool_proficiency(text):
+    """'Thieves’ Tools' -> thieves-tools; 'Choose 3 Musical Instruments (see “Equipment”)' ->
+    {choose: 3, from: [the instruments]}; 'Choose one type of Artisan’s Tools or Musical
+    Instrument (see ...)' -> {choose: 1, from: [the artisan's tools and the instruments]}."""
+    m = re.fullmatch(r"Choose (\d+|one type of) (.+?) \(see “Equipment”\)", text)
+    if not m:
+        return item_refs.resolve(text, KNOWN_ITEMS)
+    n = 1 if m.group(1) == "one type of" else int(m.group(1))
+    ids = []
+    for group in m.group(2).split(" or "):
+        g = next((v for k, v in ITEM_GROUPS.items() if item_refs.singular(kebab(k)) == item_refs.singular(kebab(group))), None)
+        if g is None:
+            raise ConvertError(f"tool proficiency {text!r}: no group {group!r}")
+        ids += g
+    return {"choose": n, "from": ids}
+
+
 def traits(t):
     rows = {r["cells"][0].strip(): r["cells"][1].strip() for r in t["rows"]}
     m = re.match(r"D(\d+) per", rows["Hit Point Die"])
@@ -107,7 +124,7 @@ def traits(t):
             "weapons": _weapons(rows["Weapon Proficiencies"]),
             "skills": {"choose": int(sm.group(1)), "from": options}}
     if rows.get("Tool Proficiencies"):
-        prof["tools"] = [rows["Tool Proficiencies"]]
+        prof["tools"] = [tool_proficiency(rows["Tool Proficiencies"])]
     return {"hit_die": int(m.group(1)), "primary_ability": _abilities(rows["Primary Ability"]),
             "saves": _abilities(rows["Saving Throw Proficiencies"]), "proficiencies": prof,
             "starting_equipment": _equipment(rows["Starting Equipment"])}
