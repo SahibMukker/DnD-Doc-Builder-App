@@ -1,0 +1,29 @@
+# Hand-structured parts of the Paladin that the PDF states only in prose (see overlays/cleric.yaml).
+# Read by tools/convert_srd/classes.py.
+spellcasting:
+  ability: cha
+  list: paladin
+  focus: Holy Symbol
+  prepares: long_rest_one
+subclass_level: 3
+table_columns:
+  Channel Divinity: channel_divinity
+  Prepared Spells: prepared
+features:
+  fighting-style:
+    choices:
+      id: fighting-style
+      choose: 1
+      from_feats:
+        category: fighting_style
+      options:
+        blessed-warrior:
+          grants:
+            cantrips:
+            - choose: 2
+              from: class_list:cleric:0
+  channel-divinity:
+    uses:
+      from_table: channel_divinity
+      recharge: long
+      regain: one expended use when you finish a Short Rest

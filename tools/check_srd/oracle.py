@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 import urllib.error
 import urllib.request
@@ -153,11 +154,14 @@ def spell_diffs(e, pages, refresh):
 
 # ---------------------------------------------------------------- classes
 def class_diffs(e, pages, refresh):
+    """Hit die, saves, and per level: PB, every class column (Open5e names each column's data
+    after its printed label; spell slots "1st" .. "9th"; Pact Magic "Spell Slots" / "Slot
+    Level"), and the class features gained (by name, the table's notes included)."""
+    from tools.check_srd.oracle_dmstoolkit import ours_class_rows
     o = fetch(e["id"], f"{API}/classes/srd-2024_{e['id']}/", refresh)
     out = []
     pdf_rows = statlines.pdf_class_rows(e, pages)
-    ours_rows = statlines.class_rows(e)
-    page = next((n for n in pages if pdf_rows), pages[0])
+    page = pages[0]
 
     def note(what, a, b, pdf):
         verdict = "PDF agrees with ours" if pdf == a else ("PDF agrees with the oracle" if pdf == b else "check by hand")
@@ -169,36 +173,35 @@ def class_diffs(e, pages, refresh):
     saves = sorted(s["name"][:3].lower() for s in o["saving_throws"])
     if saves != sorted(e["saves"]):
         note("saves", sorted(e["saves"]), saves, sorted(e["saves"]))
-    cols = {}
-    gained = {}
+    ordinal = {"1st": "1", "2nd": "2", "3rd": "3", "4th": "4", "5th": "5", "6th": "6", "7th": "7", "8th": "8", "9th": "9"}
+    cols, gained = {}, {}
     for f in o["features"]:
         if f["feature_type"] == "CLASS_LEVEL_FEATURE":
             for g in f["gained_at"]:
                 gained.setdefault(g["level"], []).append(f["name"])
         elif f["data_for_class_table"]:
-            cols[f["key"].split("_", 1)[1].replace(f"{e['id']}_", "")] = {d["level"]: d["column_value"]
-                                                                         for d in f["data_for_class_table"]}
-    keymap = {"proficiency-bonus": 1, "channel-divinity-uses": 3, "cantrips": 4, "prepared-spells": 5}
-    for i, nth in enumerate(("1st", "2nd", "3rd", "4th", "5th", "6th", "7th", "8th", "9th")):
-        keymap[f"slots-{nth}"] = 6 + i
-    names = {f["name"] for f in e["features"]}
+            cols[ordinal.get(f["name"], f["name"])] = {d["level"]: d["column_value"] for d in f["data_for_class_table"]}
+    ours = ours_class_rows(e)
+    header = ["Level", "Proficiency Bonus", "Class Features"] + [c["label"] for c in e.get("table_columns", [])]
     for lvl in range(1, 21):
-        ours = ours_rows[lvl - 1]
-        pdf = pdf_rows[lvl - 1] if pdf_rows else None
-        for key, ci in keymap.items():
-            ov = cols.get(key, {}).get(lvl)
-            ov = "—" if ov in (None, "", "0") else str(ov)
-            if ov != ours[ci]:
-                note(f"level {lvl} {key} (p. {page})", ours[ci], ov, pdf[ci] if pdf else None)
-        ours_feats = sorted(x for x in ours[2].split(", ") if x != "—")
-        oracle_feats = sorted(gained.get(lvl, []))
-        # compare the features both describe as class features (the oracle lists the spell list and
-        # the subclass entry under other names; "Subclass feature" levels aren't class features there)
-        a = [x for x in ours_feats if x != "Subclass feature"]
-        b = [x for x in oracle_feats if x not in ("Cleric Spell List",)]
+        pdf = dict(zip(header, pdf_rows[lvl - 1])) if pdf_rows else {}
+        for k, v in ours[lvl].items():
+            if k == "Class Features":
+                continue
+            if k not in cols and v == "—":
+                continue
+            ov = cols.get(k, {}).get(lvl)
+            ov = "—" if ov in (None, "", "0") else ordinal.get(str(ov), str(ov))
+            if ov != v:
+                note(f"level {lvl} {k} (p. {page})", v, ov, pdf.get(k, v))
+        names = {f["id"]: f["name"] for f in e["features"]}
+        row = e["table"][lvl - 1]
+        a = sorted(quotes(names[f]) for f in row["features"])
+        b = sorted(quotes(x) for x in gained.get(lvl, []) if not x.endswith(" Spell List"))
         if a != b:
-            note(f"level {lvl} features (p. {page})", a, b, sorted(x for x in (pdf[2] if pdf else "").split(", ")
-                                                                  if x not in ("—", "Subclass feature")))
+            pdf_feats = sorted(quotes(re.sub(r" \(.+\)$", "", x)) for x in (pdf_rows[lvl - 1][2] if pdf_rows else "")
+                               .split(", ") if x not in ("—", "Subclass feature"))
+            note(f"level {lvl} features (p. {page})", a, b, pdf_feats)
     return out
 
 

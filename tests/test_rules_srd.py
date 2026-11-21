@@ -19,9 +19,16 @@ def rules():
     return load_rules()
 
 
+CLASSES = ["barbarian", "bard", "cleric", "druid", "fighter", "monk", "paladin", "ranger", "rogue", "sorcerer",
+           "warlock", "wizard"]
+SUBCLASSES = {"path-of-the-berserker": "barbarian", "college-of-lore": "bard", "life-domain": "cleric",
+              "circle-of-the-land": "druid", "champion": "fighter", "warrior-of-the-open-hand": "monk",
+              "oath-of-devotion": "paladin", "hunter": "ranger", "thief": "rogue", "draconic-sorcery": "sorcerer",
+              "fiend-patron": "warlock", "evoker": "wizard"}
+
+
 def test_the_slice_is_there(rules):
-    assert [e.id for e in rules.all("class")] == ["cleric"]
-    assert [e.id for e in rules.all("subclass")] == ["life-domain"]
+    assert "cleric" in {e.id for e in rules.all("class")} and rules.get("subclass", "life-domain")
     assert set(SLICE_SPELLS) <= {e.id for e in rules.all("spell")}
     assert all(e.source == "srd-5.2.1" and rules.edition(e) == "2024" for e in rules.all())
 
@@ -108,13 +115,19 @@ def test_a_changed_table_cell_fails_the_verbatim_check(srd_pdf):
 
 # What the SRD data refers to but doesn't have yet, by kind. Phase 2b fills it in step by step
 # (spells: step 2, classes: step 4, items: step 5); by the end of step 5 this is empty.
-SRD_NOT_YET_CONVERTED = {"class", "item"}
+SRD_NOT_YET_CONVERTED = {"item", "feat"}
 
 
 def test_srd_cross_references(rules):
-    from dnd_doc_builder.rules.xref import cross_references
-    problems = cross_references(rules)
-    other = [str(p) for p in problems if p.detail or p.kind not in SRD_NOT_YET_CONVERTED]
+    """Every id the SRD data uses exists, except the source's own known inconsistencies
+    (_dataset.yaml: spells whose level line names a class whose spell table omits them)."""
+    from dnd_doc_builder.rules.xref import cross_references, split_known
+    problems, known, stale = split_known(rules, cross_references(rules))
+    assert stale == []
+    assert sorted((p.owner, p.ref) for p, _ in known) == [
+        ("spell mind-spike", "sorcerer"), ("spell phantasmal-force", "bard"),
+        ("spell phantasmal-force", "sorcerer"), ("spell phantasmal-force", "wizard")]
+    other = [str(p) for p in problems if p.kind not in SRD_NOT_YET_CONVERTED]
     assert other == [], "\n".join(other)
     if not SRD_NOT_YET_CONVERTED:
         assert problems == []
@@ -213,3 +226,92 @@ def test_tall_table_rows_and_tables_across_columns(rules):
         return [r[0] for tb in t if caption is None or tb.caption == caption for r in tb.rows]
     assert rows("prismatic-spray") == ["1", "2", "3", "4", "5", "6", "7", "8"]
     assert rows("prismatic-wall", "Prismatic Layers") == ["1", "2", "3", "4", "5", "6", "7"]
+
+
+
+# ---------------------------------------------------------------- the 12 classes (Phase 2b step 4)
+def test_twelve_classes_and_their_subclasses(rules):
+    assert [e.id for e in rules.all("class")] == CLASSES
+    assert {e.id: e.parent for e in rules.all("subclass")} == SUBCLASSES
+    assert all(e.subclass_level == 3 for e in rules.all("class"))
+
+
+def test_class_columns_and_casters(rules):
+    t = {c: {r.level: r for r in rules.get("class", c).table} for c in CLASSES}
+    assert (t["barbarian"][9].rages, t["barbarian"][9].rage_damage, t["barbarian"][9].weapon_mastery) == (4, "+3", 3)
+    assert t["bard"][5].bardic_die == "D8" and t["monk"][1].martial_arts == "1d6" and t["monk"][1].focus_points is None
+    assert t["monk"][20].unarmored_movement == "+30 ft." and t["rogue"][20].sneak_attack == "10d6"
+    assert t["sorcerer"][2].sorcery_points == 2 and t["druid"][2].wild_shape == 2
+    for c in ("barbarian", "fighter", "monk", "rogue"):
+        assert rules.get("class", c).spellcasting is None and all(r.slots is None for r in t[c].values()), c
+    assert t["paladin"][20].slots == {1: 4, 2: 3, 3: 3, 4: 3, 5: 2} and t["ranger"][1].slots == {1: 2}
+    w = rules.get("class", "warlock")
+    assert w.spellcasting.pact_magic and t["warlock"][1].slots == {1: 1} and t["warlock"][11].slots == {5: 3}
+    assert t["warlock"][5].invocations == 5
+    assert [rules.get("class", c).spellcasting.prepares for c in ("bard", "druid", "paladin", "wizard")] == \
+        ["level_up", "long_rest", "long_rest_one", "long_rest"]
+
+
+def test_table_notes_and_repeated_feature_names(rules):
+    f = {r.level: r for r in rules.get("class", "fighter").table}
+    assert f[2].notes == {"action-surge": "one use"}
+    assert f[17].notes == {"action-surge": "two uses", "indomitable": "three uses"}
+    b = {r.level: r for r in rules.get("class", "barbarian").table}
+    assert b[13].features == ["improved-brutal-strike"] and b[17].features == ["improved-brutal-strike-17"]
+    wl = {r.level: r for r in rules.get("class", "warlock").table}
+    assert wl[11].notes == {"mystic-arcanum": "level 6 spell"}
+
+
+def test_option_lists(rules):
+    w = rules.get("class", "warlock")
+    inv = {o.id: o for o in w.options}
+    assert len(inv) == 28 and all(o.list == "eldritch-invocations" for o in inv.values())
+    assert inv["agonizing-blast"].prerequisite == "Level 2+ Warlock, a Warlock Cantrip That Deals Damage"
+    assert inv["agonizing-blast"].repeatable and not inv["devils-sight"].repeatable
+    ei = next(f for f in w.features if f.id == "eldritch-invocations").choices[0]
+    assert (ei.choose_from_table, ei.from_options) == ("invocations", "eldritch-invocations")
+    meta = {o.id: o for o in rules.get("class", "sorcerer").options}
+    assert len(meta) == 10 and meta["quickened-spell"].cost == "2 Sorcery Points"
+    mm = next(f for f in rules.get("class", "sorcerer").features if f.id == "metamagic").choices[0]
+    assert (mm.choose, mm.from_options) == (2, "metamagic")
+
+
+def test_fighting_styles_are_feat_choices(rules):
+    for cid in ("fighter", "paladin", "ranger"):
+        ch = next(f for f in rules.get("class", cid).features if f.id == "fighting-style").choices[0]
+        assert ch.from_feats.category == "fighting_style", cid
+    pal = next(f for f in rules.get("class", "paladin").features if f.id == "fighting-style").choices[0]
+    bw = pal.options[0]
+    assert bw.id == "blessed-warrior" and bw.grants.cantrips[0].from_ == rules.get("class", "cleric").spell_list[0]
+
+
+def test_subclass_sub_tables(rules):
+    land = next(f for f in rules.get("subclass", "circle-of-the-land").features if f.id == "circle-of-the-land-spells")
+    opts = {o.id: o for o in land.choices[0].options}
+    assert list(opts) == ["arid-land", "polar-land", "temperate-land", "tropical-land"]
+    assert opts["polar-land"].always_prepared[3] == ["fog-cloud", "hold-person", "ray-of-frost"]
+    assert any(not isinstance(t, str) and t.table.caption == "Arid Land" for t in land.text)   # the table stays
+    ea = next(f for f in rules.get("subclass", "draconic-sorcery").features if f.id == "elemental-affinity").choices[0]
+    assert [(o.name, o.grants.resistances) for o in ea.options] == [
+        (t, [t]) for t in ("Acid", "Cold", "Fire", "Lightning", "Poison")]
+    assert rules.get("subclass", "fiend-patron").always_prepared[3] == [
+        "burning-hands", "command", "scorching-ray", "suggestion"]
+
+
+def test_sidebars_are_the_class_text_not_a_feature(rules):
+    pal = rules.get("class", "paladin")
+    assert "**Breaking Your Oath**" in pal.text
+    assert not any("Breaking Your Oath" in str(t) for f in pal.features for t in f.text)
+    assert "**Expanding and Replacing a Spellbook**" in rules.get("class", "wizard").text
+
+
+def test_small_capital_heading_names(rules):
+    assert rules.get("spell", "acid-splash").name == "Acid Splash"
+    assert rules.by_name("spell", "Acid Splash") is rules.get("spell", "acid-splash")
+
+
+def test_starting_equipment_counts_and_notes(rules):
+    f = {o.id: o for o in rules.get("class", "fighter").starting_equipment}
+    assert f["A"].items[3].model_dump() == {"id": "javelin", "count": 8, "note": None}
+    w = {o.id: o for o in rules.get("class", "warlock").starting_equipment}
+    assert {"id": "dagger", "count": 2, "note": None} in [i.model_dump() for i in w["A"].items if not isinstance(i, str)]

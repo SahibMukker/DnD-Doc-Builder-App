@@ -1031,6 +1031,14 @@
           "title": "Subclass Feature",
           "type": "boolean"
         },
+        "notes": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "default": {},
+          "title": "Notes",
+          "type": "object"
+        },
         "slots": {
           "anyOf": [
             {
@@ -1083,6 +1091,18 @@
           ],
           "default": null,
           "title": "Prerequisite"
+        },
+        "cost": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cost"
         },
         "repeatable": {
           "default": false,
@@ -1431,6 +1451,14 @@
         "converter_commit": {
           "title": "Converter Commit",
           "type": "string"
+        },
+        "known_inconsistencies": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/KnownInconsistency"
+          },
+          "title": "Known Inconsistencies",
+          "type": "array"
         }
       },
       "required": [
@@ -2338,6 +2366,41 @@
         "id"
       ],
       "title": "ItemCount",
+      "type": "object"
+    },
+    "KnownInconsistency": {
+      "additionalProperties": false,
+      "description": "A place where the source disagrees with itself, which the data keeps as printed: the\ncross-reference check reports it as known, not as an error (e.g. a spell whose level line\nnames a class whose spell list table omits it).",
+      "properties": {
+        "entry": {
+          "pattern": "^[a-z]+:[a-z0-9]+(-[a-z0-9]+)*$",
+          "title": "Entry",
+          "type": "string"
+        },
+        "ref": {
+          "title": "Ref",
+          "type": "string"
+        },
+        "pages": {
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 1,
+          "title": "Pages",
+          "type": "array"
+        },
+        "reason": {
+          "title": "Reason",
+          "type": "string"
+        }
+      },
+      "required": [
+        "entry",
+        "ref",
+        "pages",
+        "reason"
+      ],
+      "title": "KnownInconsistency",
       "type": "object"
     },
     "Monster": {
@@ -3255,6 +3318,7 @@
         "prepares": {
           "enum": [
             "long_rest",
+            "long_rest_one",
             "level_up"
           ],
           "title": "Prepares",

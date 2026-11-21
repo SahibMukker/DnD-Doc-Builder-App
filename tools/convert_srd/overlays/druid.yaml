@@ -1,0 +1,40 @@
+# Hand-structured parts of the Druid that the PDF states only in prose (see overlays/cleric.yaml).
+# Read by tools/convert_srd/classes.py.
+spellcasting:
+  ability: wis
+  list: druid
+  focus: Druidic Focus
+  prepares: long_rest
+subclass_level: 3
+table_columns:
+  Wild Shape: wild_shape
+  Cantrips: cantrips
+  Prepared Spells: prepared
+features:
+  primal-order:
+    choices:
+      choose: 1
+      options:
+        magician:
+          grants:
+            cantrips:
+            - choose: 1
+              from: spell_list:0
+        warden:
+          grants:
+            proficiencies:
+              armour:
+              - medium
+              weapons:
+              - martial
+  wild-shape:
+    uses:
+      from_table: wild_shape
+      recharge: long
+      regain: one expended use when you finish a Short Rest
+  elemental-fury:
+    choices:
+      choose: 1
+      options:
+        potent-spellcasting: null
+        primal-strike: null

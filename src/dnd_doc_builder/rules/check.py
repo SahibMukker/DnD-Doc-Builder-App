@@ -33,7 +33,7 @@ class Report:
 
 def validate_rules(private=(), campaign=None, character=None) -> Report:
     """Load every layer and report every problem, including the cross-references (xref.py)."""
-    from .xref import cross_references
+    from .xref import cross_references, split_known
     rep = Report()
     try:
         rules = load_rules(private=private, campaign=campaign, character=character, strict=False)
@@ -41,7 +41,12 @@ def validate_rules(private=(), campaign=None, character=None) -> Report:
         rep.errors += getattr(e, "problems", [str(e)])
         return rep
     rep.errors += rules.problems
-    rep.errors += [str(p) for p in cross_references(rules)]
+    kept, known, stale = split_known(rules, cross_references(rules))
+    rep.errors += [str(p) for p in kept]
+    for p, k in known:
+        rep.info.append(f"known inconsistency in the source (p. {', '.join(map(str, k.pages))}): {p.owner}: "
+                        f"{p.what}: {p.ref}: {k.reason}")
+    rep.errors += [f"known_inconsistencies: {k.entry} -> {k.ref} matches no problem (remove it)" for k in stale]
     for layer in rules.layers:
         counts = {}
         for x in rules.entries.values():

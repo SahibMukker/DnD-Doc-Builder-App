@@ -196,3 +196,8 @@ def tools():
 
 def files():
     return {"armour.yaml": armour(), "weapons.yaml": weapons(), "gear.yaml": gear(), "tools.yaml": tools()}
+
+
+def groups() -> dict[str, list[str]]:
+    """{group name: [item ids]} for "a <group> of your choice" (filled with the tools in step 5)."""
+    return {}

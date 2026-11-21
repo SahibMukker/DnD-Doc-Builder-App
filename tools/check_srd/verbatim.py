@@ -61,12 +61,19 @@ def join_lines(texts) -> str:
     return out
 
 
-def page_text(n: int) -> str:
-    return join_lines(ln["text"] for ln in extract.page(n)["lines"])
+def _prose(ln) -> bool:
+    """Body text: not a table line, and not Gill Sans (sidebars, stat lines) below heading size."""
+    return ln["table"] is None and not (ln["spans"][0][1].startswith("GillSans") and ln["size"] < 11.5)
 
 
-def haystack(pages) -> str:
-    return normalise(join_lines(page_text(n) for n in pages))
+def page_text(n: int, tables=True) -> str:
+    """The page's text in reading order; tables=False keeps only body text (a paragraph that
+    runs on past a full-width class table or a sidebar box is then contiguous)."""
+    return join_lines(ln["text"] for ln in extract.page(n)["lines"] if tables or _prose(ln))
+
+
+def haystack(pages, tables=True) -> str:
+    return normalise(join_lines(page_text(n, tables) for n in pages))
 
 
 def plain(md: str) -> str:
@@ -81,10 +88,13 @@ def plain(md: str) -> str:
 
 
 def needle(md: str) -> re.Pattern:
+    """A paragraph as a pattern. A paragraph that is one bold run (a heading inside an entry, e.g.
+    a sidebar's small-capital title) matches ignoring case."""
     text = normalise(plain(md))
     pat = re.escape(text)
     pat = re.sub(r"(?<=[A-Za-z])\\-(?=[A-Za-z])", "-?", pat)
-    return re.compile(pat)
+    heading = re.fullmatch(r"\*\*[^*]+\*\*", md.strip()) is not None
+    return re.compile(pat, re.IGNORECASE if heading else 0)
 
 
 def paragraphs(entry: dict):

@@ -8,4 +8,21 @@ pdf_sha256: 8974902d109d6e63672d7c490bde9ccf052410503d9cfa768237154fbc5e3d87
 pdf_pages: 364
 page_offset: 0
 converter: tools/convert_srd
-converter_commit: 226364e
+converter_commit: 26535df-dirty
+known_inconsistencies:
+- entry: spell:phantasmal-force
+  ref: bard
+  pages: [33, 151]
+  reason: the spell's level line names the class, but the class's Level 2 spell table doesn't list it; the data keeps both as printed
+- entry: spell:phantasmal-force
+  ref: sorcerer
+  pages: [68, 151]
+  reason: the spell's level line names the class, but the class's Level 2 spell table doesn't list it; the data keeps both as printed
+- entry: spell:phantasmal-force
+  ref: wizard
+  pages: [80, 151]
+  reason: the spell's level line names the class, but the class's Level 2 spell table doesn't list it; the data keeps both as printed
+- entry: spell:mind-spike
+  ref: sorcerer
+  pages: [68, 149]
+  reason: the spell's level line names the class, but the class's Level 2 spell table doesn't list it; the data keeps both as printed

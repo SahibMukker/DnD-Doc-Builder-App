@@ -74,7 +74,11 @@ statement in `_dataset.yaml`.
 `_dataset.yaml` (built-in datasets): `source`, `version`, `attribution` (word for word as
 `LICENSE-SRD`; a test compares them), `pdf`, `pdf_sha256`, `pdf_pages`, `page_offset` (printed
 page = PDF index - offset; 0 for SRD 5.2.1, checked on all 364 pages by a test), `converter`,
-`converter_commit`.
+`converter_commit`, `known_inconsistencies` (`[{entry: kind:id, ref, pages, reason}]`: where the
+source disagrees with itself and the data keeps both as printed; the cross-reference check reports
+these as known, not as errors, and a listed one that matches nothing is an error). SRD 5.2.1 has
+four: Phantasmal Force names the Bard, Sorcerer and Wizard and Mind Spike the Sorcerer, but those
+classes' Level 2 spell tables (pp. 33, 68, 80) don't list them.
 
 ## Common fields (every entry)
 
@@ -188,18 +192,44 @@ higher_level: You can target one additional creature for each spell slot level a
 ### class
 
 `hit_die`, `primary_ability`, `saves`, `proficiencies` (`armour`, `weapons`, `tools`, `skills` as
-`{choose, from}`), `starting_equipment` (options `{id: A, items: [ids], gp}`), `spellcasting`
-(`{ability, list, focus, prepares: long_rest | level_up}`), `subclass_level`, `text`,
-`table_columns` (the class's own table columns, `{key, label}`, in print order), `table` (exactly
-20 rows: `level`, `pb`, `features` (ids of the class features gained at that level; a feature
-gained again, like Ability Score Improvement, is listed again), `subclass_feature: true` where the
-table says "Subclass feature", the `table_columns` keys (a number, text or null for "—"), `slots:
-{spell level: count}`), `features`, `spell_list` (`{spell level: [spell ids]}`).
+`{choose, from}`; "Choose any 3 skills" lists all 18), `starting_equipment` (options `{id: A,
+items: [item references], gp}`), `spellcasting` (`{ability, list, focus, prepares, pact_magic?}`:
+`prepares` is when the prepared list can change: `long_rest` (any spells: Cleric, Druid, Wizard),
+`long_rest_one` (one spell: Paladin, Ranger), `level_up` (one spell: Bard, Sorcerer, Warlock);
+`pact_magic: true` (Warlock): the table's slots are Pact Magic slots, regained on a Short Rest),
+`subclass_level`, `text` (the traits table, the class's own text, its spell-list heading and any
+sidebar box, e.g. "Breaking Your Oath"), `table_columns` (the class's own table columns, `{key,
+label}`, in print order), `table` (exactly 20 rows: `level`, `pb`, `features` (ids of the class
+features gained at that level; a feature gained again, like Ability Score Improvement, is listed
+again), `notes` (`{feature id: text}`: what the table prints after a feature's name, "Action
+Surge (one use)", "Mystic Arcanum (level 6 spell)"), `subclass_feature: true` where the table says
+"Subclass feature", the `table_columns` keys (a whole number, text such as `1d6`, `D8`, `+2`,
+`+10 ft.`, or null for "—"), `slots: {spell level: count}`: full casters 1-9, half casters 1-5,
+Pact Magic one entry `{slot level: count}` from the Spell Slots / Slot Level columns), `features`,
+`options` (a class's option lists), `spell_list` (`{spell level: [spell ids]}`, as the class's
+tables print it).
 
-A **feature**: `id`, `name`, `level`, `text`, `choices` (`[{id, choose, options: [{id, name, text,
-grants?}]}]`: the feature's run-in options that are a choice; their paragraphs move from `text`
-into the options), `uses` (`{count: N or {ability_mod, min} | from_table: <column key>, recharge:
-short | long, regain?: text}`), `grants`.
+Column keys: Barbarian `rages`, `rage_damage`, `weapon_mastery`; Bard `bardic_die`; Druid
+`wild_shape`; Fighter `second_wind`, `weapon_mastery`; Monk `martial_arts`, `focus_points`,
+`unarmored_movement`; Paladin `channel_divinity`; Ranger `favored_enemy`; Rogue `sneak_attack`;
+Sorcerer `sorcery_points`; Warlock `invocations`; casters `cantrips`, `prepared`.
+
+A **feature**: `id` (the name in kebab case; a second feature of the same name gets `-<level>`:
+Barbarian's `improved-brutal-strike-17`), `name`, `level`, `text`, `choices` (see "Feature
+choices": inline options are the feature's run-in paragraphs, moved from `text` into the options;
+or options the overlay names, e.g. Elemental Affinity's five damage types with
+`grants.resistances`; or one option per spells table, e.g. Circle of the Land's land types with
+`always_prepared`, the tables staying in `text`), `uses` (`{count: N or {ability_mod, min} |
+from_table: <column key>, recharge: short | long, regain?: text}`), `grants`.
+
+**Class option lists** (`options`): `[{id, list, name, prerequisite?, cost?, repeatable?, text,
+grants?}]`; `list` is the list's id (`eldritch-invocations`, `metamagic`), `prerequisite` /
+`cost` the option's italic "Prerequisite:" / "Cost:" line verbatim, `repeatable` when its text
+has a "Repeatable." paragraph. A feature picks from a list with a choice `{from_options: <list>,
+choose: N | choose_from_table: <column>}` (Eldritch Invocations: `choose_from_table:
+invocations`). Fighting styles are feats (category `fighting_style`): the Fighting Style feature
+is `{choose: 1, from_feats: {category: fighting_style}}`, and Paladin / Ranger add their own
+inline option (Blessed Warrior, Druidic Warrior: two cantrips from the Cleric / Druid list).
 
 The Cleric (`classes/cleric.yaml`, 573 lines), cut to its first table rows and two features:
 

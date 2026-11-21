@@ -27,7 +27,10 @@ OUT = DATA_DIR / "srd-5.2.1"
 HEADER = ("# SRD 5.2.1 (CC-BY-4.0; attribution in _dataset.yaml). Written by tools/convert_srd from the PDF:\n"
           "# don't edit by hand (fix the converter or its overlay, then rerun it).")
 
-CLASSES = [("Cleric", 36, 41)]
+# (chapter heading, first page, last page): the 12 classes and their SRD subclasses
+CLASSES = [("Barbarian", 28, 31), ("Bard", 31, 36), ("Cleric", 36, 41), ("Druid", 41, 47), ("Fighter", 47, 49),
+           ("Monk", 49, 53), ("Paladin", 53, 57), ("Ranger", 57, 61), ("Rogue", 61, 64), ("Sorcerer", 64, 70),
+           ("Warlock", 70, 77), ("Wizard", 77, 83)]
 SPELL_COUNT = 339                 # every spell in the Spell Descriptions chapter
 
 
@@ -48,9 +51,24 @@ def clean(v):
 
 def files() -> dict[Path, object]:
     """{path: data} for every file the converter writes (except _dataset.yaml)."""
+    from tools.convert_srd import equipment
     out = {}
+    eq = equipment.files()
+    for fname, entries in eq.items():
+        out[OUT / "equipment" / fname] = clean(entries)
+    # equipment lines in classes / backgrounds name these items (tools/convert_srd/items.py)
+    classes.KNOWN_ITEMS.clear()
+    classes.KNOWN_ITEMS.update(e["id"] for entries in eq.values() for e in entries)
+    classes.ITEM_GROUPS.clear()
+    classes.ITEM_GROUPS.update(equipment.groups())
+    converted = []
     for name, first, last in CLASSES:
         cls, subs = classes.convert(name, first, last)
+        converted.append((cls, subs))
+    lists = {cls["id"]: cls.get("spell_list", {}) for cls, _ in converted}
+    for cls, subs in converted:
+        for e in [cls] + subs:
+            class_lists(e, lists)
         out[OUT / "classes" / f"{cls['id']}.yaml"] = clean(cls)
         for s in subs:
             out[OUT / "subclasses" / f"{s['id']}.yaml"] = clean(s)
@@ -59,14 +77,22 @@ def files() -> dict[Path, object]:
         raise SystemExit(f"{len(parsed)} of {SPELL_COUNT} spells parsed\n" + "\n".join(problems))
     for s in parsed:
         out[OUT / "spells" / f"{s['id']}.yaml"] = clean(s)
-    try:
-        from tools.convert_srd import equipment
-    except ImportError:
-        equipment = None
-    if equipment is not None:
-        for fname, entries in equipment.files().items():
-            out[OUT / "equipment" / fname] = clean(entries)
     return out
+
+
+def class_lists(v, lists):
+    """`from: class_list:<class>:<level>` in an overlay grant -> that class's spells of that level
+    (Paladin's Blessed Warrior: two Cleric cantrips)."""
+    if isinstance(v, dict):
+        for k, x in list(v.items()):
+            if k == "from" and isinstance(x, str) and x.startswith("class_list:"):
+                _, cid, lvl = x.split(":")
+                v[k] = list(lists[cid][int(lvl)])
+            else:
+                class_lists(x, lists)
+    elif isinstance(v, list):
+        for x in v:
+            class_lists(x, lists)
 
 
 def git_commit() -> str:

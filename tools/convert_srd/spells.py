@@ -163,8 +163,13 @@ def body_blocks(lines) -> list:
     return stream.blocks(lines)
 
 
+def heading_text(ln: Line) -> str:
+    """A heading's text; small-capital runs (Acid Splash's heading) get their case from the letter sizes."""
+    return "".join(stream._sc_case(sp, ln) if "-SC" in sp[1] else sp[0] for sp in ln.spans).strip()
+
+
 def parse(block: list[Line]) -> dict:
-    name = block[0].text.strip()
+    name = heading_text(block[0])
     i = 1
     level_parts = []
     while i < len(block) and block[i].font.startswith("Cambria-Italic"):

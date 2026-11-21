@@ -61,8 +61,9 @@ def check(entry: dict, pages, checks=CHECKS) -> list[Problem]:
     out = []
     if "verbatim" in checks:
         hay = verbatim.haystack(pages)
+        prose = verbatim.haystack(pages, tables=False)
         for path, md in verbatim.paragraphs(entry):
-            if not verbatim.needle(md).search(hay):
+            if not (verbatim.needle(md).search(prose) or verbatim.needle(md).search(hay)):
                 out.append(Problem(key, "verbatim", ".".join(map(str, path)), verbatim.plain(md)[:200],
                                    verbatim.closest(md, pages), pg))
         cells = verbatim.pdf_cells(pages)
@@ -104,7 +105,16 @@ def check(entry: dict, pages, checks=CHECKS) -> list[Problem]:
             for i, (a, b) in enumerate(zip(ours, (pdf or []) + [""] * len(ours))):
                 if a != b and not _craft_matches(a, b):
                     out.append(Problem(key, "statline", f"line {i + 1}", a, b, pg))
-        elif entry["kind"] == "subclass" and entry.get("always_prepared"):
+        if entry["kind"] == "subclass":
+            for f in entry.get("features", []):
+                for ch in f.get("choices", []):
+                    for opt in ch.get("options", []):
+                        if opt.get("always_prepared"):
+                            ours = statlines.option_prepared_rows(opt)
+                            pdf = statlines.pdf_table_rows(opt["name"], pages)
+                            if pdf != ours:
+                                out.append(Problem(key, "table", f"{f['id']} option {opt['id']}", str(ours), str(pdf), pg))
+        if entry["kind"] == "subclass" and entry.get("always_prepared"):
             pdf = statlines.pdf_always_prepared(entry, pages)
             ours = statlines.always_prepared_rows(entry)
             if pdf != ours:

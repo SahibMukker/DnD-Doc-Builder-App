@@ -1,0 +1,14 @@
+# Hand-structured parts of this subclass (see overlays/cleric.yaml).
+features:
+  hunters-prey:
+    choices:
+      choose: 1
+      options:
+        colossus-slayer: null
+        horde-breaker: null
+  defensive-tactics:
+    choices:
+      choose: 1
+      options:
+        escape-the-horde: null
+        multiattack-defense: null

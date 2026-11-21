@@ -2,7 +2,7 @@
 # don't edit by hand (fix the converter or its overlay, then rerun it).
 id: acid-splash
 kind: spell
-name: Acid SplASh
+name: Acid Splash
 source: srd-5.2.1
 page: 107
 level: 0

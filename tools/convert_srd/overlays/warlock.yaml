@@ -1,0 +1,28 @@
+# Hand-structured parts of the Warlock that the PDF states only in prose (see overlays/cleric.yaml).
+# Read by tools/convert_srd/classes.py.
+spellcasting:
+  ability: cha
+  list: warlock
+  focus: Arcane Focus
+  prepares: level_up
+  pact_magic: true
+subclass_level: 3
+table_columns:
+  Eldritch Invocations: invocations
+  Cantrips: cantrips
+  Prepared Spells: prepared
+features:
+  eldritch-invocations:
+    choices:
+      choose_from_table: invocations
+      from_options: eldritch-invocations
+  magical-cunning:
+    uses:
+      count: 1
+      recharge: long
+  contact-patron:
+    uses:
+      count: 1
+      recharge: long
+option_lists:
+  Eldritch Invocation Options: eldritch-invocations

@@ -306,7 +306,8 @@ class ClassOption(Model):
     id: Id
     list: Id                                     # which list: metamagic, eldritch-invocations, ...
     name: str
-    prerequisite: str | None = None
+    prerequisite: str | None = None              # the "Prerequisite:" line, verbatim
+    cost: str | None = None                      # the "Cost:" line, verbatim ("1 Sorcery Point")
     repeatable: bool = False
     text: list[TextItem] = []
     grants: Grants | None = None
@@ -332,6 +333,7 @@ class ClassLevel(BaseModel):
     pb: int = Field(ge=2, le=6)
     features: list[Id] = []
     subclass_feature: bool = False                # the table says "Subclass feature" at this level
+    notes: dict[str, str] = {}                    # printed after a feature's name: {action-surge: one use}
     slots: dict[int, int] | None = None
 
     @model_validator(mode="after")
@@ -342,6 +344,9 @@ class ClassLevel(BaseModel):
                 raise ValueError(f"class table column {k!r} must be snake_case")
             if v is not None and (isinstance(v, bool) or not isinstance(v, (int, str))):
                 raise ValueError(f"class table column {k}: a whole number, text or null")
+        bad = [k for k in self.notes if k not in self.features]
+        if bad:
+            raise ValueError(f"notes {bad}: not features of this level")
         if self.slots is not None:
             for lvl, n in self.slots.items():
                 if not 1 <= lvl <= 9 or n < 0:
@@ -371,7 +376,9 @@ class Spellcasting(Model):
     ability: Ability
     list: Id                                     # the class whose spell list it uses
     focus: str | None = None                     # e.g. "Holy Symbol"
-    prepares: Literal["long_rest", "level_up"]   # when the prepared list can change
+    # when the prepared list can change: any spells on a Long Rest (Cleric, Druid, Wizard), one
+    # spell on a Long Rest (Paladin, Ranger), one spell on gaining a level (Bard, Sorcerer, Warlock)
+    prepares: Literal["long_rest", "long_rest_one", "level_up"]
     pact_magic: bool = False                     # Warlock: the table's slots are Pact Magic slots (Short Rest)
 
 
@@ -576,6 +583,16 @@ class SourcesFile(Model):
         return v
 
 
+class KnownInconsistency(Model):
+    """A place where the source disagrees with itself, which the data keeps as printed: the
+    cross-reference check reports it as known, not as an error (e.g. a spell whose level line
+    names a class whose spell list table omits it)."""
+    entry: str = Field(pattern=r"^[a-z]+:[a-z0-9]+(-[a-z0-9]+)*$")   # kind:id of the entry that refers
+    ref: str                                                       # the id it refers to
+    pages: list[int] = Field(min_length=1)
+    reason: str
+
+
 class Dataset(Model):
     """<dataset>/_dataset.yaml: where a built-in dataset came from."""
     source: str
@@ -587,3 +604,4 @@ class Dataset(Model):
     page_offset: int                 # printed page number = PDF page index - page_offset
     converter: str                   # the tool that wrote the data
     converter_commit: str            # git commit of the converter when the data was written
+    known_inconsistencies: list[KnownInconsistency] = []

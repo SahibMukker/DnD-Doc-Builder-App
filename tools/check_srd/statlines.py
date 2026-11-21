@@ -111,7 +111,9 @@ def pdf_spell_lines(name: str, pages) -> list[str] | None:
     wrapped lines joined; None if the heading isn't on those pages."""
     lines = [ln for n in pages for ln in extract.page(n)["lines"]]
     for i, ln in enumerate(lines):
-        if ln["text"].strip() == name and ln["spans"][0][1].startswith("GillSans-SemiBold") and abs(ln["size"] - 12) < 0.3:
+        # ignoring case: a small-capital heading's text layer is in mixed case ("Acid SplASh")
+        if (ln["text"].strip().lower() == name.lower() and ln["spans"][0][1].startswith("GillSans-SemiBold")
+                and abs(ln["size"] - 12) < 0.3):
             out, j = [], i + 1
             # the level line: italic, possibly wrapped
             parts = []
@@ -195,15 +197,22 @@ def weapon_row(e: dict) -> list[str]:
 def class_rows(e: dict) -> list[list[str]]:
     names = {f["id"]: f["name"] for f in e["features"]}
     out = []
+    pact = bool((e.get("spellcasting") or {}).get("pact_magic"))
+    top = max((k for x in e["table"] for k in (x.get("slots") or {})), default=0)
     for r in e["table"]:
-        feats = [names[f] for f in r.get("features", [])] + (["Subclass feature"] if r.get("subclass_feature") else [])
+        notes = r.get("notes") or {}
+        feats = [names[f] + (f" ({notes[f]})" if f in notes else "") for f in r.get("features", [])]
+        feats += ["Subclass feature"] if r.get("subclass_feature") else []
         row = [str(r["level"]), f"+{r['pb']}", ", ".join(feats) or "—"]
         for col in e.get("table_columns", []):
             v = r.get(col["key"])
             row.append("—" if v is None else str(v))
-        if any(x.get("slots") for x in e["table"]):
-            slots = r.get("slots") or {}
-            row += [str(slots[k]) if slots.get(k) else "—" for k in range(1, 10)]
+        slots = r.get("slots") or {}
+        if pact:                                    # Pact Magic: Spell Slots, Slot Level
+            (lvl, n), = slots.items()
+            row += [str(n), str(lvl)]
+        elif top:                                   # full casters 9 columns, half casters 5
+            row += [str(slots[k]) if slots.get(k) else "—" for k in range(1, top + 1)]
         out.append(row)
     return out
 
@@ -221,19 +230,41 @@ def pdf_class_rows(e: dict, pages) -> list[list[str]] | None:
 
 def always_prepared_rows(e: dict) -> list[list[str]]:
     """The subclass's always-prepared table rows: [class level, "Aid, Bless, ..."]; spell names
-    from their ids (title case, small words lower case as the SRD prints them)."""
-    small = {"of", "and", "the", "from", "with", "into", "or", "to"}
+    are the spell entries' names (the committed SRD data)."""
+    from dnd_doc_builder.rules.loader import load_rules
+    rules = load_rules(strict=False)
 
     def name(i):
-        words = i.split("-")
-        return " ".join(w if (k and w in small) else w.capitalize() for k, w in enumerate(words))
+        sp = rules.get("spell", i)
+        if sp is None:
+            raise KeyError(f"always_prepared: no spell {i!r}")
+        return sp.name
     return [[str(lvl), ", ".join(name(s) for s in ids)] for lvl, ids in sorted(e["always_prepared"].items())]
 
 
-def pdf_always_prepared(e: dict, pages) -> list[list[str]] | None:
+def option_prepared_rows(opt: dict) -> list[list[str]]:
+    """An option's always-prepared spells as its table's rows (Circle of the Land's land types)."""
+    return always_prepared_rows({"always_prepared": opt["always_prepared"]})
+
+
+def pdf_table_rows(caption: str, pages) -> list[list[str]] | None:
+    """The rows (header excluded) of the PDF table with this caption."""
     for n in pages:
         for t in extract.page(n)["tables"]:
-            if (t.get("caption") or "") == f"{e['name']} Spells":
+            if (t.get("caption") or "") == caption:
+                return [[c.strip() for c in r["cells"]] for r in t["rows"] if r["cells"][0].strip().isdigit()]
+    return None
+
+
+def pdf_always_prepared(e: dict, pages) -> list[list[str]] | None:
+    """The PDF table with the caption of the entry's own spells table ("Life Domain Spells",
+    "Fiend Spells")."""
+    caps = [x["table"]["caption"] for f in e.get("features", []) for x in f.get("text", [])
+            if isinstance(x, dict) and "Spells" in (x["table"].get("caption") or "")]
+    want = caps[0] if caps else f"{e['name']} Spells"
+    for n in pages:
+        for t in extract.page(n)["tables"]:
+            if (t.get("caption") or "") == want:
                 return [[c.strip() for c in r["cells"]] for r in t["rows"] if r["cells"][0].strip().isdigit()]
     return None
 

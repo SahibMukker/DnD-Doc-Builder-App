@@ -11,6 +11,9 @@ Paragraphs (body text is Cambria):
     the SRD (mid-line), or when y starts with a capital; as "xy" otherwise
   - an em dash at a line end joins the next line without a space ("type—" + "Celestial"): the
     SRD sets em dashes closed up in prose
+  - sidebars (boxed Gill Sans text, inset 9.2 pt: "Breaking Your Oath"): indents are measured from
+    the box; the title (small capitals) is its own paragraph; its case comes from the letter sizes
+    (full-size: capital), since the text layer has the glyphs in mixed case ("BrEakinG your oatH")
 """
 from __future__ import annotations
 
@@ -108,6 +111,36 @@ def _style(font):
     return ""
 
 
+SIDEBAR_INSET = 9.2
+SMALL_WORDS = {"a", "an", "and", "as", "at", "by", "for", "from", "in", "into", "of", "on", "or", "the", "to", "with"}
+
+
+def small_caps(t: str) -> str:
+    """Small-capital text as title case ("ExpandinG and rEplacinG a spEllBook" -> "Expanding and
+    Replacing a Spellbook")."""
+    words = t.split(" ")
+    out = []
+    for i, w in enumerate(words):
+        lw = w.lower()
+        out.append(lw if i and lw in SMALL_WORDS else lw[:1].upper() + lw[1:])
+    return " ".join(out)
+
+
+def _sc_case(span, ln) -> str:
+    """A small-capital span's real case: full-size letters are capitals, smaller ones lower case
+    (the text layer's case is unreliable: "BrEakinG your oatH")."""
+    big = max(s[2] for s in ln.spans if "-SC" in s[1])
+    return span[0].upper() if span[2] >= big - 0.5 else span[0].lower()
+
+
+def is_sidebar(ln) -> bool:
+    return ln.table is None and ln.font.startswith("GillSans") and not ln.heading()
+
+
+def is_small_caps_title(ln) -> bool:
+    return all("-SC" in s[1] for s in ln.spans if s[0].strip())
+
+
 def _escape(t):
     return t.replace("\\", "\\\\").replace("*", "\\*")
 
@@ -116,7 +149,7 @@ def runs_of(line_list):
     """[(text, style)] for a list of lines, joined (hyphens resolved, spaces between lines)."""
     runs = []
     for ln in line_list:
-        spans = [(s[0], _style(s[1])) for s in ln.spans]
+        spans = [(_sc_case(s, ln) if "-SC" in s[1] else s[0], _style(s[1])) for s in ln.spans]
         if runs:
             prev_text = runs[-1][0]
             if re.search(r"[A-Za-z]-$", prev_text.rstrip()) and spans and spans[0][0][:1].isalpha():
@@ -169,7 +202,9 @@ def paragraphs(body_lines) -> list[str]:
     bullet = False
     hanging = False
     for ln in body_lines:
-        ind = ln.indent
+        ind = ln.indent - (SIDEBAR_INSET if is_sidebar(ln) else 0)
+        title = is_small_caps_title(ln)
+        after_title = bool(cur) and is_small_caps_title(cur[-1])
         starts = ln.text.lstrip().startswith("•")
         # a tagline: a one-line paragraph all in italic, without closing punctuation
         tagline = (len(cur) == 1 and all("Italic" in s[1] for s in cur[0].spans if s[0].strip())
@@ -178,7 +213,8 @@ def paragraphs(body_lines) -> list[str]:
         if cur and len(cur) == 1 and cur[0].indent < 2 and run_in_label(cur[0]) and 6 <= ind < 10.5 \
                 and not run_in_label(ln) and cur[0].col == ln.col:
             hanging = True                             # the second line of a hanging-indent option
-        new = not cur or starts or tagline or 6 <= ind < 10.5 or (ind >= 10.5 and not bullet)
+        new = (not cur or starts or tagline or title or after_title or 6 <= ind < 10.5
+               or (ind >= 10.5 and not bullet))
         if hanging and 6 <= ind < 10.5 and not run_in_label(ln):
             new = False
         if flush_label and cur and not bullet:

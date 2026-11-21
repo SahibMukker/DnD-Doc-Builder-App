@@ -1,0 +1,6 @@
+# Hand-structured parts of the Rogue that the PDF states only in prose (see overlays/cleric.yaml).
+# Read by tools/convert_srd/classes.py.
+subclass_level: 3
+table_columns:
+  Sneak Attack: sneak_attack
+features: {}

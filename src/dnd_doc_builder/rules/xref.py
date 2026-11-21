@@ -13,6 +13,7 @@ Each problem names the file (and line), the entry and the missing id.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from pathlib import Path
 
 from .models import ITEM_KINDS, Choose, ItemChoice, ItemCount
 
@@ -30,6 +31,25 @@ class XrefProblem:
         if self.detail:
             return f"{self.where}: {self.owner}: {self.what}: {self.detail}"
         return f"{self.where}: {self.owner}: {self.what}: no {self.kind} {self.ref!r}"
+
+
+def split_known(rules, problems):
+    """(problems, known): the problems a built-in dataset lists as a known inconsistency of its
+    source (_dataset.yaml known_inconsistencies), and the rest. Also returns the listed ones that
+    match nothing (stale), as a third list."""
+    listed = [(layer, k) for layer in rules.layers if layer.dataset for k in layer.dataset.known_inconsistencies]
+    used, kept, known = set(), [], []
+    for p in problems:
+        kind, id_ = p.owner.split(" ", 1)
+        hit = next(((layer, k) for layer, k in listed if k.entry == f"{kind}:{id_}" and k.ref == p.ref
+                    and layer.path in Path(p.where.rsplit(":", 1)[0]).parents), None)
+        if hit:
+            used.add(id(hit[1]))
+            known.append((p, hit[1]))
+        else:
+            kept.append(p)
+    stale = [k for _, k in listed if id(k) not in used]
+    return kept, known, stale
 
 
 def _item_ids(refs):

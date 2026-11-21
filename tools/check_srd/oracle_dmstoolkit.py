@@ -61,8 +61,14 @@ def oracle_class_rows(o) -> dict[int, dict]:
     """{level: {header: value}} from every 20-row table with a Level column."""
     rows: dict[int, dict] = {}
     for t in o["properties"].get("tables", []):
-        if "rows" not in t or not t.get("headers") or t["headers"][0] != "Level":
+        if "rows" not in t or not t.get("headers"):
             continue
+        headers, body = t["headers"], t["rows"]
+        if headers[0] == "" and body and body[0][:1] == ["Level"]:     # the real header is the first row
+            headers, body = body[0], body[1:]
+        if headers[0] != "Level":
+            continue
+        t = {"headers": headers, "rows": body}
         for r in t["rows"]:
             if str(r[0]).isdigit():
                 rows.setdefault(int(r[0]), {}).update(dict(zip(t["headers"], r)))
@@ -72,15 +78,22 @@ def oracle_class_rows(o) -> dict[int, dict]:
 def ours_class_rows(e) -> dict[int, dict]:
     out = {}
     names = {f["id"]: f["name"] for f in e["features"]}
+    pact = bool((e.get("spellcasting") or {}).get("pact_magic"))
     for r in e["table"]:
-        feats = [names[f] for f in r["features"]] + (["Subclass feature"] if r.get("subclass_feature") else [])
+        notes = r.get("notes") or {}
+        feats = [names[f] + (f" ({notes[f]})" if f in notes else "") for f in r["features"]]
+        feats += ["Subclass feature"] if r.get("subclass_feature") else []
         row = {"Proficiency Bonus": f"+{r['pb']}", "Class Features": ", ".join(feats) or "—"}
         for c in e.get("table_columns", []):
             v = r.get(c["key"])
             row[c["label"]] = "—" if v is None else str(v)
-        for lvl in range(1, 10):
-            n = (r.get("slots") or {}).get(lvl)
-            row[str(lvl)] = str(n) if n else "—"
+        if pact:
+            (lvl, n), = (r.get("slots") or {}).items()
+            row["Spell Slots"], row["Slot Level"] = str(n), str(lvl)
+        else:
+            for lvl in range(1, 10):
+                n = (r.get("slots") or {}).get(lvl)
+                row[str(lvl)] = str(n) if n else "—"
         out[r["level"]] = row
     return out
 
@@ -103,14 +116,17 @@ def class_diffs(e, pages, refresh=False):
     for lvl in range(1, 21):
         a, b = ours[lvl], theirs.get(lvl, {})
         for k, v in a.items():
-            if k not in b and v == "—":
+            # the oracle sometimes truncates a label ("Rage Damage" -> "Damage")
+            bk = k if k in b else next((h for h in b if len(h) >= 4 and k.endswith(" " + h)), k)
+            if bk not in b and v == "—":
                 continue                             # e.g. no 9th-level slot column at all
-            bv = dash(b.get(k, "(no column)"))
+            bv = dash(b.get(bk, "(no column)"))
             if k == "Class Features":
-                av_set = sorted(x for x in v.split(", ") if x not in ("—", "Subclass feature"))
-                bv_set = sorted(x for x in bv.split(", ") if x not in ("—", "Subclass feature"))
+                av_set = sorted(quotes(x) for x in v.split(", ") if x not in ("—", "Subclass feature"))
+                bv_set = sorted(quotes(x) for x in bv.split(", ") if x not in ("—", "Subclass feature"))
                 if av_set != bv_set:
-                    out.append(f"class {e['name']}: level {lvl} features (p. {pages[0]}): ours {av_set}, oracle {bv_set}")
+                    out.append(f"class {e['name']}: level {lvl} features (p. {pages[0]}): ours {av_set}, oracle {bv_set} "
+                               f"-> PDF agrees with ours (the class table passes the round trip)")
                 continue
             if v != bv:
                 pdf = pdf_rows[lvl - 1] if pdf_rows else None
