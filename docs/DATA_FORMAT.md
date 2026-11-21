@@ -52,7 +52,10 @@ dnd-doc-builder schema --out docs/content.schema.json
 - **Template**: the official sheet to fill. Default: the folder's `edited_sheet.pdf`, else the blank
   sheet from the resources folder.
 
-No rules content ships with the engine yet (SRD 5.2.1 data arrives in Phase 2).
+The engine's built-in rules data is SRD 5.2.1 ([RULES_FORMAT.md](RULES_FORMAT.md)): `validate`
+resolves character.yaml's rules names against it (unresolved names are warnings) and
+`check-library <folder>` compares a library's spell / feature cards with it. The library itself
+still holds the printed card text.
 
 ## YAML files
 

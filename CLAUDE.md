@@ -12,7 +12,10 @@ campaign lore are private, added by the user, never shipped or committed.
 Full v1 scope and phases: `docs/SCOPE.md`. **Phase 1 (Engine)** (merged Nov 18 2026) and
 **Phase 1b (Content format)** (merged Nov 19 2026) are done: Elias builds from YAML content,
 identical to his approved PDFs, checked automatically, and the engine never runs code from a
-character folder. Next: **Phase 2 (Rules data)**.
+character folder. **Phase 2a (Rules data: foundation)** is done on branch `phase-2a-rules`: the
+rules format, the PDF converter and its checks, proven on Elias's SRD content.
+Next: **Phase 2b** (every SRD spell, class, species, background, feat, the rest of the equipment,
+conditions; and the private layer).
 
 ## Repo layout
 ```
@@ -24,6 +27,8 @@ dnd-doc-builder/
   docs/SCOPE.md        one-page v1 scope, phases, done-when tests
   docs/DATA_FORMAT.md  the character folder format (YAML, content blocks, Markdown-lite, templates)
   docs/content.schema.json  JSON Schema of the blocks (generated: `dnd-doc-builder schema`; a test keeps it current)
+  docs/RULES_FORMAT.md the rules data format (sources, layers, every kind, the checks)
+  docs/rules.schema.json    JSON Schema of the rules data (`dnd-doc-builder rules schema`; a test keeps it current)
   src/dnd_doc_builder/ the engine
     render.py          build_documents(): builds the three documents; refuses Python content
     common.py          Character: loads character.yaml, derives every number; safe {{ }} evaluator
@@ -41,10 +46,19 @@ dnd-doc-builder/
     check_math.py      derived numbers, AC / HP / Hit Dice checks, stale-number scan of the PDFs (pypdf)
     limits.py          40 KB warning for character data files
     paths.py           fonts, field map, resources folder, blank sheet
-    cli.py             `dnd-doc-builder render | fill-official | carry-over | check-math | validate | schema | format`
+    cli.py             `dnd-doc-builder render | fill-official | carry-over | check-math | validate | schema | format | rules | check-library`
+    rules/             rules data (Phase 2): models.py (pydantic, every kind), loader.py (registry, layers,
+                       replaces:), check.py (rules validate/show/search, name resolution, check-library)
+      data/sources.yaml       the source registry (SRD shippable; books / homebrew private)
+      data/srd-5.2.1/         _dataset.yaml (attribution, PDF sha256, page offset, converter commit),
+                              classes/ subclasses/ spells/ (one entry per file), equipment/ (lists)
     official_map.json  field map of the official sheet
     assets/fonts/      Carlito / Caladea + their SIL OFL licence files
   tools/convert_1b/    one-off converter: Python content -> YAML (trusted-input dev tool; see its README)
+  tools/convert_srd/   SRD PDF -> rules data: column-aware extraction (pdfplumber), per-kind parsers,
+                       overlays/ for hand structure; README explains the column joining
+  tools/check_srd/     verbatim check, stat-line / table round trips, exceptions.yaml, Open5e oracle diff
+  .cache/              gitignored: SRD page text (srd-pages/), fetched oracle JSON (oracles/), reports/
   tests/               identical-rebuild, story snapshots, level shift, include, validate, canonical
                        writer, check_math, determinism, carry-over, no-code-execution scan, ...
     fixtures/          an invented character + library + campaign (no rules content) and its story snapshots
@@ -52,8 +66,9 @@ dnd-doc-builder/
   .gitattributes       LF line endings for text; PDFs, fonts, PNGs binary
 ```
 Run the tests: `.venv/Scripts/python.exe -m pytest` (Windows venv path); quick run without the full
-PDF builds and renders: `-m "not slow"`. Tests that need the resources folder skip without it (the
-fixture tests still run). `--update-snapshots` rewrites the story snapshots: only do it after
+PDF builds and renders (and the every-page SRD extraction): `-m "not slow"`. The SRD tools need the
+`tools` extra (`python -m pip install -e .[tools]`: pdfplumber); their tests skip without it or the
+PDF. Tests that need the resources folder skip without it (the fixture tests still run). `--update-snapshots` rewrites the story snapshots: only do it after
 checking that a story change is intended.
 
 ## The resources folder
@@ -108,6 +123,8 @@ Key paths:
   `reportlab==5.0.1`, `pypdf==6.17.0`, `PyYAML==6.0.3`; plus `pydantic==2.14.3` (the content schema).
 - Pinned test-only dependencies: `pypdfium2==5.15.2` (page rendering; there is no `pdftoppm` or
   `pdftotext` on this machine) and `Pillow==13.0.0` (pixel comparison).
+- Pinned dev-tool dependency (`tools` extra, not a runtime dependency): `pdfplumber==0.11.10`
+  (resolves `pdfminer.six==20260107`), for tools/convert_srd.
 - New builds use ReportLab **invariant mode** (`reportlab.rl_config.invariant = 1`) so that two
   builds of the same data are byte-identical.
 - **Character data files stay under 40 KB.** The limit exists only because claude.ai projects
@@ -125,8 +142,15 @@ Key paths:
 - **YAML files are written in canonical form** (`dnd-doc-builder format`; content_yaml.dump):
   quote only when needed, single quotes, one table row per line.
 - Canadian spelling in all generated text (colour, armour, defence, personalised, centre).
+  **Exception: SRD text is verbatim**, so rules data `text` keeps the SRD's US spelling ("armor");
+  our field names still use Canadian spelling (`armour`, `ac.equipped.armour`).
 - Every built-in rules option carries a source and edition tag; anything not from SRD 5.2.1 is
-  private content.
+  private content. Rules data: `docs/RULES_FORMAT.md`. The SRD data is written by
+  `tools/convert_srd` (never edited by hand: fix the converter or its overlay and rerun it; a test
+  checks the converter reproduces the committed files). Third-party SRD datasets (Open5e, The DM's
+  Toolkit) are only oracles in `tools/check_srd/oracle.py`; their data never enters the repo.
+- The 2024 Player's Handbook copy in `dnd-app-resources/private/books/` is for building the private
+  layer (Phase 2b); nothing from it is ever committed.
 - SRD attribution: exact wording in `LICENSE-SRD` / `README.md`. Don't add any other attribution
   to Wizards. "5E compatible" / "compatible with fifth edition" is allowed.
 

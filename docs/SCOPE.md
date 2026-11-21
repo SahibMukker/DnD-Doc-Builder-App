@@ -35,7 +35,9 @@ not shape v1 decisions, except that the content rule below is followed from day 
 
 ## Phases
 
-Status: Phases 0, 1 and 1b are done (1b merged Nov 19 2026). **Next: Phase 2 (Rules data).**
+Status: Phases 0, 1 and 1b are done (1b merged Nov 19 2026). Phase 2a (rules data foundation:
+format, PDF converter, checks, Elias's SRD content) is done. **Next: Phase 2b (the rest of the
+SRD, and the private layer).**
 
 | Phase | Build | Done when |
 |---|---|---|
