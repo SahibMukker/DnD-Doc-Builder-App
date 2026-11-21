@@ -4,7 +4,8 @@
   fill-official  fill only the official sheet, or --diff it against the player's edited sheet
   carry-over     copy what the player typed into their v2 into a freshly built one
   check-math     list the derived numbers and flag stale DCs / spell attacks in the PDFs
-  validate       check a character's content (schema, Markdown-lite, templates, sizes); no PDFs
+  validate       check a character's content (schema, Markdown-lite, templates, sizes, rules names); no PDFs
+  check-library  compare a library's spell / feature cards with the SRD rules data (changes nothing)
   schema         write the content format's JSON Schema
   format         rewrite every YAML file in a folder in the canonical form (--check: only list them)
   rules          the rules data (SRD 5.2.1 + --private layers): validate | show <kind> <id> | search <text> | schema
@@ -59,9 +60,15 @@ def cmd_check_math(a):
 
 def cmd_validate(a):
     from .validate import validate
-    rep = validate(a.folder, library_dirs=a.library, campaign_dirs=a.campaigns)
+    rep = validate(a.folder, library_dirs=a.library, campaign_dirs=a.campaigns, private_rules=a.private)
     print("\n".join(rep.lines()))
     return 0 if rep.ok else 1
+
+
+def cmd_check_library(a):
+    from .rules.check import check_library
+    print("\n".join(check_library(a.library, private=a.private)))
+    return 0
 
 
 def cmd_schema(a):
@@ -151,7 +158,14 @@ def main(argv=None):
 
     p = sub.add_parser("validate", help="check a character's content without building PDFs")
     _content_args(p)
+    p.add_argument("--private", action="append", default=[], metavar="DIR",
+                   help="a private rules folder to resolve names in (repeatable), e.g. dnd-app-resources/private/rules")
     p.set_defaults(func=cmd_validate)
+
+    p = sub.add_parser("check-library", help="compare library spell / feature cards with the SRD rules data")
+    p.add_argument("library", help="a library folder (spells*.yaml, features/*.yaml)")
+    p.add_argument("--private", action="append", default=[], metavar="DIR", help="a private rules folder (repeatable)")
+    p.set_defaults(func=cmd_check_library)
 
     p = sub.add_parser("schema", help="write the content format's JSON Schema")
     p.add_argument("--out", help="output file (default: print it)")

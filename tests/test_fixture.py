@@ -8,6 +8,8 @@ feature and a `when` table row appear). Rewrite them with `python -m pytest --up
 """
 from __future__ import annotations
 
+import re
+
 import shutil
 from pathlib import Path
 
@@ -44,9 +46,19 @@ def shifted(tmp_path, level=7, wis=2):
     return dst
 
 
+# The fixture's rules names are invented, so none is in the rules data (Phase 2a): validate warns
+# about exactly these, and nothing else.
+FIXTURE_UNRESOLVED = [("class", "Warden"), ("subclass", "Lantern Path"), ("species", "Fenling"),
+                      ("background", "Ferryhand"), ("spell", "Spark"), ("spell", "Glimmer"), ("spell", "Mend"),
+                      ("spell", "Steady Light"), ("spell", "Lantern Ward")]
+
+
 def test_fixture_validates_clean():
     rep = validate(TESS, library_dirs=[LIB], campaign_dirs=[CAMPAIGNS])
-    assert rep.errors == [] and rep.warnings == [], rep.lines()
+    assert rep.errors == [], rep.lines()
+    got = [re.match(r"character\.yaml:\d+: (\w+) '(.+)' isn't in the rules data \(.*\): unresolved$", w) for w in rep.warnings]
+    assert all(got), rep.lines()                                   # no other kind of warning
+    assert [(m.group(1), m.group(2)) for m in got] == FIXTURE_UNRESOLVED
 
 
 def test_fixture_files_are_canonical():

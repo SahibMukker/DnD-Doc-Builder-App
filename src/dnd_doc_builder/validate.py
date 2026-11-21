@@ -14,6 +14,10 @@ Checks, collecting every problem (not stopping at the first):
   - file sizes: over 256 KB is an error (content files are refused); character data files over
     40 KB are warnings (limits.py)
   - Python content (v2.py, guide.py) in the folder is an error: convert it to YAML first
+  - rules names: class, subclass, species, background, feats and spells in character.yaml are
+    matched to rules entries by name (built-in SRD 5.2.1, private layers, the campaign's and the
+    character's rules/ folders); a name that matches nothing is a warning (book content not in a
+    private layer yet, or a typo). Warnings don't change the exit status.
 
 Every message starts with the file, line and block where it can: "guide/03-x.yaml:41: block 6 ...".
 """
@@ -213,7 +217,20 @@ def check_sizes(folder: Path, rep: Report):
                               f"{MAX_CONTENT_BYTES // 1024} KB limit for content files")
 
 
-def validate(folder, library_dirs=(), campaign_dirs=()) -> Report:
+def check_rules_names(ch: Character, rep: Report, private_rules=()):
+    from .rules.check import resolve_names
+    from .rules.loader import load_rules
+    rules = load_rules(private=private_rules, campaign=ch.campaign_folder(), character=ch.folder, strict=False)
+    rep.errors += [f"rules data: {p}" for p in rules.problems]
+    loaded = load(Path(ch.folder) / "character.yaml")
+    layers = ", ".join(layer.name for layer in rules.layers)
+    for kind, name, keys, entry in resolve_names(ch.d, rules):
+        if entry is None:
+            rep.warnings.append(f"character.yaml:{loaded.line_of(keys)}: {kind} {name!r} isn't in the rules data "
+                                f"({layers}): unresolved")
+
+
+def validate(folder, library_dirs=(), campaign_dirs=(), private_rules=()) -> Report:
     rep = Report()
     folder = Path(folder)
     if not (folder / "character.yaml").exists():
@@ -234,6 +251,7 @@ def validate(folder, library_dirs=(), campaign_dirs=()) -> Report:
                             f"{', '.join(map(str, campaign_dirs)) or 'no --campaigns folder'}")
     from .check_math import check_ac, check_hit_dice, check_hp
     rep.errors += [f"character.yaml: {p}" for p in check_ac(ch) + check_hp(ch) + check_hit_dice(ch)]
+    _try(rep, lambda: check_rules_names(ch, rep, private_rules))
     with ch.markdown_text():
         _try(rep, lambda: check_character_fields(ch, rep))
     _try(rep, lambda: check_official(ch, rep))
