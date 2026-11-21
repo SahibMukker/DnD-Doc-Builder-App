@@ -130,6 +130,20 @@ def content_1b(resources: Path) -> Path:
     return root
 
 
+SRD_PDF = Path("05-rules/SRD_CC_v5.2.1.pdf")
+
+
+@pytest.fixture(scope="session")
+def srd_pdf() -> Path:
+    """The SRD 5.2.1 PDF (read by path) and the extractor's dependency (pdfplumber, the `tools`
+    extra); skip without either."""
+    path = RESOURCES / SRD_PDF
+    if not path.exists():
+        pytest.skip(f"SRD PDF not available at {path}")
+    pytest.importorskip("pdfplumber", reason="install the tools extra: python -m pip install -e .[tools]")
+    return path
+
+
 def yaml_build_args(content_1b: Path):
     return dict(folder=content_1b / "characters" / ELIAS_SLUG, library_dirs=[content_1b / "library"],
                 campaign_dirs=[content_1b / "campaigns"])

@@ -750,7 +750,7 @@
     },
     "ClassLevel": {
       "additionalProperties": true,
-      "description": "One row of a class table: level, pb, features (ids), slots, plus the class's own columns\n(snake_case keys; whole numbers, text or null).",
+      "description": "One row of a class table: level, pb, features (ids of the class's features gained at this\nlevel; a feature gained again, like Ability Score Improvement, is listed again), whether a\nsubclass feature comes at this level, slots, plus the class's own columns (snake_case keys:\nwhole numbers, text or null).",
       "properties": {
         "level": {
           "maximum": 20,
@@ -772,6 +772,11 @@
           },
           "title": "Features",
           "type": "array"
+        },
+        "subclass_feature": {
+          "default": false,
+          "title": "Subclass Feature",
+          "type": "boolean"
         },
         "slots": {
           "anyOf": [

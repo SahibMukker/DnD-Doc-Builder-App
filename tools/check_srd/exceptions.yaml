@@ -1,0 +1,4 @@
+# Known differences between our rules data and the SRD 5.2.1 PDF that the checks excuse.
+# Each: entry (kind:id), check (verbatim | statline | table), where, ours, pdf, page, reason.
+# An exception that no longer matches anything is reported as an error. Keep this list short.
+exceptions: []

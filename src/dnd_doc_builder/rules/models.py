@@ -247,12 +247,15 @@ class Feature(Model):
 
 
 class ClassLevel(BaseModel):
-    """One row of a class table: level, pb, features (ids), slots, plus the class's own columns
-    (snake_case keys; whole numbers, text or null)."""
+    """One row of a class table: level, pb, features (ids of the class's features gained at this
+    level; a feature gained again, like Ability Score Improvement, is listed again), whether a
+    subclass feature comes at this level, slots, plus the class's own columns (snake_case keys:
+    whole numbers, text or null)."""
     model_config = ConfigDict(extra="allow", strict=True)
     level: int = Field(ge=1, le=20)
     pb: int = Field(ge=2, le=6)
     features: list[Id] = []
+    subclass_feature: bool = False                # the table says "Subclass feature" at this level
     slots: dict[int, int] | None = None
 
     @model_validator(mode="after")
