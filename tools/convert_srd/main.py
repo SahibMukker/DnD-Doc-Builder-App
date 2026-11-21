@@ -104,7 +104,8 @@ def main(argv=None):
     ds_path = OUT / "_dataset.yaml"
     ds_text = ds_path.read_text(encoding="utf-8")
     ds = load(ds_path).data
-    if changed or stale or ds.get("converter_commit") == "none yet":
+    recorded = ds.get("converter_commit", "")
+    if changed or stale or recorded == "none yet" or recorded.endswith("-dirty"):
         ds["converter_commit"] = git_commit()
         from dnd_doc_builder.content_yaml import header_of
         ds_path.write_bytes(dump(ds, header_of(ds_text)).encode("utf-8"))
