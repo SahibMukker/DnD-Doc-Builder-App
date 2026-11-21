@@ -67,7 +67,7 @@ def cmd_validate(a):
 
 def cmd_check_library(a):
     from .rules.check import check_library
-    print("\n".join(check_library(a.library, private=a.private)))
+    print("\n".join(check_library(a.library, private=a.private, campaign=a.campaign)))
     return 0
 
 
@@ -97,12 +97,12 @@ def cmd_rules(a):
             sys.stdout.write(text)
         return 0
     if a.rules_command == "validate":
-        rep = check.validate_rules(private=a.private)
+        rep = check.validate_rules(private=a.private, campaign=a.campaign)
         print("\n".join(rep.lines()))
         return 0 if rep.ok else 1
     try:
-        lines = (check.show_lines(a.kind, a.id, private=a.private) if a.rules_command == "show"
-                 else check.search_lines(a.text, private=a.private))
+        lines = (check.show_lines(a.kind, a.id, private=a.private, campaign=a.campaign) if a.rules_command == "show"
+                 else check.search_lines(a.text, private=a.private, campaign=a.campaign))
     except (RulesError, ContentError, KeyError) as e:
         print(f"error: {e.args[0] if isinstance(e, KeyError) else e}")
         return 1
@@ -165,6 +165,7 @@ def main(argv=None):
     p = sub.add_parser("check-library", help="compare library spell / feature cards with the SRD rules data")
     p.add_argument("library", help="a library folder (spells*.yaml, features/*.yaml)")
     p.add_argument("--private", action="append", default=[], metavar="DIR", help="a private rules folder (repeatable)")
+    p.add_argument("--campaign", metavar="DIR", help="a campaign folder: its rules/ folder is the campaign layer")
     p.set_defaults(func=cmd_check_library)
 
     p = sub.add_parser("schema", help="write the content format's JSON Schema")
@@ -180,6 +181,8 @@ def main(argv=None):
         if name != "schema":
             rp.add_argument("--private", action="append", default=[], metavar="DIR",
                             help="a private rules folder (repeatable; later wins), e.g. dnd-app-resources/private/rules")
+            rp.add_argument("--campaign", metavar="DIR",
+                            help="a campaign folder: its rules/ folder is the campaign layer (after --private)")
         if name == "show":
             rp.add_argument("kind")
             rp.add_argument("id")

@@ -1,0 +1,110 @@
+# Invented rules entries for the test fixture (source: fixture). Not rules content from any book.
+# A private-style layer: tests pass it as --private (tests/test_fixture.py, tests/test_rules.py).
+- id: spark
+  kind: spell
+  name: Spark
+  source: fixture
+  level: 0
+  school: Evocation
+  classes:
+  - warden
+  casting_time:
+    unit: action
+  range:
+    kind: distance
+    feet: 60
+  components:
+    v: true
+    s: true
+  duration:
+    kind: instantaneous
+  text:
+  - A crackle of light strikes a creature.
+  higher_level: The damage increases at higher levels.
+- id: glimmer
+  kind: spell
+  name: Glimmer
+  source: fixture
+  level: 0
+  school: Illusion
+  classes:
+  - warden
+  casting_time:
+    unit: action
+  range:
+    kind: touch
+  components:
+    v: true
+    s: false
+  duration:
+    kind: timed
+    amount: 1
+    unit: hour
+  text:
+  - An object you touch glows softly.
+- id: mend
+  kind: spell
+  name: Mend
+  source: fixture
+  level: 1
+  school: Abjuration
+  classes:
+  - warden
+  casting_time:
+    unit: action
+  range:
+    kind: touch
+  components:
+    v: true
+    s: true
+  duration:
+    kind: instantaneous
+  text:
+  - A creature you touch regains a few Hit Points.
+  higher_level: The healing increases for each spell slot level above 1.
+- id: steady-light
+  kind: spell
+  name: Steady Light
+  source: fixture
+  level: 1
+  school: Evocation
+  classes:
+  - warden
+  casting_time:
+    unit: bonus_action
+  range:
+    kind: self
+  components:
+    v: true
+    s: true
+    m: a wick
+  duration:
+    kind: timed
+    amount: 1
+    unit: minute
+    concentration: true
+  text:
+  - Your lantern burns steady.
+- id: lantern-ward
+  kind: spell
+  name: Lantern Ward
+  source: fixture
+  level: 2
+  school: Abjuration
+  classes:
+  - warden
+  casting_time:
+    unit: action
+  range:
+    kind: distance
+    feet: 30
+  components:
+    v: true
+    s: true
+  duration:
+    kind: timed
+    amount: 10
+    unit: minute
+  ritual: true
+  text:
+  - A ward of light around one ally.

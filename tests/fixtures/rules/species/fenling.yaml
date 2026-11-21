@@ -1,0 +1,30 @@
+# Invented rules entries for the test fixture (source: fixture). Not rules content from any book.
+# A private-style layer: tests pass it as --private (tests/test_fixture.py, tests/test_rules.py).
+id: fenling
+kind: species
+name: Fenling
+source: fixture
+text:
+- An invented river folk for the test fixture.
+size:
+- Small
+speed: 30
+traits:
+- id: riverborn
+  name: Riverborn
+  level: 1
+  text:
+  - You can hold your breath for a long time.
+- id: fen-light
+  name: Fen Light
+  level: 1
+  text:
+  - You know the Glimmer cantrip.
+  grants:
+    cantrips:
+    - glimmer
+grants:
+  languages:
+  - Riverspeak
+  senses:
+    darkvision: 30

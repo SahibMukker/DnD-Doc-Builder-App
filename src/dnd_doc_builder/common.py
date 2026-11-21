@@ -538,7 +538,8 @@ class Character:
         if isinstance(obj, list):
             return [self.render_tree(x, f"{where}[{i}]") for i, x in enumerate(obj)]
         if isinstance(obj, dict):
-            return {k: self.render_tree(v, f"{where}.{k}") for k, v in obj.items()}
+            # rules_id (library cards) is metadata for check-library: never rendered or printed
+            return {k: (v if k == "rules_id" else self.render_tree(v, f"{where}.{k}")) for k, v in obj.items()}
         return obj
 
     def md(self, text, where=None):

@@ -26,6 +26,20 @@ def test_the_slice_is_there(rules):
     assert all(e.source == "srd-5.2.1" and rules.edition(e) == "2024" for e in rules.all())
 
 
+# What the SRD data refers to but doesn't have yet, by kind. Phase 2b fills it in step by step
+# (spells: step 2, classes: step 4, items: step 5); by the end of step 5 this is empty.
+SRD_NOT_YET_CONVERTED = {"class", "spell", "item"}
+
+
+def test_srd_cross_references(rules):
+    from dnd_doc_builder.rules.xref import cross_references
+    problems = cross_references(rules)
+    other = [str(p) for p in problems if p.detail or p.kind not in SRD_NOT_YET_CONVERTED]
+    assert other == [], "\n".join(other)
+    if not SRD_NOT_YET_CONVERTED:
+        assert problems == []
+
+
 def test_cleric_table(rules):
     c = rules.get("class", "cleric")
     assert (c.hit_die, c.saves, c.subclass_level) == (8, ["wis", "cha"], 3)

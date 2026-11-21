@@ -234,6 +234,14 @@ def _check_entry(e: Entry, layer: Layer, sources: dict, where: str, problems: li
     if src is None:
         problems.append(f"{where}: {e.kind} {e.id}: source {e.source!r} isn't in sources.yaml")
         return
+    if src.paged:
+        if not e.page_list:
+            problems.append(f"{where}: {e.kind} {e.id}: give page or pages (the PDF page index, 1-based)")
+        if e.ref is not None:
+            problems.append(f"{where}: {e.kind} {e.id}: `ref` is for unpaged sources; {e.source} has pages")
+    elif e.page_list:
+        problems.append(f"{where}: {e.kind} {e.id}: source {e.source} has no page numbers (paged: false); "
+                        f"say where it's written down with `ref`")
     if layer.builtin:
         if not src.shippable:
             problems.append(f"{where}: {e.kind} {e.id}: source {e.source} isn't shippable; it belongs in a private layer")

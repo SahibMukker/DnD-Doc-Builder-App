@@ -50,6 +50,14 @@ def test_feature_cards(tmp_path):
     assert "min_level: library 3, srd-5.2.1 level 2" in out[2]
 
 
+def test_elias_domain_spells_card_has_its_rules_id(content_1b):
+    """rules_id is metadata: Elias's story snapshots and identical rebuild run with it present."""
+    from dnd_doc_builder.content_yaml import load
+    cards = load(content_1b / "library" / "features" / "life-domain.yaml").data["features"]
+    card = next(c for c in cards if c["name"] == "Domain Spells")
+    assert card["rules_id"] == "srd-5.2.1:subclass:life-domain/life-domain-spells"
+
+
 def test_elias_library(content_1b, capsys):
     lib = content_1b / "library"
     before = {p: hashlib.sha256(p.read_bytes()).hexdigest() for p in lib.rglob("*.yaml")}
@@ -57,5 +65,8 @@ def test_elias_library(content_1b, capsys):
     out = capsys.readouterr().out
     assert ("spells.yaml: spell 'Detect Poison and Disease' -> srd-5.2.1:detect-poison-and-disease (p. 123): "
             "range: library 'self (30 feet)', srd-5.2.1 'self'") in out
-    assert "24 card(s) checked against the rules data, 1 difference(s)" in out
+    # "Domain Spells" is the SRD's "Life Domain Spells": its card has a rules_id
+    assert ("features/life-domain.yaml: feature 'Domain Spells' -> srd-5.2.1:subclass life-domain, "
+            "feature life-domain-spells (level 3): matches (rules_id)") in out
+    assert "25 card(s) checked against the rules data, 1 difference(s)" in out
     assert {p: hashlib.sha256(p.read_bytes()).hexdigest() for p in lib.rglob("*.yaml")} == before   # unchanged

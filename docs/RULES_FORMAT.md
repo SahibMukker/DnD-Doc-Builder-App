@@ -43,20 +43,33 @@ Rules enforced by `rules validate` (and every load):
 - built-in data cites shippable sources only, has no `verified`, cites its dataset's source,
   and pages inside the PDF; a test also scans every committed YAML file for a non-shippable source;
 - a private (non-shippable) entry says how it was checked: `verified: memory | book`;
-- text is strict Markdown-lite with no `{{ }}` templates.
+- text is strict Markdown-lite with no `{{ }}` templates;
+- a paged source's entries give `page` / `pages`; an unpaged source's (`paged: false`) give
+  neither, and may say where they're written down with `ref` (free text);
+- **cross-references** (`rules/xref.py`, `rules validate` only, over the merged layers): every id
+  an entry uses names an entry that exists. Spell `classes`; a class's `spellcasting.list` and
+  `spell_list`, and for a class and a spell of the same source both directions agree (the spell
+  names the class; the class lists the spell at the spell's level); a subclass's `parent`;
+  always-prepared spells (subclasses, options); item ids in `starting_equipment`, background
+  `equipment`, pack `contents` and tool `craft`; a background's `feat` (and its `feat_choice` is
+  one of the feat's `choice_values`); spell ids in `grants.cantrips` (level 0); `from_feats`
+  needs a feat of that category. Each problem names the file and line, the entry and the id.
 
 ## The source registry (`sources.yaml`)
 
-`key`, `title`, `edition` (`'2014'` | `'2024'` | null), `licence`, `shippable`. No publisher field: the SRD's only attribution is the exact statement in `_dataset.yaml`.
+`key`, `title`, `edition` (`'2014'` | `'2024'` | null), `licence`, `shippable`, `paged` (default
+true; false: no page numbers). No publisher field: the SRD's only attribution is the exact
+statement in `_dataset.yaml`.
 
-| key | edition | shippable |
-|---|---|---|
-| `srd-5.2.1` | 2024 | yes (CC-BY-4.0) |
-| `phb-2024` | 2024 | no |
-| `phb-2014` | 2014 | no |
-| `vrgr` (Van Richten's Guide to Ravenloft) | 2014 | no |
-| `ftod` (Fizban's Treasury of Dragons) | 2014 | no |
-| `homebrew-sallow` | none | no |
+| key | edition | shippable | paged |
+|---|---|---|---|
+| `srd-5.2.1` | 2024 | yes (CC-BY-4.0) | yes |
+| `phb-2024` | 2024 | no | yes |
+| `phb-2014` | 2014 | no | yes |
+| `vrgr` (Van Richten's Guide to Ravenloft) | 2014 | no | yes |
+| `ftod` (Fizban's Treasury of Dragons) | 2014 | no | yes |
+| `homebrew-sallow` | none | no | no |
+| `fixture` ("Invented test fixture": `tests/fixtures/rules/`) | none | yes | no |
 
 `_dataset.yaml` (built-in datasets): `source`, `version`, `attribution` (word for word as
 `LICENSE-SRD`; a test compares them), `pdf`, `pdf_sha256`, `pdf_pages`, `page_offset` (printed
@@ -68,14 +81,26 @@ page = PDF index - offset; 0 for SRD 5.2.1, checked on all 364 pages by a test),
 | Field | |
 |---|---|
 | `id` | kebab-case, unique within its kind |
-| `kind` | `class subclass species background feat spell weapon armour gear tool pack condition monster` (`monster`: reserved, common fields only) |
+| `kind` | `class subclass species background feat spell weapon armour gear tool pack condition boon monster` (`monster`: reserved, common fields only) |
 | `name` | as printed |
 | `source` | a key in `sources.yaml` |
-| `page` / `pages: [a, b]` | the PDF page index, 1-based, as a PDF viewer shows it (exactly one of the two; `pages` ascending) |
+| `page` / `pages: [a, b]` | the PDF page index, 1-based, as a PDF viewer shows it (exactly one of the two; `pages` ascending); neither for an unpaged source |
+| `ref` | unpaged sources only, optional: where it's written down ("Defender Buff handout") |
 | `edition` | optional; defaults to the source's |
 | `verified` | private entries only: `memory` or `book` |
 | `text` | a list: a string is one Markdown-lite paragraph; `{table: {caption?, columns, rows}}` is a table (each row as long as `columns`) |
 | `replaces` | optional: `<source>:<id>` of the earlier-layer entry this one replaces |
+
+**Item references** (`starting_equipment` / background `equipment` items, pack `contents`): an
+item id (`mace`), an id with a count or a note (`{id: handaxe, count: 4}`, `{id: book, note:
+prayers}`), or a choice (`{choose: 1, from: [ids], count?}`, "a Musical Instrument of your
+choice"). An item is a weapon, armour, gear, tool or pack entry.
+
+**`rules_id`** (on library spell and feature cards; metadata, never rendered or printed):
+`<source>:<kind>:<id>` names an entry, `…/<feature id>` one of its features (a class / subclass
+feature or a species trait), `…/<feature id>/<option id>` one of that feature's choice options.
+E.g. `srd-5.2.1:spell:bless`, `srd-5.2.1:subclass:life-domain/life-domain-spells`,
+`srd-5.2.1:class:cleric/divine-order/protector`. `check-library` uses it before name matching.
 
 **Text is the SRD's wording, verbatim** (CC-BY-4.0 allows it with the attribution), so it keeps
 the SRD's US spelling ("armor", "colored"); field names use Canadian spelling (`armour`). In text:
@@ -88,6 +113,17 @@ picks N of the listed names / ids. `grants: {proficiencies: {armour, weapons, to
 saves}, languages, senses: {darkvision: 60}, speed: {walk: 30}, resistances, asi, cantrips}`:
 simple, unconditional grants only (no effects engine: anything conditional stays text, and
 character.yaml keeps holding the numbers). `asi` is `{wis: 1}` or `[{choose, from, amount}]`.
+
+**Feature choices**: `{id, choose: N | choose_from_table: <class table column>, options?,
+from_options?, from_feats?}`: pick from the inline `options` (`{id, name, text, grants?,
+always_prepared?}`), from a class option list (`from_options: eldritch-invocations`, the class's
+`options` with that `list`), or from the feats of a category (`from_feats: {category:
+fighting_style}`), or a mix.
+
+### boon
+
+A benefit the DM or the campaign grants (homebrew, e.g. a campaign mark): the common fields plus
+`uses` (as a feature's) and `grants`.
 
 ## Kinds in the slice
 

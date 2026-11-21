@@ -1,0 +1,28 @@
+# Invented rules entries for the test fixture (source: fixture). Not rules content from any book.
+# A private-style layer: tests pass it as --private (tests/test_fixture.py, tests/test_rules.py).
+id: ferryhand
+kind: background
+name: Ferryhand
+source: fixture
+text:
+- 'An invented background for the test fixture: you worked the river ferries.'
+abilities:
+- str
+- con
+- wis
+feat: river-sense
+feat_choice: river
+equipment:
+- id: A
+  items:
+  - herbalism-kit
+  - id: dagger
+    note: a ferry knife
+  gp: 8
+- id: B
+  gp: 50
+grants:
+  proficiencies:
+    skills:
+    - medicine
+    - nature

@@ -177,7 +177,7 @@ def test_a_private_layer_resolves_a_name(tmp_path):
     priv = tmp_path / "private"
     priv.mkdir()
     (priv / "fenling.yaml").write_text(dump({"id": "fenling", "kind": "species", "name": "Fenling",
-                                             "source": "homebrew-sallow", "page": 1, "verified": "memory",
+                                             "source": "homebrew-sallow", "ref": "notes", "verified": "memory",
                                              "size": ["Small"], "speed": 30}), encoding="utf-8")
     rep = validate(folder, private_rules=[priv])
     assert rep.errors == [] and rep.warnings == [], rep.lines()

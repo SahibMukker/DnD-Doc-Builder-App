@@ -1,0 +1,291 @@
+# Invented rules entries for the test fixture (source: fixture). Not rules content from any book.
+# A private-style layer: tests pass it as --private (tests/test_fixture.py, tests/test_rules.py).
+id: warden
+kind: class
+name: Warden
+source: fixture
+hit_die: 8
+primary_ability:
+- wis
+saves:
+- wis
+- con
+proficiencies:
+  armour:
+  - light
+  - medium
+  - shield
+  weapons:
+  - simple
+  skills:
+    choose: 2
+    from:
+    - insight
+    - medicine
+    - nature
+    - perception
+starting_equipment:
+- id: A
+  items:
+  - leather-armor
+  - shield
+  - id: dagger
+    count: 2
+  - healers-kit
+  gp: 5
+- id: B
+  gp: 50
+spellcasting:
+  ability: wis
+  list: warden
+  focus: A lantern
+  prepares: long_rest
+subclass_level: 3
+text:
+- 'An invented class for the test fixture: a keeper of lanterns on a river.'
+table_columns:
+- key: kindle
+  label: Kindle
+- key: cantrips
+  label: Cantrips
+table:
+- level: 1
+  pb: 2
+  features: [lantern-bearer]
+  kindle: null
+  cantrips: 2
+  slots:
+    1: 2
+- level: 2
+  pb: 2
+  features: [kindle, ward-techniques]
+  kindle: 2
+  cantrips: 2
+  slots:
+    1: 3
+- level: 3
+  pb: 2
+  features: [warden-subclass]
+  kindle: 2
+  cantrips: 2
+  slots:
+    1: 4
+    2: 2
+- level: 4
+  pb: 2
+  features: [ability-score-improvement]
+  kindle: 2
+  cantrips: 3
+  slots:
+    1: 4
+    2: 2
+- level: 5
+  pb: 3
+  features: []
+  kindle: 2
+  cantrips: 3
+  slots:
+    1: 4
+    2: 3
+- level: 6
+  pb: 3
+  features: []
+  subclass_feature: true
+  kindle: 3
+  cantrips: 3
+  slots:
+    1: 4
+    2: 3
+- level: 7
+  pb: 3
+  features: []
+  kindle: 3
+  cantrips: 3
+  slots:
+    1: 4
+    2: 3
+    3: 2
+- level: 8
+  pb: 3
+  features: [ability-score-improvement]
+  kindle: 3
+  cantrips: 3
+  slots:
+    1: 4
+    2: 3
+    3: 2
+- level: 9
+  pb: 4
+  features: []
+  kindle: 3
+  cantrips: 3
+  slots:
+    1: 4
+    2: 3
+    3: 3
+- level: 10
+  pb: 4
+  features: []
+  subclass_feature: true
+  kindle: 3
+  cantrips: 3
+  slots:
+    1: 4
+    2: 3
+    3: 3
+- level: 11
+  pb: 4
+  features: []
+  kindle: 3
+  cantrips: 3
+  slots:
+    1: 4
+    2: 3
+    3: 3
+- level: 12
+  pb: 4
+  features: [ability-score-improvement]
+  kindle: 3
+  cantrips: 3
+  slots:
+    1: 4
+    2: 3
+    3: 3
+- level: 13
+  pb: 5
+  features: []
+  kindle: 3
+  cantrips: 3
+  slots:
+    1: 4
+    2: 3
+    3: 3
+- level: 14
+  pb: 5
+  features: []
+  subclass_feature: true
+  kindle: 3
+  cantrips: 3
+  slots:
+    1: 4
+    2: 3
+    3: 3
+- level: 15
+  pb: 5
+  features: []
+  kindle: 3
+  cantrips: 3
+  slots:
+    1: 4
+    2: 3
+    3: 3
+- level: 16
+  pb: 5
+  features: [ability-score-improvement]
+  kindle: 3
+  cantrips: 3
+  slots:
+    1: 4
+    2: 3
+    3: 3
+- level: 17
+  pb: 6
+  features: []
+  kindle: 3
+  cantrips: 3
+  slots:
+    1: 4
+    2: 3
+    3: 3
+- level: 18
+  pb: 6
+  features: []
+  kindle: 3
+  cantrips: 3
+  slots:
+    1: 4
+    2: 3
+    3: 3
+- level: 19
+  pb: 6
+  features: [ability-score-improvement]
+  kindle: 3
+  cantrips: 3
+  slots:
+    1: 4
+    2: 3
+    3: 3
+- level: 20
+  pb: 6
+  features: []
+  kindle: 3
+  cantrips: 3
+  slots:
+    1: 4
+    2: 3
+    3: 3
+features:
+- id: lantern-bearer
+  name: Lantern Bearer
+  level: 1
+  text:
+  - You carry a lantern that sheds bright light for 20 feet.
+- id: kindle
+  name: Kindle
+  level: 2
+  text:
+  - As a Bonus Action, you restore a little health.
+  uses:
+    from_table: kindle
+    recharge: long
+- id: ward-techniques
+  name: Ward Techniques
+  level: 2
+  text:
+  - You learn two Ward Techniques of your choice.
+  choices:
+  - id: ward-techniques
+    choose: 2
+    from_options: ward-techniques
+- id: warden-subclass
+  name: Warden Subclass
+  level: 3
+  text:
+  - You choose a Warden subclass.
+- id: ability-score-improvement
+  name: Ability Score Improvement
+  level: 4
+  text:
+  - You gain an invented feat.
+  choices:
+  - id: feat
+    choose: 1
+    from_feats:
+      category: origin
+options:
+- id: bright-ward
+  list: ward-techniques
+  name: Bright Ward
+  text:
+  - Your ward glows.
+- id: deep-ward
+  list: ward-techniques
+  name: Deep Ward
+  prerequisite: Level 5+ Warden
+  text:
+  - Your ward reaches deep water.
+- id: steady-ward
+  list: ward-techniques
+  name: Steady Ward
+  repeatable: true
+  text:
+  - Your ward holds a moment longer.
+spell_list:
+  0:
+  - glimmer
+  - spark
+  1:
+  - mend
+  - steady-light
+  2:
+  - lantern-ward

@@ -115,6 +115,19 @@
           "default": null,
           "title": "Verified"
         },
+        "ref": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ref"
+        },
         "text": {
           "default": [],
           "items": {
@@ -133,7 +146,7 @@
         "replaces": {
           "anyOf": [
             {
-              "pattern": "^[a-z0-9-]+:[a-z0-9]+(-[a-z0-9]+)*$",
+              "pattern": "^[a-z0-9]+([-.][a-z0-9]+)*:[a-z0-9]+(-[a-z0-9]+)*$",
               "type": "string"
             },
             {
@@ -372,6 +385,19 @@
           "default": null,
           "title": "Verified"
         },
+        "ref": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ref"
+        },
         "text": {
           "default": [],
           "items": {
@@ -390,7 +416,7 @@
         "replaces": {
           "anyOf": [
             {
-              "pattern": "^[a-z0-9-]+:[a-z0-9]+(-[a-z0-9]+)*$",
+              "pattern": "^[a-z0-9]+([-.][a-z0-9]+)*:[a-z0-9]+(-[a-z0-9]+)*$",
               "type": "string"
             },
             {
@@ -422,6 +448,19 @@
           "title": "Feat",
           "type": "string"
         },
+        "feat_choice": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Feat Choice"
+        },
         "equipment": {
           "default": [],
           "items": {
@@ -451,6 +490,164 @@
         "feat"
       ],
       "title": "Background",
+      "type": "object"
+    },
+    "Boon": {
+      "additionalProperties": false,
+      "description": "A benefit the DM or the campaign grants (homebrew, e.g. a campaign mark).",
+      "properties": {
+        "id": {
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "const": "boon",
+          "title": "Kind",
+          "type": "string"
+        },
+        "name": {
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "source": {
+          "minLength": 1,
+          "title": "Source",
+          "type": "string"
+        },
+        "page": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Page"
+        },
+        "pages": {
+          "anyOf": [
+            {
+              "items": {
+                "minimum": 1,
+                "type": "integer"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Pages"
+        },
+        "edition": {
+          "anyOf": [
+            {
+              "enum": [
+                "2014",
+                "2024"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Edition"
+        },
+        "verified": {
+          "anyOf": [
+            {
+              "enum": [
+                "memory",
+                "book"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Verified"
+        },
+        "ref": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ref"
+        },
+        "text": {
+          "default": [],
+          "items": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "$ref": "#/$defs/TableBlock"
+              }
+            ]
+          },
+          "title": "Text",
+          "type": "array"
+        },
+        "replaces": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z0-9]+([-.][a-z0-9]+)*:[a-z0-9]+(-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Replaces"
+        },
+        "uses": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Uses"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "grants": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Grants"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "name",
+        "source"
+      ],
+      "title": "Boon",
       "type": "object"
     },
     "CastingTime": {
@@ -491,6 +688,17 @@
           ],
           "default": null,
           "title": "Trigger"
+        },
+        "alternative": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/CastingTime"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
         }
       },
       "required": [
@@ -608,6 +816,19 @@
           "default": null,
           "title": "Verified"
         },
+        "ref": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ref"
+        },
         "text": {
           "default": [],
           "items": {
@@ -626,7 +847,7 @@
         "replaces": {
           "anyOf": [
             {
-              "pattern": "^[a-z0-9-]+:[a-z0-9]+(-[a-z0-9]+)*$",
+              "pattern": "^[a-z0-9]+([-.][a-z0-9]+)*:[a-z0-9]+(-[a-z0-9]+)*$",
               "type": "string"
             },
             {
@@ -732,6 +953,14 @@
           "title": "Features",
           "type": "array"
         },
+        "options": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/ClassOption"
+          },
+          "title": "Options",
+          "type": "array"
+        },
         "spell_list": {
           "additionalProperties": {
             "items": {
@@ -811,6 +1040,76 @@
         "pb"
       ],
       "title": "ClassLevel",
+      "type": "object"
+    },
+    "ClassOption": {
+      "additionalProperties": false,
+      "description": "One entry of a class's option list (an Eldritch Invocation, a Metamagic option).",
+      "properties": {
+        "id": {
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "list": {
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+          "title": "List",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "prerequisite": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Prerequisite"
+        },
+        "repeatable": {
+          "default": false,
+          "title": "Repeatable",
+          "type": "boolean"
+        },
+        "text": {
+          "default": [],
+          "items": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "$ref": "#/$defs/TableBlock"
+              }
+            ]
+          },
+          "title": "Text",
+          "type": "array"
+        },
+        "grants": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Grants"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "id",
+        "list",
+        "name"
+      ],
+      "title": "ClassOption",
       "type": "object"
     },
     "ClassProficiencies": {
@@ -1008,6 +1307,19 @@
           "default": null,
           "title": "Verified"
         },
+        "ref": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ref"
+        },
         "text": {
           "default": [],
           "items": {
@@ -1026,7 +1338,7 @@
         "replaces": {
           "anyOf": [
             {
-              "pattern": "^[a-z0-9-]+:[a-z0-9]+(-[a-z0-9]+)*$",
+              "pattern": "^[a-z0-9]+([-.][a-z0-9]+)*:[a-z0-9]+(-[a-z0-9]+)*$",
               "type": "string"
             },
             {
@@ -1171,6 +1483,16 @@
           "default": false,
           "title": "Concentration",
           "type": "boolean"
+        },
+        "up_to": {
+          "default": false,
+          "title": "Up To",
+          "type": "boolean"
+        },
+        "or_triggered": {
+          "default": false,
+          "title": "Or Triggered",
+          "type": "boolean"
         }
       },
       "required": [
@@ -1190,7 +1512,18 @@
         "items": {
           "default": [],
           "items": {
-            "type": "string"
+            "anyOf": [
+              {
+                "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+                "type": "string"
+              },
+              {
+                "$ref": "#/$defs/ItemCount"
+              },
+              {
+                "$ref": "#/$defs/ItemChoice"
+              }
+            ]
           },
           "title": "Items",
           "type": "array"
@@ -1291,6 +1624,19 @@
           "default": null,
           "title": "Verified"
         },
+        "ref": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ref"
+        },
         "text": {
           "default": [],
           "items": {
@@ -1309,7 +1655,7 @@
         "replaces": {
           "anyOf": [
             {
-              "pattern": "^[a-z0-9-]+:[a-z0-9]+(-[a-z0-9]+)*$",
+              "pattern": "^[a-z0-9]+([-.][a-z0-9]+)*:[a-z0-9]+(-[a-z0-9]+)*$",
               "type": "string"
             },
             {
@@ -1346,6 +1692,15 @@
           "title": "Repeatable",
           "type": "boolean"
         },
+        "choice_values": {
+          "default": [],
+          "items": {
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "title": "Choice Values",
+          "type": "array"
+        },
         "grants": {
           "anyOf": [
             {
@@ -1366,6 +1721,26 @@
         "category"
       ],
       "title": "Feat",
+      "type": "object"
+    },
+    "FeatsOfCategory": {
+      "additionalProperties": false,
+      "properties": {
+        "category": {
+          "enum": [
+            "origin",
+            "general",
+            "fighting_style",
+            "epic_boon"
+          ],
+          "title": "Category",
+          "type": "string"
+        }
+      },
+      "required": [
+        "category"
+      ],
+      "title": "FeatsOfCategory",
       "type": "object"
     },
     "Feature": {
@@ -1442,7 +1817,7 @@
     },
     "FeatureChoice": {
       "additionalProperties": false,
-      "description": "A choice inside a feature, e.g. Divine Order: choose 1 of Protector / Thaumaturge.",
+      "description": "A choice inside a feature: pick `choose` (or the class table's `choose_from_table` column) of\nthe inline `options` (Divine Order: Protector / Thaumaturge), of a class `options` list\n(`from_options: metamagic`) or of the feats of a category (`from_feats: {category: fighting_style}`).",
       "properties": {
         "id": {
           "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
@@ -1450,23 +1825,66 @@
           "type": "string"
         },
         "choose": {
-          "minimum": 1,
-          "title": "Choose",
-          "type": "integer"
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Choose"
+        },
+        "choose_from_table": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Choose From Table"
         },
         "options": {
+          "default": [],
           "items": {
             "$ref": "#/$defs/Option"
           },
-          "minItems": 1,
           "title": "Options",
           "type": "array"
+        },
+        "from_options": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "From Options"
+        },
+        "from_feats": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/FeatsOfCategory"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
         }
       },
       "required": [
-        "id",
-        "choose",
-        "options"
+        "id"
       ],
       "title": "FeatureChoice",
       "type": "object"
@@ -1555,6 +1973,19 @@
           "default": null,
           "title": "Verified"
         },
+        "ref": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ref"
+        },
         "text": {
           "default": [],
           "items": {
@@ -1573,7 +2004,7 @@
         "replaces": {
           "anyOf": [
             {
-              "pattern": "^[a-z0-9-]+:[a-z0-9]+(-[a-z0-9]+)*$",
+              "pattern": "^[a-z0-9]+([-.][a-z0-9]+)*:[a-z0-9]+(-[a-z0-9]+)*$",
               "type": "string"
             },
             {
@@ -1817,6 +2248,86 @@
       "title": "Grants",
       "type": "object"
     },
+    "ItemChoice": {
+      "additionalProperties": false,
+      "description": "`{choose: 1, from: [ids]}`: e.g. \"a Musical Instrument of your choice\".",
+      "properties": {
+        "choose": {
+          "minimum": 1,
+          "title": "Choose",
+          "type": "integer"
+        },
+        "from": {
+          "items": {
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "From",
+          "type": "array"
+        },
+        "count": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Count"
+        }
+      },
+      "required": [
+        "choose",
+        "from"
+      ],
+      "title": "ItemChoice",
+      "type": "object"
+    },
+    "ItemCount": {
+      "additionalProperties": false,
+      "description": "An item with a count or a note: `{id: handaxe, count: 4}`, `{id: book, note: prayers}`.",
+      "properties": {
+        "id": {
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "count": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Count"
+        },
+        "note": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Note"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "title": "ItemCount",
+      "type": "object"
+    },
     "Monster": {
       "additionalProperties": false,
       "description": "Reserved: monsters aren't converted in Phase 2 (common fields only).",
@@ -1902,6 +2413,19 @@
           "default": null,
           "title": "Verified"
         },
+        "ref": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ref"
+        },
         "text": {
           "default": [],
           "items": {
@@ -1920,7 +2444,7 @@
         "replaces": {
           "anyOf": [
             {
-              "pattern": "^[a-z0-9-]+:[a-z0-9]+(-[a-z0-9]+)*$",
+              "pattern": "^[a-z0-9]+([-.][a-z0-9]+)*:[a-z0-9]+(-[a-z0-9]+)*$",
               "type": "string"
             },
             {
@@ -1977,6 +2501,18 @@
             }
           ],
           "default": null
+        },
+        "always_prepared": {
+          "additionalProperties": {
+            "items": {
+              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "default": {},
+          "title": "Always Prepared",
+          "type": "object"
         }
       },
       "required": [
@@ -2070,6 +2606,19 @@
           "default": null,
           "title": "Verified"
         },
+        "ref": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ref"
+        },
         "text": {
           "default": [],
           "items": {
@@ -2088,7 +2637,7 @@
         "replaces": {
           "anyOf": [
             {
-              "pattern": "^[a-z0-9-]+:[a-z0-9]+(-[a-z0-9]+)*$",
+              "pattern": "^[a-z0-9]+([-.][a-z0-9]+)*:[a-z0-9]+(-[a-z0-9]+)*$",
               "type": "string"
             },
             {
@@ -2123,7 +2672,18 @@
         "contents": {
           "default": [],
           "items": {
-            "type": "string"
+            "anyOf": [
+              {
+                "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+                "type": "string"
+              },
+              {
+                "$ref": "#/$defs/ItemCount"
+              },
+              {
+                "$ref": "#/$defs/ItemChoice"
+              }
+            ]
           },
           "title": "Contents",
           "type": "array"
@@ -2232,6 +2792,11 @@
         },
         "shippable": {
           "title": "Shippable",
+          "type": "boolean"
+        },
+        "paged": {
+          "default": true,
+          "title": "Paged",
           "type": "boolean"
         }
       },
@@ -2347,6 +2912,19 @@
           "default": null,
           "title": "Verified"
         },
+        "ref": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ref"
+        },
         "text": {
           "default": [],
           "items": {
@@ -2365,7 +2943,7 @@
         "replaces": {
           "anyOf": [
             {
-              "pattern": "^[a-z0-9-]+:[a-z0-9]+(-[a-z0-9]+)*$",
+              "pattern": "^[a-z0-9]+([-.][a-z0-9]+)*:[a-z0-9]+(-[a-z0-9]+)*$",
               "type": "string"
             },
             {
@@ -2514,6 +3092,19 @@
           "default": null,
           "title": "Verified"
         },
+        "ref": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ref"
+        },
         "text": {
           "default": [],
           "items": {
@@ -2532,7 +3123,7 @@
         "replaces": {
           "anyOf": [
             {
-              "pattern": "^[a-z0-9-]+:[a-z0-9]+(-[a-z0-9]+)*$",
+              "pattern": "^[a-z0-9]+([-.][a-z0-9]+)*:[a-z0-9]+(-[a-z0-9]+)*$",
               "type": "string"
             },
             {
@@ -2656,6 +3247,11 @@
           ],
           "title": "Prepares",
           "type": "string"
+        },
+        "pact_magic": {
+          "default": false,
+          "title": "Pact Magic",
+          "type": "boolean"
         }
       },
       "required": [
@@ -2750,6 +3346,19 @@
           "default": null,
           "title": "Verified"
         },
+        "ref": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ref"
+        },
         "text": {
           "default": [],
           "items": {
@@ -2768,7 +3377,7 @@
         "replaces": {
           "anyOf": [
             {
-              "pattern": "^[a-z0-9-]+:[a-z0-9]+(-[a-z0-9]+)*$",
+              "pattern": "^[a-z0-9]+([-.][a-z0-9]+)*:[a-z0-9]+(-[a-z0-9]+)*$",
               "type": "string"
             },
             {
@@ -2981,6 +3590,19 @@
           "default": null,
           "title": "Verified"
         },
+        "ref": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ref"
+        },
         "text": {
           "default": [],
           "items": {
@@ -2999,7 +3621,7 @@
         "replaces": {
           "anyOf": [
             {
-              "pattern": "^[a-z0-9-]+:[a-z0-9]+(-[a-z0-9]+)*$",
+              "pattern": "^[a-z0-9]+([-.][a-z0-9]+)*:[a-z0-9]+(-[a-z0-9]+)*$",
               "type": "string"
             },
             {
@@ -3054,6 +3676,7 @@
         "craft": {
           "default": [],
           "items": {
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
             "type": "string"
           },
           "title": "Craft",
@@ -3241,6 +3864,19 @@
           "default": null,
           "title": "Verified"
         },
+        "ref": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ref"
+        },
         "text": {
           "default": [],
           "items": {
@@ -3259,7 +3895,7 @@
         "replaces": {
           "anyOf": [
             {
-              "pattern": "^[a-z0-9-]+:[a-z0-9]+(-[a-z0-9]+)*$",
+              "pattern": "^[a-z0-9]+([-.][a-z0-9]+)*:[a-z0-9]+(-[a-z0-9]+)*$",
               "type": "string"
             },
             {
@@ -3438,6 +4074,9 @@
         },
         {
           "$ref": "#/$defs/Condition"
+        },
+        {
+          "$ref": "#/$defs/Boon"
         },
         {
           "$ref": "#/$defs/Monster"

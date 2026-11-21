@@ -1,6 +1,7 @@
 # Source registry: every rules entry's `source` is a key here.
 # shippable: true = may be committed and shipped (CC-BY-4.0); false = private layer only
 # (dnd-app-resources/private/rules/), never committed. Only the registry rows live here.
+# paged: false = the source has no page numbers (homebrew notes): its entries give `ref` instead.
 sources:
 - key: srd-5.2.1
   title: System Reference Document 5.2.1
@@ -32,3 +33,10 @@ sources:
   edition: null
   licence: homebrew (private use only)
   shippable: false
+  paged: false
+- key: fixture
+  title: Invented test fixture
+  edition: null
+  licence: invented test data (no rules text)
+  shippable: true
+  paged: false
