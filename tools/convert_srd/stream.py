@@ -73,16 +73,16 @@ def table(page, index):
 @functools.lru_cache(maxsize=1)
 def vocabulary():
     """(compounds seen mid-line, e.g. 'self-important'; plain words seen) over the whole SRD."""
+    # every page of the PDF (extracted if missing): a partial cache must not change the result
+    from dnd_doc_builder.rules.loader import DATA_DIR, load_dataset
     compounds, words = set(), set()
-    n = 1
-    while (extract.CACHE / f"{n:03d}.json").exists():
+    for n in range(1, load_dataset(DATA_DIR / "srd-5.2.1").pdf_pages + 1):
         for ln in extract.page(n)["lines"]:
             t = ln["text"].rstrip()
             if t.endswith("-"):
                 t = t.rsplit(" ", 1)[0] if " " in t else ""
             for w in WORD.findall(t):
                 (compounds if "-" in w else words).add(w.lower())
-        n += 1
     return compounds, words
 
 

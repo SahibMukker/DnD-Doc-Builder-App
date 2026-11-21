@@ -203,3 +203,13 @@ def test_elias_gear(rules):
     herb = rules.get("tool", "herbalism-kit")
     assert (herb.ability, herb.cost_gp, herb.weight_lb) == ("int", 5, 3)
     assert herb.utilize == ["Identify a plant (DC 10)"] and "healers-kit" in herb.craft
+
+
+def test_tall_table_rows_and_tables_across_columns(rules):
+    """A many-line shaded row (> 60 pt) is a table row, and a table continued in the next column
+    stays one table: Prismatic Spray's d8 rows 1-8, Prismatic Wall's layers 1-7."""
+    def rows(sid, caption=None):
+        t = [x.table for x in rules.get("spell", sid).text if not isinstance(x, str)]
+        return [r[0] for tb in t if caption is None or tb.caption == caption for r in tb.rows]
+    assert rows("prismatic-spray") == ["1", "2", "3", "4", "5", "6", "7", "8"]
+    assert rows("prismatic-wall", "Prismatic Layers") == ["1", "2", "3", "4", "5", "6", "7"]

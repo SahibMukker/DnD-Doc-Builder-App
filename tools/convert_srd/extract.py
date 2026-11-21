@@ -40,7 +40,7 @@ import re
 import sys
 from pathlib import Path
 
-EXTRACTOR_VERSION = 10
+EXTRACTOR_VERSION = 12
 REPO = Path(__file__).resolve().parents[2]
 CACHE = REPO / ".cache" / "srd-pages"
 SRD_PDF_IN_RESOURCES = Path("05-rules") / "SRD_CC_v5.2.1.pdf"
@@ -138,15 +138,19 @@ def _words(chars):
 
 # ---------------------------------------------------------------- tables from shading
 def _shaded_rows(page):
-    """Shaded table rows: [(top, bottom, [x boundaries])], from the light grey rectangles."""
+    """Shaded table rows: [(top, bottom, [x boundaries])], from the light grey rectangles. A row
+    taller than 60 pt (a cell of many lines: the Fighter's Starting Equipment) counts only when two
+    or more cells share it; a single tall rectangle is a sidebar box, not a table row."""
     rows = {}
     for r in page.rects:
-        if r["height"] > 60 or r["width"] < 4:
+        if r["width"] < 4 or r["height"] > 400:
             continue
         key = (round(r["top"], 1), round(r["bottom"], 1))
         rows.setdefault(key, []).append((round(r["x0"], 1), round(r["x1"], 1)))
     out = []
     for (top, bottom), xs in sorted(rows.items()):
+        if bottom - top > 60 and len(xs) < 2:
+            continue
         xs.sort()
         bounds = [xs[0][0]] + [x1 for _, x1 in xs]
         out.append((top, bottom, bounds))
@@ -171,7 +175,7 @@ def _tables(page, chars):
         between = [c for c in chars if gap_top < c["base"] - 2 < top and g["x0"] - 2 <= c["x0"] <= g["x1"]]
         # a caption (10.5 pt) starts a new table
         new_table = any(c["size"] >= 10.4 for c in between)
-        return top - gap_top <= 80 and _table_font(between) and not new_table
+        return top - gap_top <= 200 and _table_font(between) and not new_table
 
     groups = []
     for top, bottom, bounds in _shaded_rows(page):
