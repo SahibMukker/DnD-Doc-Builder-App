@@ -80,7 +80,7 @@ def fields(e, rules) -> list[tuple[str, str]]:
     if k == "background":
         feats = {f.id: f.model_dump(by_alias=True, exclude_none=True) for f in rules.all("feat")}
         lines = statlines.background_lines(d, _items(rules), feats)
-        return [(ln.split(":")[0], ln.split(": ", 1)[1]) for ln in lines] + [("description starts", lead)]
+        return [(ln.split(":")[0], ln.split(": ", 1)[1]) for ln in lines]      # SRD backgrounds have no description
     if k == "feat":
         return [("category line", statlines.feat_line(d)), ("repeatable", "yes" if e.repeatable else "no"),
                 ("text starts", lead)]

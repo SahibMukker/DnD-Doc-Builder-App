@@ -1,17 +1,19 @@
 # Rules data format
 
-Phase 2 turns SRD 5.2.1 into structured, attributed rules data. This is the format as built in
-Phase 2a (the foundation, proven on Elias's SRD content); Phase 2b adds the rest of the SRD and
-the private layer in the same format. The JSON Schema: [rules.schema.json](rules.schema.json)
-(`dnd-doc-builder rules schema`; a test keeps it current). The models: `src/dnd_doc_builder/rules/models.py`.
+Phase 2 turned SRD 5.2.1 into structured, attributed rules data: the whole SRD in scope (12
+classes, 12 subclasses, 9 species, 4 backgrounds, 17 feats, 339 spells, 15 conditions, and every
+row of the equipment tables: 38 weapons, 13 armour, 91 gear, 39 tools, 7 packs), plus a private
+layer in the same format for book content and homebrew. The JSON Schema:
+[rules.schema.json](rules.schema.json) (`dnd-doc-builder rules schema`; a test keeps it current).
+The models: `src/dnd_doc_builder/rules/models.py`.
 
 ```bash
-dnd-doc-builder rules validate [--private DIR]     # load every layer, report every problem
-dnd-doc-builder rules show <kind> <id> [--private DIR]
-dnd-doc-builder rules search <text> [--private DIR]
+dnd-doc-builder rules validate [--private DIR] [--campaign DIR]   # load every layer, report every problem
+dnd-doc-builder rules show <kind> <id> [--private DIR] [--campaign DIR]
+dnd-doc-builder rules search <text> [--private DIR] [--campaign DIR]
 dnd-doc-builder rules schema --out docs/rules.schema.json
 dnd-doc-builder validate <character folder> ... [--private DIR]   # also resolves rules names
-dnd-doc-builder check-library <library folder> [--private DIR]
+dnd-doc-builder check-library <library folder> [--private DIR] [--campaign DIR]
 ```
 
 ## Layout and layers
@@ -20,18 +22,23 @@ dnd-doc-builder check-library <library folder> [--private DIR]
 src/dnd_doc_builder/rules/data/
   sources.yaml                  the source registry
   srd-5.2.1/                    a built-in dataset (shippable sources only)
-    _dataset.yaml               version, attribution, PDF sha256 and page count, page offset, converter commit
-    classes/<id>.yaml  subclasses/<id>.yaml  spells/<id>.yaml   one entry per file
-    equipment/armour.yaml  weapons.yaml  gear.yaml  tools.yaml  a list of entries per file
+    _dataset.yaml               version, attribution, PDF sha256 and page count, page offset, converter
+                                commit, known inconsistencies of the source
+    classes/ subclasses/ species/ backgrounds/ feats/ spells/ conditions/   one entry per file (<id>.yaml)
+    equipment/armour.yaml  weapons.yaml  gear.yaml  tools.yaml  packs.yaml  a list of entries per file
 ```
+
+Files whose name starts with `_` are metadata, not entries (`_dataset.yaml`; a private layer's
+`_confirmed.yaml`).
 
 A layer is a folder of YAML files (anywhere below it); a file holds one entry (a mapping) or a
 list of entries. Layers, later wins (as the library does):
 
 1. **built-in**: `rules/data/<dataset>/`: SRD 5.2.1, shipped with the package.
 2. **private**: folders passed with `--private`, e.g. `dnd-app-resources/private/rules/`: book
-   content and homebrew, never committed (entries built in Phase 2b).
-3. **campaign**: `<campaign folder>/rules/`.
+   content, never committed (see "The private layer").
+3. **campaign**: `<campaign folder>/rules/` (`--campaign`; `validate` finds it from the character's
+   campaign), e.g. the Sallow campaign's homebrew in `content-1b/campaigns/sallow/rules/`.
 4. **character**: `<character folder>/rules/`.
 
 An `id` is unique within its kind and layer. A later layer may use an earlier layer's id only with
@@ -610,28 +617,65 @@ Reserved: common fields only (summoned creatures' stat blocks stay in their spel
 ## Where the data comes from, and how it is checked
 
 `tools/convert_srd` converts the PDF (its README explains the column-aware extraction);
-hand structure (choices, uses, grants, the spellcasting block) lives in its `overlays/`, and the
+hand structure (choices, uses, grants, the spellcasting block, table column keys, option lists)
+lives in its `overlays/` (one per class, subclass, species and feat that needs it), and the
 converter reproduces the committed files exactly (`main --check`, a test). `tools/check_srd`:
 
 - **verbatim**: every paragraph appears in the PDF text of its cited page(s), after normalising
-  whitespace, end-of-line hyphens, quotes and ligatures;
-- **round trips**: each spell's level line and stat lines, each armour / weapon / gear row, the
-  class table, the always-prepared table and the tool lines, rendered from the fields, equal the
-  PDF exactly;
+  whitespace, end-of-line hyphens, closed-up em dashes, quotes and ligatures (a paragraph that
+  runs on past a full-width table or a sidebar box is matched with those left out; a paragraph
+  that is one bold run, a heading, ignores case: small capitals);
+- **round trips**: rendered from the fields, these equal the PDF exactly: each spell's level line
+  and stat lines; each class table (full casters, half casters, Pact Magic, the table's notes)
+  and each class's starting equipment (from its item references); always-prepared tables
+  (subclasses and options, e.g. Circle of the Land's land types); background and species stat
+  lines; feat category lines; every armour / weapon / gear / ammunition / focus / pack row; pack
+  contents; tool lines (with their variants);
 - **exceptions** (`tools/check_srd/exceptions.yaml`): each with a reason and its page(s); one
   exception can cover several entries (`entries: {kind:id: page}`) and excuse a label with
   `replace: [ours, pdf]`. Two: the "Component:" label in 12 spells, and Protection from Evil and
   Good's "Concentration up to" without the comma (p. 157);
 - **table cells** in `text` (captions, column labels, cells) are verbatim too: each is a cell the
   extractor found in a table on its pages, or appears in their text;
-- **oracle**: a diff against Open5e's `srd-2024` (data only checked against, never copied).
+- **oracles**: diffs against Open5e's `srd-2024` (`oracle.py`: spells and classes) and The DM's
+  Toolkit's `/api/2024` (`oracle_dmstoolkit.py`: spells and classes, every class column by its
+  label). Their data is only checked against, never copied; raw JSON is cached in
+  `.cache/oracles/`. Every difference gets the PDF's line and a verdict: on all 339 spells and 12
+  classes, the PDF agrees with ours each time;
+- **spot check**: `spotcheck.py` draws 25 entries (fixed seed, every kind) with the fields to
+  check against the PDF by hand. Phase 2's was done by Claude in the planning chat with an
+  independent extractor (poppler's `pdftotext`): 25 / 25 pass ([spot-check-phase2.md](spot-check-phase2.md)).
+
+## The private layer
+
+`dnd-app-resources/private/rules/` (read by path, never committed, quoted in tests or docs, or
+copied into entry text) holds stubs for the book content the party's characters use: structured
+fields from the rules, `text` in Sahib's own words (no `{{ }}` templates: "your proficiency
+bonus"), `verified: memory` until checked. One folder per source (`phb-2024/`, `phb-2014/`,
+`vrgr/`, `ftod/`); a 2014 background has no ability scores or feat, and may have `features`.
+Homebrew belongs to its campaign layer (source `homebrew-sallow`, unpaged: `ref` instead of a page).
+
+**`verified: book`** is set by `tools/check_private` (local only), for the `phb-2024` stubs: it
+finds each stub's entry in the 2024 Player's Handbook PDF (`private/books/`, read-only), compares
+the structured fields only (spells: level, school, classes, casting time, range, components,
+duration, concentration, ritual; species: creature type, size, speed, darkvision, resistances;
+backgrounds: ability scores, feat, skills, tool, equipment; feats: category, prerequisite,
+repeatable), and where every field matches sets `verified: book` and `page` (the PDF page index).
+The book copy's text layer is OCR-like; a field it misreads can be checked on the page image and
+recorded in the private `phb-2024/_confirmed.yaml` (entry, field, value, page, how), which the
+report lists as "confirmed by eye". Differences are reported as field, our value, the book's value
+and the page, never the book's words. The PHB's sha256 and page count are recorded in
+`private/rules/phb-2024/_dataset.yaml` (private). 2014-source stubs have no book here and stay
+`verified: memory`.
 
 ## Name resolution
 
 `validate` matches character.yaml names (`classes[].class`, `classes[].subclass`, `species`,
 `background`, `feats[].name`, `spellcasting.cantrips[]` / `spells[].name`) to entries of that kind
 by name, ignoring case and curly quotes. A name that matches nothing is a warning, not an error.
-`check-library` compares library spell cards (level, school, casting time, range, duration,
-components, concentration, ritual; "30 ft" = 30 feet, "Bonus action" = bonus_action, "Up to 1
-minute" = 1 minute) and feature cards (level) with the entries they name; it never changes the
-library.
+`check-library` matches each library card to an entry by its `rules_id` (see "Common fields"),
+else by name (a feature card by its file's `source`: a class, subclass or species), and compares
+spell cards (level, school, casting time, range, duration, components, concentration, ritual;
+"30 ft" = 30 feet, "Bonus action" = bonus_action, "Up to 1 minute" = 1 minute) and class /
+subclass feature cards (level); a card naming a whole entry (a feat, a background) has nothing
+more to compare. It never changes the library.

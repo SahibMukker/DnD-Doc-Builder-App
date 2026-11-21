@@ -9,8 +9,9 @@ character levels up or changes gear, spells or buffs, without losing what the pl
 
 Status: early development. Phases 1 (engine) and 1b (content format) are done: the
 `dnd_doc_builder` package builds the reference character from YAML content, identical to his
-approved documents, checked automatically, and never runs code from a character folder. Phase 2a
-(rules data foundation) is done; 2b converts the rest of the SRD. Scope and phases:
+approved documents, checked automatically, and never runs code from a character folder. Phase 2
+(rules data: the whole SRD 5.2.1 as structured data, and a private layer for book content and
+homebrew) is done. Scope and phases:
 [docs/SCOPE.md](docs/SCOPE.md). Character folder format: [docs/DATA_FORMAT.md](docs/DATA_FORMAT.md).
 Rules data format: [docs/RULES_FORMAT.md](docs/RULES_FORMAT.md).
 
@@ -26,18 +27,24 @@ python -m venv .venv
 
 SRD 5.2.1 as structured YAML in `src/dnd_doc_builder/rules/data/srd-5.2.1/`, converted from the
 PDF by `tools/convert_srd` and checked by `tools/check_srd`: every paragraph is verbatim from its
-cited page, and every spell's stat lines and every table row round-trip exactly to the PDF. Each
-entry carries its source, edition and page. So far: the Cleric, the Life Domain, 14 spells, every
-row of the Armor and Weapons tables, and two items of gear; the rest of the SRD comes in Phase 2b.
-Book content and homebrew go in a private layer in the same format (never committed).
+cited page (table cells included), and every stat line and table row round-trips exactly to
+the PDF. Each entry carries its source, edition and page. The data: 12 classes and their 12
+subclasses, 9 species, 4 backgrounds, 17 feats, 339 spells, 15 conditions, and every row of the
+equipment tables in scope (38 weapons, 13 armour, 91 gear, 39 tools, 7 packs). `rules validate`
+also checks every cross-reference (spell lists both ways, items, feats, parents). Two SRD
+datasets (Open5e, The DM's Toolkit) are used only as oracles to check against; a 25-entry spot
+check against the PDF passes ([docs/spot-check-phase2.md](docs/spot-check-phase2.md)). Book
+content and homebrew go in a private layer in the same format (never committed).
 
 ```bash
-.venv/Scripts/dnd-doc-builder rules validate [--private <dir>]
+.venv/Scripts/dnd-doc-builder rules validate [--private <dir>] [--campaign <dir>]
 .venv/Scripts/dnd-doc-builder rules show spell bless
 .venv/Scripts/dnd-doc-builder rules search "holy symbol"
-.venv/Scripts/dnd-doc-builder check-library <library folder>      # library cards vs the SRD data
+.venv/Scripts/dnd-doc-builder check-library <library folder>      # library cards vs the rules data (rules_id, else name)
 .venv/Scripts/python.exe -m pip install -e ".[tools]"             # the converter's dependency (pdfplumber)
+.venv/Scripts/python.exe -m tools.convert_srd.main --check        # the converter reproduces the data
 .venv/Scripts/python.exe -m tools.check_srd.run                   # verbatim check + round trips
+.venv/Scripts/python.exe -m tools.check_srd.oracle_dmstoolkit     # oracle diffs (also: tools.check_srd.oracle)
 ```
 
 ## Content and licensing
