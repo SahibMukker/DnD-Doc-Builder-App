@@ -59,14 +59,17 @@ def test_elias_domain_spells_card_has_its_rules_id(content_1b):
 
 
 def test_elias_library_with_the_private_and_campaign_layers(content_1b, private_rules, capsys):
-    """Every card resolves (by rules_id or by name); the one difference is Detect Poison and
-    Disease's range, to fix at Elias's next update."""
+    """Every card resolves (by rules_id or by name). Two differences, both a card that puts the
+    spell's area into its range (Detect Poison and Disease, Word of Radiance): fix at Elias's
+    next update."""
     lib = content_1b / "library"
     assert main(["check-library", str(lib), "--private", str(private_rules),
                  "--campaign", str(content_1b / "campaigns" / "sallow")]) == 0
     out = capsys.readouterr().out
     assert "not checked" not in out, out
-    assert "35 card(s) checked against the rules data, 1 difference(s)" in out
+    assert "35 card(s) checked against the rules data, 2 difference(s)" in out
+    assert ("spell 'Word of Radiance' -> phb-2024:word-of-radiance (p. 346): "
+            "range: library 'self (5 feet around you)', phb-2024 'self'") in out
     assert "features/feats.yaml: feature 'War Caster' -> phb-2024:feat war-caster" in out
     assert "spells.yaml: spell 'Word of Radiance' -> phb-2024:word-of-radiance" in out
 

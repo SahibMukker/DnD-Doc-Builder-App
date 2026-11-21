@@ -202,12 +202,18 @@ def _file_entries(path: Path):
 _BUILTIN_CACHE: dict = {}
 
 
+def layer_files(folder: Path) -> list[Path]:
+    """The entry files of a layer: every .yaml below it except metadata files, whose names start
+    with "_" (_dataset.yaml; a private layer's _confirmed.yaml)."""
+    return sorted(p for p in Path(folder).rglob("*.yaml") if not p.name.startswith("_"))
+
+
 def load_layer(layer: Layer, sources: dict, problems: list) -> list[Located]:
     """Every entry of one layer (problems appended to `problems`). A built-in layer (package
     data) is parsed once per process: the cache key is every file's path, size and mtime (and the
     source registry), so a changed file is read again."""
     if layer.builtin:
-        files = sorted(p for p in layer.path.rglob("*.yaml") if p.name != DATASET_FILE)
+        files = layer_files(layer.path)
         key = (str(layer.path), tuple((str(p), p.stat().st_size, p.stat().st_mtime_ns) for p in files),
                tuple(sorted((k, v.model_dump_json()) for k, v in sources.items())))
         hit = _BUILTIN_CACHE.get(key)
@@ -224,7 +230,7 @@ def load_layer(layer: Layer, sources: dict, problems: list) -> list[Located]:
 
 def _load_layer(layer: Layer, sources: dict, problems: list) -> list[Located]:
     out = []
-    files = sorted(p for p in layer.path.rglob("*.yaml") if p.name != DATASET_FILE)
+    files = layer_files(layer.path)
     for path in files:
         try:
             loaded, raws = _file_entries(path)

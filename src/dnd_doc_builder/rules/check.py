@@ -118,9 +118,7 @@ def resolve_names(d: dict, rules):
 # ---------------------------------------------------------------- check-library
 def _norm_range(v):
     v = re.sub(r"(\d+)[ -]?ft\.?", r"\1 feet", str(v))
-    v = " ".join(v.lower().split())
-    # "Self (5 feet around you)" is the rules' "Self (5-foot Emanation)"
-    return re.sub(r"^self \((\d+) feet around you\)$", r"self (\1-foot emanation)", v)
+    return " ".join(v.lower().split())
 
 
 def _norm_time(v):
