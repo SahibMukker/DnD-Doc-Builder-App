@@ -3,6 +3,49 @@
   "title": "dnd-doc-builder content (v2 / guide section files, _doc.yaml, library guide sections)",
   "description": "Generated from the pydantic models in blocks.py, so it can't drift from what the engine accepts (a test regenerates it and compares with the committed file). The schema covers the shape only: Markdown-lite, templates and the markup allowlists are checked by `dnd-doc-builder validate`.",
   "$defs": {
+    "AddSection": {
+      "additionalProperties": false,
+      "description": "extends: base -- a character's own section file, after a base section (or at the start /\nend).",
+      "properties": {
+        "file": {
+          "title": "File",
+          "type": "string"
+        },
+        "after": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "After"
+        }
+      },
+      "required": [
+        "file"
+      ],
+      "title": "AddSection",
+      "type": "object"
+    },
+    "AttacksAutoB": {
+      "additionalProperties": false,
+      "description": "The attacks table: every weapon in `equipment` (to hit, damage, range, properties, mastery\nfrom the rules weapon table, as templates), then the spell attack and save DC.",
+      "properties": {
+        "notes": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "default": {},
+          "title": "Notes",
+          "type": "object"
+        }
+      },
+      "title": "AttacksAutoB",
+      "type": "object"
+    },
     "BarB": {
       "additionalProperties": false,
       "properties": {
@@ -102,6 +145,13 @@
       "title": "CoinsB",
       "type": "object"
     },
+    "CompanionsB": {
+      "additionalProperties": false,
+      "description": "A page per companion (only when `companions` isn't empty).",
+      "properties": {},
+      "title": "CompanionsB",
+      "type": "object"
+    },
     "CondPageBreakB": {
       "additionalProperties": false,
       "properties": {
@@ -176,10 +226,25 @@
       "title": "CoverB",
       "type": "object"
     },
+    "EquipmentTableB": {
+      "additionalProperties": false,
+      "description": "`equipment` with what the rules data says about each item (no book text: the structured\nfields only).",
+      "properties": {},
+      "title": "EquipmentTableB",
+      "type": "object"
+    },
+    "FeatsAutoB": {
+      "additionalProperties": false,
+      "description": "A table of the feats the build takes.",
+      "properties": {},
+      "title": "FeatsAutoB",
+      "type": "object"
+    },
     "FeatureCardsB": {
       "additionalProperties": false,
       "properties": {
         "groups": {
+          "default": [],
           "items": {
             "$ref": "#/$defs/FeatureGroup"
           },
@@ -208,11 +273,13 @@
           "default": {},
           "title": "Overrides",
           "type": "object"
+        },
+        "auto": {
+          "default": false,
+          "title": "Auto",
+          "type": "boolean"
         }
       },
-      "required": [
-        "groups"
-      ],
       "title": "FeatureCardsB",
       "type": "object"
     },
@@ -469,6 +536,13 @@
       "title": "GapB",
       "type": "object"
     },
+    "GearAutoB": {
+      "additionalProperties": false,
+      "description": "A table of `equipment` (guide).",
+      "properties": {},
+      "title": "GearAutoB",
+      "type": "object"
+    },
     "GlossaryB": {
       "additionalProperties": false,
       "properties": {
@@ -588,35 +662,98 @@
       "additionalProperties": false,
       "properties": {
         "sections": {
+          "default": [],
           "items": {
             "type": "string"
           },
           "title": "Sections",
           "type": "array"
         },
+        "extends": {
+          "anyOf": [
+            {
+              "const": "base",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Extends"
+        },
+        "add": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/AddSection"
+          },
+          "title": "Add",
+          "type": "array"
+        },
+        "replace": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "default": {},
+          "title": "Replace",
+          "type": "object"
+        },
+        "remove": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Remove",
+          "type": "array"
+        },
         "cover": {
-          "$ref": "#/$defs/CoverB"
+          "anyOf": [
+            {
+              "$ref": "#/$defs/CoverB"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
         },
         "title": {
-          "title": "Title",
-          "type": "string"
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Title"
         },
         "author": {
-          "title": "Author",
-          "type": "string"
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Author"
         },
         "footer": {
-          "title": "Footer",
-          "type": "string"
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Footer"
         }
       },
-      "required": [
-        "sections",
-        "cover",
-        "title",
-        "author",
-        "footer"
-      ],
       "title": "GuideDoc",
       "type": "object"
     },
@@ -757,6 +894,35 @@
       "title": "IncludeB",
       "type": "object"
     },
+    "IncludeRulesB": {
+      "additionalProperties": false,
+      "description": "The library guide section whose rules_id is the build's class / subclass / species /\nbackground (nothing if the build has none: a subclass before it's chosen).",
+      "properties": {
+        "of": {
+          "enum": [
+            "class",
+            "subclass",
+            "species",
+            "background"
+          ],
+          "title": "Of",
+          "type": "string"
+        },
+        "slots": {
+          "default": {},
+          "patternProperties": {
+            "^[a-z][a-z0-9_]*$": {}
+          },
+          "title": "Slots",
+          "type": "object"
+        }
+      },
+      "required": [
+        "of"
+      ],
+      "title": "IncludeRulesB",
+      "type": "object"
+    },
     "LevelTimelineB": {
       "additionalProperties": false,
       "properties": {
@@ -801,7 +967,7 @@
     },
     "LibrarySection": {
       "additionalProperties": false,
-      "description": "<library>/guide/<name>.yaml: a guide section other characters include.\nslots: name -> default value (null: no default; the slot is empty unless given).",
+      "description": "<library>/guide/<name>.yaml: a guide section other characters include.\nslots: name -> default value (null: no default; the slot is empty unless given).\nrules_id: the class / subclass / species / background it's about (metadata: the base guide\nfinds its sections by it).",
       "properties": {
         "slots": {
           "default": {},
@@ -815,12 +981,45 @@
           "items": {},
           "title": "Blocks",
           "type": "array"
+        },
+        "rules_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Rules Id"
         }
       },
       "required": [
         "blocks"
       ],
       "title": "LibrarySection",
+      "type": "object"
+    },
+    "NamedSlotB": {
+      "additionalProperties": false,
+      "description": "A named slot: the character's <doc>/slots/<name>.yaml (a list of blocks) goes here. Empty:\na placeholder in --draft builds; a normal build fails (unless optional).",
+      "properties": {
+        "name": {
+          "pattern": "^[a-z][a-z0-9-]*$",
+          "title": "Name",
+          "type": "string"
+        },
+        "optional": {
+          "default": false,
+          "title": "Optional",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "title": "NamedSlotB",
       "type": "object"
     },
     "NumberedB": {
@@ -910,6 +1109,13 @@
         "paths"
       ],
       "title": "PathCardsB",
+      "type": "object"
+    },
+    "ResourceTrackerB": {
+      "additionalProperties": false,
+      "description": "The limited-use tracker: spell slots, every feature / trait / boon with uses (count from the\nclass table, an ability or a number), Hit Dice; tick boxes.",
+      "properties": {},
+      "title": "ResourceTrackerB",
       "type": "object"
     },
     "SectionB": {
@@ -1084,6 +1290,46 @@
       "title": "SpellTableB",
       "type": "object"
     },
+    "SpellcastingAutoB": {
+      "additionalProperties": false,
+      "description": "For a caster: the spellcasting bar, the spell strip and the spell cards; nothing otherwise.",
+      "properties": {},
+      "title": "SpellcastingAutoB",
+      "type": "object"
+    },
+    "SpellsAutoB": {
+      "additionalProperties": false,
+      "description": "For a caster: a Spells section with a table of the character's cantrips and spells.",
+      "properties": {
+        "colour": {
+          "default": "spells",
+          "enum": [
+            "intro",
+            "glance",
+            "class",
+            "subclass",
+            "species",
+            "combat",
+            "outside",
+            "spells",
+            "gear",
+            "stats",
+            "paths",
+            "lore",
+            "check",
+            "tips",
+            "summary",
+            "cleric",
+            "life",
+            "aasimar"
+          ],
+          "title": "Colour",
+          "type": "string"
+        }
+      },
+      "title": "SpellsAutoB",
+      "type": "object"
+    },
     "StagesB": {
       "additionalProperties": false,
       "properties": {
@@ -1151,6 +1397,13 @@
         "tiles"
       ],
       "title": "StatTilesB",
+      "type": "object"
+    },
+    "StoryAutoB": {
+      "additionalProperties": false,
+      "description": "Appearance, personality, allies, treasure and backstory from `story` (the player's text).",
+      "properties": {},
+      "title": "StoryAutoB",
       "type": "object"
     },
     "SubheadB": {
@@ -1290,6 +1543,39 @@
         "style"
       ],
       "title": "TextCell",
+      "type": "object"
+    },
+    "TimelineAutoB": {
+      "additionalProperties": false,
+      "description": "A level timeline (1-20) from the resolver: features and choices by level.",
+      "properties": {
+        "colour": {
+          "default": "check",
+          "enum": [
+            "intro",
+            "glance",
+            "class",
+            "subclass",
+            "species",
+            "combat",
+            "outside",
+            "spells",
+            "gear",
+            "stats",
+            "paths",
+            "lore",
+            "check",
+            "tips",
+            "summary",
+            "cleric",
+            "life",
+            "aasimar"
+          ],
+          "title": "Colour",
+          "type": "string"
+        }
+      },
+      "title": "TimelineAutoB",
       "type": "object"
     },
     "TimelineRow": {
@@ -1496,16 +1782,51 @@
       "additionalProperties": false,
       "properties": {
         "sections": {
+          "default": [],
           "items": {
             "type": "string"
           },
           "title": "Sections",
           "type": "array"
+        },
+        "extends": {
+          "anyOf": [
+            {
+              "const": "base",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Extends"
+        },
+        "add": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/AddSection"
+          },
+          "title": "Add",
+          "type": "array"
+        },
+        "replace": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "default": {},
+          "title": "Replace",
+          "type": "object"
+        },
+        "remove": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Remove",
+          "type": "array"
         }
       },
-      "required": [
-        "sections"
-      ],
       "title": "V2Doc",
       "type": "object"
     },
@@ -1672,8 +1993,12 @@
             "type": "string",
             "enum": [
               "callout",
+              "feats_auto",
               "gap",
-              "page_break"
+              "gear_auto",
+              "page_break",
+              "spells_auto",
+              "timeline_auto"
             ],
             "description": "a block with no fields, as a bare name"
           },
@@ -1788,6 +2113,25 @@
           {
             "type": "object",
             "properties": {
+              "feats_auto": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/FeatsAutoB"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "feats_auto"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
               "gap": {
                 "anyOf": [
                   {
@@ -1817,6 +2161,25 @@
             },
             "required": [
               "gap"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "gear_auto": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/GearAutoB"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "gear_auto"
             ],
             "additionalProperties": false
           },
@@ -1864,6 +2227,32 @@
           {
             "type": "object",
             "properties": {
+              "include_rules": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/IncludeRulesB"
+                  },
+                  {
+                    "enum": [
+                      "class",
+                      "subclass",
+                      "species",
+                      "background"
+                    ],
+                    "title": "Of",
+                    "type": "string"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "include_rules"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
               "level_timeline": {
                 "anyOf": [
                   {
@@ -1874,6 +2263,27 @@
             },
             "required": [
               "level_timeline"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "named_slot": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/NamedSlotB"
+                  },
+                  {
+                    "pattern": "^[a-z][a-z0-9-]*$",
+                    "title": "Name",
+                    "type": "string"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "named_slot"
             ],
             "additionalProperties": false
           },
@@ -1990,6 +2400,25 @@
           {
             "type": "object",
             "properties": {
+              "spells_auto": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/SpellsAutoB"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "spells_auto"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
               "stat_tiles": {
                 "anyOf": [
                   {
@@ -2045,6 +2474,25 @@
           {
             "type": "object",
             "properties": {
+              "timeline_auto": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/TimelineAutoB"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "timeline_auto"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
               "turn_flow": {
                 "anyOf": [
                   {
@@ -2074,15 +2522,41 @@
           {
             "type": "string",
             "enum": [
+              "attacks_auto",
               "callout",
               "coins",
+              "companions",
+              "equipment_table",
+              "feature_cards",
               "glossary",
               "page_break",
               "page_one",
+              "resource_tracker",
               "spell_cards",
-              "spell_strip"
+              "spell_strip",
+              "spellcasting_auto",
+              "story_auto"
             ],
             "description": "a block with no fields, as a bare name"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "attacks_auto": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/AttacksAutoB"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "attacks_auto"
+            ],
+            "additionalProperties": false
           },
           {
             "type": "object",
@@ -2180,6 +2654,25 @@
           {
             "type": "object",
             "properties": {
+              "companions": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/CompanionsB"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "companions"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
               "cond_page_break": {
                 "anyOf": [
                   {
@@ -2211,10 +2704,32 @@
           {
             "type": "object",
             "properties": {
+              "equipment_table": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/EquipmentTableB"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "equipment_table"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
               "feature_cards": {
                 "anyOf": [
                   {
                     "$ref": "#/$defs/FeatureCardsB"
+                  },
+                  {
+                    "type": "null"
                   }
                 ]
               }
@@ -2282,6 +2797,27 @@
           {
             "type": "object",
             "properties": {
+              "named_slot": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/NamedSlotB"
+                  },
+                  {
+                    "pattern": "^[a-z][a-z0-9-]*$",
+                    "title": "Name",
+                    "type": "string"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "named_slot"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
               "page_break": {
                 "anyOf": [
                   {
@@ -2334,6 +2870,25 @@
             },
             "required": [
               "para"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "resource_tracker": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/ResourceTrackerB"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "resource_tracker"
             ],
             "additionalProperties": false
           },
@@ -2409,6 +2964,25 @@
           {
             "type": "object",
             "properties": {
+              "spellcasting_auto": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/SpellcastingAutoB"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "spellcasting_auto"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
               "stages": {
                 "anyOf": [
                   {
@@ -2431,6 +3005,25 @@
             },
             "required": [
               "stages"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "story_auto": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/StoryAutoB"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "story_auto"
             ],
             "additionalProperties": false
           },

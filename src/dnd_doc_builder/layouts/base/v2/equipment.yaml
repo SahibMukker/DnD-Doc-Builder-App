@@ -1,0 +1,6 @@
+- space: 8
+- cond_page_break: 3in
+- bar:
+    title: Equipment
+    sub: carrying capacity {{score.str * 15}} lb
+- equipment_table

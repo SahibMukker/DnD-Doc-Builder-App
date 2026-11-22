@@ -1,0 +1,26 @@
+# The base official sheet mapping (Phase 3a): generic, driven by the character's data, the resolver and the
+# library cards; no character text and no book text. Used with `extends: base` (DATA_FORMAT.md).
+weapon_rows: auto
+passive_skill: Perception
+sizes:
+  AttacksSpellcasting: 7
+  ProficienciesLang: 7
+  Equipment: 7
+  Features and Traits: 6.5
+  Appearance: 7
+  Allies: 8
+  Backstory: 7
+  Treasure: 8
+fields:
+  AttacksSpellcasting: '{{attacks_text}}'
+  ProficienciesLang: '{{proficiencies_text}}'
+  Equipment: '{{equipment_text}}'
+  Features and Traits: '{{features_text}}'
+  PersonalityTraits: '{{story.traits}}'
+  Ideals: '{{story.ideals}}'
+  Bonds: '{{story.bonds}}'
+  Flaws: '{{story.flaws}}'
+  Appearance: '{{story.appearance}}'
+  Allies: '{{story.allies}}'
+  Backstory: '{{backstory_text}}'
+  Treasure: '{{story.treasure}}'

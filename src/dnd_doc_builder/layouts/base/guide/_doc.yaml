@@ -1,0 +1,25 @@
+# The base guide (Phase 3a): generic, driven by the character's data, the resolver and the
+# library cards; no character text and no book text. Used with `extends: base` (DATA_FORMAT.md).
+sections:
+- introduction.yaml
+- at-a-glance.yaml
+- class.yaml
+- subclass.yaml
+- species.yaml
+- combat.yaml
+- outside-combat.yaml
+- spells.yaml
+- gear.yaml
+- stats-and-feats.yaml
+- build-paths.yaml
+- checklist.yaml
+- tips.yaml
+- summary.yaml
+cover:
+  title: Playing {{short}}
+  subtitle: A {{class_title}} guide
+  line: '{{name}}  ·  Level {{level}} {{species_name}} {{class_name}}  ·  D&D {{rules_edition}} rules'
+  colour: intro
+title: 'Playing {{short}}: {{class_title}} Guide'
+author: '{{player}}'
+footer: Playing {{short}}  |  {{class_title}} Guide  |  D&D {{rules_edition}} rules

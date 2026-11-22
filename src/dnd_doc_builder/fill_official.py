@@ -235,10 +235,19 @@ def official_name(ch):
     return f"{ch.name.replace(' ', '_')}_Character_Sheet_Level{ch.level}.pdf"
 
 
+def official_data(ch):
+    """official.yaml, or with `extends: base` the base mapping with the character's overrides."""
+    off = load_yaml(os.path.join(ch.folder, "official.yaml"))
+    if off.get("extends") == "base":
+        from .characters.layouts import official_values
+        off = official_values(ch, off)
+    return off
+
+
 def fill_official(ch, out, template=None, log=print):
     """Fill the sheet for `ch` on top of `template` and write it to `out`. Returns the fit report."""
     tpl = str(template or default_template(ch))
-    off = load_yaml(os.path.join(ch.folder, "official.yaml"))
+    off = official_data(ch)
     V, C, sizes, report = build_values(ch, off)
     fill(tpl, V, C, sizes, str(out))
     log(f"template: {os.path.basename(tpl)}")
@@ -254,7 +263,7 @@ def diff_official(ch, template=None):
     """Every field where the template's current value differs from what fill_official would write.
     Returns (template path, list of difference descriptions)."""
     tpl = str(template or default_template(ch))
-    off = load_yaml(os.path.join(ch.folder, "official.yaml"))
+    off = official_data(ch)
     V, C, sizes, report = build_values(ch, off)
     cur = current_values(PdfReader(tpl))
     norm = lambda s: " ".join(str(s).split())  # noqa: E731

@@ -528,6 +528,17 @@ def spell_cards(ch, notes=None, note_label=None, order=None):
             n = sc.get("slots", {}).get(lvl) or sc.get("slots", {}).get(str(lvl))
             out.append(P(f"{names.get(lvl, f'{lvl}th')}-level spells  &middot;  {n} slots", h2))
         for s in groups[lvl]:
+            if s["name"] not in lib and getattr(ch, "layout", None) is not None:
+                # base layouts (characters/layouts.py): recorded; a placeholder in a draft
+                ctx = ch.layout
+                sp = ctx.rules.by_name("spell", s["name"])
+                label = f"card missing: {sp.source}:spell:{sp.id}" if sp is not None else f"card missing: spell {s['name']}"
+                if label not in ctx.missing:
+                    ctx.missing.append(label)
+                if ctx.draft:
+                    from .markdown_lite import escape
+                    out.append(callout(f"<b>{escape(label)}</b> (draft placeholder)"))
+                continue
             if s["name"] not in lib:
                 raise ContentError(f"Spell '{s['name']}' is not in the library. Add it to library/spells.yaml "
                                  f"(or the character's library/spells_extra.yaml) first.")

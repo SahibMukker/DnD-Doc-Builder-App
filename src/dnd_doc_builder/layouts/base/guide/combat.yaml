@@ -1,0 +1,6 @@
+- page_break
+- section:
+    title: Playing in combat
+    sub: what {{short}} does on a turn
+    colour: combat
+- named_slot: combat

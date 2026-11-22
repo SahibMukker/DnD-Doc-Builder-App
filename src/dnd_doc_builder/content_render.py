@@ -8,8 +8,10 @@ own t() / tt() calls pass the rendered text through.
 
 Layout of a content folder:
   _doc.yaml       sections: [file, ...] in order, plus document settings (guide: cover, title,
-                  author, footer)
+                  author, footer); or `extends: base` with add / replace / remove (the base
+                  layouts: characters/layouts.py)
   <section>.yaml  a YAML list of blocks (see blocks.py)
+  slots/<name>.yaml  a named slot's blocks (base layouts)
 A section file that isn't listed, or a listed file that is missing, fails the build.
 """
 from __future__ import annotations
@@ -96,7 +98,24 @@ class _Renderer:
         return out
 
     def render(self, name, model, where):
+        if name in self.expand_kinds:
+            return self.expand(name, model, where)
         return getattr(self, "b_" + name)(model, where)
+
+    expand_kinds: dict = {}
+
+    def expand(self, name, model, where):
+        """A base layout block: its ordinary blocks (characters/layouts.py), rendered here."""
+        ctx = self.ch.layout
+        if ctx is None:
+            raise ContentError(f"{where}: {name!r} is a base layout block; it needs the character's rules data "
+                               f"(a build from a character folder with a build:)")
+        out = []
+        for j, item in enumerate(self.expand_kinds[name](ctx, model)):
+            w = f"{where} > {name} {j + 1}"
+            n, m = B.parse_block(item, self.kinds, w)
+            out += self.render(n, m, w)
+        return out
 
     def b_page_break(self, m, where):
         return [PageBreak()]
@@ -115,7 +134,12 @@ class _Renderer:
 # ---------------------------------------------------------------- v2
 class V2Renderer(_Renderer):
     lib = v2_lib
-    kinds = B.V2_BLOCKS
+    kinds = {**B.V2_BLOCKS, **B.V2_DATA_BLOCKS}
+
+    @property
+    def expand_kinds(self):
+        from .characters.layouts import V2_EXPAND
+        return V2_EXPAND
 
     def style(self, code):
         name, _, wrap = code.partition("/")
@@ -199,6 +223,15 @@ class V2Renderer(_Renderer):
         return v2_lib.spell_cards(self.ch, notes, order=m.order)
 
     def b_feature_cards(self, m, where):
+        if m.auto:
+            from .characters.layouts import feature_card_blocks
+            if self.ch.layout is None:
+                raise ContentError(f"{where}: feature_cards auto: true needs the character's rules data")
+            out = []
+            for j, item in enumerate(feature_card_blocks(self.ch.layout)):
+                n, mm = B.parse_block(item, self.kinds, f"{where} > auto {j + 1}")
+                out += self.render(n, mm, f"{where} > auto {j + 1}")
+            return out
         groups = [(self.md(g.heading, where), list(g.features)) for g in m.groups]
         tips = {k: self.md(v, f"{where} tip {k!r}") for k, v in m.tips.items()}
         overrides = {}
@@ -229,7 +262,12 @@ class V2Renderer(_Renderer):
 # ---------------------------------------------------------------- guide
 class GuideRenderer(_Renderer):
     lib = guide_lib
-    kinds = B.GUIDE_BLOCKS
+    kinds = {**B.GUIDE_BLOCKS, **B.GUIDE_DATA_BLOCKS}
+
+    @property
+    def expand_kinds(self):
+        from .characters.layouts import GUIDE_EXPAND
+        return GUIDE_EXPAND
 
     @property
     def C(self):
@@ -334,26 +372,54 @@ class Story(list):
         self.spans.append((start, len(self), spot))
 
 
-def _story(renderer, folder, sections, story=None):
+def doc_sections(folder, doc, kind):
+    """The section files of a content folder (its own, or the base layout's: extends: base)."""
+    from .characters.layouts import doc_paths
+    return doc_paths(Path(folder), doc, kind)
+
+
+def _story(renderer, paths, story=None):
     story = Story() if story is None else story
-    for path in section_files(folder, sections):
+    for path in paths:
         for i, (where, name, model) in enumerate(read_section(path, renderer.kinds)):
             story.add(renderer.render(name, model, where), f"{path.parent.name}/{path.name} block {i + 1}")
     return story
 
 
+def _base_check(ch, what):
+    if ch.layout is not None:
+        ch.layout.check(what)
+
+
+def stories_only(ch, folder, doc):
+    """Build a content folder's story without writing a PDF (the base layouts' preflight: every
+    missing card and empty slot is known before anything is written)."""
+    d, _ = read_doc(folder, B.V2Doc if doc == "v2" else B.GuideDoc)
+    paths = doc_sections(folder, d, doc)
+    with ch.markdown_text(), guide_lib.build_state():
+        return _story(V2Renderer(ch) if doc == "v2" else GuideRenderer(ch), paths)
+
+
 def build_v2(ch, folder, out):
     """v2 sheet from <character>/v2/."""
     doc, _ = read_doc(folder, B.V2Doc)
+    if ch.layout is not None:
+        ch.layout.missing = []
     with ch.markdown_text():
-        story = _story(V2Renderer(ch), folder, doc.sections)
+        story = _story(V2Renderer(ch), doc_sections(folder, doc, "v2"))
+        _base_check(ch, f"{folder} (v2)")
         return v2_lib.build(ch, story, str(out))
 
 
 def build_guide(ch, folder, out):
     """Guide from <character>/guide/. The cover (from _doc.yaml) comes first, then the body
     page template."""
+    from .characters.layouts import guide_settings
     doc, p = read_doc(folder, B.GuideDoc)
+    paths = doc_sections(folder, doc, "guide")
+    doc = guide_settings(folder, doc)
+    if ch.layout is not None:
+        ch.layout.missing = []
     r = GuideRenderer(ch)
     w = f"{Path(folder).name}/{p.name}"
     with ch.markdown_text(), guide_lib.build_state():
@@ -362,6 +428,7 @@ def build_guide(ch, folder, out):
         story.add(guide_lib.cover(r.md(c.title, f"{w} cover.title"), r.md(c.subtitle, f"{w} cover.subtitle"),
                                   r.md(c.line, f"{w} cover.line"), r.C[c.colour]) + [NextPageTemplate("body"), PageBreak()],
                   f"{w} cover")
-        _story(r, folder, doc.sections, story)
+        _story(r, paths, story)
+        _base_check(ch, f"{folder} (guide)")
         return guide_lib.build_guide(story, str(out), footer=r.plain(doc.footer, f"{w} footer"),
                                      title=r.plain(doc.title, f"{w} title"), author=r.plain(doc.author, f"{w} author"))

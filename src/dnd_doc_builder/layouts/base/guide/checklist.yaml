@@ -1,0 +1,9 @@
+- page_break
+- section:
+    title: Level-by-level checklist
+    sub: what each level brings
+    colour: check
+- timeline_auto
+- named_slot:
+    name: checklist
+    optional: true

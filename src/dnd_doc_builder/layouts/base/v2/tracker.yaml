@@ -1,0 +1,9 @@
+- space: 10
+- cond_page_break: 3in
+- bar:
+    title: Limited-Use Tracker
+    sub: tick a box each time you use one; clear them when they recharge
+- resource_tracker
+- named_slot:
+    name: tracker
+    optional: true

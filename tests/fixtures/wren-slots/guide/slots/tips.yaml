@@ -1,0 +1,4 @@
+# Invented slot text for the fixture Wren (tests/test_base_layouts.py).
+- bullets:
+  - Your DC is {{dc}}.
+  - Kindle recharges on a long rest.

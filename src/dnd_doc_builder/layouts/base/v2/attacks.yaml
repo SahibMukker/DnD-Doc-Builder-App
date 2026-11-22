@@ -1,0 +1,7 @@
+- bar:
+    title: Attacks
+    sub: attack roll = d20 + to hit vs AC  |  save = the target rolls vs your DC
+- attacks_auto
+- named_slot:
+    name: attacks
+    optional: true

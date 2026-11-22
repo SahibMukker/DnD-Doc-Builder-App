@@ -107,6 +107,7 @@ class Resolution:
     spellcasting: dict | None = None
     columns: dict = field(default_factory=dict)
     uses: list = field(default_factory=list)
+    uses_how: dict = field(default_factory=dict)          # rules_id -> how its count is made
     always_prepared: dict = field(default_factory=dict)   # spell id -> owner
     increases_expected: list = field(default_factory=list)
 
@@ -539,6 +540,10 @@ class _Resolver:
         name = f.name if f is not None else e.name
         self.r.uses.append({"rid": rid(e, f.id if f is not None else None), "name": name, "count": n,
                             "recharge": u.recharge, "regain": u.regain})
+        # how the count is made, for templates (characters/layouts.py): a class column, an ability
+        self.r.uses_how[rid(e, f.id if f is not None else None)] = (
+            ("column", u.from_table) if u.from_table else ("ability", u.count.ability_mod, u.count.min)
+            if not isinstance(u.count, int) else ("number", u.count))
 
     def mod(self, a):
         return (self.c.abilities.final()[a] - 10) // 2

@@ -1,0 +1,5 @@
+- section:
+    title: Introduction
+    sub: who {{short}} is, and how to use this guide
+    colour: intro
+- named_slot: intro

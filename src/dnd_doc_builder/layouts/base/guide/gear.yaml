@@ -1,0 +1,9 @@
+- page_break
+- section:
+    title: Gear
+    sub: what {{short}} carries
+    colour: gear
+- gear_auto
+- named_slot:
+    name: gear
+    optional: true

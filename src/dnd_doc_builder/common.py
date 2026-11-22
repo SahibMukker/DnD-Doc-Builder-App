@@ -331,6 +331,10 @@ class Character:
         # True while building from YAML content: library text is Markdown-lite (rendered when
         # loaded), and t() / tt() pass already-rendered text through unchanged. See markdown_text().
         self.markdown = False
+        # Base layouts (characters/layouts.py) set these: the resolver's context, and the extra
+        # template names it derives. Empty for a character with its own layout files.
+        self.layout = None
+        self.extra_ns = {}
         self.d = load_yaml(os.path.join(self.folder, "character.yaml"))
         d = self.d
         self.name = d["name"]
@@ -475,6 +479,7 @@ class Character:
         ns["divine_spark_dice"] = f"{1 if cl < 7 else 2 if cl < 13 else 3 if cl < 18 else 4}d8"
         ns["skill"] = self.skill_bonus
         ns["skill_line"] = self.skill_line
+        ns.update(self.extra_ns)
         ns.update(self.d.get("vars") or {})
         return ns
 

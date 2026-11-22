@@ -44,13 +44,15 @@ def _field_schema(model, field_name, defs_of):
 
 
 def content_schema() -> dict:
-    models = sorted(set(B.V2_BLOCKS.values()) | set(B.GUIDE_BLOCKS.values())
+    v2 = {**B.V2_BLOCKS, **B.V2_DATA_BLOCKS}
+    guide = {**B.GUIDE_BLOCKS, **B.GUIDE_DATA_BLOCKS}
+    models = sorted(set(v2.values()) | set(guide.values())
                     | {B.V2Doc, B.GuideDoc, B.LibrarySection}, key=lambda m: m.__name__)
     keys, top = models_json_schema([(m, "validation") for m in models], ref_template="#/$defs/{model}")
     defs = dict(top.get("$defs", {}))
     defs_of = {m: keys[(m, "validation")] for m in models}
-    defs["v2_section"] = _block_list(B.V2_BLOCKS, defs_of)
-    defs["guide_section"] = _block_list(B.GUIDE_BLOCKS, defs_of)
+    defs["v2_section"] = _block_list(v2, defs_of)
+    defs["guide_section"] = _block_list(guide, defs_of)
     defs["v2_doc"] = defs_of[B.V2Doc]
     defs["guide_doc"] = defs_of[B.GuideDoc]
     defs["library_section"] = defs_of[B.LibrarySection]

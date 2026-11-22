@@ -1,0 +1,17 @@
+- page_break
+- section:
+    title: '{{short}} at a glance'
+    sub: the numbers you use most
+    colour: glance
+- stat_tiles:
+    colour: glance
+    tiles:
+    - [Armour Class, '{{ac}}', '{{class_name}}']
+    - [Hit Points, '{{hp}}', '{{hit_dice}} Hit Dice']
+    - [Speed, '{{speed}} ft', walking]
+    - [Initiative, '{{sgn(initiative)}}', Dex modifier]
+    - [Proficiency, '{{sgn(pb)}}', 'level {{level}}']
+    - [Spell save DC, '{{dc if dc else "-"}}', '{{cast_name}}']
+- named_slot:
+    name: glance
+    optional: true

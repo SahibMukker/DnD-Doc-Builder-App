@@ -209,9 +209,16 @@ class FeatureOverride(Part):
 
 
 class FeatureCardsB(Block):
-    groups: list[FeatureGroup]
+    groups: list[FeatureGroup] = []
     tips: dict[StrictStr, Text | None] = {}
     overrides: dict[StrictStr, FeatureOverride] = {}
+    auto: StrictBool = False        # base layouts: every feature the resolver lists, by rules_id
+
+    @model_validator(mode="after")
+    def _groups(self):
+        if not self.groups and not self.auto:
+            raise ValueError("give groups (or auto: true in a base layout)")
+        return self
 
 
 class CoinsB(Block):
@@ -400,23 +407,138 @@ GUIDE_CALLOUT_ITEMS = {"para", "bullets"}
 
 
 # ---------------------------------------------------------------- _doc.yaml
-class V2Doc(Part):
-    sections: list[StrictStr]
+class AddSection(Part):
+    """extends: base -- a character's own section file, after a base section (or at the start /
+    end)."""
+    file: StrictStr
+    after: StrictStr | None = None      # a base section name, "start"; none: at the end
 
 
-class GuideDoc(Part):
-    sections: list[StrictStr]
-    cover: CoverB
-    title: Plain
-    author: Plain
-    footer: Plain
+class _Extends(Part):
+    sections: list[StrictStr] = []
+    extends: Literal["base"] | None = None
+    add: list[AddSection] = []
+    replace: dict[StrictStr, StrictStr] = {}    # base section name -> the character's file
+    remove: list[StrictStr] = []
+
+    @model_validator(mode="after")
+    def _shape(self):
+        if self.extends is None:
+            if not self.sections:
+                raise ValueError("sections: the section files in order (or extends: base)")
+            if self.add or self.replace or self.remove:
+                raise ValueError("add / replace / remove need extends: base")
+        elif self.sections:
+            raise ValueError("with extends: base, the sections come from the base layout: use add / replace / remove")
+        return self
+
+
+class V2Doc(_Extends):
+    pass
+
+
+class GuideDoc(_Extends):
+    cover: CoverB | None = None
+    title: Plain | None = None
+    author: Plain | None = None
+    footer: Plain | None = None
+
+    @model_validator(mode="after")
+    def _settings(self):
+        if self.extends is None and None in (self.cover, self.title, self.author, self.footer):
+            raise ValueError("cover, title, author and footer are required (or extends: base, which has defaults)")
+        return self
 
 
 class LibrarySection(Part):
     """<library>/guide/<name>.yaml: a guide section other characters include.
-    slots: name -> default value (null: no default; the slot is empty unless given)."""
+    slots: name -> default value (null: no default; the slot is empty unless given).
+    rules_id: the class / subclass / species / background it's about (metadata: the base guide
+    finds its sections by it)."""
     slots: dict[SLOT_NAME, Any] = {}
     blocks: list[Any]
+    rules_id: StrictStr | None = None
+
+
+# ---------------------------------------------------------------- base layout blocks
+# Data-driven blocks for the base layouts (characters/layouts.py builds them from the resolver and
+# the rules data); a character's own sections may use them too.
+SLOT_ID = Annotated[StrictStr, Field(pattern=r"^[a-z][a-z0-9-]*$")]
+
+
+class NamedSlotB(Block):
+    """A named slot: the character's <doc>/slots/<name>.yaml (a list of blocks) goes here. Empty:
+    a placeholder in --draft builds; a normal build fails (unless optional)."""
+    short = "name"
+    name: SLOT_ID
+    optional: StrictBool = False
+
+
+class AttacksAutoB(Block):
+    """The attacks table: every weapon in `equipment` (to hit, damage, range, properties, mastery
+    from the rules weapon table, as templates), then the spell attack and save DC."""
+    notes: dict[StrictStr, Text] = {}
+
+
+class ResourceTrackerB(Block):
+    """The limited-use tracker: spell slots, every feature / trait / boon with uses (count from the
+    class table, an ability or a number), Hit Dice; tick boxes."""
+
+
+class EquipmentTableB(Block):
+    """`equipment` with what the rules data says about each item (no book text: the structured
+    fields only)."""
+
+
+class CompanionsB(Block):
+    """A page per companion (only when `companions` isn't empty)."""
+
+
+class StoryAutoB(Block):
+    """Appearance, personality, allies, treasure and backstory from `story` (the player's text)."""
+
+
+class SpellcastingAutoB(Block):
+    """For a caster: the spellcasting bar, the spell strip and the spell cards; nothing otherwise."""
+
+
+V2_DATA_BLOCKS: dict[str, type[Block]] = {
+    "named_slot": NamedSlotB, "attacks_auto": AttacksAutoB, "resource_tracker": ResourceTrackerB,
+    "equipment_table": EquipmentTableB, "companions": CompanionsB, "story_auto": StoryAutoB,
+    "spellcasting_auto": SpellcastingAutoB,
+}
+
+
+class IncludeRulesB(Block):
+    """The library guide section whose rules_id is the build's class / subclass / species /
+    background (nothing if the build has none: a subclass before it's chosen)."""
+    short = "of"
+    of: Literal["class", "subclass", "species", "background"]
+    slots: dict[SLOT_NAME, Any] = {}
+
+
+class SpellsAutoB(Block):
+    """For a caster: a Spells section with a table of the character's cantrips and spells."""
+    colour: SECTION_COLOUR = "spells"
+
+
+class GearAutoB(Block):
+    """A table of `equipment` (guide)."""
+
+
+class FeatsAutoB(Block):
+    """A table of the feats the build takes."""
+
+
+class TimelineAutoB(Block):
+    """A level timeline (1-20) from the resolver: features and choices by level."""
+    colour: SECTION_COLOUR = "check"
+
+
+GUIDE_DATA_BLOCKS: dict[str, type[Block]] = {
+    "named_slot": NamedSlotB, "include_rules": IncludeRulesB, "spells_auto": SpellsAutoB,
+    "gear_auto": GearAutoB, "feats_auto": FeatsAutoB, "timeline_auto": TimelineAutoB,
+}
 
 
 # ---------------------------------------------------------------- parsing

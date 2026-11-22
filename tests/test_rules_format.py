@@ -250,7 +250,7 @@ def test_check_library_uses_rules_id(tmp_path):
 
 def test_fixture_library_resolves_with_the_fixture_layer():
     out = check_library(REPO / "tests" / "fixtures" / "library", private=[FIXTURE_RULES])
-    assert out[-1].startswith("11 card(s) checked against the rules data, 0 difference(s)"), out
+    assert out[-1].startswith("17 card(s) checked against the rules data, 0 difference(s)"), out
     assert not any("not checked" in line for line in out), out
 
 
