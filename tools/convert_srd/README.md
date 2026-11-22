@@ -27,11 +27,11 @@ the data files. `_dataset.yaml`'s `converter_commit` is the commit the converter
 | `spells.py` | The Spell Descriptions chapter -> spells (level line, stat lines, body, `higher_level`) |
 | `statblock.py` | A stat block inside a spell (summons) -> verbatim tables and paragraphs |
 | `classes.py` | A class chapter -> the class (traits table, class table, features, option lists, spell list) and its subclasses |
-| `origins.py` | Backgrounds, species (traits and their choices), feats, conditions (Rules Glossary) |
+| `origins.py` | Backgrounds, species (traits and their choices), feats, conditions (Rules Glossary), the language tables (p. 20) |
 | `gear.py` | Adventuring gear (every table row, the variant tables), packs (contents), tools (and variants) |
 | `items.py` | Equipment-list items -> item references (counts, notes, choices of a group) |
 | `equipment.py` | The Armor and Weapons tables; gathers every equipment file |
-| `overlays/` | What the PDF says only in prose: choices, uses, grants, spellcasting, table column keys, option lists, species traits, Magic Initiate's lists |
+| `overlays/` | What the PDF says only in prose: choices, uses, grants, spellcasting, table column keys, option lists, species traits, Magic Initiate's lists; Phase 3a: the ASI / Epic Boon / Expertise / Weapon Mastery choices (a feature may give a list of choices), feat grants and choices, the backgrounds' ability increase |
 | `main.py` | Writes `srd-5.2.1/` (everything in scope; `--check`: only report changes) |
 | `../check_srd/` | `verbatim.py`, `statlines.py` (round trips), `run.py`, `exceptions.yaml`, `oracle.py` (Open5e), `oracle_dmstoolkit.py`, `spotcheck.py` |
 

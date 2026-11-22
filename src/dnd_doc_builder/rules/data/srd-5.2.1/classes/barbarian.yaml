@@ -224,6 +224,15 @@ features:
   text:
   - Your training with weapons allows you to use the mastery properties of two kinds of Simple or Martial Melee weapons of your choice, such as Greataxes and Handaxes. Whenever you finish a Long Rest, you can practice weapon drills and change one of those weapon choices.
   - When you reach certain Barbarian levels, you gain the ability to use the mastery properties of more kinds of weapons, as shown in the Weapon Mastery column of the Barbarian Features table.
+  choices:
+  - id: weapon-mastery
+    choose_from_table: weapon_mastery
+    from_weapons:
+      category:
+      - simple
+      - martial
+      weapon_kind:
+      - melee
 - id: danger-sense
   name: Danger Sense
   level: 2
@@ -250,6 +259,10 @@ features:
   level: 4
   text:
   - You gain the Ability Score Improvement feat (see “Feats”) or another feat of your choice for which you qualify. You gain this feature again at Barbarian levels 8, 12, and 16.
+  choices:
+  - id: feat
+    choose: 1
+    from_feats: {}
 - id: extra-attack
   name: Extra Attack
   level: 5
@@ -331,6 +344,10 @@ features:
   level: 19
   text:
   - You gain an Epic Boon feat (see “Feats”) or another feat of your choice for which you qualify. Boon of Irresistible Offense is recommended.
+  choices:
+  - id: feat
+    choose: 1
+    from_feats: {}
 - id: primal-champion
   name: Primal Champion
   level: 20

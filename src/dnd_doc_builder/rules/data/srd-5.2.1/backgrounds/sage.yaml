@@ -31,4 +31,11 @@ grants:
     - history
     tools:
     - calligraphers-supplies
+  asi:
+  - points: 3
+    max_each: 2
+    from:
+    - con
+    - int
+    - wis
 text: []

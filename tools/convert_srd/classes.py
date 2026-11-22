@@ -242,7 +242,12 @@ def feature(heading, body, skip, over, taken=()):
     f = {"id": fid, "name": name, "level": level}
     text = stream.blocks(body, skip_tables=skip)
     o = (over.get("features") or {}).get(fid, {})
-    if o.get("choices") and (o["choices"].get("named") or o["choices"].get("from_tables")):
+    if isinstance(o.get("choices"), list):
+        # several choices with no run-in options to move (Deft Explorer: an expertise and two
+        # languages); each is written as the overlay gives it
+        f["text"] = text
+        f["choices"] = [{"id": ch["id"], **{k: v for k, v in ch.items() if k != "id"}} for ch in o["choices"]]
+    elif o.get("choices") and (o["choices"].get("named") or o["choices"].get("from_tables")):
         ch = o["choices"]
         if ch.get("from_tables"):
             opts = []

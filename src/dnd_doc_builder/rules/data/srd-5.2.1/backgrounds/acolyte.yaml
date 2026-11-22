@@ -31,4 +31,11 @@ grants:
     - religion
     tools:
     - calligraphers-supplies
+  asi:
+  - points: 3
+    max_each: 2
+    from:
+    - int
+    - wis
+    - cha
 text: []

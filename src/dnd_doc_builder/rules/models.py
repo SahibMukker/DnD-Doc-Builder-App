@@ -20,7 +20,7 @@ Edition = Literal["2014", "2024"]
 Number = Union[int, float]
 
 KINDS = ("class", "subclass", "species", "background", "feat", "spell", "weapon", "armour", "gear",
-         "tool", "pack", "condition", "boon", "monster")
+         "tool", "pack", "condition", "boon", "monster", "language")
 ITEM_KINDS = ("weapon", "armour", "gear", "tool", "pack")      # what an item reference can name
 SCHOOLS = ("Abjuration", "Conjuration", "Divination", "Enchantment", "Evocation", "Illusion",
            "Necromancy", "Transmutation")
@@ -109,20 +109,45 @@ class GrantedProficiencies(Model):
 
 
 class AsiChoice(Model):
-    """Ability score increases the player distributes: e.g. +2 / +1 among three abilities."""
+    """`{choose: N, from: [abilities], amount: A}`: +A to each of N different abilities from the
+    list ("Increase your Strength or Dexterity score by 1": choose 1, amount 1). `max_score`: the
+    cap these increases respect (20; the Epic Boons' "to a maximum of 30")."""
     choose: int = Field(ge=1)
     from_: list[Ability] = Field(alias="from", min_length=1)
     amount: int = Field(ge=1)
+    max_score: int = Field(default=20, ge=1, le=30)
+
+
+class AsiPoints(Model):
+    """`{points: P, max_each: M, from: [abilities]}`: P points spread over the listed abilities, at
+    most M on any one. The 2024 background rule ("increase one by 2 and another by 1, or all three
+    by 1": points 3, max_each 2) and the Ability Score Improvement feat ("one by 2, or two by 1":
+    points 2, max_each 2) are this form."""
+    points: int = Field(ge=1)
+    max_each: int = Field(ge=1)
+    from_: list[Ability] = Field(alias="from", min_length=1)
+    max_score: int = Field(default=20, ge=1, le=30)
+
+    @model_validator(mode="after")
+    def _fits(self):
+        if self.max_each > self.points:
+            raise ValueError(f"max_each {self.max_each} is more than the {self.points} points")
+        if self.points > self.max_each * len(self.from_):
+            raise ValueError(f"{self.points} points can't be spread over {len(self.from_)} abilities at {self.max_each} each")
+        return self
+
+
+AsiGrant = Union[AsiChoice, AsiPoints]
 
 
 class Grants(Model):
     """Simple, unconditional grants. Anything conditional stays text."""
     proficiencies: GrantedProficiencies | None = None
-    languages: list[StrOrChoose] = []
+    languages: list[StrOrChoose] = []           # language ids (kind language), or {choose, from: [ids]}
     senses: dict[str, int] = {}                 # {darkvision: 60}
     speed: dict[str, int] = {}                  # {walk: 30, fly: 30}
     resistances: list[StrOrChoose] = []
-    asi: dict[Ability, int] | list[AsiChoice] | None = None
+    asi: dict[Ability, int] | list[AsiGrant] | None = None
     cantrips: list[StrOrChoose] = []            # spell ids
 
 
@@ -279,26 +304,60 @@ class Option(Model):
 
 
 class FeatsOfCategory(Model):
-    category: Literal["origin", "general", "fighting_style", "epic_boon"]
+    """Feats to pick from: those of a category, or (no category) any feat. Either way the
+    character must meet the feat's prerequisite ("another feat of your choice for which you
+    qualify")."""
+    category: Literal["origin", "general", "fighting_style", "epic_boon"] | None = None
+
+
+class SpellFilter(Model):
+    """`from_spells: {list, level}`: spells of one level from a class's spell list. `list:
+    feat_choice` is the list the feat was taken for (Magic Initiate (Cleric): the background's
+    feat_choice, or the feat's own `spell-list` pick)."""
+    level: int = Field(ge=0, le=9)
+    list: Union[Literal["feat_choice"], Id]
+
+
+class WeaponFilter(Model):
+    """`from_weapons`: kinds of weapons (weapon ids). Empty lists mean any; `proficient`: only
+    weapons the character is proficient with ("weapons of your choice with which you have
+    proficiency")."""
+    category: list[Literal["simple", "martial"]] = []
+    weapon_kind: list[Literal["melee", "ranged"]] = []
+    proficient: bool = False
 
 
 class FeatureChoice(Model):
-    """A choice inside a feature: pick `choose` (or the class table's `choose_from_table` column) of
-    the inline `options` (Divine Order: Protector / Thaumaturge), of a class `options` list
-    (`from_options: metamagic`) or of the feats of a category (`from_feats: {category: fighting_style}`)."""
+    """A choice inside a feature or a feat: pick `choose` (or the class table's `choose_from_table`
+    column) of the union of these sources:
+      - the inline `options` (Divine Order: Protector / Thaumaturge);
+      - a class `options` list (`from_options: metamagic`);
+      - feats (`from_feats: {category: fighting_style}`, or `{}` for any feat);
+      - skills (`from_skills: all | proficient`: Expertise picks skill proficiencies);
+      - tools (`from_tools: all`), languages (`from_languages: all | standard | rare`), weapons
+        (`from_weapons`), spells (`from_spells`).
+    `per_use: true`: the choice is made each time the feature is used (Aasimar's Celestial
+    Revelation form), so a character never records it and it's never an open choice."""
     id: Id
     choose: int | None = Field(default=None, ge=1)
     choose_from_table: str | None = Field(default=None, pattern=SNAKE)
     options: list[Option] = []
     from_options: Id | None = None
     from_feats: FeatsOfCategory | None = None
+    from_skills: Literal["all", "proficient"] | None = None
+    from_tools: Literal["all"] | None = None
+    from_languages: Literal["all", "standard", "rare"] | None = None
+    from_weapons: WeaponFilter | None = None
+    from_spells: SpellFilter | None = None
+    per_use: bool = False
 
     @model_validator(mode="after")
     def _shape(self):
         if (self.choose is None) == (self.choose_from_table is None):
             raise ValueError("choice: give exactly one of choose / choose_from_table")
-        if not (self.options or self.from_options or self.from_feats):
-            raise ValueError("choice: give options, from_options or from_feats")
+        if not (self.options or self.from_options or self.from_feats is not None or self.from_skills
+                or self.from_tools or self.from_languages or self.from_weapons is not None or self.from_spells):
+            raise ValueError("choice: give options or a from_* source")
         return self
 
 
@@ -473,6 +532,21 @@ class Feat(Entry):
     repeatable: bool = False
     choice_values: list[Id] = []                # what a background's feat_choice may be (Magic Initiate: cleric, ...)
     grants: Grants | None = None
+    choices: list[FeatureChoice] = []           # plain choices only (Skilled's 3 proficiencies, Magic Initiate's spells)
+
+
+class Language(Entry):
+    """A row of the Standard Languages or Rare Languages table (Character Creation). `roll`: the
+    standard table's 1d12 cell ("3–4"; null for Common's "—")."""
+    kind: Literal["language"]
+    rarity: Literal["standard", "rare"]
+    roll: str | None = None
+
+    @model_validator(mode="after")
+    def _roll(self):
+        if self.roll is not None and self.rarity != "standard":
+            raise ValueError("roll: only standard languages have a 1d12 roll")
+        return self
 
 
 class Boon(Entry):
@@ -578,7 +652,7 @@ class Monster(Entry):
 MODELS: dict[str, type[Entry]] = {
     "class": Class, "subclass": Subclass, "species": Species, "background": Background, "feat": Feat,
     "spell": Spell, "weapon": Weapon, "armour": Armour, "gear": Gear, "tool": Tool, "pack": Pack,
-    "condition": Condition, "boon": Boon, "monster": Monster,
+    "condition": Condition, "boon": Boon, "monster": Monster, "language": Language,
 }
 assert tuple(MODELS) == KINDS
 

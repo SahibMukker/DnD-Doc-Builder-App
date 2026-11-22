@@ -358,6 +358,10 @@ features:
   level: 4
   text:
   - You gain the Ability Score Improvement feat (see “Feats”) or another feat of your choice for which you qualify. You gain this feature again at Wizard levels 8, 12, and 16.
+  choices:
+  - id: feat
+    choose: 1
+    from_feats: {}
 - id: memorize-spell
   name: Memorize Spell
   level: 5
@@ -374,6 +378,10 @@ features:
   level: 19
   text:
   - You gain an Epic Boon feat (see “Feats”) or another feat of your choice for which you qualify. Boon of Spell Recall is recommended.
+  choices:
+  - id: feat
+    choose: 1
+    from_feats: {}
 - id: signature-spells
   name: Signature Spells
   level: 20

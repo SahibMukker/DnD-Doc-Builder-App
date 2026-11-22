@@ -4,7 +4,8 @@
 
 Writes src/dnd_doc_builder/rules/data/srd-5.2.1/ (canonical YAML, content_yaml.write):
   classes/<id>.yaml, subclasses/<id>.yaml, spells/<id>.yaml, equipment/armour.yaml,
-  weapons.yaml, gear.yaml, tools.yaml, and _dataset.yaml's converter_commit.
+  weapons.yaml, gear.yaml, tools.yaml, packs.yaml, languages/languages.yaml, and _dataset.yaml's
+  converter_commit.
 What gets converted is listed below (Phase 2a: Elias's SRD content; 2b: everything).
 --check: write nothing; exit 1 if any file would change (the committed data is reproducible).
 """
@@ -78,6 +79,7 @@ def files() -> dict[Path, object]:
                                   ("condition", "conditions", origins.conditions())):
         for e in entries:
             out[OUT / folder / f"{e['id']}.yaml"] = clean(e)
+    out[OUT / "languages" / "languages.yaml"] = clean(origins.languages())
     parsed, problems = spells.all_spells()
     if problems or len(parsed) != SPELL_COUNT:
         raise SystemExit(f"{len(parsed)} of {SPELL_COUNT} spells parsed\n" + "\n".join(problems))

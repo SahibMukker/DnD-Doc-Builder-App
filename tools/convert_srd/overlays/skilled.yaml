@@ -1,0 +1,6 @@
+# Skilled (feat): "proficiency in any combination of three skills or tools of your choice".
+choices:
+- id: proficiencies
+  choose: 3
+  from_skills: all
+  from_tools: all

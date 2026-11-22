@@ -1,0 +1,7 @@
+# Ability Score Improvement (feat): "Increase one ability score of your choice by 2, or increase two
+# ability scores of your choice by 1. This feat can't increase an ability score above 20."
+grants:
+  asi:
+  - points: 2
+    max_each: 2
+    from: [str, dex, con, int, wis, cha]

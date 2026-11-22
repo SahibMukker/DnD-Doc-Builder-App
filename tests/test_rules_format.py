@@ -57,7 +57,7 @@ def test_fixture_layer_loads_clean():
         if x.layer.name == "private":
             counts[x.entry.kind] = counts.get(x.entry.kind, 0) + 1
     assert counts == {"class": 1, "subclass": 1, "species": 1, "background": 1, "feat": 1, "spell": 5,
-                      "gear": 1, "boon": 1}
+                      "gear": 1, "boon": 1, "language": 1}
     assert fixture_problems(rules) == []
     assert [f"{x.entry.source}:{x.entry.id}" for x in rules.replaced] == ["srd-5.2.1:healers-kit"]
     assert rules.get("gear", "healers-kit").source == "fixture"
@@ -194,7 +194,7 @@ def test_unpaged_sources_take_a_ref_not_a_page(tmp_path):
 
 @pytest.mark.parametrize("choice, message", [
     ({"id": "c", "options": [{"id": "a", "name": "A"}]}, "exactly one of choose / choose_from_table"),
-    ({"id": "c", "choose": 1}, "give options, from_options or from_feats"),
+    ({"id": "c", "choose": 1}, "give options or a from_* source"),
     ({"id": "c", "choose": 1, "from_options": "nope"}, "no options list 'nope'"),
     ({"id": "c", "choose_from_table": "nope", "from_options": "ward-techniques"}, "no table column 'nope'"),
 ])
@@ -252,3 +252,58 @@ def test_fixture_library_resolves_with_the_fixture_layer():
     out = check_library(REPO / "tests" / "fixtures" / "library", private=[FIXTURE_RULES])
     assert out[-1].startswith("10 card(s) checked against the rules data, 0 difference(s)"), out
     assert not any("not checked" in line for line in out), out
+
+
+# ---------------------------------------------------------------- Phase 3a step 0 additions
+def _feat(**extra):
+    return {"id": "x", "kind": "feat", "name": "X", "source": "fixture", "category": "general", **extra}
+
+
+@pytest.mark.parametrize("asi, message", [
+    ([{"points": 3, "max_each": 4, "from": ["str", "dex"]}], "max_each 4 is more than the 3 points"),
+    ([{"points": 5, "max_each": 2, "from": ["str", "dex"]}], "spread over 2 abilities"),
+    ([{"choose": 1, "from": ["str"], "amount": 1, "max_score": 31}], "less than or equal to 30"),
+])
+def test_ability_increase_shapes_refused(tmp_path, asi, message):
+    folder = write(tmp_path / "r", "x.yaml", _feat(grants={"asi": asi})).parent
+    rules = load_rules(private=[folder], builtin=False, strict=False)
+    assert any(message in p for p in rules.problems), rules.problems
+
+
+def test_ability_increase_shapes_accepted(tmp_path):
+    folder = write(tmp_path / "r", "x.yaml", _feat(grants={"asi": [
+        {"points": 3, "max_each": 2, "from": ["str", "dex", "con"]},
+        {"choose": 1, "from": ["str", "dex"], "amount": 1, "max_score": 30}]})).parent
+    a, b = load_rules(private=[folder], builtin=False).get("feat", "x").grants.asi
+    assert (a.points, a.max_score, b.choose, b.max_score) == (3, 20, 1, 30)
+
+
+@pytest.mark.parametrize("choice", [
+    {"id": "f", "choose": 1, "from_feats": {}},
+    {"id": "s", "choose": 2, "from_skills": "proficient"},
+    {"id": "t", "choose": 3, "from_skills": "all", "from_tools": "all"},
+    {"id": "l", "choose": 2, "from_languages": "standard"},
+    {"id": "w", "choose": 2, "from_weapons": {"proficient": True}},
+    {"id": "c", "choose": 2, "from_spells": {"level": 0, "list": "feat_choice"}},
+    {"id": "o", "choose": 1, "per_use": True, "options": [{"id": "a", "name": "A"}]},
+])
+def test_new_choice_sources_load(tmp_path, choice):
+    folder = write(tmp_path / "r", "x.yaml", _feat(choices=[choice])).parent
+    assert load_rules(private=[folder], builtin=False).get("feat", "x").choices[0].id == choice["id"]
+
+
+def test_language_roll_only_for_standard_languages(tmp_path):
+    e = {"id": "x", "kind": "language", "name": "X", "source": "fixture", "rarity": "rare", "roll": "1"}
+    rules = load_rules(private=[write(tmp_path / "r", "x.yaml", e).parent], builtin=False, strict=False)
+    assert any("only standard languages have a 1d12 roll" in p for p in rules.problems), rules.problems
+
+
+def test_grant_languages_and_choice_spell_lists_are_cross_referenced(tmp_path):
+    fen = fixture_entries()[("species", "fenling")]
+    folder = layer_with(tmp_path, {
+        ("species", "fenling"): {**fen, "grants": {**fen["grants"], "languages": ["Riverspeak"]}},
+        ("feat", "spelly"): _feat(id="spelly", name="Spelly",
+                                  choices=[{"id": "c", "choose": 1, "from_spells": {"level": 0, "list": "nobody"}}])})
+    probs = [str(p) for p in fixture_problems(load_rules(private=[folder], strict=False))]
+    assert any("grants.languages: no language 'Riverspeak'" in p for p in probs), probs
+    assert any("choice c from_spells: no class 'nobody'" in p for p in probs), probs

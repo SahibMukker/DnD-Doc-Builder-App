@@ -1,9 +1,13 @@
 # Rules data format
 
 Phase 2 turned SRD 5.2.1 into structured, attributed rules data: the whole SRD in scope (12
-classes, 12 subclasses, 9 species, 4 backgrounds, 17 feats, 339 spells, 15 conditions, and every
-row of the equipment tables: 38 weapons, 13 armour, 91 gear, 39 tools, 7 packs), plus a private
-layer in the same format for book content and homebrew. The JSON Schema:
+classes, 12 subclasses, 9 species, 4 backgrounds, 17 feats, 339 spells, 15 conditions, 19
+languages, and every row of the equipment tables: 38 weapons, 13 armour, 91 gear, 39 tools, 7
+packs), plus a private layer in the same format for book content and homebrew. Phase 3a (step 0)
+added what a character resolver needs: the choices of Ability Score Improvement, Epic Boon,
+Expertise and Weapon Mastery, the SRD feats' plain grants and choices, the 2024 backgrounds'
+ability increase, the language tables, and the format below (`asi` points, the `from_*` choice
+sources, `per_use`, feat `choices`, kind `language`). The JSON Schema:
 [rules.schema.json](rules.schema.json) (`dnd-doc-builder rules schema`; a test keeps it current).
 The models: `src/dnd_doc_builder/rules/models.py`.
 
@@ -26,6 +30,7 @@ src/dnd_doc_builder/rules/data/
                                 commit, known inconsistencies of the source
     classes/ subclasses/ species/ backgrounds/ feats/ spells/ conditions/   one entry per file (<id>.yaml)
     equipment/armour.yaml  weapons.yaml  gear.yaml  tools.yaml  packs.yaml  a list of entries per file
+    languages/languages.yaml    the Standard and Rare Languages tables (a list)
 ```
 
 Files whose name starts with `_` are metadata, not entries (`_dataset.yaml`; a private layer's
@@ -59,8 +64,9 @@ Rules enforced by `rules validate` (and every load):
   names the class; the class lists the spell at the spell's level); a subclass's `parent`;
   always-prepared spells (subclasses, options); item ids in `starting_equipment`, background
   `equipment`, pack `contents` and tool `craft`; a background's `feat` (and its `feat_choice` is
-  one of the feat's `choice_values`); spell ids in `grants.cantrips` (level 0); `from_feats`
-  needs a feat of that category. Each problem names the file and line, the entry and the id.
+  one of the feat's `choice_values`); spell ids in `grants.cantrips` (level 0); language ids in
+  `grants.languages`; `from_feats` needs a feat of that category (none: any feat); a
+  `from_spells` list names a class (or `feat_choice`). Each problem names the file and line, the entry and the id.
 
 ## The source registry (`sources.yaml`)
 
@@ -92,7 +98,7 @@ classes' Level 2 spell tables (pp. 33, 68, 80) don't list them.
 | Field | |
 |---|---|
 | `id` | kebab-case, unique within its kind |
-| `kind` | `class subclass species background feat spell weapon armour gear tool pack condition boon monster` (`monster`: reserved, common fields only) |
+| `kind` | `class subclass species background feat spell weapon armour gear tool pack condition boon monster language` (`monster`: reserved, common fields only) |
 | `name` | as printed |
 | `source` | a key in `sources.yaml` |
 | `page` / `pages: [a, b]` | the PDF page index, 1-based, as a PDF viewer shows it (exactly one of the two; `pages` ascending); neither for an unpaged source |
@@ -123,13 +129,45 @@ row (the Core Traits table) has blank column labels.
 picks N of the listed names / ids. `grants: {proficiencies: {armour, weapons, tools, skills,
 saves}, languages, senses: {darkvision: 60}, speed: {walk: 30}, resistances, asi, cantrips}`:
 simple, unconditional grants only (no effects engine: anything conditional stays text, and
-character.yaml keeps holding the numbers). `asi` is `{wis: 1}` or `[{choose, from, amount}]`.
+character.yaml keeps holding the numbers). `languages` are language ids (kind `language`) or
+`{choose, from: [language ids]}`.
 
-**Feature choices**: `{id, choose: N | choose_from_table: <class table column>, options?,
-from_options?, from_feats?}`: pick from the inline `options` (`{id, name, text, grants?,
-always_prepared?}`), from a class option list (`from_options: eldritch-invocations`, the class's
-`options` with that `list`), or from the feats of a category (`from_feats: {category:
-fighting_style}`), or a mix.
+**Ability increases** (`asi`): a fixed `{wis: 1}`, or a list of the player's increases, each one of
+- `{choose: N, from: [abilities], amount: A, max_score?: 20}`: +A to each of N different
+  abilities from the list ("Increase your Strength or Dexterity score by 1": choose 1, amount 1;
+  the Epic Boons' "to a maximum of 30": `max_score: 30`);
+- `{points: P, max_each: M, from: [abilities], max_score?: 20}`: P points over the listed
+  abilities, at most M on one. The 2024 background rule ("Increase one by 2 and another one by 1,
+  or increase all three by 1", p. 83) is `{points: 3, max_each: 2, from: <the three Ability
+  Scores>}` on every SRD background; the Ability Score Improvement feat ("one ability score … by
+  2, or … two ability scores … by 1") is `{points: 2, max_each: 2, from: all six}`.
+
+**Feature choices** (in a feature, a trait, or a feat's `choices`): `{id, choose: N |
+choose_from_table: <class table column>, <sources>, per_use?}`. The options are the union of the
+sources given (at least one):
+
+| Source | Picks |
+|---|---|
+| `options: [{id, name, text, grants?, always_prepared?}]` | an inline option |
+| `from_options: <list id>` | a class option list (`eldritch-invocations`: the class's `options` with that `list`) |
+| `from_feats: {category?}` | a feat of that category; `{}`: any feat. Either way the character must meet its prerequisite |
+| `from_skills: all` or `proficient` | a skill (`proficient`: one the character is proficient in, without Expertise yet) |
+| `from_tools: all` | a tool |
+| `from_languages: all`, `standard` or `rare` | a language |
+| `from_weapons: {category?, weapon_kind?, proficient?}` | a kind of weapon (empty lists: any; `proficient`: only weapons the character is proficient with) |
+| `from_spells: {level, list}` | a spell of that level from a class's spell list; `list: feat_choice` is the list the feat was taken for |
+
+`per_use: true`: the choice is made each time the feature is used (Aasimar's Celestial
+Revelation form), so a character never records it.
+
+Where the SRD data has them (overlays, Phase 3a): Ability Score Improvement and Epic Boon (all 12
+classes): `{id: feat, choose: 1, from_feats: {}}` ("the Ability Score Improvement feat … or
+another feat of your choice for which you qualify"); Weapon Mastery: Barbarian `choose_from_table:
+weapon_mastery` of Simple or Martial Melee weapons, Fighter the same of Simple or Martial weapons,
+Paladin / Ranger / Rogue `choose: 2` of weapons they're proficient with; Expertise (Bard 2 and 9,
+Rogue 1 and 6, Ranger 9) `choose: 2, from_skills: proficient`; Deft Explorer an expertise
+(`choose: 1`) and two languages. A feature the class table lists at several levels (Expertise,
+Ability Score Improvement) offers its choice again at each of them.
 
 ### boon
 
@@ -597,18 +635,34 @@ that trait's text, even where the PDF sets it next to another trait.
 `abilities` (the three Ability Scores), `feat` (a feat id) and `feat_choice` (Magic Initiate
 (Cleric): `cleric`, one of the feat's `choice_values`), `grants.proficiencies.skills` and
 `.tools` (an id, or `{choose: 1, from: [the Gaming Set variants]}`), `equipment` (options A /
-B of item references, as a class's starting equipment), `text` (the description).
+B of item references, as a class's starting equipment), `grants.asi` (a 2024 background: the
+points form over its three Ability Scores; the converter checks they're the Ability Scores
+line), `text` (the description).
 
 ### feat
 
 `category` (`origin | general | fighting_style | epic_boon`, from the italic line "General Feat
 (Prerequisite: Level 4+)"), `prerequisite` (verbatim), `repeatable` (the feat has a
 "Repeatable." paragraph), `choice_values` (what a background's `feat_choice` may name: Magic
-Initiate's `cleric`, `druid`, `wizard`), `grants`, `text`.
+Initiate's `cleric`, `druid`, `wizard`), `grants`, `choices` (feature choices), `text`. Plain
+grants and choices only; anything conditional stays text. In the SRD: Ability Score Improvement
+and Grappler (`asi`), the seven Epic Boons (`asi`, `max_score: 30`), Skilled (`{id:
+proficiencies, choose: 3, from_skills: all, from_tools: all}`), Magic Initiate (`spell-list`:
+one of its `choice_values`, which a background's `feat_choice` answers; two `cantrips` and a level
+1 `spell` from that list; the spellcasting `ability`). The fighting style feats, Alert and Savage
+Attacker have none.
 
 ### condition
 
 The common fields: the Rules Glossary's "<Name> [Condition]" entries (15).
+
+### language
+
+The Standard Languages and Rare Languages tables (Character Creation, p. 20; 10 + 9 rows):
+`rarity` (`standard | rare`), `roll` (the standard table's 1d12 cell, `3–4`; none for Common's
+"—"), `text` (Primordial: the table's footnote about its dialects, without the `*`). Round trip:
+each standard language's `[roll, name]` is a row of the PDF table, each rare language's name (with
+`*` where it has the footnote) a cell of the rare table.
 
 ### monster
 
@@ -627,7 +681,8 @@ converter reproduces the committed files exactly (`main --check`, a test). `tool
   that is one bold run, a heading, ignores case: small capitals);
 - **round trips**: rendered from the fields, these equal the PDF exactly: each spell's level line
   and stat lines; each class table (full casters, half casters, Pact Magic, the table's notes)
-  and each class's starting equipment (from its item references); always-prepared tables
+  and each class's starting equipment (from its item references); the language tables;
+  always-prepared tables
   (subclasses and options, e.g. Circle of the Land's land types); background and species stat
   lines; feat category lines; every armour / weapon / gear / ammunition / focus / pack row; pack
   contents; tool lines (with their variants);

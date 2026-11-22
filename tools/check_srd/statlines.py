@@ -157,6 +157,24 @@ def pdf_row(first_cell: str, pages, ncols=None) -> list[str] | None:
     return None
 
 
+def pdf_caption_rows(caption: str, pages) -> list[list[str]] | None:
+    """Every row (header included) of the PDF table with this caption."""
+    for n in pages:
+        for t in extract.page(n)["tables"]:
+            if (t.get("caption") or "") == caption:
+                return [[c.strip() for c in r["cells"]] for r in t["rows"]]
+    return None
+
+
+def language_cells(e: dict) -> list[str]:
+    """A language as the Character Creation tables print it: a Standard Languages row
+    ([1d12 roll or "—", name]), or a Rare Languages cell (the name, with "*" when the table has a
+    footnote for it)."""
+    if e["rarity"] == "standard":
+        return [e.get("roll") or "—", e["name"]]
+    return [e["name"] + ("*" if e.get("text") else "")]
+
+
 def armour_row(e: dict) -> list[str]:
     if e["category"] == "shield":
         ac = f"+{e['ac_bonus']}"

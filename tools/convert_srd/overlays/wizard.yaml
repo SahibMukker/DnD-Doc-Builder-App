@@ -14,3 +14,15 @@ features:
     uses:
       count: 1
       recharge: long
+  # Phase 3a: Ability Score Improvement / Epic Boon ("the ... feat or another feat of your choice
+  # for which you qualify": any feat, prerequisite checked), Weapon Mastery and Expertise choices.
+  ability-score-improvement:
+    choices:
+      id: feat
+      choose: 1
+      from_feats: {}
+  epic-boon:
+    choices:
+      id: feat
+      choose: 1
+      from_feats: {}

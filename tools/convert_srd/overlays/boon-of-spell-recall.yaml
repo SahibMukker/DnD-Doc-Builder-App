@@ -1,0 +1,7 @@
+# boon-of-spell-recall (feat): "Increase your Intelligence, Wisdom, or Charisma score by 1, to a maximum of 30."
+grants:
+  asi:
+  - choose: 1
+    from: [int, wis, cha]
+    amount: 1
+    max_score: 30

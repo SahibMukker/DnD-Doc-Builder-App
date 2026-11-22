@@ -30,4 +30,11 @@ grants:
     - stealth
     tools:
     - thieves-tools
+  asi:
+  - points: 3
+    max_each: 2
+    from:
+    - dex
+    - con
+    - int
 text: []

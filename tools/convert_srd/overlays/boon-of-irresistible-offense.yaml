@@ -1,0 +1,7 @@
+# boon-of-irresistible-offense (feat): "Increase your Strength or Dexterity score by 1, to a maximum of 30."
+grants:
+  asi:
+  - choose: 1
+    from: [str, dex]
+    amount: 1
+    max_score: 30

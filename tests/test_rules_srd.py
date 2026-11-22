@@ -131,7 +131,8 @@ def test_counts_per_kind(rules):
     for e in rules.all():
         counts[e.kind] = counts.get(e.kind, 0) + 1
     assert counts == {"class": 12, "subclass": 12, "species": 9, "background": 4, "feat": 17, "spell": 339,
-                      "weapon": 38, "armour": 13, "gear": 91, "tool": 39, "pack": 7, "condition": 15}
+                      "weapon": 38, "armour": 13, "gear": 91, "tool": 39, "pack": 7, "condition": 15,
+                      "language": 19}
     gear = rules.all("gear")
     assert sum(1 for g in gear if not g.category) == 75            # the Adventuring Gear table, packs aside
     assert sorted({g.category for g in gear if g.category}) == ["Ammunition", "Arcane Focus", "Druidic Focus",
@@ -391,3 +392,75 @@ def test_gear_packs_and_tools(rules):
     monk = rules.get("class", "monk").starting_equipment[0].items
     choice = next(i for i in monk if not isinstance(i, str) and getattr(i, "from_", None))
     assert choice.note == "chosen for the tool proficiency above" and "lute" in choice.from_ and "smiths-tools" in choice.from_
+
+
+# ---------------------------------------------------------------- Phase 3a step 0 additions
+def test_language_tables(rules):
+    """The Standard Languages (1d12) and Rare Languages tables, p. 20, in print order."""
+    langs = rules.all("language")
+    std = [e for e in langs if e.rarity == "standard"]
+    rare = [e for e in langs if e.rarity == "rare"]
+    assert len(std) == 10 and len(rare) == 9 and all(e.page == 20 for e in langs)
+    assert rules.get("language", "common").roll is None and rules.get("language", "dwarvish").roll == "3–4"
+    assert rules.get("language", "orc").roll == "12" and rules.get("language", "thieves-cant").name == "Thieves’ Cant"
+    assert [e.id for e in rare if e.text] == ["primordial"]             # the dialects footnote
+
+
+def test_language_round_trip_catches_a_changed_cell(srd_pdf):
+    sys.path.insert(0, str(REPO))
+    from tools.check_srd.run import check
+    e = {"id": "dwarvish", "kind": "language", "name": "Dwarvish", "source": "srd-5.2.1", "page": 20,
+         "rarity": "standard", "roll": "3–4"}
+    assert check(e, [20], checks=("table",)) == []
+    assert check({**e, "roll": "3"}, [20], checks=("table",))[0].check == "table"
+    rare = {k: v for k, v in e.items() if k != "roll"}
+    assert check({**rare, "rarity": "rare"}, [20], checks=("table",))
+
+
+def test_ability_score_improvement_and_epic_boon_are_feat_choices(rules):
+    for cls in rules.all("class"):
+        for fid in ("ability-score-improvement", "epic-boon"):
+            ch = next(f for f in cls.features if f.id == fid).choices
+            assert [(c.id, c.choose, c.from_feats.category) for c in ch] == [("feat", 1, None)], (cls.id, fid)
+
+
+def test_weapon_mastery_and_expertise_choices(rules):
+    def choice(cid, fid):
+        return next(f for f in rules.get("class", cid).features if f.id == fid).choices
+    bar = choice("barbarian", "weapon-mastery")[0]
+    assert bar.choose_from_table == "weapon_mastery" and bar.from_weapons.weapon_kind == ["melee"]
+    assert choice("fighter", "weapon-mastery")[0].from_weapons.category == ["simple", "martial"]
+    for cid in ("paladin", "ranger", "rogue"):
+        ch = choice(cid, "weapon-mastery")[0]
+        assert (ch.choose, ch.from_weapons.proficient) == (2, True), cid
+    for cid in ("bard", "rogue", "ranger"):
+        ch = choice(cid, "expertise")[0]
+        assert (ch.choose, ch.from_skills) == (2, "proficient"), cid
+    deft = choice("ranger", "deft-explorer")
+    assert [(c.id, c.choose) for c in deft] == [("expertise", 1), ("languages", 2)]
+    assert deft[1].from_languages == "all"
+
+
+def test_feat_grants_and_choices(rules):
+    asi = rules.get("feat", "ability-score-improvement").grants.asi[0]
+    assert (asi.points, asi.max_each, asi.max_score, len(asi.from_)) == (2, 2, 20, 6)
+    gr = rules.get("feat", "grappler").grants.asi[0]
+    assert (gr.choose, gr.from_, gr.amount) == (1, ["str", "dex"], 1)
+    sk = rules.get("feat", "skilled").choices[0]
+    assert (sk.choose, sk.from_skills, sk.from_tools) == (3, "all", "all")
+    mi = {c.id: c for c in rules.get("feat", "magic-initiate").choices}
+    assert list(mi) == ["spell-list", "cantrips", "spell", "ability"]
+    assert [o.id for o in mi["spell-list"].options] == rules.get("feat", "magic-initiate").choice_values
+    assert (mi["cantrips"].choose, mi["cantrips"].from_spells.level, mi["cantrips"].from_spells.list) == (2, 0, "feat_choice")
+    boons = [e for e in rules.all("feat") if e.category == "epic_boon"]
+    assert len(boons) == 7 and all(b.grants.asi[0].max_score == 30 for b in boons)
+    assert rules.get("feat", "boon-of-spell-recall").grants.asi[0].from_ == ["int", "wis", "cha"]
+    for e in rules.all("feat"):            # conditional effects stay text: no grants on these
+        if e.category == "fighting_style" or e.id in ("alert", "savage-attacker"):
+            assert e.grants is None and e.choices == [], e.id
+
+
+def test_backgrounds_carry_the_2024_ability_increase(rules):
+    for bg in rules.all("background"):
+        (asi,) = bg.grants.asi
+        assert (asi.points, asi.max_each, asi.from_) == (3, 2, bg.abilities), bg.id

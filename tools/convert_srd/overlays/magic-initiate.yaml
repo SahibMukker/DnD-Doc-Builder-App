@@ -1,5 +1,27 @@
-# Magic Initiate (feat): the spell lists a background's feat_choice may name ("Magic Initiate (Cleric)").
+# Magic Initiate (feat): the spell lists a background's feat_choice may name ("Magic Initiate
+# (Cleric)"), and the feat's choices: the list (a background's feat_choice answers it), two cantrips
+# and a level 1 spell from that list, and the spellcasting ability for them. The level 1 spell's
+# "always prepared" and free casting stay text.
 choice_values:
 - cleric
 - druid
 - wizard
+choices:
+- id: spell-list
+  choose: 1
+  options:
+  - {id: cleric, name: Cleric}
+  - {id: druid, name: Druid}
+  - {id: wizard, name: Wizard}
+- id: cantrips
+  choose: 2
+  from_spells: {level: 0, list: feat_choice}
+- id: spell
+  choose: 1
+  from_spells: {level: 1, list: feat_choice}
+- id: ability
+  choose: 1
+  options:
+  - {id: int, name: Intelligence}
+  - {id: wis, name: Wisdom}
+  - {id: cha, name: Charisma}

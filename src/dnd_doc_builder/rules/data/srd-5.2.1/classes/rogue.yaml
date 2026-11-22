@@ -166,6 +166,10 @@ features:
   text:
   - You gain Expertise in two of your skill proficiencies of your choice. Sleight of Hand and Stealth are recommended if you have proficiency in them.
   - At Rogue level 6, you gain Expertise in two more of your skill proficiencies of your choice.
+  choices:
+  - id: expertise
+    choose: 2
+    from_skills: proficient
 - id: sneak-attack
   name: Sneak Attack
   level: 1
@@ -184,6 +188,11 @@ features:
   text:
   - Your training with weapons allows you to use the mastery properties of two kinds of weapons of your choice with which you have proficiency, such as Daggers and Shortbows.
   - Whenever you finish a Long Rest, you can change the kinds of weapons you chose. For example, you could switch to using the mastery properties of Scimitars and Shortswords.
+  choices:
+  - id: weapon-mastery
+    choose: 2
+    from_weapons:
+      proficient: true
 - id: cunning-action
   name: Cunning Action
   level: 2
@@ -204,6 +213,10 @@ features:
   level: 4
   text:
   - You gain the Ability Score Improvement feat (see “Feats”) or another feat of your choice for which you qualify. You gain this feature again at Rogue levels 8, 10, 12, and 16.
+  choices:
+  - id: feat
+    choose: 1
+    from_feats: {}
 - id: cunning-strike
   name: Cunning Strike
   level: 5
@@ -257,6 +270,10 @@ features:
   level: 19
   text:
   - You gain an Epic Boon feat (see “Feats”) or another feat of your choice for which you qualify. Boon of the Night Spirit is recommended.
+  choices:
+  - id: feat
+    choose: 1
+    from_feats: {}
 - id: stroke-of-luck
   name: Stroke of Luck
   level: 20
