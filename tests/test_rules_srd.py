@@ -1,4 +1,4 @@
-"""The committed SRD 5.2.1 rules data (Phase 2a: Elias's SRD content). The data tests need no
+"""The committed SRD 5.2.1 rules data. The data tests need no
 resources; the PDF tests (verbatim check, round trips, the converter reproducing the data) skip
 without the SRD PDF."""
 import sys
@@ -19,11 +19,124 @@ def rules():
     return load_rules()
 
 
+CLASSES = ["barbarian", "bard", "cleric", "druid", "fighter", "monk", "paladin", "ranger", "rogue", "sorcerer",
+           "warlock", "wizard"]
+SUBCLASSES = {"path-of-the-berserker": "barbarian", "college-of-lore": "bard", "life-domain": "cleric",
+              "circle-of-the-land": "druid", "champion": "fighter", "warrior-of-the-open-hand": "monk",
+              "oath-of-devotion": "paladin", "hunter": "ranger", "thief": "rogue", "draconic-sorcery": "sorcerer",
+              "fiend-patron": "warlock", "evoker": "wizard"}
+
+
 def test_the_slice_is_there(rules):
-    assert [e.id for e in rules.all("class")] == ["cleric"]
-    assert [e.id for e in rules.all("subclass")] == ["life-domain"]
-    assert sorted(e.id for e in rules.all("spell")) == sorted(SLICE_SPELLS)
+    assert "cleric" in {e.id for e in rules.all("class")} and rules.get("subclass", "life-domain")
+    assert set(SLICE_SPELLS) <= {e.id for e in rules.all("spell")}
     assert all(e.source == "srd-5.2.1" and rules.edition(e) == "2024" for e in rules.all())
+
+
+# ---------------------------------------------------------------- all 339 spells (Phase 2b step 2)
+def test_every_spell(rules):
+    sp = rules.all("spell")
+    assert len(sp) == 339
+    assert sum(e.level == 0 for e in sp) == 27 and {e.level for e in sp} == set(range(10))
+
+
+def test_summon_stat_blocks_are_verbatim_tables(rules):
+    for sid, name, grid_row in [("animate-objects", "Animated Object", ["Str", "16", "+3", "+3"]),
+                                ("find-steed", "Otherworldly Steed", ["Str", "18", "+4", "+4"]),
+                                ("giant-insect", "Giant Insect", ["Str", "17", "+3", "+3"]),
+                                ("summon-dragon", "Draconic Spirit", ["Str", "19", "+4", "+4"])]:
+        tables = [t.table for t in rules.get("spell", sid).text if not isinstance(t, str)]
+        head = next(t for t in tables if t.caption == name)
+        assert [r[0] for r in head.rows][:3] == ["", "AC", "HP"], sid
+        grid = next(t for t in tables if t.columns == ["", "", "MOD", "SAVE"])
+        assert grid.rows[0] == grid_row and [r[0] for r in grid.rows] == ["Str", "Dex", "Con", "Int", "Wis", "Cha"]
+    steed = rules.get("spell", "find-steed").text
+    assert "**Bonus Actions**" in steed
+    assert any(isinstance(t, str) and t.startswith("**Fey Step (Fey Only; Recharges after a Long Rest).**") for t in steed)
+    tail = next(t.table for t in steed if not isinstance(t, str) and t.table.rows[0][0] == "Senses")
+    assert tail.rows[-1] == ["CR", "None (XP 0; PB equals your Proficiency Bonus)"]
+
+
+def test_unusual_durations(rules):
+    d = rules.get("spell", "etherealness").duration
+    assert (d.kind, d.amount, d.unit, d.up_to, d.concentration) == ("timed", 8, "hour", True, False)
+    assert rules.get("spell", "prestidigitation").duration.up_to
+    assert rules.get("spell", "thaumaturgy").duration.amount == 1 and rules.get("spell", "thaumaturgy").duration.up_to
+    for sid in ("glyph-of-warding", "symbol"):
+        d = rules.get("spell", sid).duration
+        assert (d.kind, d.or_triggered) == ("until_dispelled", True)
+    pfeg = rules.get("spell", "protection-from-evil-and-good").duration
+    assert (pfeg.amount, pfeg.unit, pfeg.concentration, pfeg.up_to) == (10, "minute", True, False)
+
+
+def test_bonus_action_triggers(rules):
+    for sid in ("divine-smite", "ensnaring-strike", "searing-smite", "shining-smite"):
+        ct = rules.get("spell", sid).casting_time
+        assert ct.unit == "bonus_action" and ct.trigger.startswith("which you take immediately after hitting"), sid
+        assert "- " not in ct.trigger and "immedi-" not in ct.trigger
+
+
+def test_plant_growth_has_two_casting_times(rules):
+    ct = rules.get("spell", "plant-growth").casting_time
+    assert (ct.unit, ct.label) == ("action", "Overgrowth")
+    assert (ct.alternative.unit, ct.alternative.amount, ct.alternative.label) == ("hour", 8, "Enrichment")
+
+
+def test_cantrip_upgrade_is_higher_level(rules):
+    fb = rules.get("spell", "fire-bolt")
+    assert fb.level == 0 and fb.higher_level.startswith("The damage increases by 1d10 when you reach levels 5")
+    assert not any(isinstance(t, str) and "Cantrip Upgrade" in t for t in fb.text)
+    upgrades = [e for e in rules.all("spell") if e.level == 0 and e.higher_level]
+    assert len(upgrades) >= 15
+
+
+def test_hanging_indent_options_are_one_paragraph(rules):
+    text = rules.get("spell", "create-or-destroy-water").text
+    assert text[0] == "You do one of the following:"
+    assert text[1].startswith("**Create Water.** You create up to 10 gallons") and text[1].endswith("exposed flames there.")
+
+
+def test_em_dash_at_a_line_end_joins_without_a_space(rules):
+    assert "creature type—Celestial, Fey, or Fiend—which determines" in rules.get("spell", "find-steed").text[1]
+
+
+def test_a_changed_table_cell_fails_the_verbatim_check(srd_pdf):
+    sys.path.insert(0, str(REPO))
+    from tools.check_srd.run import check, srd_entries
+    e, pages = next((e, p) for e, p in srd_entries() if e["id"] == "find-steed")
+    assert check(e, pages) == [] or all(p.check == "statline" for p in check(e, pages))
+    grid = next(t["table"] for t in e["text"] if isinstance(t, dict) and t["table"]["columns"][2:] == ["MOD", "SAVE"])
+    grid["rows"][0][1] = "17"
+    head = next(t["table"] for t in e["text"] if isinstance(t, dict) and t["table"].get("caption"))
+    head["rows"][1][1] = "11 + 1 per spell level"
+    got = [p.where for p in check(e, pages) if p.check == "verbatim"]
+    assert got == ["text.4.rows.1.1", "text.5.rows.0.1"], got
+
+
+def test_srd_cross_references(rules):
+    """Every id the SRD data uses exists, except the source's own known inconsistencies
+    (_dataset.yaml: spells whose level line names a class whose spell table omits them)."""
+    from dnd_doc_builder.rules.xref import cross_references, split_known
+    problems, known, stale = split_known(rules, cross_references(rules))
+    assert stale == []
+    assert sorted((p.owner, p.ref) for p, _ in known) == [
+        ("class wizard", "spellbook"), ("spell mind-spike", "sorcerer"), ("spell phantasmal-force", "bard"),
+        ("spell phantasmal-force", "sorcerer"), ("spell phantasmal-force", "wizard")]
+    assert [str(p) for p in problems] == []
+
+
+def test_counts_per_kind(rules):
+    """Phase 2 "done when" 1: every kind in scope, every row of the equipment tables in scope."""
+    counts = {}
+    for e in rules.all():
+        counts[e.kind] = counts.get(e.kind, 0) + 1
+    assert counts == {"class": 12, "subclass": 12, "species": 9, "background": 4, "feat": 17, "spell": 339,
+                      "weapon": 38, "armour": 13, "gear": 91, "tool": 39, "pack": 7, "condition": 15}
+    gear = rules.all("gear")
+    assert sum(1 for g in gear if not g.category) == 75            # the Adventuring Gear table, packs aside
+    assert sorted({g.category for g in gear if g.category}) == ["Ammunition", "Arcane Focus", "Druidic Focus",
+                                                                "Holy Symbol"]
+    assert sum(1 for t in rules.all("tool") if t.variant_of) == 14
 
 
 def test_cleric_table(rules):
@@ -109,3 +222,172 @@ def test_elias_gear(rules):
     herb = rules.get("tool", "herbalism-kit")
     assert (herb.ability, herb.cost_gp, herb.weight_lb) == ("int", 5, 3)
     assert herb.utilize == ["Identify a plant (DC 10)"] and "healers-kit" in herb.craft
+
+
+def test_tall_table_rows_and_tables_across_columns(rules):
+    """A many-line shaded row (> 60 pt) is a table row, and a table continued in the next column
+    stays one table: Prismatic Spray's d8 rows 1-8, Prismatic Wall's layers 1-7."""
+    def rows(sid, caption=None):
+        t = [x.table for x in rules.get("spell", sid).text if not isinstance(x, str)]
+        return [r[0] for tb in t if caption is None or tb.caption == caption for r in tb.rows]
+    assert rows("prismatic-spray") == ["1", "2", "3", "4", "5", "6", "7", "8"]
+    assert rows("prismatic-wall", "Prismatic Layers") == ["1", "2", "3", "4", "5", "6", "7"]
+
+
+
+# ---------------------------------------------------------------- the 12 classes (Phase 2b step 4)
+def test_twelve_classes_and_their_subclasses(rules):
+    assert [e.id for e in rules.all("class")] == CLASSES
+    assert {e.id: e.parent for e in rules.all("subclass")} == SUBCLASSES
+    assert all(e.subclass_level == 3 for e in rules.all("class"))
+
+
+def test_class_columns_and_casters(rules):
+    t = {c: {r.level: r for r in rules.get("class", c).table} for c in CLASSES}
+    assert (t["barbarian"][9].rages, t["barbarian"][9].rage_damage, t["barbarian"][9].weapon_mastery) == (4, "+3", 3)
+    assert t["bard"][5].bardic_die == "D8" and t["monk"][1].martial_arts == "1d6" and t["monk"][1].focus_points is None
+    assert t["monk"][20].unarmored_movement == "+30 ft." and t["rogue"][20].sneak_attack == "10d6"
+    assert t["sorcerer"][2].sorcery_points == 2 and t["druid"][2].wild_shape == 2
+    for c in ("barbarian", "fighter", "monk", "rogue"):
+        assert rules.get("class", c).spellcasting is None and all(r.slots is None for r in t[c].values()), c
+    assert t["paladin"][20].slots == {1: 4, 2: 3, 3: 3, 4: 3, 5: 2} and t["ranger"][1].slots == {1: 2}
+    w = rules.get("class", "warlock")
+    assert w.spellcasting.pact_magic and t["warlock"][1].slots == {1: 1} and t["warlock"][11].slots == {5: 3}
+    assert t["warlock"][5].invocations == 5
+    assert [rules.get("class", c).spellcasting.prepares for c in ("bard", "druid", "paladin", "wizard")] == \
+        ["level_up", "long_rest", "long_rest_one", "long_rest"]
+
+
+def test_table_notes_and_repeated_feature_names(rules):
+    f = {r.level: r for r in rules.get("class", "fighter").table}
+    assert f[2].notes == {"action-surge": "one use"}
+    assert f[17].notes == {"action-surge": "two uses", "indomitable": "three uses"}
+    b = {r.level: r for r in rules.get("class", "barbarian").table}
+    assert b[13].features == ["improved-brutal-strike"] and b[17].features == ["improved-brutal-strike-17"]
+    wl = {r.level: r for r in rules.get("class", "warlock").table}
+    assert wl[11].notes == {"mystic-arcanum": "level 6 spell"}
+
+
+def test_option_lists(rules):
+    w = rules.get("class", "warlock")
+    inv = {o.id: o for o in w.options}
+    assert len(inv) == 28 and all(o.list == "eldritch-invocations" for o in inv.values())
+    assert inv["agonizing-blast"].prerequisite == "Level 2+ Warlock, a Warlock Cantrip That Deals Damage"
+    assert inv["agonizing-blast"].repeatable and not inv["devils-sight"].repeatable
+    ei = next(f for f in w.features if f.id == "eldritch-invocations").choices[0]
+    assert (ei.choose_from_table, ei.from_options) == ("invocations", "eldritch-invocations")
+    meta = {o.id: o for o in rules.get("class", "sorcerer").options}
+    assert len(meta) == 10 and meta["quickened-spell"].cost == "2 Sorcery Points"
+    mm = next(f for f in rules.get("class", "sorcerer").features if f.id == "metamagic").choices[0]
+    assert (mm.choose, mm.from_options) == (2, "metamagic")
+
+
+def test_fighting_styles_are_feat_choices(rules):
+    for cid in ("fighter", "paladin", "ranger"):
+        ch = next(f for f in rules.get("class", cid).features if f.id == "fighting-style").choices[0]
+        assert ch.from_feats.category == "fighting_style", cid
+    pal = next(f for f in rules.get("class", "paladin").features if f.id == "fighting-style").choices[0]
+    bw = pal.options[0]
+    assert bw.id == "blessed-warrior" and bw.grants.cantrips[0].from_ == rules.get("class", "cleric").spell_list[0]
+
+
+def test_subclass_sub_tables(rules):
+    land = next(f for f in rules.get("subclass", "circle-of-the-land").features if f.id == "circle-of-the-land-spells")
+    opts = {o.id: o for o in land.choices[0].options}
+    assert list(opts) == ["arid-land", "polar-land", "temperate-land", "tropical-land"]
+    assert opts["polar-land"].always_prepared[3] == ["fog-cloud", "hold-person", "ray-of-frost"]
+    assert any(not isinstance(t, str) and t.table.caption == "Arid Land" for t in land.text)   # the table stays
+    ea = next(f for f in rules.get("subclass", "draconic-sorcery").features if f.id == "elemental-affinity").choices[0]
+    assert [(o.name, o.grants.resistances) for o in ea.options] == [
+        (t, [t]) for t in ("Acid", "Cold", "Fire", "Lightning", "Poison")]
+    assert rules.get("subclass", "fiend-patron").always_prepared[3] == [
+        "burning-hands", "command", "scorching-ray", "suggestion"]
+
+
+def test_sidebars_are_the_class_text_not_a_feature(rules):
+    pal = rules.get("class", "paladin")
+    assert "**Breaking Your Oath**" in pal.text
+    assert not any("Breaking Your Oath" in str(t) for f in pal.features for t in f.text)
+    assert "**Expanding and Replacing a Spellbook**" in rules.get("class", "wizard").text
+
+
+def test_small_capital_heading_names(rules):
+    assert rules.get("spell", "acid-splash").name == "Acid Splash"
+    assert rules.by_name("spell", "Acid Splash") is rules.get("spell", "acid-splash")
+
+
+def test_starting_equipment_counts_and_notes(rules):
+    f = {o.id: o for o in rules.get("class", "fighter").starting_equipment}
+    assert f["A"].items[3].model_dump() == {"id": "javelin", "count": 8, "note": None}
+    w = {o.id: o for o in rules.get("class", "warlock").starting_equipment}
+    assert {"id": "dagger", "count": 2, "note": None} in [i.model_dump() for i in w["A"].items if not isinstance(i, str)]
+
+
+
+# ---------------------------------------------------------------- origins, feats, conditions, gear (step 5)
+def test_backgrounds(rules):
+    a = rules.get("background", "acolyte")
+    assert (a.abilities, a.feat, a.feat_choice) == (["int", "wis", "cha"], "magic-initiate", "cleric")
+    assert a.grants.proficiencies.skills == ["insight", "religion"] and a.grants.proficiencies.tools == ["calligraphers-supplies"]
+    eq = {o.id: o for o in a.equipment}
+    assert [i if isinstance(i, str) else i.model_dump(exclude_none=True) for i in eq["A"].items] == [
+        "calligraphers-supplies", {"id": "book", "note": "prayers"}, "holy-symbol",
+        {"id": "parchment", "note": "10 sheets"}, "robe"]
+    assert (eq["A"].gp, eq["B"].gp) == (8, 50)
+    soldier = rules.get("background", "soldier").grants.proficiencies.tools[0]
+    assert soldier.choose == 1 and soldier.from_ == ["dice", "dragonchess", "playing-cards", "three-dragon-ante"]
+    assert rules.get("feat", "magic-initiate").choice_values == ["cleric", "druid", "wizard"]
+
+
+def test_species(rules):
+    human = rules.get("species", "human")
+    assert human.size == ["Medium", "Small"] and human.height["Small"] == "about 2–4 feet tall"
+    assert human.size_note == "chosen when you select this species"
+    assert rules.get("species", "goliath").speed == 35
+    assert rules.get("species", "dwarf").grants.senses == {"darkvision": 120}
+    dragon = {t.id: t for t in rules.get("species", "dragonborn").traits}
+    anc = dragon["draconic-ancestry"].choices[0].options
+    assert len(anc) == 10 and {o.id: o.grants.resistances for o in anc}["gold"] == ["Fire"]
+    assert any(not isinstance(x, str) and x.table.caption == "Draconic Ancestors" for x in dragon["draconic-ancestry"].text)
+    elf = {t.id: t for t in rules.get("species", "elf").traits}["elven-lineage"].choices[0].options
+    drow = next(o for o in elf if o.id == "drow")
+    assert drow.always_prepared == {3: ["faerie-fire"], 5: ["darkness"]} and drow.grants.cantrips == ["dancing-lights"]
+    gob = {t.id: t for t in rules.get("species", "goliath").traits}["giant-ancestry"].choices[0].options
+    assert [o.id for o in gob][0] == "clouds-jaunt-cloud-giant" and len(gob) == 6
+    versatile = {t.id: t for t in rules.get("species", "human").traits}["versatile"].choices[0]
+    assert versatile.from_feats.category == "origin"
+
+
+def test_feats(rules):
+    f = {e.id: e for e in rules.all("feat")}
+    assert sorted({e.category for e in f.values()}) == ["epic_boon", "fighting_style", "general", "origin"]
+    assert [e.id for e in f.values() if e.category == "fighting_style"] == [
+        "archery", "defense", "great-weapon-fighting", "two-weapon-fighting"]
+    assert f["grappler"].prerequisite == "Level 4+, Strength or Dexterity 13+"
+    assert f["magic-initiate"].repeatable and f["ability-score-improvement"].repeatable and not f["alert"].repeatable
+
+
+def test_conditions(rules):
+    c = [e.id for e in rules.all("condition")]
+    assert c == ["blinded", "charmed", "deafened", "exhaustion", "frightened", "grappled", "incapacitated", "invisible",
+                 "paralyzed", "petrified", "poisoned", "prone", "restrained", "stunned", "unconscious"]
+    assert rules.get("condition", "blinded").page == 177
+
+
+def test_gear_packs_and_tools(rules):
+    assert rules.get("gear", "hooded-lantern").name == "Lantern, Hooded"            # natural-order ids
+    arrows = rules.get("gear", "arrows")
+    assert (arrows.category, arrows.amount, arrows.storage, arrows.cost_gp) == ("Ammunition", 20, "Quiver", 1)
+    assert rules.get("gear", "arcane-focus-orb").name == "Orb" and rules.get("gear", "arcane-focus").cost_gp is None
+    assert rules.get("gear", "waterskin").weight_note == "full" and rules.get("pack", "entertainers-pack").weight_lb == 58.5
+    burglar = rules.get("pack", "burglars-pack").contents
+    assert {"id": "oil", "count": 7, "note": "flasks"} in [c.model_dump() for c in burglar if not isinstance(c, str)]
+    lute = rules.get("tool", "lute")
+    assert (lute.variant_of, lute.cost_gp, lute.weight_lb, lute.ability) == ("musical-instrument", 35, 2, "cha")
+    smith = rules.get("tool", "smiths-tools")
+    assert smith.craft[0].group.startswith("Any Melee weapon (except Club") and "iron-pot" in smith.craft
+    bard = rules.get("class", "bard").proficiencies.tools[0]
+    assert bard.choose == 3 and "lute" in bard.from_
+    monk = rules.get("class", "monk").starting_equipment[0].items
+    choice = next(i for i in monk if not isinstance(i, str) and getattr(i, "from_", None))
+    assert choice.note == "chosen for the tool proficiency above" and "lute" in choice.from_ and "smiths-tools" in choice.from_

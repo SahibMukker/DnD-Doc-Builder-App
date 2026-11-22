@@ -1,0 +1,29 @@
+# SRD 5.2.1 (CC-BY-4.0; attribution in _dataset.yaml). Written by tools/convert_srd from the PDF:
+# don't edit by hand (fix the converter or its overlay, then rerun it).
+id: animal-friendship
+kind: spell
+name: Animal Friendship
+source: srd-5.2.1
+pages: [107, 108]
+level: 1
+school: Enchantment
+classes:
+- bard
+- druid
+- ranger
+casting_time:
+  unit: action
+range:
+  kind: distance
+  feet: 30
+components:
+  v: true
+  s: true
+  m: a morsel of food
+duration:
+  kind: timed
+  amount: 24
+  unit: hour
+text:
+- Target a Beast that you can see within range. The target must succeed on a Wisdom saving throw or have the Charmed condition for the duration. If you or one of your allies deals damage to the target, the spells ends.
+higher_level: You can target one additional Beast for each spell slot level above 1.

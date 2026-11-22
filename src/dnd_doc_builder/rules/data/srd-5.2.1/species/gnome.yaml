@@ -1,0 +1,56 @@
+# SRD 5.2.1 (CC-BY-4.0; attribution in _dataset.yaml). Written by tools/convert_srd from the PDF:
+# don't edit by hand (fix the converter or its overlay, then rerun it).
+id: gnome
+kind: species
+name: Gnome
+source: srd-5.2.1
+page: 85
+creature_type: Humanoid
+size:
+- Small
+height:
+  Small: about 3–4 feet tall
+speed: 30
+text:
+- As a Gnome, you have these special traits.
+traits:
+- id: darkvision
+  name: Darkvision
+  level: 1
+  text:
+  - '**Darkvision.** You have Darkvision with a range of 60 feet.'
+- id: gnomish-cunning
+  name: Gnomish Cunning
+  level: 1
+  text:
+  - '**Gnomish Cunning.** You have Advantage on Intelligence, Wisdom, and Charisma saving throws.'
+- id: gnomish-lineage
+  name: Gnomish Lineage
+  level: 1
+  text:
+  - '**Gnomish Lineage.** You are part of a lineage that grants you supernatural abilities. Choose one of the following options; whichever one you choose, Intelligence, Wisdom, or Charisma is your spellcasting ability for the spells you cast with this trait (choose the ability when you select the lineage):'
+  choices:
+  - id: gnomish-lineage
+    choose: 1
+    options:
+    - id: forest-gnome
+      name: Forest Gnome
+      text:
+      - '**Forest Gnome.** You know the *Minor Illusion* cantrip. You also always have the *Speak with Animals* spell prepared. You can cast it without a spell slot a number of times equal to your Proficiency Bonus, and you regain all expended uses when you finish a Long Rest. You can also use any spell slots you have to cast the spell.'
+      grants:
+        cantrips:
+        - minor-illusion
+      always_prepared:
+        1:
+        - speak-with-animals
+    - id: rock-gnome
+      name: Rock Gnome
+      text:
+      - '**Rock Gnome.** You know the *Mending* and *Prestidigitation* cantrips. In addition, you can spend 10 minutes casting *Prestidigitation* to create a Tiny clockwork device (AC 5, 1 HP), such as a toy, fire starter, or music box. When you create the device, you determine its function by choosing one effect from *Prestidigitation*; the device produces that effect whenever you or another creature takes a Bonus Action to activate it with a touch. If the chosen effect has options within it, you choose one of those options for the device when you create it. For example, if you choose the spell’s ignite-extinguish effect, you determine whether the device ignites or extinguishes fire; the device doesn’t do both. You can have three such devices in existence at a time, and each falls apart 8 hours after its creation or when you dismantle it with a touch as a Utilize action.'
+      grants:
+        cantrips:
+        - mending
+        - prestidigitation
+grants:
+  senses:
+    darkvision: 60

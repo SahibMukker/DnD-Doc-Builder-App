@@ -1,0 +1,28 @@
+# Hand-structured parts of the Fighter that the PDF states only in prose (see overlays/cleric.yaml).
+# Read by tools/convert_srd/classes.py.
+subclass_level: 3
+table_columns:
+  Second Wind: second_wind
+  Weapon Mastery: weapon_mastery
+features:
+  fighting-style:
+    choices:
+      id: fighting-style
+      choose: 1
+      from_feats:
+        category: fighting_style
+  second-wind:
+    uses:
+      from_table: second_wind
+      recharge: long
+      regain: one expended use when you finish a Short Rest
+  action-surge:
+    uses:
+      count: 1
+      recharge: short
+      regain: two uses before a rest starting at level 17 (the table's note)
+  indomitable:
+    uses:
+      count: 1
+      recharge: long
+      regain: two uses before a Long Rest at level 13, three at level 17

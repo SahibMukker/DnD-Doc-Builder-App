@@ -1,17 +1,19 @@
 # Rules data format
 
-Phase 2 turns SRD 5.2.1 into structured, attributed rules data. This is the format as built in
-Phase 2a (the foundation, proven on Elias's SRD content); Phase 2b adds the rest of the SRD and
-the private layer in the same format. The JSON Schema: [rules.schema.json](rules.schema.json)
-(`dnd-doc-builder rules schema`; a test keeps it current). The models: `src/dnd_doc_builder/rules/models.py`.
+Phase 2 turned SRD 5.2.1 into structured, attributed rules data: the whole SRD in scope (12
+classes, 12 subclasses, 9 species, 4 backgrounds, 17 feats, 339 spells, 15 conditions, and every
+row of the equipment tables: 38 weapons, 13 armour, 91 gear, 39 tools, 7 packs), plus a private
+layer in the same format for book content and homebrew. The JSON Schema:
+[rules.schema.json](rules.schema.json) (`dnd-doc-builder rules schema`; a test keeps it current).
+The models: `src/dnd_doc_builder/rules/models.py`.
 
 ```bash
-dnd-doc-builder rules validate [--private DIR]     # load every layer, report every problem
-dnd-doc-builder rules show <kind> <id> [--private DIR]
-dnd-doc-builder rules search <text> [--private DIR]
+dnd-doc-builder rules validate [--private DIR] [--campaign DIR]   # load every layer, report every problem
+dnd-doc-builder rules show <kind> <id> [--private DIR] [--campaign DIR]
+dnd-doc-builder rules search <text> [--private DIR] [--campaign DIR]
 dnd-doc-builder rules schema --out docs/rules.schema.json
 dnd-doc-builder validate <character folder> ... [--private DIR]   # also resolves rules names
-dnd-doc-builder check-library <library folder> [--private DIR]
+dnd-doc-builder check-library <library folder> [--private DIR] [--campaign DIR]
 ```
 
 ## Layout and layers
@@ -20,18 +22,23 @@ dnd-doc-builder check-library <library folder> [--private DIR]
 src/dnd_doc_builder/rules/data/
   sources.yaml                  the source registry
   srd-5.2.1/                    a built-in dataset (shippable sources only)
-    _dataset.yaml               version, attribution, PDF sha256 and page count, page offset, converter commit
-    classes/<id>.yaml  subclasses/<id>.yaml  spells/<id>.yaml   one entry per file
-    equipment/armour.yaml  weapons.yaml  gear.yaml  tools.yaml  a list of entries per file
+    _dataset.yaml               version, attribution, PDF sha256 and page count, page offset, converter
+                                commit, known inconsistencies of the source
+    classes/ subclasses/ species/ backgrounds/ feats/ spells/ conditions/   one entry per file (<id>.yaml)
+    equipment/armour.yaml  weapons.yaml  gear.yaml  tools.yaml  packs.yaml  a list of entries per file
 ```
+
+Files whose name starts with `_` are metadata, not entries (`_dataset.yaml`; a private layer's
+`_confirmed.yaml`).
 
 A layer is a folder of YAML files (anywhere below it); a file holds one entry (a mapping) or a
 list of entries. Layers, later wins (as the library does):
 
 1. **built-in**: `rules/data/<dataset>/`: SRD 5.2.1, shipped with the package.
 2. **private**: folders passed with `--private`, e.g. `dnd-app-resources/private/rules/`: book
-   content and homebrew, never committed (entries built in Phase 2b).
-3. **campaign**: `<campaign folder>/rules/`.
+   content, never committed (see "The private layer").
+3. **campaign**: `<campaign folder>/rules/` (`--campaign`; `validate` finds it from the character's
+   campaign), e.g. the Sallow campaign's homebrew in `content-1b/campaigns/sallow/rules/`.
 4. **character**: `<character folder>/rules/`.
 
 An `id` is unique within its kind and layer. A later layer may use an earlier layer's id only with
@@ -43,39 +50,68 @@ Rules enforced by `rules validate` (and every load):
 - built-in data cites shippable sources only, has no `verified`, cites its dataset's source,
   and pages inside the PDF; a test also scans every committed YAML file for a non-shippable source;
 - a private (non-shippable) entry says how it was checked: `verified: memory | book`;
-- text is strict Markdown-lite with no `{{ }}` templates.
+- text is strict Markdown-lite with no `{{ }}` templates;
+- a paged source's entries give `page` / `pages`; an unpaged source's (`paged: false`) give
+  neither, and may say where they're written down with `ref` (free text);
+- **cross-references** (`rules/xref.py`, `rules validate` only, over the merged layers): every id
+  an entry uses names an entry that exists. Spell `classes`; a class's `spellcasting.list` and
+  `spell_list`, and for a class and a spell of the same source both directions agree (the spell
+  names the class; the class lists the spell at the spell's level); a subclass's `parent`;
+  always-prepared spells (subclasses, options); item ids in `starting_equipment`, background
+  `equipment`, pack `contents` and tool `craft`; a background's `feat` (and its `feat_choice` is
+  one of the feat's `choice_values`); spell ids in `grants.cantrips` (level 0); `from_feats`
+  needs a feat of that category. Each problem names the file and line, the entry and the id.
 
 ## The source registry (`sources.yaml`)
 
-`key`, `title`, `edition` (`'2014'` | `'2024'` | null), `licence`, `shippable`. No publisher field: the SRD's only attribution is the exact statement in `_dataset.yaml`.
+`key`, `title`, `edition` (`'2014'` | `'2024'` | null), `licence`, `shippable`, `paged` (default
+true; false: no page numbers). No publisher field: the SRD's only attribution is the exact
+statement in `_dataset.yaml`.
 
-| key | edition | shippable |
-|---|---|---|
-| `srd-5.2.1` | 2024 | yes (CC-BY-4.0) |
-| `phb-2024` | 2024 | no |
-| `phb-2014` | 2014 | no |
-| `vrgr` (Van Richten's Guide to Ravenloft) | 2014 | no |
-| `ftod` (Fizban's Treasury of Dragons) | 2014 | no |
-| `homebrew-sallow` | none | no |
+| key | edition | shippable | paged |
+|---|---|---|---|
+| `srd-5.2.1` | 2024 | yes (CC-BY-4.0) | yes |
+| `phb-2024` | 2024 | no | yes |
+| `phb-2014` | 2014 | no | yes |
+| `vrgr` (Van Richten's Guide to Ravenloft) | 2014 | no | yes |
+| `ftod` (Fizban's Treasury of Dragons) | 2014 | no | yes |
+| `homebrew-sallow` | none | no | no |
+| `fixture` ("Invented test fixture": `tests/fixtures/rules/`) | none | yes | no |
 
 `_dataset.yaml` (built-in datasets): `source`, `version`, `attribution` (word for word as
 `LICENSE-SRD`; a test compares them), `pdf`, `pdf_sha256`, `pdf_pages`, `page_offset` (printed
 page = PDF index - offset; 0 for SRD 5.2.1, checked on all 364 pages by a test), `converter`,
-`converter_commit`.
+`converter_commit`, `known_inconsistencies` (`[{entry: kind:id, ref, pages, reason}]`: where the
+source disagrees with itself and the data keeps both as printed; the cross-reference check reports
+these as known, not as errors, and a listed one that matches nothing is an error). SRD 5.2.1 has
+four: Phantasmal Force names the Bard, Sorcerer and Wizard and Mind Spike the Sorcerer, but those
+classes' Level 2 spell tables (pp. 33, 68, 80) don't list them.
 
 ## Common fields (every entry)
 
 | Field | |
 |---|---|
 | `id` | kebab-case, unique within its kind |
-| `kind` | `class subclass species background feat spell weapon armour gear tool pack condition monster` (`monster`: reserved, common fields only) |
+| `kind` | `class subclass species background feat spell weapon armour gear tool pack condition boon monster` (`monster`: reserved, common fields only) |
 | `name` | as printed |
 | `source` | a key in `sources.yaml` |
-| `page` / `pages: [a, b]` | the PDF page index, 1-based, as a PDF viewer shows it (exactly one of the two; `pages` ascending) |
+| `page` / `pages: [a, b]` | the PDF page index, 1-based, as a PDF viewer shows it (exactly one of the two; `pages` ascending); neither for an unpaged source |
+| `ref` | unpaged sources only, optional: where it's written down ("Defender Buff handout") |
 | `edition` | optional; defaults to the source's |
 | `verified` | private entries only: `memory` or `book` |
 | `text` | a list: a string is one Markdown-lite paragraph; `{table: {caption?, columns, rows}}` is a table (each row as long as `columns`) |
 | `replaces` | optional: `<source>:<id>` of the earlier-layer entry this one replaces |
+
+**Item references** (`starting_equipment` / background `equipment` items, pack `contents`): an
+item id (`mace`), an id with a count or a note (`{id: handaxe, count: 4}`, `{id: book, note:
+prayers}`), or a choice (`{choose: 1, from: [ids], count?}`, "a Musical Instrument of your
+choice"). An item is a weapon, armour, gear, tool or pack entry.
+
+**`rules_id`** (on library spell and feature cards; metadata, never rendered or printed):
+`<source>:<kind>:<id>` names an entry, `…/<feature id>` one of its features (a class / subclass
+feature or a species trait), `…/<feature id>/<option id>` one of that feature's choice options.
+E.g. `srd-5.2.1:spell:bless`, `srd-5.2.1:subclass:life-domain/life-domain-spells`,
+`srd-5.2.1:class:cleric/divine-order/protector`. `check-library` uses it before name matching.
 
 **Text is the SRD's wording, verbatim** (CC-BY-4.0 allows it with the attribution), so it keeps
 the SRD's US spelling ("armor", "colored"); field names use Canadian spelling (`armour`). In text:
@@ -89,19 +125,45 @@ saves}, languages, senses: {darkvision: 60}, speed: {walk: 30}, resistances, asi
 simple, unconditional grants only (no effects engine: anything conditional stays text, and
 character.yaml keeps holding the numbers). `asi` is `{wis: 1}` or `[{choose, from, amount}]`.
 
-## Kinds in the slice
+**Feature choices**: `{id, choose: N | choose_from_table: <class table column>, options?,
+from_options?, from_feats?}`: pick from the inline `options` (`{id, name, text, grants?,
+always_prepared?}`), from a class option list (`from_options: eldritch-invocations`, the class's
+`options` with that `list`), or from the feats of a category (`from_feats: {category:
+fighting_style}`), or a mix.
+
+### boon
+
+A benefit the DM or the campaign grants (homebrew, e.g. a campaign mark): the common fields plus
+`uses` (as a feature's) and `grants`.
+
+## Kinds
 
 ### spell
 
 `level` (0 = cantrip), `school`, `classes` (ids), `casting_time` (`{unit: action | bonus_action |
-reaction | minute | hour, amount?, trigger?}`), `range` (`{kind: self | touch | distance | sight |
-unlimited | special, feet? | miles?, area?: {shape, size_ft}}`; an area goes with `self`),
-`components` (`{v, s, m?: material text verbatim, m_cost_gp?, m_consumed?}`), `duration`
-(`{kind: instantaneous | timed | until_dispelled | special, amount?, unit?: round | minute | hour |
-day, concentration}`), `ritual` (the SRD marks it as "or Ritual" in the casting time), `text`,
-`higher_level`: the "Using a Higher-Level Spell Slot." paragraph, or for a cantrip the "Cantrip
-Upgrade." one, verbatim without its run-in label (the label follows from `level`). Guidance,
-Light and Mending have neither, so they have no `higher_level`.
+reaction | minute | hour, amount?, trigger?, label?, alternative?}`: `trigger` for a reaction or a
+bonus action ("which you take immediately after hitting a target …", the smite spells);
+`alternative` is a second casting time and `label` what each is for: Plant Growth is
+`{unit: action, label: Overgrowth, alternative: {unit: hour, amount: 8, label: Enrichment}}`),
+`range` (`{kind: self | touch | distance | sight | unlimited | special, feet? | miles?, area?:
+{shape, size_ft}}`; an area goes with `self`), `components` (`{v, s, m?: material text verbatim,
+m_cost_gp?, m_consumed?}`; `m_cost_gp` is the first GP cost the material names: Astral
+Projection, Clone, Legend Lore and Secret Chest name two, both in `m`), `duration` (`{kind:
+instantaneous | timed | until_dispelled | special, amount?, unit?: round | minute | hour | day,
+concentration, up_to?, or_triggered?}`: `up_to` is "Up to 8 hours" without concentration
+(Etherealness, Prestidigitation, Thaumaturgy; refused with concentration, which is always "up
+to"); `or_triggered` is "Until dispelled or triggered" (Glyph of Warding, Symbol)), `ritual`
+(the SRD marks it as "or Ritual" in the casting time), `text`, `higher_level`: the "Using a
+Higher-Level Spell Slot." paragraph, or for a cantrip the "Cantrip Upgrade." one, verbatim
+without its run-in label (the label follows from `level`). Guidance, Light and Mending have
+neither, so they have no `higher_level`.
+
+**Stat blocks** (Animate Objects, Find Steed, Giant Insect, Summon Dragon) stay in `text`,
+verbatim, as three tables and paragraphs (no monster fields; `monster` is reserved): a table
+captioned with the creature's name (`['', <type line>]`, then `[AC, …]`, `[HP, …]`, `[Speed,
+…]`), the ability table (columns `['', '', MOD, SAVE]`, rows `[Str, '16', '+3', '+3']` … `Cha`),
+a table of the lines after it (`[Immunities, …]`, `[Senses, …]`, `[Languages, …]`, `[CR, …]`),
+then `**Traits**` / `**Actions**` / `**Bonus Actions**` and their run-in paragraphs.
 
 ```yaml
 id: bless
@@ -137,18 +199,44 @@ higher_level: You can target one additional creature for each spell slot level a
 ### class
 
 `hit_die`, `primary_ability`, `saves`, `proficiencies` (`armour`, `weapons`, `tools`, `skills` as
-`{choose, from}`), `starting_equipment` (options `{id: A, items: [ids], gp}`), `spellcasting`
-(`{ability, list, focus, prepares: long_rest | level_up}`), `subclass_level`, `text`,
-`table_columns` (the class's own table columns, `{key, label}`, in print order), `table` (exactly
-20 rows: `level`, `pb`, `features` (ids of the class features gained at that level; a feature
-gained again, like Ability Score Improvement, is listed again), `subclass_feature: true` where the
-table says "Subclass feature", the `table_columns` keys (a number, text or null for "—"), `slots:
-{spell level: count}`), `features`, `spell_list` (`{spell level: [spell ids]}`).
+`{choose, from}`; "Choose any 3 skills" lists all 18), `starting_equipment` (options `{id: A,
+items: [item references], gp}`), `spellcasting` (`{ability, list, focus, prepares, pact_magic?}`:
+`prepares` is when the prepared list can change: `long_rest` (any spells: Cleric, Druid, Wizard),
+`long_rest_one` (one spell: Paladin, Ranger), `level_up` (one spell: Bard, Sorcerer, Warlock);
+`pact_magic: true` (Warlock): the table's slots are Pact Magic slots, regained on a Short Rest),
+`subclass_level`, `text` (the traits table, the class's own text, its spell-list heading and any
+sidebar box, e.g. "Breaking Your Oath"), `table_columns` (the class's own table columns, `{key,
+label}`, in print order), `table` (exactly 20 rows: `level`, `pb`, `features` (ids of the class
+features gained at that level; a feature gained again, like Ability Score Improvement, is listed
+again), `notes` (`{feature id: text}`: what the table prints after a feature's name, "Action
+Surge (one use)", "Mystic Arcanum (level 6 spell)"), `subclass_feature: true` where the table says
+"Subclass feature", the `table_columns` keys (a whole number, text such as `1d6`, `D8`, `+2`,
+`+10 ft.`, or null for "—"), `slots: {spell level: count}`: full casters 1-9, half casters 1-5,
+Pact Magic one entry `{slot level: count}` from the Spell Slots / Slot Level columns), `features`,
+`options` (a class's option lists), `spell_list` (`{spell level: [spell ids]}`, as the class's
+tables print it).
 
-A **feature**: `id`, `name`, `level`, `text`, `choices` (`[{id, choose, options: [{id, name, text,
-grants?}]}]`: the feature's run-in options that are a choice; their paragraphs move from `text`
-into the options), `uses` (`{count: N or {ability_mod, min} | from_table: <column key>, recharge:
-short | long, regain?: text}`), `grants`.
+Column keys: Barbarian `rages`, `rage_damage`, `weapon_mastery`; Bard `bardic_die`; Druid
+`wild_shape`; Fighter `second_wind`, `weapon_mastery`; Monk `martial_arts`, `focus_points`,
+`unarmored_movement`; Paladin `channel_divinity`; Ranger `favored_enemy`; Rogue `sneak_attack`;
+Sorcerer `sorcery_points`; Warlock `invocations`; casters `cantrips`, `prepared`.
+
+A **feature**: `id` (the name in kebab case; a second feature of the same name gets `-<level>`:
+Barbarian's `improved-brutal-strike-17`), `name`, `level`, `text`, `choices` (see "Feature
+choices": inline options are the feature's run-in paragraphs, moved from `text` into the options;
+or options the overlay names, e.g. Elemental Affinity's five damage types with
+`grants.resistances`; or one option per spells table, e.g. Circle of the Land's land types with
+`always_prepared`, the tables staying in `text`), `uses` (`{count: N or {ability_mod, min} |
+from_table: <column key>, recharge: short | long, regain?: text}`), `grants`.
+
+**Class option lists** (`options`): `[{id, list, name, prerequisite?, cost?, repeatable?, text,
+grants?}]`; `list` is the list's id (`eldritch-invocations`, `metamagic`), `prerequisite` /
+`cost` the option's italic "Prerequisite:" / "Cost:" line verbatim, `repeatable` when its text
+has a "Repeatable." paragraph. A feature picks from a list with a choice `{from_options: <list>,
+choose: N | choose_from_table: <column>}` (Eldritch Invocations: `choose_from_table:
+invocations`). Fighting styles are feats (category `fighting_style`): the Fighting Style feature
+is `{choose: 1, from_feats: {category: fighting_style}}`, and Paladin / Ranger add their own
+inline option (Blessed Warrior, Druidic Warrior: two cantrips from the Cleric / Druid list).
 
 The Cleric (`classes/cleric.yaml`, 573 lines), cut to its first table rows and two features:
 
@@ -440,8 +528,25 @@ cost_gp: 15
 
 ### gear and tool
 
-Gear: `cost_gp`, `weight_lb`, `text`. Tool: `cost_gp`, `weight_lb`, `ability`, `utilize` (the
-Utilize lines, verbatim), `craft` (item ids).
+Gear (`equipment/gear.yaml`: every row of the Adventuring Gear table and of the Ammunition,
+Arcane Focuses, Druidic Focuses and Holy Symbols tables): `cost_gp`, `weight_lb` (null for "—"
+or "Varies"; a group row like Arcane Focus has null cost and weight: "Varies"), `weight_note`
+("full": Waterskin), `category` (a variant table's group: Ammunition, Arcane Focus, Druidic
+Focus, Holy Symbol), `amount` and `storage` (ammunition), `text` (the item's description). A row
+"X, Y" ("Lantern, Hooded") keeps its printed name and has the id of its natural order
+(`hooded-lantern`), the form equipment lists and Craft lines use; a variant's id is prefixed
+by its group (`arcane-focus-orb`, `holy-symbol-amulet`).
+
+Tool (`equipment/tools.yaml`, every tool and every variant): `group` (`artisans_tools` |
+`other`), `variant_of` (a variant, e.g. `lute` of `musical-instrument`, `dice` of `gaming-set`,
+has its own cost and weight and the parent's ability and Utilize), `cost_gp`, `weight_lb`,
+`ability`, `utilize` (the Utilize line, verbatim), `craft` (item ids, or `{group: text}` for a
+group of items: "Any Melee weapon (except Club, Greatclub, Quarterstaff, and Whip)", in print
+order).
+
+Pack (`equipment/packs.yaml`): `cost_gp`, `weight_lb`, `contents` (item references, from "A
+Burglar's Pack contains the following items: ...": "10 Candles" is `{id: candle, count: 10}`,
+"7 flasks of Oil" `{id: oil, count: 7, note: flasks}`), `text`.
 
 ```yaml
 id: healers-kit
@@ -473,34 +578,104 @@ craft:
 - potion-of-healing
 ```
 
-### Reserved for 2b
+### species
 
-`species` (`creature_type`, `size`, `speed`, `traits` (features), `grants`), `background`
-(`abilities` (3), `feat`, `equipment`, `grants`), `feat` (`category: origin | general |
-fighting_style | epic_boon`, `prerequisite`, `repeatable`, `grants`), `pack` (`cost_gp`,
-`weight_lb`, `contents`), `condition` (common fields), `monster` (common fields only).
+`creature_type`, `size` (`[Medium]` or `[Medium, Small]`), `height` (`{Medium: about 4–7 feet
+tall}`, verbatim), `size_note` ("chosen when you select this species"), `speed`, `text` ("As a
+Human, you have these special traits."), `traits` (features at level 1: a trait is a
+bold-italic run-in paragraph and what follows it up to the next one: paragraphs, tables, bold
+run-in options), `grants` (species-level: `senses: {darkvision: 60}`). A trait's choice is
+options from its run-in paragraphs (Gnomish Lineage: Forest Gnome / Rock Gnome; Giant
+Ancestry: the six giants) or from a table's rows (Draconic Ancestors: ten dragons, each
+`grants.resistances: [its damage type]`; Elven Lineages / Fiendish Legacies: `always_prepared`
+from the Level 3 / Level 5 columns, keyed by character level, and the level 1 benefit's
+cantrip, resistance, darkvision or speed as `grants`). A table a trait chooses from belongs to
+that trait's text, even where the PDF sets it next to another trait.
+
+### background
+
+`abilities` (the three Ability Scores), `feat` (a feat id) and `feat_choice` (Magic Initiate
+(Cleric): `cleric`, one of the feat's `choice_values`), `grants.proficiencies.skills` and
+`.tools` (an id, or `{choose: 1, from: [the Gaming Set variants]}`), `equipment` (options A /
+B of item references, as a class's starting equipment), `text` (the description).
+
+### feat
+
+`category` (`origin | general | fighting_style | epic_boon`, from the italic line "General Feat
+(Prerequisite: Level 4+)"), `prerequisite` (verbatim), `repeatable` (the feat has a
+"Repeatable." paragraph), `choice_values` (what a background's `feat_choice` may name: Magic
+Initiate's `cleric`, `druid`, `wizard`), `grants`, `text`.
+
+### condition
+
+The common fields: the Rules Glossary's "<Name> [Condition]" entries (15).
+
+### monster
+
+Reserved: common fields only (summoned creatures' stat blocks stay in their spells' text).
 
 ## Where the data comes from, and how it is checked
 
 `tools/convert_srd` converts the PDF (its README explains the column-aware extraction);
-hand structure (choices, uses, grants, the spellcasting block) lives in its `overlays/`, and the
+hand structure (choices, uses, grants, the spellcasting block, table column keys, option lists)
+lives in its `overlays/` (one per class, subclass, species and feat that needs it), and the
 converter reproduces the committed files exactly (`main --check`, a test). `tools/check_srd`:
 
 - **verbatim**: every paragraph appears in the PDF text of its cited page(s), after normalising
-  whitespace, end-of-line hyphens, quotes and ligatures;
-- **round trips**: each spell's level line and stat lines, each armour / weapon / gear row, the
-  class table, the always-prepared table and the tool lines, rendered from the fields, equal the
-  PDF exactly;
-- **exceptions** (`tools/check_srd/exceptions.yaml`): each with a reason and a page; one so far
-  (Guidance's "Component:" typo, p. 138);
-- **oracle**: a diff against Open5e's `srd-2024` (data only checked against, never copied).
+  whitespace, end-of-line hyphens, closed-up em dashes, quotes and ligatures (a paragraph that
+  runs on past a full-width table or a sidebar box is matched with those left out; a paragraph
+  that is one bold run, a heading, ignores case: small capitals);
+- **round trips**: rendered from the fields, these equal the PDF exactly: each spell's level line
+  and stat lines; each class table (full casters, half casters, Pact Magic, the table's notes)
+  and each class's starting equipment (from its item references); always-prepared tables
+  (subclasses and options, e.g. Circle of the Land's land types); background and species stat
+  lines; feat category lines; every armour / weapon / gear / ammunition / focus / pack row; pack
+  contents; tool lines (with their variants);
+- **exceptions** (`tools/check_srd/exceptions.yaml`): each with a reason and its page(s); one
+  exception can cover several entries (`entries: {kind:id: page}`) and excuse a label with
+  `replace: [ours, pdf]`. Two: the "Component:" label in 12 spells, and Protection from Evil and
+  Good's "Concentration up to" without the comma (p. 157);
+- **table cells** in `text` (captions, column labels, cells) are verbatim too: each is a cell the
+  extractor found in a table on its pages, or appears in their text;
+- **oracles**: diffs against Open5e's `srd-2024` (`oracle.py`: spells and classes) and The DM's
+  Toolkit's `/api/2024` (`oracle_dmstoolkit.py`: spells and classes, every class column by its
+  label). Their data is only checked against, never copied; raw JSON is cached in
+  `.cache/oracles/`. Every difference gets the PDF's line and a verdict: on all 339 spells and 12
+  classes, the PDF agrees with ours each time;
+- **spot check**: `spotcheck.py` draws 25 entries (fixed seed, every kind) with the fields to
+  check against the PDF by hand. Phase 2's was done by Claude in the planning chat with an
+  independent extractor (poppler's `pdftotext`): 25 / 25 pass ([spot-check-phase2.md](spot-check-phase2.md)).
+
+## The private layer
+
+`dnd-app-resources/private/rules/` (read by path, never committed, quoted in tests or docs, or
+copied into entry text) holds stubs for the book content the party's characters use: structured
+fields from the rules, `text` in Sahib's own words (no `{{ }}` templates: "your proficiency
+bonus"), `verified: memory` until checked. One folder per source (`phb-2024/`, `phb-2014/`,
+`vrgr/`, `ftod/`); a 2014 background has no ability scores or feat, and may have `features`.
+Homebrew belongs to its campaign layer (source `homebrew-sallow`, unpaged: `ref` instead of a page).
+
+**`verified: book`** is set by `tools/check_private` (local only), for the `phb-2024` stubs: it
+finds each stub's entry in the 2024 Player's Handbook PDF (`private/books/`, read-only), compares
+the structured fields only (spells: level, school, classes, casting time, range, components,
+duration, concentration, ritual; species: creature type, size, speed, darkvision, resistances;
+backgrounds: ability scores, feat, skills, tool, equipment; feats: category, prerequisite,
+repeatable), and where every field matches sets `verified: book` and `page` (the PDF page index).
+The book copy's text layer is OCR-like; a field it misreads can be checked on the page image and
+recorded in the private `phb-2024/_confirmed.yaml` (entry, field, value, page, how), which the
+report lists as "confirmed by eye". Differences are reported as field, our value, the book's value
+and the page, never the book's words. The PHB's sha256 and page count are recorded in
+`private/rules/phb-2024/_dataset.yaml` (private). 2014-source stubs have no book here and stay
+`verified: memory`.
 
 ## Name resolution
 
 `validate` matches character.yaml names (`classes[].class`, `classes[].subclass`, `species`,
 `background`, `feats[].name`, `spellcasting.cantrips[]` / `spells[].name`) to entries of that kind
 by name, ignoring case and curly quotes. A name that matches nothing is a warning, not an error.
-`check-library` compares library spell cards (level, school, casting time, range, duration,
-components, concentration, ritual; "30 ft" = 30 feet, "Bonus action" = bonus_action, "Up to 1
-minute" = 1 minute) and feature cards (level) with the entries they name; it never changes the
-library.
+`check-library` matches each library card to an entry by its `rules_id` (see "Common fields"),
+else by name (a feature card by its file's `source`: a class, subclass or species), and compares
+spell cards (level, school, casting time, range, duration, components, concentration, ritual;
+"30 ft" = 30 feet, "Bonus action" = bonus_action, "Up to 1 minute" = 1 minute) and class /
+subclass feature cards (level); a card naming a whole entry (a feat, a background) has nothing
+more to compare. It never changes the library.

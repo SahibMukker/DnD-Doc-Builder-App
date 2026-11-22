@@ -1,0 +1,103 @@
+# SRD 5.2.1 (CC-BY-4.0; attribution in _dataset.yaml). Written by tools/convert_srd from the PDF:
+# don't edit by hand (fix the converter or its overlay, then rerun it).
+id: elf
+kind: species
+name: Elf
+source: srd-5.2.1
+pages: [84, 85]
+creature_type: Humanoid
+size:
+- Medium
+height:
+  Medium: about 5–6 feet tall
+speed: 30
+text:
+- As an Elf, you have these special traits.
+traits:
+- id: darkvision
+  name: Darkvision
+  level: 1
+  text:
+  - '**Darkvision.** You have Darkvision with a range of 60 feet.'
+- id: elven-lineage
+  name: Elven Lineage
+  level: 1
+  text:
+  - '**Elven Lineage.** You are part of a lineage that grants you supernatural abilities. Choose a lineage from the Elven Lineages table. You gain the level 1 benefit of that lineage.'
+  - When you reach character levels 3 and 5, you learn a higher-level spell, as shown on the table. You always have that spell prepared. You can cast it once without a spell slot, and you regain the ability to cast it in that way when you finish a Long Rest. You can also cast the spell using any spell slots you have of the appropriate level.
+  - table:
+      caption: Elven Lineages
+      columns:
+      - Lineage
+      - Level 1
+      - Level 3
+      - Level 5
+      rows:
+      - [Drow, The range of your Darkvision increases to 120 feet. You also know the Dancing Lights cantrip., Faerie Fire, Darkness]
+      - [High Elf, 'You know the Prestidigitation cantrip. Whenever you finish a Long Rest, you can replace that cantrip with a different cantrip from the Wizard spell list.', Detect Magic, Misty Step]
+      - [Wood Elf, Your Speed increases to 35 feet. You also know the Druidcraft cantrip., Longstrider, Pass without Trace]
+  - Intelligence, Wisdom, or Charisma is your spellcasting ability for the spells you cast with this trait (choose the ability when you select the lineage).
+  choices:
+  - id: elven-lineage
+    choose: 1
+    options:
+    - id: drow
+      name: Drow
+      always_prepared:
+        3:
+        - faerie-fire
+        5:
+        - darkness
+      grants:
+        senses:
+          darkvision: 120
+        cantrips:
+        - dancing-lights
+    - id: high-elf
+      name: High Elf
+      always_prepared:
+        3:
+        - detect-magic
+        5:
+        - misty-step
+      grants:
+        cantrips:
+        - prestidigitation
+    - id: wood-elf
+      name: Wood Elf
+      always_prepared:
+        3:
+        - longstrider
+        5:
+        - pass-without-trace
+      grants:
+        speed:
+          walk: 35
+        cantrips:
+        - druidcraft
+- id: fey-ancestry
+  name: Fey Ancestry
+  level: 1
+  text:
+  - '**Fey Ancestry.** You have Advantage on saving throws you make to avoid or end the Charmed condition.'
+- id: keen-senses
+  name: Keen Senses
+  level: 1
+  text:
+  - '**Keen Senses.** You have proficiency in the Insight, Perception, or Survival skill.'
+  grants:
+    proficiencies:
+      skills:
+      - choose: 1
+        from:
+        - insight
+        - perception
+        - survival
+- id: trance
+  name: Trance
+  level: 1
+  text:
+  - '**Trance.** You don’t need to sleep, and magic can’t put you to sleep. You can finish a Long Rest in 4 hours if you spend those hours in a trancelike meditation, during which you retain consciousness.'
+grants:
+  senses:
+    darkvision: 60

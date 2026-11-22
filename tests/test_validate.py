@@ -155,6 +155,15 @@ def test_elias_validates_clean(content_1b):
     assert (content_1b / "characters" / ELIAS_SLUG / "v2").is_dir()
 
 
+def test_elias_validates_with_zero_unresolved_names_with_the_private_and_campaign_layers(content_1b, private_rules):
+    """With dnd-app-resources/private/rules/ (the six book entries) and the Sallow campaign's
+    rules/ layer, every rules name in Elias's character.yaml resolves."""
+    a = yaml_build_args(content_1b)
+    rep = validate(a["folder"], library_dirs=a["library_dirs"], campaign_dirs=a["campaign_dirs"],
+                   private_rules=[private_rules])
+    assert rep.errors == [] and rep.warnings == [], rep.lines()
+
+
 def test_elias_cli_exits_0_with_the_warnings(content_1b, capsys):
     from dnd_doc_builder.cli import main
     a = yaml_build_args(content_1b)
@@ -177,7 +186,7 @@ def test_a_private_layer_resolves_a_name(tmp_path):
     priv = tmp_path / "private"
     priv.mkdir()
     (priv / "fenling.yaml").write_text(dump({"id": "fenling", "kind": "species", "name": "Fenling",
-                                             "source": "homebrew-sallow", "page": 1, "verified": "memory",
+                                             "source": "homebrew-sallow", "ref": "notes", "verified": "memory",
                                              "size": ["Small"], "speed": 30}), encoding="utf-8")
     rep = validate(folder, private_rules=[priv])
     assert rep.errors == [] and rep.warnings == [], rep.lines()

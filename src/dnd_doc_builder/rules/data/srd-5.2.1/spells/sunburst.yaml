@@ -1,0 +1,29 @@
+# SRD 5.2.1 (CC-BY-4.0; attribution in _dataset.yaml). Written by tools/convert_srd from the PDF:
+# don't edit by hand (fix the converter or its overlay, then rerun it).
+id: sunburst
+kind: spell
+name: Sunburst
+source: srd-5.2.1
+page: 167
+level: 8
+school: Evocation
+classes:
+- cleric
+- druid
+- sorcerer
+- wizard
+casting_time:
+  unit: action
+range:
+  kind: distance
+  feet: 150
+components:
+  v: true
+  s: true
+  m: a piece of sunstone
+duration:
+  kind: instantaneous
+text:
+- Brilliant sunlight flashes in a 60-foot-radius Sphere centered on a point you choose within range. Each creature in the Sphere makes a Constitution saving throw. On a failed save, a creature takes 12d6 Radiant damage and has the Blinded condition for 1 minute. On a successful save, it takes half as much damage only.
+- A creature Blinded by this spell makes another Constitution saving throw at the end of each of its turns, ending the effect on itself on a success.
+- This spell dispels Darkness in its area that was created by any spell.

@@ -70,10 +70,20 @@ def parse_casting_time(v):
     ritual = v.endswith(" or Ritual")
     if ritual:
         v = v[: -len(" or Ritual")]
+    # two casting times, each with its use: "Action (Overgrowth) or 8 hours (Enrichment)"
+    m = re.fullmatch(r"(.+?) \((\w+)\) or (.+?) \((\w+)\)", v)
+    if m:
+        first, _ = parse_casting_time(m.group(1))
+        second, _ = parse_casting_time(m.group(3))
+        first["label"], second["label"] = m.group(2), m.group(4)
+        first["alternative"] = second
+        return first, ritual
     if v == "Action":
         ct = {"unit": "action"}
     elif v == "Bonus Action":
         ct = {"unit": "bonus_action"}
+    elif v.startswith("Bonus Action, "):
+        ct = {"unit": "bonus_action", "trigger": v[len("Bonus Action, "):]}
     elif v.startswith("Reaction"):
         ct = {"unit": "reaction"}
         rest = v[len("Reaction"):]
@@ -122,25 +132,44 @@ def parse_components(v):
 
 
 def parse_duration(v):
-    conc = v.startswith("Concentration, up to ")
-    rest = v[len("Concentration, up to "):] if conc else v
-    m = re.fullmatch(r"(\d+) (round|minute|hour|day)s?", rest)
+    """'Concentration, up to 1 minute' / 'Up to 8 hours' (no concentration: up_to) / '1 hour' /
+    'Until dispelled or triggered' / ... The PDF's 'Concentration up to 10 minutes' (no comma,
+    Protection from Evil and Good) reads as concentration; the round trip excuses the comma
+    (tools/check_srd/exceptions.yaml)."""
+    m = re.fullmatch(r"(Concentration,? up to |Up to )?(\d+) (round|minute|hour|day)s?", v)
     if m:
-        return {"kind": "timed", "amount": int(m.group(1)), "unit": m.group(2), "concentration": conc}
-    if conc:
-        raise SpellError(f"duration {v!r}")
+        d = {"kind": "timed", "amount": int(m.group(2)), "unit": m.group(3),
+             "concentration": bool(m.group(1)) and m.group(1).startswith("Concentration")}
+        if m.group(1) == "Up to ":
+            d["up_to"] = True
+        return d
     kinds = {"Instantaneous": "instantaneous", "Until dispelled": "until_dispelled", "Special": "special"}
     if v in kinds:
         return {"kind": kinds[v]}
+    if v == "Until dispelled or triggered":
+        return {"kind": "until_dispelled", "or_triggered": True}
     raise SpellError(f"duration {v!r}")
+
+
+def join_wrapped(left: str, right: str) -> str:
+    """A stat value wrapped onto the next line: 'immedi-' + 'ately' -> 'immediately' (the
+    stream's end-of-line hyphen rule); otherwise joined with a space."""
+    if left.endswith("-") and left[-2:-1].isalpha() and right[:1].isalpha():
+        return stream.join_hyphen(left, right)
+    return f"{left} {right}"
 
 
 def body_blocks(lines) -> list:
     return stream.blocks(lines)
 
 
+def heading_text(ln: Line) -> str:
+    """A heading's text; small-capital runs (Acid Splash's heading) get their case from the letter sizes."""
+    return "".join(stream._sc_case(sp, ln) if "-SC" in sp[1] else sp[0] for sp in ln.spans).strip()
+
+
 def parse(block: list[Line]) -> dict:
-    name = block[0].text.strip()
+    name = heading_text(block[0])
     i = 1
     level_parts = []
     while i < len(block) and block[i].font.startswith("Cambria-Italic"):
@@ -164,7 +193,7 @@ def parse(block: list[Line]) -> dict:
             last = label.rstrip("s") if label == "Component" else label
             stats[last] = value.strip()
         elif last and block[i].font == "GillSans":
-            stats[last] += " " + t
+            stats[last] = join_wrapped(stats[last], t)
         else:
             break
         i += 1

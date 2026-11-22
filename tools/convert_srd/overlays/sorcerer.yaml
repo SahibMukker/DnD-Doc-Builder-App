@@ -1,0 +1,27 @@
+# Hand-structured parts of the Sorcerer that the PDF states only in prose (see overlays/cleric.yaml).
+# Read by tools/convert_srd/classes.py.
+spellcasting:
+  ability: cha
+  list: sorcerer
+  focus: Arcane Focus
+  prepares: level_up
+subclass_level: 3
+table_columns:
+  Sorcery Points: sorcery_points
+  Cantrips: cantrips
+  Prepared Spells: prepared
+features:
+  innate-sorcery:
+    uses:
+      count: 2
+      recharge: long
+  font-of-magic:
+    uses:
+      from_table: sorcery_points
+      recharge: long
+  metamagic:
+    choices:
+      choose: 2
+      from_options: metamagic
+option_lists:
+  Metamagic Options: metamagic

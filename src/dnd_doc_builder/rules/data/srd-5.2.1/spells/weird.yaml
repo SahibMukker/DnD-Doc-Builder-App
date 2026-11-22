@@ -1,0 +1,28 @@
+# SRD 5.2.1 (CC-BY-4.0; attribution in _dataset.yaml). Written by tools/convert_srd from the PDF:
+# don't edit by hand (fix the converter or its overlay, then rerun it).
+id: weird
+kind: spell
+name: Weird
+source: srd-5.2.1
+page: 174
+level: 9
+school: Illusion
+classes:
+- warlock
+- wizard
+casting_time:
+  unit: action
+range:
+  kind: distance
+  feet: 120
+components:
+  v: true
+  s: true
+duration:
+  kind: timed
+  amount: 1
+  unit: minute
+  concentration: true
+text:
+- You try to create illusory terrors in others’ minds. Each creature of your choice in a 30-foot-radius Sphere centered on a point within range makes a Wisdom saving throw. On a failed save, a target takes 10d10 Psychic damage and has the Frightened condition for the duration. On a successful save, a target takes half as much damage only.
+- A Frightened target makes a Wisdom saving throw at the end of each of its turns. On a failed save, it takes 5d10 Psychic damage. On a successful save, the spell ends on that target.

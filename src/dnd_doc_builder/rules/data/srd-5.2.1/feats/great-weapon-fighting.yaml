@@ -1,0 +1,11 @@
+# SRD 5.2.1 (CC-BY-4.0; attribution in _dataset.yaml). Written by tools/convert_srd from the PDF:
+# don't edit by hand (fix the converter or its overlay, then rerun it).
+id: great-weapon-fighting
+kind: feat
+name: Great Weapon Fighting
+source: srd-5.2.1
+page: 88
+category: fighting_style
+prerequisite: Fighting Style Feature
+text:
+- When you roll damage for an attack you make with a Melee weapon that you are holding with two hands, you can treat any 1 or 2 on a damage die as a 3. The weapon must have the Two-Handed or Versatile property to gain this benefit.

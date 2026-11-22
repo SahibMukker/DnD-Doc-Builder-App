@@ -1,0 +1,25 @@
+# SRD 5.2.1 (CC-BY-4.0; attribution in _dataset.yaml). Written by tools/convert_srd from the PDF:
+# don't edit by hand (fix the converter or its overlay, then rerun it).
+id: mind-blank
+kind: spell
+name: Mind Blank
+source: srd-5.2.1
+page: 149
+level: 8
+school: Abjuration
+classes:
+- bard
+- wizard
+casting_time:
+  unit: action
+range:
+  kind: touch
+components:
+  v: true
+  s: true
+duration:
+  kind: timed
+  amount: 24
+  unit: hour
+text:
+- Until the spell ends, one willing creature you touch has Immunity to Psychic damage and the Charmed condition. The target is also unaffected by anything that would sense its emotions or alignment, read its thoughts, or magically detect its location, and no spell—not even *Wish*—can gather information about the target, observe it remotely, or control its mind.

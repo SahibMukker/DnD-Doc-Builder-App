@@ -1,0 +1,28 @@
+# SRD 5.2.1 (CC-BY-4.0; attribution in _dataset.yaml). Written by tools/convert_srd from the PDF:
+# don't edit by hand (fix the converter or its overlay, then rerun it).
+id: revivify
+kind: spell
+name: Revivify
+source: srd-5.2.1
+page: 159
+level: 3
+school: Necromancy
+classes:
+- cleric
+- druid
+- paladin
+- ranger
+casting_time:
+  unit: action
+range:
+  kind: touch
+components:
+  v: true
+  s: true
+  m: a diamond worth 300+ GP, which the spell consumes
+  m_cost_gp: 300
+  m_consumed: true
+duration:
+  kind: instantaneous
+text:
+- You touch a creature that has died within the last minute. That creature revives with 1 Hit Point. This spell can’t revive a creature that has died of old age, nor does it restore any missing body parts.

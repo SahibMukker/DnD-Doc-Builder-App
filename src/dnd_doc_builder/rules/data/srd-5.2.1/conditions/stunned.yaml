@@ -1,0 +1,12 @@
+# SRD 5.2.1 (CC-BY-4.0; attribution in _dataset.yaml). Written by tools/convert_srd from the PDF:
+# don't edit by hand (fix the converter or its overlay, then rerun it).
+id: stunned
+kind: condition
+name: Stunned
+source: srd-5.2.1
+page: 189
+text:
+- While you have the Stunned condition, you experience the following effects.
+- '**Incapacitated.** You have the Incapacitated condition.'
+- '**Saving Throws Affected.** You automatically fail Strength and Dexterity saving throws.'
+- '**Attacks Affected.** Attack rolls against you have Advantage.'

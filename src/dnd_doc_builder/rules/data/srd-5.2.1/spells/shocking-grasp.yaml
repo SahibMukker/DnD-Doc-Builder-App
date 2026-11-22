@@ -1,0 +1,24 @@
+# SRD 5.2.1 (CC-BY-4.0; attribution in _dataset.yaml). Written by tools/convert_srd from the PDF:
+# don't edit by hand (fix the converter or its overlay, then rerun it).
+id: shocking-grasp
+kind: spell
+name: Shocking Grasp
+source: srd-5.2.1
+page: 162
+level: 0
+school: Evocation
+classes:
+- sorcerer
+- wizard
+casting_time:
+  unit: action
+range:
+  kind: touch
+components:
+  v: true
+  s: true
+duration:
+  kind: instantaneous
+text:
+- Lightning springs from you to a creature that you try to touch. Make a melee spell attack against the target. On a hit, the target takes 1d8 Lightning damage, and it can’t make Opportunity Attacks until the start of its next turn.
+higher_level: The damage increases by 1d8 when you reach levels 5 (2d8), 11 (3d8), and 17 (4d8).

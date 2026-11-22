@@ -1,0 +1,450 @@
+# SRD 5.2.1 (CC-BY-4.0; attribution in _dataset.yaml). Written by tools/convert_srd from the PDF:
+# don't edit by hand (fix the converter or its overlay, then rerun it).
+id: ranger
+kind: class
+name: Ranger
+source: srd-5.2.1
+pages: [57, 58, 59, 60]
+hit_die: 10
+primary_ability:
+- dex
+- wis
+saves:
+- str
+- dex
+proficiencies:
+  armour:
+  - light
+  - medium
+  - shield
+  weapons:
+  - simple
+  - martial
+  skills:
+    choose: 3
+    from:
+    - animal-handling
+    - athletics
+    - insight
+    - investigation
+    - nature
+    - perception
+    - stealth
+    - survival
+starting_equipment:
+- id: A
+  items:
+  - studded-leather-armor
+  - scimitar
+  - shortsword
+  - longbow
+  - id: arrows
+    count: 20
+  - quiver
+  - druidic-focus-sprig-of-mistletoe
+  - explorers-pack
+  gp: 7
+- id: B
+  gp: 150
+spellcasting:
+  ability: wis
+  list: ranger
+  focus: Druidic Focus
+  prepares: long_rest_one
+subclass_level: 3
+text:
+- table:
+    caption: Core Ranger Traits
+    columns:
+    - ''
+    - ''
+    rows:
+    - [Primary Ability, Dexterity and Wisdom]
+    - [Hit Point Die, D10 per Ranger level]
+    - [Saving Throw Proficiencies, Strength and Dexterity]
+    - [Skill Proficiencies, 'Choose 3: Animal Handling, Athletics, Insight, Investigation, Nature, Perception, Stealth, or Survival']
+    - [Weapon Proficiencies, Simple and Martial weapons]
+    - [Armor Training, Light and Medium armor and Shields]
+    - [Starting Equipment, 'Choose A or B: (A) Studded Leather Armor, Scimitar, Shortsword, Longbow, 20 Arrows, Quiver, Druidic Focus (sprig of mistletoe), Explorer’s Pack, and 7 GP; or (B) 150 GP']
+- '**Becoming a Ranger …**'
+- '**As a Level 1 Character**'
+- • Gain all the traits in the Core Ranger Traits table.
+- • Gain the Ranger’s level 1 features, which are listed in the Ranger Features table.
+- '**As a Multiclass Character**'
+- '• Gain the following traits from the Core Ranger Traits table: Hit Point Die, proficiency with Martial weapons, proficiency in one skill of your choice from the Ranger’s skill list, and training with Light and Medium armor and Shields.'
+- • Gain the Ranger’s level 1 features, which are listed in the Ranger Features table. See the multiclassing rules in “Character Creation” to determine your available spell slots.
+- '**Ranger Class Features**'
+- As a Ranger, you gain the following class features when you reach the specified Ranger levels. These features are listed in the Ranger Features table.
+- '**Ranger Spell List**'
+- This section presents the Ranger spell list. The spells are organized by spell level and then alphabetized, and each spell’s school of magic is listed. In the Special column, *C* means the spell requires Concentration, *R* means it’s a Ritual, and *M* means it requires a specific Material component.
+table_columns:
+- key: favored_enemy
+  label: Favored Enemy
+- key: prepared
+  label: Prepared Spells
+table:
+- level: 1
+  pb: 2
+  features: [spellcasting, favored-enemy, weapon-mastery]
+  favored_enemy: 2
+  prepared: 2
+  slots:
+    1: 2
+- level: 2
+  pb: 2
+  features: [deft-explorer, fighting-style]
+  favored_enemy: 2
+  prepared: 3
+  slots:
+    1: 2
+- level: 3
+  pb: 2
+  features: [ranger-subclass]
+  favored_enemy: 2
+  prepared: 4
+  slots:
+    1: 3
+- level: 4
+  pb: 2
+  features: [ability-score-improvement]
+  favored_enemy: 2
+  prepared: 5
+  slots:
+    1: 3
+- level: 5
+  pb: 3
+  features: [extra-attack]
+  favored_enemy: 3
+  prepared: 6
+  slots:
+    1: 4
+    2: 2
+- level: 6
+  pb: 3
+  features: [roving]
+  favored_enemy: 3
+  prepared: 6
+  slots:
+    1: 4
+    2: 2
+- level: 7
+  pb: 3
+  features: []
+  subclass_feature: true
+  favored_enemy: 3
+  prepared: 7
+  slots:
+    1: 4
+    2: 3
+- level: 8
+  pb: 3
+  features: [ability-score-improvement]
+  favored_enemy: 3
+  prepared: 7
+  slots:
+    1: 4
+    2: 3
+- level: 9
+  pb: 4
+  features: [expertise]
+  favored_enemy: 4
+  prepared: 9
+  slots:
+    1: 4
+    2: 3
+    3: 2
+- level: 10
+  pb: 4
+  features: [tireless]
+  favored_enemy: 4
+  prepared: 9
+  slots:
+    1: 4
+    2: 3
+    3: 2
+- level: 11
+  pb: 4
+  features: []
+  subclass_feature: true
+  favored_enemy: 4
+  prepared: 10
+  slots:
+    1: 4
+    2: 3
+    3: 3
+- level: 12
+  pb: 4
+  features: [ability-score-improvement]
+  favored_enemy: 4
+  prepared: 10
+  slots:
+    1: 4
+    2: 3
+    3: 3
+- level: 13
+  pb: 5
+  features: [relentless-hunter]
+  favored_enemy: 5
+  prepared: 11
+  slots:
+    1: 4
+    2: 3
+    3: 3
+    4: 1
+- level: 14
+  pb: 5
+  features: [natures-veil]
+  favored_enemy: 5
+  prepared: 11
+  slots:
+    1: 4
+    2: 3
+    3: 3
+    4: 1
+- level: 15
+  pb: 5
+  features: []
+  subclass_feature: true
+  favored_enemy: 5
+  prepared: 12
+  slots:
+    1: 4
+    2: 3
+    3: 3
+    4: 2
+- level: 16
+  pb: 5
+  features: [ability-score-improvement]
+  favored_enemy: 5
+  prepared: 12
+  slots:
+    1: 4
+    2: 3
+    3: 3
+    4: 2
+- level: 17
+  pb: 6
+  features: [precise-hunter]
+  favored_enemy: 6
+  prepared: 14
+  slots:
+    1: 4
+    2: 3
+    3: 3
+    4: 3
+    5: 1
+- level: 18
+  pb: 6
+  features: [feral-senses]
+  favored_enemy: 6
+  prepared: 14
+  slots:
+    1: 4
+    2: 3
+    3: 3
+    4: 3
+    5: 1
+- level: 19
+  pb: 6
+  features: [epic-boon]
+  favored_enemy: 6
+  prepared: 15
+  slots:
+    1: 4
+    2: 3
+    3: 3
+    4: 3
+    5: 2
+- level: 20
+  pb: 6
+  features: [foe-slayer]
+  favored_enemy: 6
+  prepared: 15
+  slots:
+    1: 4
+    2: 3
+    3: 3
+    4: 3
+    5: 2
+features:
+- id: spellcasting
+  name: Spellcasting
+  level: 1
+  text:
+  - You have learned to channel the magical essence of nature to cast spells. See “Spells” for the rules on spellcasting. The information below details how you use those rules with Ranger spells, which appear in the Ranger spell list later in the class’s description.
+  - '**Spell Slots.** The Ranger Features table shows how many spell slots you have to cast your level 1+ spells. You regain all expended slots when you finish a Long Rest.'
+  - '**Prepared Spells of Level 1+**. You prepare the list of level 1+ spells that are available for you to cast with this feature. To start, choose two level 1 Ranger spells. *Cure Wounds* and *Ensnaring Strike* are recommended.'
+  - The number of spells on your list increases as you gain Ranger levels, as shown in the Prepared Spells column of the Ranger Features table. Whenever that number increases, choose additional Ranger spells until the number of spells on your list matches the number in the Ranger Features table. The chosen spells must be of a level for which you have spell slots. For example, if you’re a level 5 Ranger, your list of prepared spells can include six Ranger spells of level 1 or 2 in any combination.
+  - If another Ranger feature gives you spells that you always have prepared, those spells don’t count against the number of spells you can prepare with this feature, but those spells otherwise count as Ranger spells for you.
+  - '**Changing Your Prepared Spells.** Whenever you finish a Long Rest, you can replace one spell on your list with another Ranger spell for which you have spell slots.'
+  - '**Spellcasting Ability.** Wisdom is your spellcasting ability for your Ranger spells.'
+  - '**Spellcasting Focus.** You can use a Druidic Focus as a Spellcasting Focus for your Ranger spells.'
+- id: favored-enemy
+  name: Favored Enemy
+  level: 1
+  text:
+  - You always have the *Hunter’s Mark* spell prepared. You can cast it twice without expending a spell slot, and you regain all expended uses of this ability when you finish a Long Rest.
+  - The number of times you can cast the spell without a spell slot increases when you reach certain Ranger levels, as shown in the Favored Enemy column of the Ranger Features table.
+  uses:
+    from_table: favored_enemy
+    recharge: long
+- id: weapon-mastery
+  name: Weapon Mastery
+  level: 1
+  text:
+  - Your training with weapons allows you to use the mastery properties of two kinds of weapons of your choice with which you have proficiency, such as Longbows and Shortswords.
+  - Whenever you finish a Long Rest, you can change the kinds of weapons you chose. For example, you could switch to using the mastery properties of Scimitars and Longswords.
+- id: deft-explorer
+  name: Deft Explorer
+  level: 2
+  text:
+  - Thanks to your travels, you gain the following benefits.
+  - '**Expertise.** Choose one of your skill proficiencies with which you lack Expertise. You gain Expertise in that skill.'
+  - '**Languages.** You know two languages of your choice from the language tables in “Character Creation.”'
+- id: fighting-style
+  name: Fighting Style
+  level: 2
+  text:
+  - You gain a Fighting Style feat of your choice (see “Feats”). Instead of choosing one of those feats, you can choose the option below.
+  choices:
+  - id: fighting-style
+    choose: 1
+    options:
+    - id: druidic-warrior
+      name: Druidic Warrior
+      text:
+      - '**Druidic Warrior.** You learn two Druid cantrips of your choice (see the Druid class’s section for a list of Druid spells). *Guidance* and *Starry Wisp* are recommended. The chosen cantrips count as Ranger spells for you, and Wisdom is your spellcasting ability for them. Whenever you gain a Ranger level, you can replace one of these cantrips with another Druid cantrip.'
+      grants:
+        cantrips:
+        - choose: 2
+          from:
+          - druidcraft
+          - elementalism
+          - guidance
+          - mending
+          - message
+          - poison-spray
+          - produce-flame
+          - resistance
+          - shillelagh
+          - spare-the-dying
+          - starry-wisp
+    from_feats:
+      category: fighting_style
+- id: ranger-subclass
+  name: Ranger Subclass
+  level: 3
+  text:
+  - You gain a Ranger subclass of your choice. The Hunter subclass is detailed after this class’s description. A subclass is a specialization that grants you features at certain Ranger levels. For the rest of your career, you gain each of your subclass’s features that are of your Ranger level or lower.
+- id: ability-score-improvement
+  name: Ability Score Improvement
+  level: 4
+  text:
+  - You gain the Ability Score Improvement feat (see “Feats”) or another feat of your choice for which you qualify. You gain this feature again at Ranger levels 8, 12, and 16.
+- id: extra-attack
+  name: Extra Attack
+  level: 5
+  text:
+  - You can attack twice instead of once whenever you take the Attack action on your turn.
+- id: roving
+  name: Roving
+  level: 6
+  text:
+  - Your Speed increases by 10 feet while you aren’t wearing Heavy armor. You also have a Climb Speed and a Swim Speed equal to your Speed.
+- id: expertise
+  name: Expertise
+  level: 9
+  text:
+  - Choose two of your skill proficiencies with which you lack Expertise. You gain Expertise in those skills.
+- id: tireless
+  name: Tireless
+  level: 10
+  text:
+  - Primal forces now help fuel you on your journeys, granting you the following benefits.
+  - '**Temporary Hit Points.** As a Magic action, you can give yourself a number of Temporary Hit Points equal to 1d8 plus your Wisdom modifier (minimum of 1). You can use this action a number of times equal to your Wisdom modifier (minimum of once), and you regain all expended uses when you finish a Long Rest.'
+  - '**Decrease Exhaustion.** Whenever you finish a Short Rest, your Exhaustion level, if any, decreases by 1.'
+- id: relentless-hunter
+  name: Relentless Hunter
+  level: 13
+  text:
+  - Taking damage can’t break your Concentration on *Hunter’s Mark*.
+- id: natures-veil
+  name: Nature’s Veil
+  level: 14
+  text:
+  - You invoke spirits of nature to magically hide yourself. As a Bonus Action, you can give yourself the Invisible condition until the end of your next turn.
+  - You can use this feature a number of times equal to your Wisdom modifier (minimum of once), and you regain all expended uses when you finish a Long Rest.
+- id: precise-hunter
+  name: Precise Hunter
+  level: 17
+  text:
+  - You have Advantage on attack rolls against the creature currently marked by your *Hunter’s Mark*.
+- id: feral-senses
+  name: Feral Senses
+  level: 18
+  text:
+  - Your connection to the forces of nature grants you Blindsight with a range of 30 feet.
+- id: epic-boon
+  name: Epic Boon
+  level: 19
+  text:
+  - You gain an Epic Boon feat (see “Feats”) or another feat of your choice for which you qualify. Boon of Dimensional Travel is recommended.
+- id: foe-slayer
+  name: Foe Slayer
+  level: 20
+  text:
+  - The damage die of your *Hunter’s Mark* is a d10 rather than a d6.
+spell_list:
+  1:
+  - alarm
+  - animal-friendship
+  - cure-wounds
+  - detect-magic
+  - detect-poison-and-disease
+  - ensnaring-strike
+  - entangle
+  - fog-cloud
+  - goodberry
+  - hunters-mark
+  - jump
+  - longstrider
+  - speak-with-animals
+  2:
+  - aid
+  - animal-messenger
+  - barkskin
+  - darkvision
+  - enhance-ability
+  - find-traps
+  - gust-of-wind
+  - lesser-restoration
+  - locate-animals-or-plants
+  - locate-object
+  - magic-weapon
+  - pass-without-trace
+  - protection-from-poison
+  - silence
+  - spike-growth
+  3:
+  - conjure-animals
+  - daylight
+  - dispel-magic
+  - meld-into-stone
+  - nondetection
+  - plant-growth
+  - protection-from-energy
+  - revivify
+  - speak-with-plants
+  - water-breathing
+  - water-walk
+  - wind-wall
+  4:
+  - conjure-woodland-beings
+  - dominate-beast
+  - freedom-of-movement
+  - locate-creature
+  - stoneskin
+  5:
+  - commune-with-nature
+  - greater-restoration
+  - tree-stride

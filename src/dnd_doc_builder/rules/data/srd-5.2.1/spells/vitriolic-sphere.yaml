@@ -1,0 +1,26 @@
+# SRD 5.2.1 (CC-BY-4.0; attribution in _dataset.yaml). Written by tools/convert_srd from the PDF:
+# don't edit by hand (fix the converter or its overlay, then rerun it).
+id: vitriolic-sphere
+kind: spell
+name: Vitriolic Sphere
+source: srd-5.2.1
+page: 172
+level: 4
+school: Evocation
+classes:
+- sorcerer
+- wizard
+casting_time:
+  unit: action
+range:
+  kind: distance
+  feet: 150
+components:
+  v: true
+  s: true
+  m: a drop of bile
+duration:
+  kind: instantaneous
+text:
+- You point at a location within range, and a glowing, 1-foot-diameter ball of acid streaks there and explodes in a 20-foot-radius Sphere. Each creature in that area makes a Dexterity saving throw. On a failed save, a creature takes 10d4 Acid damage and another 5d4 Acid damage at the end of its next turn. On a successful save, a creature takes half the initial damage only.
+higher_level: The initial damage increases by 2d4 for each spell slot level above 4.

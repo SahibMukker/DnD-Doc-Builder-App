@@ -1,0 +1,26 @@
+# SRD 5.2.1 (CC-BY-4.0; attribution in _dataset.yaml). Written by tools/convert_srd from the PDF:
+# don't edit by hand (fix the converter or its overlay, then rerun it).
+id: purify-food-and-drink
+kind: spell
+name: Purify Food and Drink
+source: srd-5.2.1
+page: 157
+level: 1
+school: Transmutation
+classes:
+- cleric
+- druid
+- paladin
+casting_time:
+  unit: action
+range:
+  kind: distance
+  feet: 10
+components:
+  v: true
+  s: true
+duration:
+  kind: instantaneous
+ritual: true
+text:
+- You remove poison and rot from nonmagical food and drink in a 5-foot-radius Sphere centered on a point within range.

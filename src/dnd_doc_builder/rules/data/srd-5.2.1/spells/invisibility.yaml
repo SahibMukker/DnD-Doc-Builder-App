@@ -1,0 +1,30 @@
+# SRD 5.2.1 (CC-BY-4.0; attribution in _dataset.yaml). Written by tools/convert_srd from the PDF:
+# don't edit by hand (fix the converter or its overlay, then rerun it).
+id: invisibility
+kind: spell
+name: Invisibility
+source: srd-5.2.1
+page: 143
+level: 2
+school: Illusion
+classes:
+- bard
+- sorcerer
+- warlock
+- wizard
+casting_time:
+  unit: action
+range:
+  kind: touch
+components:
+  v: true
+  s: true
+  m: an eyelash in gum arabic
+duration:
+  kind: timed
+  amount: 1
+  unit: hour
+  concentration: true
+text:
+- A creature you touch has the Invisible condition until the spell ends. The spell ends early immediately after the target makes an attack roll, deals damage, or casts a spell.
+higher_level: You can target one additional creature for each spell slot level above 2.

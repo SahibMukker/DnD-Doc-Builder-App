@@ -1,0 +1,28 @@
+# SRD 5.2.1 (CC-BY-4.0; attribution in _dataset.yaml). Written by tools/convert_srd from the PDF:
+# don't edit by hand (fix the converter or its overlay, then rerun it).
+id: hunters-mark
+kind: spell
+name: Hunter’s Mark
+source: srd-5.2.1
+page: 141
+level: 1
+school: Divination
+classes:
+- ranger
+casting_time:
+  unit: bonus_action
+range:
+  kind: distance
+  feet: 90
+components:
+  v: true
+  s: false
+duration:
+  kind: timed
+  amount: 1
+  unit: hour
+  concentration: true
+text:
+- You magically mark one creature you can see within range as your quarry. Until the spell ends, you deal an extra 1d6 Force damage to the target whenever you hit it with an attack roll. You also have Advantage on any Wisdom (Perception or Survival) check you make to find it.
+- If the target drops to 0 Hit Points before this spell ends, you can take a Bonus Action to move the mark to a new creature you can see within range.
+higher_level: Your Concentration can last longer with a spell slot of level 3–4 (up to 8 hours) or 5+ (up to 24 hours).

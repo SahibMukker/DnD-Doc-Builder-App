@@ -1,0 +1,11 @@
+# SRD 5.2.1 (CC-BY-4.0; attribution in _dataset.yaml). Written by tools/convert_srd from the PDF:
+# don't edit by hand (fix the converter or its overlay, then rerun it).
+id: blinded
+kind: condition
+name: Blinded
+source: srd-5.2.1
+page: 177
+text:
+- While you have the Blinded condition, you experience the following effects.
+- '**Can’t See.** You can’t see and automatically fail any ability check that requires sight.'
+- '**Attacks Affected.** Attack rolls against you have Advantage, and your attack rolls have Disadvantage.'

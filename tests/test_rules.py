@@ -20,6 +20,8 @@ def spell(id_="glimmer", name="Glimmer", source="phb-2024", **kw):
          "casting_time": {"unit": "action"}, "range": {"kind": "distance", "feet": 30},
          "components": {"v": True, "s": True}, "duration": {"kind": "instantaneous"},
          "text": ["A test paragraph with **bold** and *italic*."]}
+    if source == "homebrew-sallow":                # unpaged: a `ref`, not a page
+        d["page"], d["ref"] = None, "campaign notes"
     d.update(kw)
     return {k: v for k, v in d.items() if v is not None}
 
@@ -37,8 +39,10 @@ def problems(**kw):
 # ---------------------------------------------------------------- registry, dataset, committed data
 def test_sources_registry():
     s = load_sources()
-    assert list(s) == ["srd-5.2.1", "phb-2024", "phb-2014", "vrgr", "ftod", "homebrew-sallow"]
-    assert [k for k, v in s.items() if v.shippable] == ["srd-5.2.1"]
+    assert list(s) == ["srd-5.2.1", "phb-2024", "phb-2014", "vrgr", "ftod", "homebrew-sallow", "fixture"]
+    assert [k for k, v in s.items() if v.shippable] == ["srd-5.2.1", "fixture"]
+    assert [k for k, v in s.items() if not v.paged] == ["homebrew-sallow", "fixture"]
+    assert s["fixture"].title == "Invented test fixture"
     assert s["srd-5.2.1"].edition == "2024" and s["srd-5.2.1"].licence == "CC-BY-4.0"
     assert s["vrgr"].edition == s["ftod"].edition == s["phb-2014"].edition == "2014"
     assert s["homebrew-sallow"].edition is None
@@ -128,7 +132,7 @@ def test_duplicate_id_in_one_layer(tmp_path):
 def test_same_id_in_another_kind_is_fine(tmp_path):
     write(tmp_path / "p", "a.yaml", spell())
     write(tmp_path / "p", "b.yaml", {"id": "glimmer", "kind": "condition", "name": "Glimmered",
-                                     "source": "homebrew-sallow", "page": 1, "verified": "memory", "text": ["x"]})
+                                     "source": "homebrew-sallow", "ref": "notes", "verified": "memory", "text": ["x"]})
     assert problems(private=[tmp_path / "p"]) == []
 
 
@@ -139,7 +143,9 @@ def test_same_id_in_another_kind_is_fine(tmp_path):
     ({"higher_level": "*oops"}, "unmatched *"),
     ({"source": "phb-2099"}, "isn't in sources.yaml"),
     ({"verified": None}, "verified: memory | book"),
-    ({"page": None}, "exactly one of page / pages"),
+    ({"page": None}, "give page or pages"),
+    ({"pages": [3, 4]}, "exactly one of page / pages"),
+    ({"ref": "notes"}, "`ref` is for unpaged sources"),
     ({"page": None, "pages": [3, 2]}, "ascending"),
     ({"id": "Not Kebab"}, "id"),
     ({"school": "Pyromancy"}, "school"),
@@ -163,7 +169,7 @@ def test_builtin_layer_refuses_non_shippable_sources_and_verified(tmp_path):
 
 
 def test_monster_is_reserved_with_common_fields_only(tmp_path):
-    m = {"id": "gloom-beast", "kind": "monster", "name": "Gloom Beast", "source": "homebrew-sallow", "page": 2,
+    m = {"id": "gloom-beast", "kind": "monster", "name": "Gloom Beast", "source": "homebrew-sallow", "ref": "notes",
          "verified": "memory"}
     write(tmp_path / "p", "m.yaml", m)
     assert problems(private=[tmp_path / "p"]) == []
@@ -185,7 +191,7 @@ def test_strict_load_raises_with_every_problem(tmp_path):
 
 
 def test_armour_shapes(tmp_path):
-    base = {"id": "test-mail", "kind": "armour", "name": "Test Mail", "source": "homebrew-sallow", "page": 1,
+    base = {"id": "test-mail", "kind": "armour", "name": "Test Mail", "source": "homebrew-sallow", "ref": "notes",
             "verified": "memory", "category": "heavy", "base_ac": 15, "dex_cap": 0, "weight_lb": 40,
             "cost_gp": 10, "don_doff": "x"}
     write(tmp_path / "p", "a.yaml", base)
@@ -203,10 +209,11 @@ def test_armour_shapes(tmp_path):
 def test_cli_rules_validate_show_search(tmp_path, capsys):
     write(tmp_path / "p", "glimmer.yaml", spell())
     assert main(["rules", "validate", "--private", str(tmp_path / "p")]) == 0
-    assert "layer private" in capsys.readouterr().out
+    out = capsys.readouterr().out
+    assert "layer private" in out and "glimmer.yaml" not in out
     assert main(["rules", "show", "spell", "glimmer", "--private", str(tmp_path / "p")]) == 0
     out = capsys.readouterr().out
-    assert "# Glimmer (spell): phb-2024, edition 2024, page 12; layer private" in out and "school: Evocation" in out
+    assert "# Glimmer (spell): phb-2024, edition 2024, p. 12; layer private" in out and "school: Evocation" in out
     assert main(["rules", "search", "glim", "--private", str(tmp_path / "p")]) == 0
     assert "1 match(es)" in capsys.readouterr().out
     assert main(["rules", "show", "spell", "nope", "--private", str(tmp_path / "p")]) == 1
@@ -215,4 +222,6 @@ def test_cli_rules_validate_show_search(tmp_path, capsys):
 def test_cli_rules_validate_fails_on_problems(tmp_path, capsys):
     write(tmp_path / "p", "x.yaml", spell(text=["**x"]))
     assert main(["rules", "validate", "--private", str(tmp_path / "p")]) == 1
-    assert "1 error(s)" in capsys.readouterr().out
+    out = capsys.readouterr().out
+    mine = str(tmp_path / "p" / "x.yaml")
+    assert sum(mine in line for line in out.splitlines() if line.startswith("error:")) == 1, out

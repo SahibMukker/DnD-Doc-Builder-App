@@ -1,0 +1,300 @@
+# SRD 5.2.1 (CC-BY-4.0; attribution in _dataset.yaml). Written by tools/convert_srd from the PDF:
+# don't edit by hand (fix the converter or its overlay, then rerun it).
+id: fighter
+kind: class
+name: Fighter
+source: srd-5.2.1
+pages: [47, 48]
+hit_die: 10
+primary_ability:
+- str
+- dex
+saves:
+- str
+- con
+proficiencies:
+  armour:
+  - light
+  - medium
+  - heavy
+  - shield
+  weapons:
+  - simple
+  - martial
+  skills:
+    choose: 2
+    from:
+    - acrobatics
+    - animal-handling
+    - athletics
+    - history
+    - insight
+    - intimidation
+    - persuasion
+    - perception
+    - survival
+starting_equipment:
+- id: A
+  items:
+  - chain-mail
+  - greatsword
+  - flail
+  - id: javelin
+    count: 8
+  - dungeoneers-pack
+  gp: 4
+- id: B
+  items:
+  - studded-leather-armor
+  - scimitar
+  - shortsword
+  - longbow
+  - id: arrows
+    count: 20
+  - quiver
+  - dungeoneers-pack
+  gp: 11
+- id: C
+  gp: 155
+subclass_level: 3
+text:
+- table:
+    caption: Core Fighter Traits
+    columns:
+    - ''
+    - ''
+    rows:
+    - [Primary Ability, Strength or Dexterity]
+    - [Hit Point Die, D10 per Fighter level]
+    - [Saving Throw Proficiencies, Strength and Constitution]
+    - [Skill Proficiencies, 'Choose 2: Acrobatics, Animal Handling, Athletics, History, Insight, Intimidation, Persuasion, Perception, or Survival']
+    - [Weapon Proficiencies, Simple and Martial weapons]
+    - [Armor Training, 'Light, Medium, and Heavy armor and Shields']
+    - [Starting Equipment, 'Choose A, B, or C: (A) Chain Mail, Greatsword, Flail, 8 Javelins, Dungeoneer’s Pack, and 4 GP; (B) Studded Leather Armor, Scimitar, Shortsword, Longbow, 20 Arrows, Quiver, Dungeoneer’s Pack, and 11 GP; or (C) 155 GP']
+- '**Becoming a Fighter …**'
+- '**As a Level 1 Character**'
+- • Gain all the traits in the Core Fighter Traits table.
+- • Gain the Fighter’s level 1 features, which are listed in the Fighter Features table.
+- '**As a Multiclass Character**'
+- '• Gain the following traits from the Core Fighter Traits table: Hit Point Die, proficiency with Martial weapons, and training with Light and Medium armor and Shields.'
+- • Gain the Fighter’s level 1 features, which are listed in the Fighter Features table.
+- '**Fighter Class Features**'
+- As a Fighter, you gain the following class features when you reach the specified Fighter levels. These features are listed on the Fighter Features table.
+table_columns:
+- key: second_wind
+  label: Second Wind
+- key: weapon_mastery
+  label: Weapon Mastery
+table:
+- level: 1
+  pb: 2
+  features: [fighting-style, second-wind, weapon-mastery]
+  second_wind: 2
+  weapon_mastery: 3
+- level: 2
+  pb: 2
+  features: [action-surge, tactical-mind]
+  notes:
+    action-surge: one use
+  second_wind: 2
+  weapon_mastery: 3
+- level: 3
+  pb: 2
+  features: [fighter-subclass]
+  second_wind: 2
+  weapon_mastery: 3
+- level: 4
+  pb: 2
+  features: [ability-score-improvement]
+  second_wind: 3
+  weapon_mastery: 4
+- level: 5
+  pb: 3
+  features: [extra-attack, tactical-shift]
+  second_wind: 3
+  weapon_mastery: 4
+- level: 6
+  pb: 3
+  features: [ability-score-improvement]
+  second_wind: 3
+  weapon_mastery: 4
+- level: 7
+  pb: 3
+  features: []
+  subclass_feature: true
+  second_wind: 3
+  weapon_mastery: 4
+- level: 8
+  pb: 3
+  features: [ability-score-improvement]
+  second_wind: 3
+  weapon_mastery: 4
+- level: 9
+  pb: 4
+  features: [indomitable, tactical-master]
+  notes:
+    indomitable: one use
+  second_wind: 3
+  weapon_mastery: 4
+- level: 10
+  pb: 4
+  features: []
+  subclass_feature: true
+  second_wind: 4
+  weapon_mastery: 5
+- level: 11
+  pb: 4
+  features: [two-extra-attacks]
+  second_wind: 4
+  weapon_mastery: 5
+- level: 12
+  pb: 4
+  features: [ability-score-improvement]
+  second_wind: 4
+  weapon_mastery: 5
+- level: 13
+  pb: 5
+  features: [indomitable, studied-attacks]
+  notes:
+    indomitable: two uses
+  second_wind: 4
+  weapon_mastery: 5
+- level: 14
+  pb: 5
+  features: [ability-score-improvement]
+  second_wind: 4
+  weapon_mastery: 5
+- level: 15
+  pb: 5
+  features: []
+  subclass_feature: true
+  second_wind: 4
+  weapon_mastery: 5
+- level: 16
+  pb: 5
+  features: [ability-score-improvement]
+  second_wind: 4
+  weapon_mastery: 6
+- level: 17
+  pb: 6
+  features: [action-surge, indomitable]
+  notes:
+    action-surge: two uses
+    indomitable: three uses
+  second_wind: 4
+  weapon_mastery: 6
+- level: 18
+  pb: 6
+  features: []
+  subclass_feature: true
+  second_wind: 4
+  weapon_mastery: 6
+- level: 19
+  pb: 6
+  features: [epic-boon]
+  second_wind: 4
+  weapon_mastery: 6
+- level: 20
+  pb: 6
+  features: [three-extra-attacks]
+  second_wind: 4
+  weapon_mastery: 6
+features:
+- id: fighting-style
+  name: Fighting Style
+  level: 1
+  text:
+  - You have honed your martial prowess and gain a Fighting Style feat of your choice (see “Feats”). Defense is recommended.
+  - Whenever you gain a Fighter level, you can replace the feat you chose with a different Fighting Style feat.
+  choices:
+  - id: fighting-style
+    choose: 1
+    from_feats:
+      category: fighting_style
+- id: second-wind
+  name: Second Wind
+  level: 1
+  text:
+  - You have a limited well of physical and mental stamina that you can draw on. As a Bonus Action, you can use it to regain Hit Points equal to 1d10 plus your Fighter level.
+  - You can use this feature twice. You regain one expended use when you finish a Short Rest, and you regain all expended uses when you finish a Long Rest.
+  - When you reach certain Fighter levels, you gain more uses of this feature, as shown in the Second Wind column of the Fighter Features table.
+  uses:
+    from_table: second_wind
+    recharge: long
+    regain: one expended use when you finish a Short Rest
+- id: weapon-mastery
+  name: Weapon Mastery
+  level: 1
+  text:
+  - Your training with weapons allows you to use the mastery properties of three kinds of Simple or Martial weapons of your choice. Whenever you finish a Long Rest, you can practice weapon drills and change one of those weapon choices.
+  - When you reach certain Fighter levels, you gain the ability to use the mastery properties of more kinds of weapons, as shown in the Weapon Mastery column of the Fighter Features table.
+- id: action-surge
+  name: Action Surge
+  level: 2
+  text:
+  - You can push yourself beyond your normal limits for a moment. On your turn, you can take one additional action, except the Magic action.
+  - Once you use this feature, you can’t do so again until you finish a Short or Long Rest. Starting at level 17, you can use it twice before a rest but only once on a turn.
+  uses:
+    count: 1
+    recharge: short
+    regain: two uses before a rest starting at level 17 (the table's note)
+- id: tactical-mind
+  name: Tactical Mind
+  level: 2
+  text:
+  - You have a mind for tactics on and off the battlefield. When you fail an ability check, you can expend a use of your Second Wind to push yourself toward success. Rather than regaining Hit Points, you roll 1d10 and add the number rolled to the ability check, potentially turning it into a success. If the check still fails, this use of Second Wind isn’t expended.
+- id: fighter-subclass
+  name: Fighter Subclass
+  level: 3
+  text:
+  - You gain a Fighter subclass of your choice. The Champion subclass is detailed after this class’s description. A subclass is a specialization that grants you features at certain Fighter levels. For the rest of your career, you gain each of your subclass’s features that are of your Fighter level or lower.
+- id: ability-score-improvement
+  name: Ability Score Improvement
+  level: 4
+  text:
+  - You gain the Ability Score Improvement feat (see “Feats”) or another feat of your choice for which you qualify. You gain this feature again at Fighter levels 6, 8, 12, 14, and 16.
+- id: extra-attack
+  name: Extra Attack
+  level: 5
+  text:
+  - You can attack twice instead of once whenever you take the Attack action on your turn.
+- id: tactical-shift
+  name: Tactical Shift
+  level: 5
+  text:
+  - Whenever you activate your Second Wind with a Bonus Action, you can move up to half your Speed without provoking Opportunity Attacks.
+- id: indomitable
+  name: Indomitable
+  level: 9
+  text:
+  - If you fail a saving throw, you can reroll it with a bonus equal to your Fighter level. You must use the new roll, and you can’t use this feature again until you finish a Long Rest.
+  - You can use this feature twice before a Long Rest starting at level 13 and three times before a Long Rest starting at level 17.
+  uses:
+    count: 1
+    recharge: long
+    regain: two uses before a Long Rest at level 13, three at level 17
+- id: tactical-master
+  name: Tactical Master
+  level: 9
+  text:
+  - When you attack with a weapon whose mastery property you can use, you can replace that property with the Push, Sap, or Slow property for that attack.
+- id: two-extra-attacks
+  name: Two Extra Attacks
+  level: 11
+  text:
+  - You can attack three times instead of once whenever you take the Attack action on your turn.
+- id: studied-attacks
+  name: Studied Attacks
+  level: 13
+  text:
+  - You study your opponents and learn from each attack you make. If you make an attack roll against a creature and miss, you have Advantage on your next attack roll against that creature before the end of your next turn.
+- id: epic-boon
+  name: Epic Boon
+  level: 19
+  text:
+  - You gain an Epic Boon feat (see “Feats”) or another feat of your choice for which you qualify. Boon of Combat Prowess is recommended.
+- id: three-extra-attacks
+  name: Three Extra Attacks
+  level: 20
+  text:
+  - You can attack four times instead of once whenever you take the Attack action on your turn.

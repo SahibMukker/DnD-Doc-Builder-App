@@ -1,0 +1,27 @@
+# SRD 5.2.1 (CC-BY-4.0; attribution in _dataset.yaml). Written by tools/convert_srd from the PDF:
+# don't edit by hand (fix the converter or its overlay, then rerun it).
+id: holy-aura
+kind: spell
+name: Holy Aura
+source: srd-5.2.1
+page: 141
+level: 8
+school: Abjuration
+classes:
+- cleric
+casting_time:
+  unit: action
+range:
+  kind: self
+components:
+  v: true
+  s: true
+  m: a reliquary worth 1,000+ GP
+  m_cost_gp: 1000
+duration:
+  kind: timed
+  amount: 1
+  unit: minute
+  concentration: true
+text:
+- For the duration, you emit an aura in a 30-foot Emanation. While in the aura, creatures of your choice have Advantage on all saving throws, and other creatures have Disadvantage on attack rolls against them. In addition, when a Fiend or an Undead hits an affected creature with a melee attack roll, the attacker must succeed on a Constitution saving throw or have the Blinded condition until the end of its next turn.

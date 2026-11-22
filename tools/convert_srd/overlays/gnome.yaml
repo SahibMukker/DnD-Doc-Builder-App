@@ -1,0 +1,25 @@
+# Hand-structured parts of the Gnome species that the PDF states only in prose: species-level
+# grants, and per trait (by id) grants / uses / a choice. A choice's options are the trait's bold
+# run-in paragraphs (options: {id: extra}) or a table's rows (from_table: <caption>). Read by
+# tools/convert_srd/origins.py.
+grants:
+  senses:
+    darkvision: 60
+traits:
+  gnomish-lineage:
+    choices:
+      id: gnomish-lineage
+      choose: 1
+      options:
+        forest-gnome:
+          grants:
+            cantrips:
+            - minor-illusion
+          always_prepared:
+            1:
+            - speak-with-animals
+        rock-gnome:
+          grants:
+            cantrips:
+            - mending
+            - prestidigitation

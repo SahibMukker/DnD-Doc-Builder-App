@@ -1,0 +1,29 @@
+# SRD 5.2.1 (CC-BY-4.0; attribution in _dataset.yaml). Written by tools/convert_srd from the PDF:
+# don't edit by hand (fix the converter or its overlay, then rerun it).
+id: protection-from-energy
+kind: spell
+name: Protection from Energy
+source: srd-5.2.1
+page: 157
+level: 3
+school: Abjuration
+classes:
+- cleric
+- druid
+- ranger
+- sorcerer
+- wizard
+casting_time:
+  unit: action
+range:
+  kind: touch
+components:
+  v: true
+  s: true
+duration:
+  kind: timed
+  amount: 1
+  unit: hour
+  concentration: true
+text:
+- 'For the duration, the willing creature you touch has Resistance to one damage type of your choice: Acid, Cold, Fire, Lightning, or Thunder.'

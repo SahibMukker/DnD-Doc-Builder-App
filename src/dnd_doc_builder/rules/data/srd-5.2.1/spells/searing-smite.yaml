@@ -1,0 +1,26 @@
+# SRD 5.2.1 (CC-BY-4.0; attribution in _dataset.yaml). Written by tools/convert_srd from the PDF:
+# don't edit by hand (fix the converter or its overlay, then rerun it).
+id: searing-smite
+kind: spell
+name: Searing Smite
+source: srd-5.2.1
+page: 160
+level: 1
+school: Evocation
+classes:
+- paladin
+casting_time:
+  unit: bonus_action
+  trigger: which you take immediately after hitting a target with a Melee weapon or an Unarmed Strike
+range:
+  kind: self
+components:
+  v: true
+  s: false
+duration:
+  kind: timed
+  amount: 1
+  unit: minute
+text:
+- As you hit the target, it takes an extra 1d6 Fire damage from the attack. At the start of each of its turns until the spell ends, the target takes 1d6 Fire damage and then makes a Constitution saving throw. On a failed save, the spell continues. On a successful save, the spell ends.
+higher_level: All the damage increases by 1d6 for each spell slot level above 1.

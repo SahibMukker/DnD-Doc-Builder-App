@@ -1,11 +1,33 @@
 # Known differences between our rules data and the SRD 5.2.1 PDF that the checks excuse.
-# Each: entry (kind:id), check (verbatim | statline | table), where, ours, pdf, page, reason.
-# An exception that no longer matches anything is reported as an error. Keep this list short.
+# Each: entry (kind:id) and page, or entries ({kind:id: page}) for one difference several entries
+# share; check (verbatim | statline | table), where, and either ours + pdf (the exact texts) or
+# replace: [a, b] (the PDF has our text with a replaced by b); reason.
+# An exception (or one of its entries) that no longer matches anything is reported as an error.
+# Keep this list short.
 exceptions:
-- entry: spell:guidance
+- entries:
+    spell:barkskin: 112
+    spell:contagion: 119
+    spell:divine-smite: 125
+    spell:find-steed: 130
+    spell:guidance: 138
+    spell:jump: 143
+    spell:power-word-heal: 154
+    spell:power-word-kill: 154
+    spell:resistance: 158
+    spell:searing-smite: 160
+    spell:shining-smite: 162
+    spell:sorcerous-burst: 163
   check: statline
   where: line 4
-  ours: 'Components: V, S'
-  pdf: 'Component: V, S'
-  page: 138
-  reason: 'SRD typo: every other spell says "Components:". The data holds the components (v, s), not the label.'
+  replace:
+  - 'Components:'
+  - 'Component:'
+  reason: 'SRD typo: these 12 spells label the line "Component:" (also with two or three components); the other 327 say "Components:". The data holds the components (v, s, m), not the label.'
+- entry: spell:protection-from-evil-and-good
+  page: 157
+  check: statline
+  where: line 5
+  ours: 'Duration: Concentration, up to 10 minutes'
+  pdf: 'Duration: Concentration up to 10 minutes'
+  reason: 'SRD typo: every other concentration duration says "Concentration, up to". The data holds the duration (10 minutes, concentration), not the comma.'

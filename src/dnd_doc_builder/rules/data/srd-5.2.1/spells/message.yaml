@@ -1,0 +1,30 @@
+# SRD 5.2.1 (CC-BY-4.0; attribution in _dataset.yaml). Written by tools/convert_srd from the PDF:
+# don't edit by hand (fix the converter or its overlay, then rerun it).
+id: message
+kind: spell
+name: Message
+source: srd-5.2.1
+pages: [148, 149]
+level: 0
+school: Transmutation
+classes:
+- bard
+- druid
+- sorcerer
+- wizard
+casting_time:
+  unit: action
+range:
+  kind: distance
+  feet: 120
+components:
+  v: false
+  s: true
+  m: a copper wire
+duration:
+  kind: timed
+  amount: 1
+  unit: round
+text:
+- You point toward a creature within range and whisper a message. The target (and only the target) hears the message and can reply in a whisper that only you can hear.
+- You can cast this spell through solid objects if you are familiar with the target and know it is beyond the barrier. Magical silence; 1 foot of stone, metal, or wood; or a thin sheet of lead blocks the spell.

@@ -1,0 +1,25 @@
+# SRD 5.2.1 (CC-BY-4.0; attribution in _dataset.yaml). Written by tools/convert_srd from the PDF:
+# don't edit by hand (fix the converter or its overlay, then rerun it).
+id: color-spray
+kind: spell
+name: Color Spray
+source: srd-5.2.1
+page: 116
+level: 1
+school: Illusion
+classes:
+- bard
+- sorcerer
+- wizard
+casting_time:
+  unit: action
+range:
+  kind: self
+components:
+  v: true
+  s: true
+  m: a pinch of colorful sand
+duration:
+  kind: instantaneous
+text:
+- You launch a dazzling array of flashing, colorful light. Each creature in a 15-foot Cone originating from you must succeed on a Constitution saving throw or have the Blinded condition until the end of your next turn.

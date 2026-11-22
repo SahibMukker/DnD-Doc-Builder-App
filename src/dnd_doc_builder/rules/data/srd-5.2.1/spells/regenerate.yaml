@@ -1,0 +1,28 @@
+# SRD 5.2.1 (CC-BY-4.0; attribution in _dataset.yaml). Written by tools/convert_srd from the PDF:
+# don't edit by hand (fix the converter or its overlay, then rerun it).
+id: regenerate
+kind: spell
+name: Regenerate
+source: srd-5.2.1
+page: 158
+level: 7
+school: Transmutation
+classes:
+- bard
+- cleric
+- druid
+casting_time:
+  unit: minute
+  amount: 1
+range:
+  kind: touch
+components:
+  v: true
+  s: true
+  m: a prayer wheel
+duration:
+  kind: timed
+  amount: 1
+  unit: hour
+text:
+- A creature you touch regains 4d8 + 15 Hit Points. For the duration, the target regains 1 Hit Point at the start of each of its turns, and any severed body parts regrow after 2 minutes.

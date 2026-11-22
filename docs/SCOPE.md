@@ -35,16 +35,18 @@ not shape v1 decisions, except that the content rule below is followed from day 
 
 ## Phases
 
-Status: Phases 0, 1 and 1b are done (1b merged Nov 19 2026). Phase 2a (rules data foundation:
-format, PDF converter, checks, Elias's SRD content) is done. **Next: Phase 2b (the rest of the
-SRD, and the private layer).**
+Status: Phases 0, 1, 1b and 2 are done (1b merged Nov 19 2026; Phase 2 on branch
+`phase-2b-rules`, Nov 20 2026): the whole SRD 5.2.1 as checked rules data, and the private layer.
+Phase 2's spot check (25 entries, every field against the PDF) was done by Claude in the
+planning chat with an independent extractor (poppler's `pdftotext`), not re-checked by hand by
+Sahib: 25 / 25 pass ([spot-check-phase2.md](spot-check-phase2.md)). **Next: Phase 3 (backend).**
 
 | Phase | Build | Done when |
 |---|---|---|
 | 0. Setup | Repo, CLAUDE.md, this scope, README with SRD attribution | This scope fits on one page; first commit pushed |
 | 1. Engine | Skill scripts become a Python package with a character data format and tests | Elias rebuilds identical to his approved level 4 PDFs, checked automatically (see below) |
 | 1b. Content format | Move the text out of v2.py/guide.py into a non-executable format (YAML + Markdown-lite, `docs/DATA_FORMAT.md`). Required before Phase 3: the app must never run Python uploaded by users, and updates have to be reviewable as diffs. Also check_math: HP and AC checks | The identical-rebuild test passes on the new format (done: the Python content path is deleted) |
-| 2. Rules data | SRD 5.2.1 as structured files (classes, subclasses, spells, feats, species, gear), attributed, source/edition tag on every option | Spot checks against the SRD pass |
+| 2. Rules data | SRD 5.2.1 as structured files (classes, subclasses, spells, feats, species, gear), attributed, source/edition tag on every option | Spot checks against the SRD pass (done: 25 / 25, checked by Claude with an independent PDF extractor) |
 | 3. Backend | Create, update (diff + confirm), render, Claude-written text grounded in the rules data | The two other party characters' documents build from their data |
 | 4. Frontend | Character builder, "upload your existing docs", preview and download | A friend uses it without Sahib's help |
 | 5. Hermes | Discord bot for session logs and lookups, plus scheduled reminders | Session 3 gets logged from Discord |

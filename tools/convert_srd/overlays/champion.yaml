@@ -1,0 +1,8 @@
+# Hand-structured parts of this subclass (see overlays/cleric.yaml).
+features:
+  additional-fighting-style:
+    choices:
+      id: fighting-style
+      choose: 1
+      from_feats:
+        category: fighting_style

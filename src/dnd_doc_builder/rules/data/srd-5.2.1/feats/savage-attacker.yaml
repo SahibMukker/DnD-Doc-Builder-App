@@ -1,0 +1,10 @@
+# SRD 5.2.1 (CC-BY-4.0; attribution in _dataset.yaml). Written by tools/convert_srd from the PDF:
+# don't edit by hand (fix the converter or its overlay, then rerun it).
+id: savage-attacker
+kind: feat
+name: Savage Attacker
+source: srd-5.2.1
+page: 87
+category: origin
+text:
+- You’ve trained to deal particularly damaging strikes. Once per turn when you hit a target with a weapon, you can roll the weapon’s damage dice twice and use either roll against the target.

@@ -1,0 +1,24 @@
+# SRD 5.2.1 (CC-BY-4.0; attribution in _dataset.yaml). Written by tools/convert_srd from the PDF:
+# don't edit by hand (fix the converter or its overlay, then rerun it).
+id: sacred-flame
+kind: spell
+name: Sacred Flame
+source: srd-5.2.1
+page: 159
+level: 0
+school: Evocation
+classes:
+- cleric
+casting_time:
+  unit: action
+range:
+  kind: distance
+  feet: 60
+components:
+  v: true
+  s: true
+duration:
+  kind: instantaneous
+text:
+- Flame-like radiance descends on a creature that you can see within range. The target must succeed on a Dexterity saving throw or take 1d8 Radiant damage. The target gains no benefit from Half Cover or Three-Quarters Cover for this save.
+higher_level: The damage increases by 1d8 when you reach levels 5 (2d8), 11 (3d8), and 17 (4d8).

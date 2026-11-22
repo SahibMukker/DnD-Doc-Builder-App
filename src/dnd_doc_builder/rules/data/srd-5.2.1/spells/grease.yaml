@@ -1,0 +1,28 @@
+# SRD 5.2.1 (CC-BY-4.0; attribution in _dataset.yaml). Written by tools/convert_srd from the PDF:
+# don't edit by hand (fix the converter or its overlay, then rerun it).
+id: grease
+kind: spell
+name: Grease
+source: srd-5.2.1
+page: 137
+level: 1
+school: Conjuration
+classes:
+- sorcerer
+- wizard
+casting_time:
+  unit: action
+range:
+  kind: distance
+  feet: 60
+components:
+  v: true
+  s: true
+  m: a bit of pork rind or butter
+duration:
+  kind: timed
+  amount: 1
+  unit: minute
+text:
+- Nonflammable grease covers the ground in a 10- foot square centered on a point within range and turns it into Difficult Terrain for the duration.
+- When the grease appears, each creature standing in its area must succeed on a Dexterity saving throw or have the Prone condition. A creature that enters the area or ends its turn there must also succeed on that save or fall Prone.

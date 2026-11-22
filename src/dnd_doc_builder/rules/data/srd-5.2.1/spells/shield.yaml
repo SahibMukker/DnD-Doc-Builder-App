@@ -1,0 +1,26 @@
+# SRD 5.2.1 (CC-BY-4.0; attribution in _dataset.yaml). Written by tools/convert_srd from the PDF:
+# don't edit by hand (fix the converter or its overlay, then rerun it).
+id: shield
+kind: spell
+name: Shield
+source: srd-5.2.1
+pages: [161, 162]
+level: 1
+school: Abjuration
+classes:
+- sorcerer
+- wizard
+casting_time:
+  unit: reaction
+  trigger: which you take when you are hit by an attack roll or targeted by the Magic Missile spell
+range:
+  kind: self
+components:
+  v: true
+  s: true
+duration:
+  kind: timed
+  amount: 1
+  unit: round
+text:
+- An imperceptible barrier of magical force protects you. Until the start of your next turn, you have a +5 bonus to AC, including against the triggering attack, and you take no damage from *Magic Missile*.

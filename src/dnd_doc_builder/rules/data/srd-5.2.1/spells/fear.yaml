@@ -1,0 +1,30 @@
+# SRD 5.2.1 (CC-BY-4.0; attribution in _dataset.yaml). Written by tools/convert_srd from the PDF:
+# don't edit by hand (fix the converter or its overlay, then rerun it).
+id: fear
+kind: spell
+name: Fear
+source: srd-5.2.1
+page: 130
+level: 3
+school: Illusion
+classes:
+- bard
+- sorcerer
+- warlock
+- wizard
+casting_time:
+  unit: action
+range:
+  kind: self
+components:
+  v: true
+  s: true
+  m: a white feather
+duration:
+  kind: timed
+  amount: 1
+  unit: minute
+  concentration: true
+text:
+- Each creature in a 30-foot Cone must succeed on a Wisdom saving throw or drop whatever it is holding and have the Frightened condition for the duration.
+- A Frightened creature takes the Dash action and moves away from you by the safest route on each of its turns unless there is nowhere to move. If the creature ends its turn in a space where it doesn’t have line of sight to you, the creature makes a Wisdom saving throw. On a successful save, the spell ends on that creature.

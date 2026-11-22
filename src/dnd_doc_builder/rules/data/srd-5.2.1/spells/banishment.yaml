@@ -1,0 +1,33 @@
+# SRD 5.2.1 (CC-BY-4.0; attribution in _dataset.yaml). Written by tools/convert_srd from the PDF:
+# don't edit by hand (fix the converter or its overlay, then rerun it).
+id: banishment
+kind: spell
+name: Banishment
+source: srd-5.2.1
+page: 112
+level: 4
+school: Abjuration
+classes:
+- cleric
+- paladin
+- sorcerer
+- warlock
+- wizard
+casting_time:
+  unit: action
+range:
+  kind: distance
+  feet: 30
+components:
+  v: true
+  s: true
+  m: a pentacle
+duration:
+  kind: timed
+  amount: 1
+  unit: minute
+  concentration: true
+text:
+- One creature that you can see within range must succeed on a Charisma saving throw or be transported to a harmless demiplane for the duration. While there, the target has the Incapacitated condition. When the spell ends, the target reappears in the space it left or in the nearest unoccupied space if that space is occupied.
+- If the target is an Aberration, a Celestial, an Elemental, a Fey, or a Fiend, the target doesn’t return if the spell lasts for 1 minute. The target is instead transported to a random location on a plane (GM’s choice) associated with its creature type.
+higher_level: You can target one additional creature for each spell slot level above 4.

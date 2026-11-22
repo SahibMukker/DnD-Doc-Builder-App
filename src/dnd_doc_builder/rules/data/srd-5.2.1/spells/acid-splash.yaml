@@ -1,0 +1,25 @@
+# SRD 5.2.1 (CC-BY-4.0; attribution in _dataset.yaml). Written by tools/convert_srd from the PDF:
+# don't edit by hand (fix the converter or its overlay, then rerun it).
+id: acid-splash
+kind: spell
+name: Acid Splash
+source: srd-5.2.1
+page: 107
+level: 0
+school: Evocation
+classes:
+- sorcerer
+- wizard
+casting_time:
+  unit: action
+range:
+  kind: distance
+  feet: 60
+components:
+  v: true
+  s: true
+duration:
+  kind: instantaneous
+text:
+- You create an acidic bubble at a point within range, where it explodes in a 5-foot-radius Sphere. Each creature in that Sphere must succeed on a Dexterity saving throw or take 1d6 Acid damage.
+higher_level: The damage increases by 1d6 when you reach levels 5 (2d6), 11 (3d6), and 17 (4d6).

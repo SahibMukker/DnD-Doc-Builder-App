@@ -1,0 +1,28 @@
+# SRD 5.2.1 (CC-BY-4.0; attribution in _dataset.yaml). Written by tools/convert_srd from the PDF:
+# don't edit by hand (fix the converter or its overlay, then rerun it).
+id: maze
+kind: spell
+name: Maze
+source: srd-5.2.1
+page: 148
+level: 8
+school: Conjuration
+classes:
+- wizard
+casting_time:
+  unit: action
+range:
+  kind: distance
+  feet: 60
+components:
+  v: true
+  s: true
+duration:
+  kind: timed
+  amount: 10
+  unit: minute
+  concentration: true
+text:
+- You banish a creature that you can see within range into a labyrinthine demiplane. The target remains there for the duration or until it escapes the maze.
+- The target can take a Study action to try to escape. When it does so, it makes a DC 20 Intelligence (Investigation) check. If it succeeds, it escapes, and the spell ends.
+- When the spell ends, the target reappears in the space it left or, if that space is occupied, in the nearest unoccupied space.

@@ -1,0 +1,265 @@
+# SRD 5.2.1 (CC-BY-4.0; attribution in _dataset.yaml). Written by tools/convert_srd from the PDF:
+# don't edit by hand (fix the converter or its overlay, then rerun it).
+id: rogue
+kind: class
+name: Rogue
+source: srd-5.2.1
+pages: [61, 62, 63]
+hit_die: 8
+primary_ability:
+- dex
+saves:
+- dex
+- int
+proficiencies:
+  armour:
+  - light
+  weapons:
+  - Simple weapons and Martial weapons that have the Finesse or Light property
+  skills:
+    choose: 4
+    from:
+    - acrobatics
+    - athletics
+    - deception
+    - insight
+    - intimidation
+    - investigation
+    - perception
+    - persuasion
+    - sleight-of-hand
+    - stealth
+  tools:
+  - thieves-tools
+starting_equipment:
+- id: A
+  items:
+  - leather-armor
+  - id: dagger
+    count: 2
+  - shortsword
+  - shortbow
+  - id: arrows
+    count: 20
+  - quiver
+  - thieves-tools
+  - burglars-pack
+  gp: 8
+- id: B
+  gp: 100
+subclass_level: 3
+text:
+- table:
+    caption: Core Rogue Traits
+    columns:
+    - ''
+    - ''
+    rows:
+    - [Primary Ability, Dexterity]
+    - [Hit Point Die, D8 per Rogue level]
+    - [Saving Throw Proficiencies, Dexterity and Intelligence]
+    - [Skill Proficiencies, 'Choose 4: Acrobatics, Athletics, Deception, Insight, Intimidation, Investigation, Perception, Persuasion, Sleight of Hand, or Stealth']
+    - [Weapon Proficiencies, Simple weapons and Martial weapons that have the Finesse or Light property]
+    - [Tool Proficiencies, Thieves’ Tools]
+    - [Armor Training, Light armor]
+    - [Starting Equipment, 'Choose A or B: (A) Leather Armor, 2 Daggers, Shortsword, Shortbow, 20 Arrows, Quiver, Thieves’ Tools, Burglar’s Pack, and 8 GP; or (B) 100 GP']
+- '**Becoming a Rogue …**'
+- '**As a Level 1 Character**'
+- • Gain all the traits in the Core Rogue Traits table.
+- • Gain the Rogue’s level 1 features, which are listed in the Rogue Features table.
+- '**As a Multiclass Character**'
+- '• Gain the following traits from the Core Rogue Traits table: Hit Point Die, proficiency in one skill of your choice from the Rogue’s skill list, proficiency with Thieves’ Tools, and training with Light armor.'
+- • Gain the Rogue’s level 1 features, which are listed in the Rogue Features table.
+- '**Rogue Class Features**'
+- As a Rogue, you gain the following class features when you reach the specified Rogue levels. These features are listed in the Rogue Features table.
+table_columns:
+- key: sneak_attack
+  label: Sneak Attack
+table:
+- level: 1
+  pb: 2
+  features: [expertise, sneak-attack, thieves-cant, weapon-mastery]
+  sneak_attack: 1d6
+- level: 2
+  pb: 2
+  features: [cunning-action]
+  sneak_attack: 1d6
+- level: 3
+  pb: 2
+  features: [rogue-subclass, steady-aim]
+  sneak_attack: 2d6
+- level: 4
+  pb: 2
+  features: [ability-score-improvement]
+  sneak_attack: 2d6
+- level: 5
+  pb: 3
+  features: [cunning-strike, uncanny-dodge]
+  sneak_attack: 3d6
+- level: 6
+  pb: 3
+  features: [expertise]
+  sneak_attack: 3d6
+- level: 7
+  pb: 3
+  features: [evasion, reliable-talent]
+  sneak_attack: 4d6
+- level: 8
+  pb: 3
+  features: [ability-score-improvement]
+  sneak_attack: 4d6
+- level: 9
+  pb: 4
+  features: []
+  subclass_feature: true
+  sneak_attack: 5d6
+- level: 10
+  pb: 4
+  features: [ability-score-improvement]
+  sneak_attack: 5d6
+- level: 11
+  pb: 4
+  features: [improved-cunning-strike]
+  sneak_attack: 6d6
+- level: 12
+  pb: 4
+  features: [ability-score-improvement]
+  sneak_attack: 6d6
+- level: 13
+  pb: 5
+  features: []
+  subclass_feature: true
+  sneak_attack: 7d6
+- level: 14
+  pb: 5
+  features: [devious-strikes]
+  sneak_attack: 7d6
+- level: 15
+  pb: 5
+  features: [slippery-mind]
+  sneak_attack: 8d6
+- level: 16
+  pb: 5
+  features: [ability-score-improvement]
+  sneak_attack: 8d6
+- level: 17
+  pb: 6
+  features: []
+  subclass_feature: true
+  sneak_attack: 9d6
+- level: 18
+  pb: 6
+  features: [elusive]
+  sneak_attack: 9d6
+- level: 19
+  pb: 6
+  features: [epic-boon]
+  sneak_attack: 10d6
+- level: 20
+  pb: 6
+  features: [stroke-of-luck]
+  sneak_attack: 10d6
+features:
+- id: expertise
+  name: Expertise
+  level: 1
+  text:
+  - You gain Expertise in two of your skill proficiencies of your choice. Sleight of Hand and Stealth are recommended if you have proficiency in them.
+  - At Rogue level 6, you gain Expertise in two more of your skill proficiencies of your choice.
+- id: sneak-attack
+  name: Sneak Attack
+  level: 1
+  text:
+  - You know how to strike subtly and exploit a foe’s distraction. Once per turn, you can deal an extra 1d6 damage to one creature you hit with an attack roll if you have Advantage on the roll and the attack uses a Finesse or a Ranged weapon. The extra damage’s type is the same as the weapon’s type.
+  - You don’t need Advantage on the attack roll if at least one of your allies is within 5 feet of the target, the ally doesn’t have the Incapacitated condition, and you don’t have Disadvantage on the attack roll.
+  - The extra damage increases as you gain Rogue levels, as shown in the Sneak Attack column of the Rogue Features table.
+- id: thieves-cant
+  name: Thieves’ Cant
+  level: 1
+  text:
+  - You picked up various languages in the communities where you plied your roguish talents. You know Thieves’ Cant and one other language of your choice, which you choose from the language tables in “Character Creation.”
+- id: weapon-mastery
+  name: Weapon Mastery
+  level: 1
+  text:
+  - Your training with weapons allows you to use the mastery properties of two kinds of weapons of your choice with which you have proficiency, such as Daggers and Shortbows.
+  - Whenever you finish a Long Rest, you can change the kinds of weapons you chose. For example, you could switch to using the mastery properties of Scimitars and Shortswords.
+- id: cunning-action
+  name: Cunning Action
+  level: 2
+  text:
+  - 'Your quick thinking and agility allow you to move and act quickly. On your turn, you can take one of the following actions as a Bonus Action: Dash, Disengage, or Hide.'
+- id: rogue-subclass
+  name: Rogue Subclass
+  level: 3
+  text:
+  - You gain a Rogue subclass of your choice. The Thief subclass is detailed after this class’s description. A subclass is a specialization that grants you features at certain Rogue levels. For the rest of your career, you gain each of your subclass’s features that are of your Rogue level or lower.
+- id: steady-aim
+  name: Steady Aim
+  level: 3
+  text:
+  - As a Bonus Action, you give yourself Advantage on your next attack roll on the current turn. You can use this feature only if you haven’t moved during this turn, and after you use it, your Speed is 0 until the end of the current turn.
+- id: ability-score-improvement
+  name: Ability Score Improvement
+  level: 4
+  text:
+  - You gain the Ability Score Improvement feat (see “Feats”) or another feat of your choice for which you qualify. You gain this feature again at Rogue levels 8, 10, 12, and 16.
+- id: cunning-strike
+  name: Cunning Strike
+  level: 5
+  text:
+  - You’ve developed cunning ways to use your Sneak Attack. When you deal Sneak Attack damage, you can add one of the following Cunning Strike effects. Each effect has a die cost, which is the number of Sneak Attack damage dice you must forgo to add the effect. You remove the die before rolling, and the effect occurs immediately after the attack’s damage is dealt. For example, if you add the Poison effect, remove 1d6 from the Sneak Attack’s damage before rolling.
+  - If a Cunning Strike effect requires a saving throw, the DC equals 8 plus your Dexterity modifier and Proficiency Bonus.
+  - '**Poison (Cost: 1d6).** You add a toxin to your strike, forcing the target to make a Constitution saving throw. On a failed save, the target has the Poisoned condition for 1 minute. At the end of each of its turns, the Poisoned target repeats the save, ending the effect on itself on a success.'
+  - To use this effect, you must have a Poisoner’s Kit on your person.
+  - '**Trip (Cost: 1d6).** If the target is Large or smaller, it must succeed on a Dexterity saving throw or have the Prone condition.'
+  - '**Withdraw (Cost: 1d6).** Immediately after the attack, you move up to half your Speed without provoking Opportunity Attacks.'
+- id: uncanny-dodge
+  name: Uncanny Dodge
+  level: 5
+  text:
+  - When an attacker that you can see hits you with an attack roll, you can take a Reaction to halve the attack’s damage against you (round down).
+- id: evasion
+  name: Evasion
+  level: 7
+  text:
+  - You can nimbly dodge out of the way of certain dangers. When you’re subjected to an effect that allows you to make a Dexterity saving throw to take only half damage, you instead take no damage if you succeed on the saving throw and only half damage if you fail. You can’t use this feature if you have the Incapacitated condition.
+- id: reliable-talent
+  name: Reliable Talent
+  level: 7
+  text:
+  - Whenever you make an ability check that uses one of your skill or tool proficiencies, you can treat a d20 roll of 9 or lower as a 10.
+- id: improved-cunning-strike
+  name: Improved Cunning Strike
+  level: 11
+  text:
+  - You can use up to two Cunning Strike effects when you deal Sneak Attack damage, paying the die cost for each effect.
+- id: devious-strikes
+  name: Devious Strikes
+  level: 14
+  text:
+  - You’ve practiced new ways to use your Sneak Attack deviously. The following effects are now among your Cunning Strike options.
+  - '**Daze (Cost: 2d6).** The target must succeed on a Constitution saving throw, or on its next turn, it can do only one of the following: move or take an action or a Bonus Action.'
+  - '**Knock Out (Cost: 6d6).** The target must succeed on a Constitution saving throw, or it has the Unconscious condition for 1 minute or until it takes any damage. The Unconscious target repeats the save at the end of each of its turns, ending the effect on itself on a success.'
+  - '**Obscure (Cost: 3d6).** The target must succeed on a Dexterity saving throw, or it has the Blinded condition until the end of its next turn.'
+- id: slippery-mind
+  name: Slippery Mind
+  level: 15
+  text:
+  - Your cunning mind is exceptionally difficult to control. You gain proficiency in Wisdom and Charisma saving throws.
+- id: elusive
+  name: Elusive
+  level: 18
+  text:
+  - You’re so evasive that attackers rarely gain the upper hand against you. No attack roll can have Advantage against you unless you have the Incapacitated condition.
+- id: epic-boon
+  name: Epic Boon
+  level: 19
+  text:
+  - You gain an Epic Boon feat (see “Feats”) or another feat of your choice for which you qualify. Boon of the Night Spirit is recommended.
+- id: stroke-of-luck
+  name: Stroke of Luck
+  level: 20
+  text:
+  - You have a marvelous knack for succeeding when you need to. If you fail a D20 Test, you can turn the roll into a 20.
+  - Once you use this feature, you can’t use it again until you finish a Short or Long Rest.

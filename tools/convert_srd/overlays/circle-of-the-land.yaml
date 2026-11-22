@@ -1,0 +1,7 @@
+# Hand-structured parts of this subclass (see overlays/cleric.yaml).
+features:
+  circle-of-the-land-spells:
+    choices:
+      id: land-type
+      choose: 1
+      from_tables: true

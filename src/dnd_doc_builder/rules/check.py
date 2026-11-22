@@ -4,7 +4,8 @@
   show_lines       `rules show`: one entry as canonical YAML, with its source, edition, layer, file
   search_lines     `rules search`: entries whose name / id / text contains a string
   resolve_names    character.yaml names (class, subclass, species, background, feats, spells) -> ids
-  check_library    `check-library`: library spell / feature cards vs the SRD entries they name
+  check_library    `check-library`: library spell / feature cards vs the rules entries they name
+                   (by `rules_id`, else by name)
 """
 from __future__ import annotations
 
@@ -30,14 +31,22 @@ class Report:
         return out
 
 
-def validate_rules(private=()) -> Report:
+def validate_rules(private=(), campaign=None, character=None) -> Report:
+    """Load every layer and report every problem, including the cross-references (xref.py)."""
+    from .xref import cross_references, split_known
     rep = Report()
     try:
-        rules = load_rules(private=private, strict=False)
+        rules = load_rules(private=private, campaign=campaign, character=character, strict=False)
     except (RulesError, ContentError) as e:
         rep.errors += getattr(e, "problems", [str(e)])
         return rep
     rep.errors += rules.problems
+    kept, known, stale = split_known(rules, cross_references(rules))
+    rep.errors += [str(p) for p in kept]
+    for p, k in known:
+        rep.info.append(f"known inconsistency in the source (p. {', '.join(map(str, k.pages))}): {p.owner}: "
+                        f"{p.what}: {p.ref}: {k.reason}")
+    rep.errors += [f"known_inconsistencies: {k.entry} -> {k.ref} matches no problem (remove it)" for k in stale]
     for layer in rules.layers:
         counts = {}
         for x in rules.entries.values():
@@ -50,22 +59,29 @@ def validate_rules(private=()) -> Report:
     return rep
 
 
-def show_lines(kind, id_, private=()) -> list[str]:
-    rules = load_rules(private=private)
+def where_in_source(e) -> str:
+    """'p. 113' / 'pp. 36, 37' / the `ref` of an entry from an unpaged source."""
+    if e.page_list:
+        return ("pp. " if len(e.page_list) > 1 else "p. ") + ", ".join(map(str, e.page_list))
+    return e.ref or "no page"
+
+
+def show_lines(kind, id_, private=(), campaign=None) -> list[str]:
+    rules = load_rules(private=private, campaign=campaign)
     x = rules.located(kind, id_)
     if x is None:
         near = [e.id for e in rules.all(kind) if id_ in e.id or e.id in id_][:10]
         raise KeyError(f"no {kind} with id {id_!r}" + (f" (did you mean: {', '.join(near)})" if near else ""))
     e = x.entry
     head = [f"# {e.name} ({e.kind}): {e.source}, edition {rules.edition(e) or 'none'}, "
-            f"page{'s' if e.pages else ''} {', '.join(map(str, e.page_list))}; layer {x.layer.name}; {x.where}"]
+            f"{where_in_source(e)}; layer {x.layer.name}; {x.where}"]
     return head + dump(e.model_dump(by_alias=True, exclude_defaults=True)).rstrip("\n").split("\n")
 
 
-def search_lines(text, private=()) -> list[str]:
-    rules = load_rules(private=private)
+def search_lines(text, private=(), campaign=None) -> list[str]:
+    rules = load_rules(private=private, campaign=campaign)
     hits = rules.search(text)
-    out = [f"{e.kind:<10} {e.id:<32} {e.name}  ({e.source} p. {', '.join(map(str, e.page_list))})" for e in hits]
+    out = [f"{e.kind:<10} {e.id:<32} {e.name}  ({e.source} {where_in_source(e)})" for e in hits]
     return out + [f"{len(hits)} match(es)"]
 
 
@@ -142,14 +158,39 @@ def _card_spell(card):
             "ritual": bool(card.get("ritual")) or "ritual" in str(card.get("casting_time", "")).lower()}
 
 
+RULES_ID_RE = re.compile(r"^(?P<source>[a-z0-9]+(?:[-.][a-z0-9]+)*):(?P<kind>[a-z]+):(?P<id>[a-z0-9]+(?:-[a-z0-9]+)*)"
+                         r"(?:/(?P<feature>[a-z0-9]+(?:-[a-z0-9]+)*)(?:/(?P<option>[a-z0-9]+(?:-[a-z0-9]+)*))?)?$")
+
+
+def resolve_rules_id(rules, rid):
+    """`<source>:<kind>:<id>[/<feature id>[/<option id>]]` -> (entry, feature or None), or raise
+    KeyError saying what's missing. A feature is a class / subclass feature or a species trait;
+    an option is one of the feature's choice options (its level is the feature's)."""
+    m = RULES_ID_RE.match(str(rid))
+    if not m:
+        raise KeyError(f"rules_id {rid!r} isn't <source>:<kind>:<id>[/<feature>[/<option>]]")
+    e = rules.get(m["kind"], m["id"])
+    if e is None or e.source != m["source"]:
+        raise KeyError(f"rules_id {rid!r}: no {m['kind']} {m['id']!r} from {m['source']} in the rules data")
+    if not m["feature"]:
+        return e, None
+    feats = list(getattr(e, "features", []) or []) + list(getattr(e, "traits", []) or [])
+    f = next((f for f in feats if f.id == m["feature"]), None)
+    if f is None:
+        raise KeyError(f"rules_id {rid!r}: {e.kind} {e.id} has no feature {m['feature']!r}")
+    if m["option"] and not any(o.id == m["option"] for ch in f.choices for o in ch.options):
+        raise KeyError(f"rules_id {rid!r}: feature {f.id} has no option {m['option']!r}")
+    return e, f
+
+
 def _features_of(rules, owner_name):
     """{normalised feature / option name: (feature, owner entry)} of the class or subclass named."""
     out = {}
-    for kind in ("class", "subclass"):
+    for kind in ("class", "subclass", "species"):
         e = rules.by_name(kind, owner_name)
         if e is None:
             continue
-        for f in e.features:
+        for f in (e.traits if kind == "species" else e.features):
             out[norm_name(f.name)] = (f, e)
             for ch in f.choices:
                 for o in ch.options:
@@ -157,17 +198,29 @@ def _features_of(rules, owner_name):
     return out
 
 
-def check_library(folder, private=()) -> list[str]:
-    """Report lines: each library spell / feature card that names an SRD entry, and every
-    mechanical difference. The library isn't changed. Feature cards: the level (src "Cleric 5",
-    min_level); their uses are display text and aren't compared."""
-    rules = load_rules(private=private)
+def check_library(folder, private=(), campaign=None) -> list[str]:
+    """Report lines: each library spell / feature card matched to a rules entry (its `rules_id`,
+    else its name), and every mechanical difference. The library isn't changed. Feature cards: the
+    level of a class / subclass feature (src "Cleric 5", min_level); their uses are display text
+    and aren't compared. A card whose rules_id names a whole entry (a feat, a background) has
+    nothing more to compare."""
+    rules = load_rules(private=private, campaign=campaign)
     folder = Path(folder)
     out, n_diff, n_checked = [], 0, 0
     for path in sorted(folder.glob("spells*.yaml")):
         for card in (load(path).data or {}).get("spells") or []:
-            e = rules.by_name("spell", card.get("name", ""))
             where = f"{path.name}: spell {card.get('name')!r}"
+            if card.get("rules_id"):
+                try:
+                    e, _ = resolve_rules_id(rules, card["rules_id"])
+                except KeyError as err:
+                    out.append(f"{where}: {err.args[0]}; not checked")
+                    continue
+                if e.kind != "spell":
+                    out.append(f"{where}: rules_id {card['rules_id']!r} isn't a spell; not checked")
+                    continue
+            else:
+                e = rules.by_name("spell", card.get("name", ""))
             if e is None:
                 out.append(f"{where}: no spell with this name in the rules data; not checked")
                 continue
@@ -175,8 +228,7 @@ def check_library(folder, private=()) -> list[str]:
             a, b = _ours_spell(e), _card_spell(card)
             diffs = [f"{k}: library {b[k]!r}, {e.source} {a[k]!r}" for k in a if a[k] != b[k]]
             n_diff += len(diffs)
-            pages = ", ".join(map(str, e.page_list))
-            out.append(f"{where} -> {e.source}:{e.id} (p. {pages}): " + ("matches" if not diffs else "; ".join(diffs)))
+            out.append(f"{where} -> {e.source}:{e.id} ({where_in_source(e)}): " + ("matches" if not diffs else "; ".join(diffs)))
     for path in sorted((folder / "features").glob("*.yaml")):
         data = load(path).data or {}
         owner = str(data.get("source", ""))
@@ -184,7 +236,19 @@ def check_library(folder, private=()) -> list[str]:
         for card in data.get("features") or []:
             name = card.get("name", "")
             where = f"features/{path.name}: feature {name!r}"
-            hit = feats.get(norm_name(name))
+            if card.get("rules_id"):
+                try:
+                    e, f = resolve_rules_id(rules, card["rules_id"])
+                except KeyError as err:
+                    out.append(f"{where}: {err.args[0]}; not checked")
+                    continue
+                if f is None:
+                    n_checked += 1
+                    out.append(f"{where} -> {e.source}:{e.kind} {e.id} ({where_in_source(e)}): matches (rules_id)")
+                    continue
+                hit = (f, e)
+            else:
+                hit = feats.get(norm_name(name))
             if hit is None:
                 out.append(f"{where}: no feature with this name in {owner or '(no source)'} in the rules data; not checked")
                 continue
@@ -192,13 +256,16 @@ def check_library(folder, private=()) -> list[str]:
             f, owner_e = hit
             diffs = []
             m = re.search(r"(\d+)\s*$", str(card.get("src", "")))
-            if m and int(m.group(1)) != f.level:
+            levelled = owner_e.kind in ("class", "subclass")
+            if levelled and m and int(m.group(1)) != f.level:
                 diffs.append(f"level: library {int(m.group(1))} (src {card.get('src')!r}), {owner_e.source} {f.level}")
-            if card.get("min_level") is not None and card["min_level"] != f.level:
+            if levelled and card.get("min_level") is not None and card["min_level"] != f.level:
                 diffs.append(f"min_level: library {card['min_level']}, {owner_e.source} level {f.level}")
             n_diff += len(diffs)
-            out.append(f"{where} -> {owner_e.source}:{owner_e.kind} {owner_e.id}, feature {f.id} (level {f.level}): "
-                       + ("matches" if not diffs else "; ".join(diffs)))
+            lvl = f" (level {f.level})" if levelled else ""
+            via = " (rules_id)" if card.get("rules_id") else ""
+            out.append(f"{where} -> {owner_e.source}:{owner_e.kind} {owner_e.id}, feature {f.id}{lvl}: "
+                       + ("matches" + via if not diffs else "; ".join(diffs)))
     out.append(f"{n_checked} card(s) checked against the rules data, {n_diff} difference(s); the library is not "
                f"changed (card text is printed: fixes go into the character's next update)")
     return out

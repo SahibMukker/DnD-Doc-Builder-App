@@ -1,10 +1,391 @@
 # SRD 5.2.1 (CC-BY-4.0; attribution in _dataset.yaml). Written by tools/convert_srd from the PDF:
 # don't edit by hand (fix the converter or its overlay, then rerun it).
+- id: alchemists-supplies
+  kind: tool
+  name: Alchemist’s Supplies
+  source: srd-5.2.1
+  page: 93
+  group: artisans_tools
+  cost_gp: 50
+  weight_lb: 8
+  ability: int
+  utilize:
+  - Identify a substance (DC 15), or start a fire (DC 15)
+  craft:
+  - acid
+  - alchemists-fire
+  - component-pouch
+  - oil
+  - paper
+  - perfume
+- id: brewers-supplies
+  kind: tool
+  name: Brewer’s Supplies
+  source: srd-5.2.1
+  page: 93
+  group: artisans_tools
+  cost_gp: 20
+  weight_lb: 9
+  ability: int
+  utilize:
+  - Detect poisoned drink (DC 15), or identify alcohol (DC 10)
+  craft:
+  - antitoxin
+- id: calligraphers-supplies
+  kind: tool
+  name: Calligrapher’s Supplies
+  source: srd-5.2.1
+  page: 93
+  group: artisans_tools
+  cost_gp: 10
+  weight_lb: 5
+  ability: dex
+  utilize:
+  - Write text with impressive flourishes that guard against forgery (DC 15)
+  craft:
+  - ink
+  - group: Spell Scroll
+- id: carpenters-tools
+  kind: tool
+  name: Carpenter’s Tools
+  source: srd-5.2.1
+  page: 93
+  group: artisans_tools
+  cost_gp: 8
+  weight_lb: 6
+  ability: str
+  utilize:
+  - Seal or pry open a door or container (DC 20)
+  craft:
+  - club
+  - greatclub
+  - quarterstaff
+  - barrel
+  - chest
+  - ladder
+  - pole
+  - portable-ram
+  - torch
+- id: cartographers-tools
+  kind: tool
+  name: Cartographer’s Tools
+  source: srd-5.2.1
+  page: 93
+  group: artisans_tools
+  cost_gp: 15
+  weight_lb: 6
+  ability: wis
+  utilize:
+  - Draft a map of a small area (DC 15)
+  craft:
+  - map
+- id: cobblers-tools
+  kind: tool
+  name: Cobbler’s Tools
+  source: srd-5.2.1
+  page: 93
+  group: artisans_tools
+  cost_gp: 5
+  weight_lb: 5
+  ability: dex
+  utilize:
+  - Modify footwear to give Advantage on the wearer’s next Dexterity (Acrobatics) check (DC 10)
+  craft:
+  - climbers-kit
+- id: cooks-utensils
+  kind: tool
+  name: Cook’s Utensils
+  source: srd-5.2.1
+  page: 93
+  group: artisans_tools
+  cost_gp: 1
+  weight_lb: 8
+  ability: wis
+  utilize:
+  - Improve food’s flavor (DC 10), or detect spoiled or poisoned food (DC 15)
+  craft:
+  - rations
+- id: glassblowers-tools
+  kind: tool
+  name: Glassblower’s Tools
+  source: srd-5.2.1
+  page: 93
+  group: artisans_tools
+  cost_gp: 30
+  weight_lb: 5
+  ability: int
+  utilize:
+  - Discern what a glass object held in the past 24 hours (DC 15)
+  craft:
+  - glass-bottle
+  - magnifying-glass
+  - spyglass
+  - vial
+- id: jewelers-tools
+  kind: tool
+  name: Jeweler’s Tools
+  source: srd-5.2.1
+  page: 93
+  group: artisans_tools
+  cost_gp: 25
+  weight_lb: 2
+  ability: int
+  utilize:
+  - Discern a gem’s value (DC 15)
+  craft:
+  - arcane-focus
+  - holy-symbol
+- id: leatherworkers-tools
+  kind: tool
+  name: Leatherworker’s Tools
+  source: srd-5.2.1
+  page: 93
+  group: artisans_tools
+  cost_gp: 5
+  weight_lb: 5
+  ability: dex
+  utilize:
+  - Add a design to a leather item (DC 10)
+  craft:
+  - sling
+  - whip
+  - hide-armor
+  - leather-armor
+  - studded-leather-armor
+  - backpack
+  - crossbow-bolt-case
+  - map-or-scroll-case
+  - parchment
+  - pouch
+  - quiver
+  - waterskin
+- id: masons-tools
+  kind: tool
+  name: Mason’s Tools
+  source: srd-5.2.1
+  page: 93
+  group: artisans_tools
+  cost_gp: 10
+  weight_lb: 8
+  ability: str
+  utilize:
+  - Chisel a symbol or hole in stone (DC 10)
+  craft:
+  - group: Block
+  - group: Tackle
+- id: painters-supplies
+  kind: tool
+  name: Painter’s Supplies
+  source: srd-5.2.1
+  page: 93
+  group: artisans_tools
+  cost_gp: 10
+  weight_lb: 5
+  ability: wis
+  utilize:
+  - Paint a recognizable image of something you’ve seen (DC 10)
+  craft:
+  - druidic-focus
+  - holy-symbol
+- id: potters-tools
+  kind: tool
+  name: Potter’s Tools
+  source: srd-5.2.1
+  page: 93
+  group: artisans_tools
+  cost_gp: 10
+  weight_lb: 3
+  ability: int
+  utilize:
+  - Discern what a ceramic object held in the past 24 hours (DC 15)
+  craft:
+  - jug
+  - lamp
+- id: smiths-tools
+  kind: tool
+  name: Smith’s Tools
+  source: srd-5.2.1
+  pages: [93, 94]
+  group: artisans_tools
+  cost_gp: 20
+  weight_lb: 8
+  ability: str
+  utilize:
+  - Pry open a door or container (DC 20)
+  craft:
+  - group: Any Melee weapon (except Club, Greatclub, Quarterstaff, and Whip)
+  - group: Medium armor (except Hide)
+  - group: Heavy armor
+  - ball-bearings
+  - bucket
+  - caltrops
+  - chain
+  - crowbar
+  - firearm-bullets
+  - grappling-hook
+  - iron-pot
+  - iron-spikes
+  - sling-bullets
+- id: tinkers-tools
+  kind: tool
+  name: Tinker’s Tools
+  source: srd-5.2.1
+  page: 94
+  group: artisans_tools
+  cost_gp: 50
+  weight_lb: 10
+  ability: dex
+  utilize:
+  - Assemble a Tiny item composed of scrap, which falls apart in 1 minute (DC 20)
+  craft:
+  - musket
+  - pistol
+  - bell
+  - bullseye-lantern
+  - flask
+  - hooded-lantern
+  - hunting-trap
+  - lock
+  - manacles
+  - mirror
+  - shovel
+  - signal-whistle
+  - tinderbox
+- id: weavers-tools
+  kind: tool
+  name: Weaver’s Tools
+  source: srd-5.2.1
+  page: 94
+  group: artisans_tools
+  cost_gp: 1
+  weight_lb: 5
+  ability: dex
+  utilize:
+  - Mend a tear in clothing (DC 10), or sew a Tiny design (DC 10)
+  craft:
+  - padded-armor
+  - basket
+  - bedroll
+  - blanket
+  - fine-clothes
+  - net
+  - robe
+  - rope
+  - sack
+  - string
+  - tent
+  - travelers-clothes
+- id: woodcarvers-tools
+  kind: tool
+  name: Woodcarver’s Tools
+  source: srd-5.2.1
+  page: 94
+  group: artisans_tools
+  cost_gp: 1
+  weight_lb: 5
+  ability: dex
+  utilize:
+  - Carve a pattern in wood (DC 10)
+  craft:
+  - club
+  - greatclub
+  - quarterstaff
+  - group: Ranged weapons (except Pistol, Musket, and Sling)
+  - arcane-focus
+  - arrows
+  - bolts
+  - druidic-focus
+  - ink-pen
+  - needles
+- id: disguise-kit
+  kind: tool
+  name: Disguise Kit
+  source: srd-5.2.1
+  page: 94
+  group: other
+  cost_gp: 25
+  weight_lb: 3
+  ability: cha
+  utilize:
+  - Apply makeup (DC 10)
+  craft:
+  - costume
+- id: forgery-kit
+  kind: tool
+  name: Forgery Kit
+  source: srd-5.2.1
+  page: 94
+  group: other
+  cost_gp: 15
+  weight_lb: 5
+  ability: dex
+  utilize:
+  - Mimic 10 or fewer words of someone else’s handwriting (DC 15), or duplicate a wax seal (DC 20)
+- id: gaming-set
+  kind: tool
+  name: Gaming Set
+  source: srd-5.2.1
+  page: 94
+  group: other
+  cost_gp: null
+  weight_lb: null
+  ability: wis
+  utilize:
+  - Discern whether someone is cheating (DC 10), or win the game (DC 20)
+- id: dice
+  kind: tool
+  name: Dice
+  source: srd-5.2.1
+  page: 94
+  group: other
+  variant_of: gaming-set
+  cost_gp: 0.1
+  weight_lb: null
+  ability: wis
+  utilize:
+  - Discern whether someone is cheating (DC 10), or win the game (DC 20)
+- id: dragonchess
+  kind: tool
+  name: Dragonchess
+  source: srd-5.2.1
+  page: 94
+  group: other
+  variant_of: gaming-set
+  cost_gp: 1
+  weight_lb: null
+  ability: wis
+  utilize:
+  - Discern whether someone is cheating (DC 10), or win the game (DC 20)
+- id: playing-cards
+  kind: tool
+  name: Playing cards
+  source: srd-5.2.1
+  page: 94
+  group: other
+  variant_of: gaming-set
+  cost_gp: 0.5
+  weight_lb: null
+  ability: wis
+  utilize:
+  - Discern whether someone is cheating (DC 10), or win the game (DC 20)
+- id: three-dragon-ante
+  kind: tool
+  name: Three-dragon ante
+  source: srd-5.2.1
+  page: 94
+  group: other
+  variant_of: gaming-set
+  cost_gp: 1
+  weight_lb: null
+  ability: wis
+  utilize:
+  - Discern whether someone is cheating (DC 10), or win the game (DC 20)
 - id: herbalism-kit
   kind: tool
   name: Herbalism Kit
   source: srd-5.2.1
   page: 94
+  group: other
   cost_gp: 5
   weight_lb: 3
   ability: int
@@ -15,3 +396,169 @@
   - candle
   - healers-kit
   - potion-of-healing
+- id: musical-instrument
+  kind: tool
+  name: Musical Instrument
+  source: srd-5.2.1
+  page: 94
+  group: other
+  cost_gp: null
+  weight_lb: null
+  ability: cha
+  utilize:
+  - Play a known tune (DC 10), or improvise a song (DC 15)
+- id: bagpipes
+  kind: tool
+  name: Bagpipes
+  source: srd-5.2.1
+  page: 94
+  group: other
+  variant_of: musical-instrument
+  cost_gp: 30
+  weight_lb: 6
+  ability: cha
+  utilize:
+  - Play a known tune (DC 10), or improvise a song (DC 15)
+- id: drum
+  kind: tool
+  name: Drum
+  source: srd-5.2.1
+  page: 94
+  group: other
+  variant_of: musical-instrument
+  cost_gp: 6
+  weight_lb: 3
+  ability: cha
+  utilize:
+  - Play a known tune (DC 10), or improvise a song (DC 15)
+- id: dulcimer
+  kind: tool
+  name: Dulcimer
+  source: srd-5.2.1
+  page: 94
+  group: other
+  variant_of: musical-instrument
+  cost_gp: 25
+  weight_lb: 10
+  ability: cha
+  utilize:
+  - Play a known tune (DC 10), or improvise a song (DC 15)
+- id: flute
+  kind: tool
+  name: Flute
+  source: srd-5.2.1
+  page: 94
+  group: other
+  variant_of: musical-instrument
+  cost_gp: 2
+  weight_lb: 1
+  ability: cha
+  utilize:
+  - Play a known tune (DC 10), or improvise a song (DC 15)
+- id: horn
+  kind: tool
+  name: Horn
+  source: srd-5.2.1
+  page: 94
+  group: other
+  variant_of: musical-instrument
+  cost_gp: 3
+  weight_lb: 2
+  ability: cha
+  utilize:
+  - Play a known tune (DC 10), or improvise a song (DC 15)
+- id: lute
+  kind: tool
+  name: Lute
+  source: srd-5.2.1
+  page: 94
+  group: other
+  variant_of: musical-instrument
+  cost_gp: 35
+  weight_lb: 2
+  ability: cha
+  utilize:
+  - Play a known tune (DC 10), or improvise a song (DC 15)
+- id: lyre
+  kind: tool
+  name: Lyre
+  source: srd-5.2.1
+  page: 94
+  group: other
+  variant_of: musical-instrument
+  cost_gp: 30
+  weight_lb: 2
+  ability: cha
+  utilize:
+  - Play a known tune (DC 10), or improvise a song (DC 15)
+- id: pan-flute
+  kind: tool
+  name: Pan flute
+  source: srd-5.2.1
+  page: 94
+  group: other
+  variant_of: musical-instrument
+  cost_gp: 12
+  weight_lb: 2
+  ability: cha
+  utilize:
+  - Play a known tune (DC 10), or improvise a song (DC 15)
+- id: shawm
+  kind: tool
+  name: Shawm
+  source: srd-5.2.1
+  page: 94
+  group: other
+  variant_of: musical-instrument
+  cost_gp: 2
+  weight_lb: 1
+  ability: cha
+  utilize:
+  - Play a known tune (DC 10), or improvise a song (DC 15)
+- id: viol
+  kind: tool
+  name: Viol
+  source: srd-5.2.1
+  page: 94
+  group: other
+  variant_of: musical-instrument
+  cost_gp: 30
+  weight_lb: 1
+  ability: cha
+  utilize:
+  - Play a known tune (DC 10), or improvise a song (DC 15)
+- id: navigators-tools
+  kind: tool
+  name: Navigator’s Tools
+  source: srd-5.2.1
+  page: 94
+  group: other
+  cost_gp: 25
+  weight_lb: 2
+  ability: wis
+  utilize:
+  - Plot a course (DC 10), or determine position by stargazing (DC 15)
+- id: poisoners-kit
+  kind: tool
+  name: Poisoner’s Kit
+  source: srd-5.2.1
+  page: 94
+  group: other
+  cost_gp: 50
+  weight_lb: 2
+  ability: int
+  utilize:
+  - Detect a poisoned object (DC 10)
+  craft:
+  - basic-poison
+- id: thieves-tools
+  kind: tool
+  name: Thieves’ Tools
+  source: srd-5.2.1
+  page: 94
+  group: other
+  cost_gp: 25
+  weight_lb: 1
+  ability: dex
+  utilize:
+  - Pick a lock (DC 15), or disarm a trap (DC 15)

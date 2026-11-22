@@ -199,9 +199,38 @@ def _file_entries(path: Path):
     raise ContentError(f"{path}: a rules file is one entry (a mapping) or a list of entries")
 
 
+_BUILTIN_CACHE: dict = {}
+
+
+def layer_files(folder: Path) -> list[Path]:
+    """The entry files of a layer: every .yaml below it except metadata files, whose names start
+    with "_" (_dataset.yaml; a private layer's _confirmed.yaml)."""
+    return sorted(p for p in Path(folder).rglob("*.yaml") if not p.name.startswith("_"))
+
+
 def load_layer(layer: Layer, sources: dict, problems: list) -> list[Located]:
+    """Every entry of one layer (problems appended to `problems`). A built-in layer (package
+    data) is parsed once per process: the cache key is every file's path, size and mtime (and the
+    source registry), so a changed file is read again."""
+    if layer.builtin:
+        files = layer_files(layer.path)
+        key = (str(layer.path), tuple((str(p), p.stat().st_size, p.stat().st_mtime_ns) for p in files),
+               tuple(sorted((k, v.model_dump_json()) for k, v in sources.items())))
+        hit = _BUILTIN_CACHE.get(key)
+        if hit is None:
+            found: list = []
+            hit = (_load_layer(layer, sources, found), found)
+            _BUILTIN_CACHE.clear()
+            _BUILTIN_CACHE[key] = hit
+        located, found = hit
+        problems.extend(found)
+        return [Located(x.entry, layer, x.file, x.line) for x in located]
+    return _load_layer(layer, sources, problems)
+
+
+def _load_layer(layer: Layer, sources: dict, problems: list) -> list[Located]:
     out = []
-    files = sorted(p for p in layer.path.rglob("*.yaml") if p.name != DATASET_FILE)
+    files = layer_files(layer.path)
     for path in files:
         try:
             loaded, raws = _file_entries(path)
@@ -234,6 +263,16 @@ def _check_entry(e: Entry, layer: Layer, sources: dict, where: str, problems: li
     if src is None:
         problems.append(f"{where}: {e.kind} {e.id}: source {e.source!r} isn't in sources.yaml")
         return
+    if src.paged:
+        if not e.page_list:
+            problems.append(f"{where}: {e.kind} {e.id}: give page or pages (the PDF page index, 1-based)")
+        if e.ref is not None:
+            problems.append(f"{where}: {e.kind} {e.id}: `ref` is for unpaged sources; {e.source} has pages")
+    elif e.page_list:
+        problems.append(f"{where}: {e.kind} {e.id}: source {e.source} has no page numbers (paged: false); "
+                        f"say where it's written down with `ref`")
+    if e.kind == "background" and (e.edition or src.edition) == "2024" and (len(e.abilities) != 3 or not e.feat):
+        problems.append(f"{where}: background {e.id}: a 2024 background has three abilities and a feat")
     if layer.builtin:
         if not src.shippable:
             problems.append(f"{where}: {e.kind} {e.id}: source {e.source} isn't shippable; it belongs in a private layer")

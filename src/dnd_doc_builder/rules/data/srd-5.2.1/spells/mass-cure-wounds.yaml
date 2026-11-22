@@ -1,0 +1,26 @@
+# SRD 5.2.1 (CC-BY-4.0; attribution in _dataset.yaml). Written by tools/convert_srd from the PDF:
+# don't edit by hand (fix the converter or its overlay, then rerun it).
+id: mass-cure-wounds
+kind: spell
+name: Mass Cure Wounds
+source: srd-5.2.1
+page: 147
+level: 5
+school: Abjuration
+classes:
+- bard
+- cleric
+- druid
+casting_time:
+  unit: action
+range:
+  kind: distance
+  feet: 60
+components:
+  v: true
+  s: true
+duration:
+  kind: instantaneous
+text:
+- A wave of healing energy washes out from a point you can see within range. Choose up to six creatures in a 30-foot-radius Sphere centered on that point. Each target regains Hit Points equal to 5d8 plus your spellcasting ability modifier.
+higher_level: The healing increases by 1d8 for each spell slot level above 5.

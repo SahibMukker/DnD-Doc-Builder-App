@@ -1,0 +1,31 @@
+# SRD 5.2.1 (CC-BY-4.0; attribution in _dataset.yaml). Written by tools/convert_srd from the PDF:
+# don't edit by hand (fix the converter or its overlay, then rerun it).
+id: hypnotic-pattern
+kind: spell
+name: Hypnotic Pattern
+source: srd-5.2.1
+page: 141
+level: 3
+school: Illusion
+classes:
+- bard
+- sorcerer
+- warlock
+- wizard
+casting_time:
+  unit: action
+range:
+  kind: distance
+  feet: 120
+components:
+  v: false
+  s: true
+  m: a pinch of confetti
+duration:
+  kind: timed
+  amount: 1
+  unit: minute
+  concentration: true
+text:
+- You create a twisting pattern of colors in a 30-foot Cube within range. The pattern appears for a moment and vanishes. Each creature in the area who can see the pattern must succeed on a Wisdom saving throw or have the Charmed condition for the duration. While Charmed, the creature has the Incapacitated condition and a Speed of 0.
+- The spell ends for an affected creature if it takes any damage or if someone else uses an action to shake the creature out of its stupor.

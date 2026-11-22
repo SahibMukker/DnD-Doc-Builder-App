@@ -1,0 +1,30 @@
+# SRD 5.2.1 (CC-BY-4.0; attribution in _dataset.yaml). Written by tools/convert_srd from the PDF:
+# don't edit by hand (fix the converter or its overlay, then rerun it).
+id: water-breathing
+kind: spell
+name: Water Breathing
+source: srd-5.2.1
+page: 173
+level: 3
+school: Transmutation
+classes:
+- druid
+- ranger
+- sorcerer
+- wizard
+casting_time:
+  unit: action
+range:
+  kind: distance
+  feet: 30
+components:
+  v: true
+  s: true
+  m: a short reed
+duration:
+  kind: timed
+  amount: 24
+  unit: hour
+ritual: true
+text:
+- This spell grants up to ten willing creatures of your choice within range the ability to breathe underwater until the spell ends. Affected creatures also retain their normal mode of respiration.

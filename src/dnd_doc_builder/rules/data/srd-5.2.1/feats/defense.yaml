@@ -1,0 +1,11 @@
+# SRD 5.2.1 (CC-BY-4.0; attribution in _dataset.yaml). Written by tools/convert_srd from the PDF:
+# don't edit by hand (fix the converter or its overlay, then rerun it).
+id: defense
+kind: feat
+name: Defense
+source: srd-5.2.1
+page: 88
+category: fighting_style
+prerequisite: Fighting Style Feature
+text:
+- While you’re wearing Light, Medium, or Heavy armor, you gain a +1 bonus to Armor Class.

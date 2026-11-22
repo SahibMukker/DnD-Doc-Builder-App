@@ -1,0 +1,27 @@
+# SRD 5.2.1 (CC-BY-4.0; attribution in _dataset.yaml). Written by tools/convert_srd from the PDF:
+# don't edit by hand (fix the converter or its overlay, then rerun it).
+id: poison-spray
+kind: spell
+name: Poison Spray
+source: srd-5.2.1
+page: 153
+level: 0
+school: Necromancy
+classes:
+- druid
+- sorcerer
+- warlock
+- wizard
+casting_time:
+  unit: action
+range:
+  kind: distance
+  feet: 30
+components:
+  v: true
+  s: true
+duration:
+  kind: instantaneous
+text:
+- You spray toxic mist at a creature within range. Make a ranged spell attack against the target. On a hit, the target takes 1d12 Poison damage.
+higher_level: The damage increases by 1d12 when you reach levels 5 (2d12), 11 (3d12), and 17 (4d12).

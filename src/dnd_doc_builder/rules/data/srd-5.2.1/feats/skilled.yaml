@@ -1,0 +1,12 @@
+# SRD 5.2.1 (CC-BY-4.0; attribution in _dataset.yaml). Written by tools/convert_srd from the PDF:
+# don't edit by hand (fix the converter or its overlay, then rerun it).
+id: skilled
+kind: feat
+name: Skilled
+source: srd-5.2.1
+page: 87
+category: origin
+text:
+- You gain proficiency in any combination of three skills or tools of your choice.
+- '**Repeatable.** You can take this feat more than once. **General Feats**'
+repeatable: true

@@ -1,0 +1,23 @@
+# SRD 5.2.1 (CC-BY-4.0; attribution in _dataset.yaml). Written by tools/convert_srd from the PDF:
+# don't edit by hand (fix the converter or its overlay, then rerun it).
+id: inflict-wounds
+kind: spell
+name: Inflict Wounds
+source: srd-5.2.1
+page: 143
+level: 1
+school: Necromancy
+classes:
+- cleric
+casting_time:
+  unit: action
+range:
+  kind: touch
+components:
+  v: true
+  s: true
+duration:
+  kind: instantaneous
+text:
+- A creature you touch makes a Constitution saving throw, taking 2d10 Necrotic damage on a failed save or half as much damage on a successful one.
+higher_level: The damage increases by 1d10 for each spell slot level above 1.

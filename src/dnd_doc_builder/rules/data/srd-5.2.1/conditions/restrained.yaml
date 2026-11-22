@@ -1,0 +1,12 @@
+# SRD 5.2.1 (CC-BY-4.0; attribution in _dataset.yaml). Written by tools/convert_srd from the PDF:
+# don't edit by hand (fix the converter or its overlay, then rerun it).
+id: restrained
+kind: condition
+name: Restrained
+source: srd-5.2.1
+page: 187
+text:
+- While you have the Restrained condition, you experience the following effects.
+- '**Speed 0.** Your Speed is 0 and can’t increase.'
+- '**Attacks Affected.** Attack rolls against you have Advantage, and your attack rolls have Disadvantage.'
+- '**Saving Throws Affected.** You have Disadvantage on Dexterity saving throws.'

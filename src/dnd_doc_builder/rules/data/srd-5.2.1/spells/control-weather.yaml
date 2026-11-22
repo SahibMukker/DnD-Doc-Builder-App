@@ -1,0 +1,56 @@
+# SRD 5.2.1 (CC-BY-4.0; attribution in _dataset.yaml). Written by tools/convert_srd from the PDF:
+# don't edit by hand (fix the converter or its overlay, then rerun it).
+id: control-weather
+kind: spell
+name: Control Weather
+source: srd-5.2.1
+page: 120
+level: 8
+school: Transmutation
+classes:
+- cleric
+- druid
+- wizard
+casting_time:
+  unit: minute
+  amount: 10
+range:
+  kind: self
+components:
+  v: true
+  s: true
+  m: burning incense
+duration:
+  kind: timed
+  amount: 8
+  unit: hour
+  concentration: true
+text:
+- You take control of the weather within 5 miles of you for the duration. You must be outdoors to cast this spell, and it ends early if you go indoors.
+- When you cast the spell, you change the current weather conditions, which are determined by the GM. You can change precipitation, temperature, and wind. It takes 1d4 × 10 minutes for the new conditions to take effect. Once they do so, you can change the conditions again. When the spell ends, the weather gradually returns to normal.
+- When you change the weather conditions, find a current condition on the following tables and change its stage by one, up or down. When changing the wind, you can change its direction.
+- table:
+    caption: Precipitation
+    columns:
+    - Stage
+    - Condition
+    rows:
+    - ['1', Clear]
+    - ['2', Light clouds]
+    - ['3', Overcast or ground fog]
+    - ['4', 'Rain, hail, or snow']
+    - ['5', 'Torrential rain, driving hail, or blizzard']
+- table:
+    caption: Temperature Wind
+    columns:
+    - Stage
+    - Condition
+    - Stage
+    - Condition
+    rows:
+    - ['1', Heat wave, '1', Calm]
+    - ['2', Hot, '2', Moderate wind]
+    - ['3', Warm, '3', Strong wind]
+    - ['4', Cool, '4', Gale]
+    - ['5', Cold, '5', Storm]
+    - ['6', Freezing, '', '']

@@ -1,0 +1,31 @@
+# SRD 5.2.1 (CC-BY-4.0; attribution in _dataset.yaml). Written by tools/convert_srd from the PDF:
+# don't edit by hand (fix the converter or its overlay, then rerun it).
+id: true-seeing
+kind: spell
+name: True Seeing
+source: srd-5.2.1
+page: 171
+level: 6
+school: Divination
+classes:
+- bard
+- cleric
+- sorcerer
+- warlock
+- wizard
+casting_time:
+  unit: action
+range:
+  kind: touch
+components:
+  v: true
+  s: true
+  m: mushroom powder worth 25+ GP, which the spell consumes
+  m_cost_gp: 25
+  m_consumed: true
+duration:
+  kind: timed
+  amount: 1
+  unit: hour
+text:
+- For the duration, the willing creature you touch has Truesight with a range of 120 feet.

@@ -1,0 +1,33 @@
+# Hand-structured parts of this subclass (see overlays/cleric.yaml).
+features:
+  elemental-affinity:
+    choices:
+      id: damage-type
+      choose: 1
+      named: true
+      options:
+        acid:
+          name: Acid
+          grants:
+            resistances:
+            - Acid
+        cold:
+          name: Cold
+          grants:
+            resistances:
+            - Cold
+        fire:
+          name: Fire
+          grants:
+            resistances:
+            - Fire
+        lightning:
+          name: Lightning
+          grants:
+            resistances:
+            - Lightning
+        poison:
+          name: Poison
+          grants:
+            resistances:
+            - Poison

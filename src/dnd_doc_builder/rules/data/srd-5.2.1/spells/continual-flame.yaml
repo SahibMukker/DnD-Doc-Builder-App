@@ -1,0 +1,27 @@
+# SRD 5.2.1 (CC-BY-4.0; attribution in _dataset.yaml). Written by tools/convert_srd from the PDF:
+# don't edit by hand (fix the converter or its overlay, then rerun it).
+id: continual-flame
+kind: spell
+name: Continual Flame
+source: srd-5.2.1
+page: 119
+level: 2
+school: Evocation
+classes:
+- cleric
+- druid
+- wizard
+casting_time:
+  unit: action
+range:
+  kind: touch
+components:
+  v: true
+  s: true
+  m: ruby dust worth 50+ GP, which the spell consumes
+  m_cost_gp: 50
+  m_consumed: true
+duration:
+  kind: until_dispelled
+text:
+- A flame springs from an object that you touch. The effect casts Bright Light in a 20-foot radius and Dim Light for an additional 20 feet. It looks like a regular flame, but it creates no heat and consumes no fuel. The flame can be covered or hidden but not smothered or quenched.

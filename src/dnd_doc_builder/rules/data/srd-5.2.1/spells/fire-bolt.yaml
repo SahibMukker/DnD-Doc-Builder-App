@@ -1,0 +1,25 @@
+# SRD 5.2.1 (CC-BY-4.0; attribution in _dataset.yaml). Written by tools/convert_srd from the PDF:
+# don't edit by hand (fix the converter or its overlay, then rerun it).
+id: fire-bolt
+kind: spell
+name: Fire Bolt
+source: srd-5.2.1
+page: 132
+level: 0
+school: Evocation
+classes:
+- sorcerer
+- wizard
+casting_time:
+  unit: action
+range:
+  kind: distance
+  feet: 120
+components:
+  v: true
+  s: true
+duration:
+  kind: instantaneous
+text:
+- You hurl a mote of fire at a creature or an object within range. Make a ranged spell attack against the target. On a hit, the target takes 1d10 Fire damage. A flammable object hit by this spell starts burning if it isn’t being worn or carried.
+higher_level: The damage increases by 1d10 when you reach levels 5 (2d10), 11 (3d10), and 17 (4d10).

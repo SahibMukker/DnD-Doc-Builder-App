@@ -1,0 +1,26 @@
+# SRD 5.2.1 (CC-BY-4.0; attribution in _dataset.yaml). Written by tools/convert_srd from the PDF:
+# don't edit by hand (fix the converter or its overlay, then rerun it).
+id: mage-armor
+kind: spell
+name: Mage Armor
+source: srd-5.2.1
+page: 145
+level: 1
+school: Abjuration
+classes:
+- sorcerer
+- wizard
+casting_time:
+  unit: action
+range:
+  kind: touch
+components:
+  v: true
+  s: true
+  m: a piece of cured leather
+duration:
+  kind: timed
+  amount: 8
+  unit: hour
+text:
+- You touch a willing creature who isn’t wearing armor. Until the spell ends, the target’s base AC becomes 13 plus its Dexterity modifier. The spell ends early if the target dons armor.

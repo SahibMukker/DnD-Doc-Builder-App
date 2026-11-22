@@ -1,0 +1,33 @@
+# SRD 5.2.1 (CC-BY-4.0; attribution in _dataset.yaml). Written by tools/convert_srd from the PDF:
+# don't edit by hand (fix the converter or its overlay, then rerun it).
+id: polymorph
+kind: spell
+name: Polymorph
+source: srd-5.2.1
+pages: [153, 154]
+level: 4
+school: Transmutation
+classes:
+- bard
+- druid
+- sorcerer
+- wizard
+casting_time:
+  unit: action
+range:
+  kind: distance
+  feet: 60
+components:
+  v: true
+  s: true
+  m: a caterpillar cocoon
+duration:
+  kind: timed
+  amount: 1
+  unit: hour
+  concentration: true
+text:
+- You attempt to transform a creature that you can see within range into a Beast. The target must succeed on a Wisdom saving throw or shape-shift into a Beast form for the duration. That form can be any Beast you choose that has a Challenge Rating equal to or less than the target’s (or the target’s level if it doesn’t have a Challenge Rating). The target’s game statistics are replaced by the stat block of the chosen Beast, but the target retains its alignment, personality, creature type, Hit Points, and Hit Point Dice. See the “Animals” section of “Monsters” for a sample of Beast stat blocks.
+- The target gains a number of Temporary Hit Points equal to the Hit Points of the Beast form. These Temporary Hit Points vanish if any remain when the spell ends. The spell ends early on the target if it has no Temporary Hit Points left.
+- The target is limited in the actions it can perform by the anatomy of its new form, and it can’t speak or cast spells.
+- The target’s gear melds into the new form. The creature can’t use or otherwise benefit from any of that equipment.

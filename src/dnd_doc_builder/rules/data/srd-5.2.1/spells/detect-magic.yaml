@@ -1,0 +1,34 @@
+# SRD 5.2.1 (CC-BY-4.0; attribution in _dataset.yaml). Written by tools/convert_srd from the PDF:
+# don't edit by hand (fix the converter or its overlay, then rerun it).
+id: detect-magic
+kind: spell
+name: Detect Magic
+source: srd-5.2.1
+page: 123
+level: 1
+school: Divination
+classes:
+- bard
+- cleric
+- druid
+- paladin
+- ranger
+- sorcerer
+- warlock
+- wizard
+casting_time:
+  unit: action
+range:
+  kind: self
+components:
+  v: true
+  s: true
+duration:
+  kind: timed
+  amount: 10
+  unit: minute
+  concentration: true
+ritual: true
+text:
+- For the duration, you sense the presence of magical effects within 30 feet of yourself. If you sense such effects, you can take the Magic action to see a faint aura around any visible creature or object in the area that bears the magic, and if an effect was created by a spell, you learn the spell’s school of magic.
+- The spell is blocked by 1 foot of stone, dirt, or wood; 1 inch of metal; or a thin sheet of lead.

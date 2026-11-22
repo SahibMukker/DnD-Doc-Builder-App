@@ -61,6 +61,19 @@ def test_fixture_validates_clean():
     assert [(m.group(1), m.group(2)) for m in got] == FIXTURE_UNRESOLVED
 
 
+def test_fixture_validates_with_zero_warnings_with_its_rules_layer():
+    """tests/fixtures/rules/ (source `fixture`, a private-style layer) resolves all 9 names."""
+    rep = validate(TESS, library_dirs=[LIB], campaign_dirs=[CAMPAIGNS], private_rules=[FIXTURES / "rules"])
+    assert rep.errors == [] and rep.warnings == [], rep.lines()
+
+
+def test_fixture_cards_have_rules_ids():
+    """The fixture's feature cards carry rules_id (metadata, never printed: the story snapshots
+    above are unchanged by it)."""
+    cards = load_data(LIB / "features" / "warden.yaml")["features"]
+    assert all(c["rules_id"].startswith("fixture:") for c in cards)
+
+
 def test_fixture_files_are_canonical():
     files = sorted(FIXTURES.rglob("*.yaml"))
     assert len(files) > 15

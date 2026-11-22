@@ -1,0 +1,33 @@
+# SRD 5.2.1 (CC-BY-4.0; attribution in _dataset.yaml). Written by tools/convert_srd from the PDF:
+# don't edit by hand (fix the converter or its overlay, then rerun it).
+id: criminal
+kind: background
+name: Criminal
+source: srd-5.2.1
+page: 83
+abilities:
+- dex
+- con
+- int
+feat: alert
+equipment:
+- id: A
+  items:
+  - id: dagger
+    count: 2
+  - thieves-tools
+  - crowbar
+  - id: pouch
+    count: 2
+  - travelers-clothes
+  gp: 16
+- id: B
+  gp: 50
+grants:
+  proficiencies:
+    skills:
+    - sleight-of-hand
+    - stealth
+    tools:
+    - thieves-tools
+text: []

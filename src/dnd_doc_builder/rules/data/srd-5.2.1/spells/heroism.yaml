@@ -1,0 +1,27 @@
+# SRD 5.2.1 (CC-BY-4.0; attribution in _dataset.yaml). Written by tools/convert_srd from the PDF:
+# don't edit by hand (fix the converter or its overlay, then rerun it).
+id: heroism
+kind: spell
+name: Heroism
+source: srd-5.2.1
+page: 140
+level: 1
+school: Enchantment
+classes:
+- bard
+- paladin
+casting_time:
+  unit: action
+range:
+  kind: touch
+components:
+  v: true
+  s: true
+duration:
+  kind: timed
+  amount: 1
+  unit: minute
+  concentration: true
+text:
+- A willing creature you touch is imbued with bravery. Until the spell ends, the creature is immune to the Frightened condition and gains Temporary Hit Points equal to your spellcasting ability modifier at the start of each of its turns.
+higher_level: You can target one additional creature for each spell slot level above 1.

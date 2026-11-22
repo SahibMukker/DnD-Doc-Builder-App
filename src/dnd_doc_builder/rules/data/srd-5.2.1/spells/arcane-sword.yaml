@@ -1,0 +1,31 @@
+# SRD 5.2.1 (CC-BY-4.0; attribution in _dataset.yaml). Written by tools/convert_srd from the PDF:
+# don't edit by hand (fix the converter or its overlay, then rerun it).
+id: arcane-sword
+kind: spell
+name: Arcane Sword
+source: srd-5.2.1
+page: 110
+level: 7
+school: Evocation
+classes:
+- bard
+- wizard
+casting_time:
+  unit: action
+range:
+  kind: distance
+  feet: 90
+components:
+  v: true
+  s: true
+  m: a miniature sword worth 250+ GP
+  m_cost_gp: 250
+duration:
+  kind: timed
+  amount: 1
+  unit: minute
+  concentration: true
+text:
+- You create a spectral sword that hovers within range. It lasts for the duration.
+- When the sword appears, you make a melee spell attack against a target within 5 feet of the sword. On a hit, the target takes Force damage equal to 4d12 plus your spellcasting ability modifier.
+- On your later turns, you can take a Bonus Action to move the sword up to 30 feet to a spot you can see and repeat the attack against the same target or a different one.

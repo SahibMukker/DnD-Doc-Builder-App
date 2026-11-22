@@ -1,0 +1,634 @@
+# SRD 5.2.1 (CC-BY-4.0; attribution in _dataset.yaml). Written by tools/convert_srd from the PDF:
+# don't edit by hand (fix the converter or its overlay, then rerun it).
+id: sorcerer
+kind: class
+name: Sorcerer
+source: srd-5.2.1
+pages: [64, 65, 66, 67, 68, 69]
+hit_die: 6
+primary_ability:
+- cha
+saves:
+- con
+- cha
+proficiencies:
+  armour: []
+  weapons:
+  - simple
+  skills:
+    choose: 2
+    from:
+    - arcana
+    - deception
+    - insight
+    - intimidation
+    - persuasion
+    - religion
+starting_equipment:
+- id: A
+  items:
+  - spear
+  - id: dagger
+    count: 2
+  - arcane-focus-crystal
+  - dungeoneers-pack
+  gp: 28
+- id: B
+  gp: 50
+spellcasting:
+  ability: cha
+  list: sorcerer
+  focus: Arcane Focus
+  prepares: level_up
+subclass_level: 3
+text:
+- table:
+    caption: Core Sorcerer Traits
+    columns:
+    - ''
+    - ''
+    rows:
+    - [Primary Ability, Charisma]
+    - [Hit Point Die, D6 per Sorcerer level]
+    - [Saving Throw Proficiencies, Constitution and Charisma]
+    - [Skill Proficiencies, 'Choose 2: Arcana, Deception, Insight, Intimidation, Persuasion, or Religion']
+    - [Weapon Proficiencies, Simple weapons]
+    - [Armor Training, None]
+    - [Starting Equipment, 'Choose A or B: (A) Spear, 2 Daggers, Arcane Focus (crystal), Dungeoneer’s Pack, and 28 GP; or (B) 50 GP']
+- '**Becoming a Sorcerer …**'
+- '**As a Level 1 Character**'
+- • Gain all the traits in the Core Sorcerer Traits table.
+- • Gain the Sorcerer’s level 1 features, which are listed in the Sorcerer Features table.
+- '**As a Multiclass Character**'
+- • Gain the Hit Point Die from the Core Sorcerer Traits table.
+- • Gain the Sorcerer’s level 1 features, which are listed in the Sorcerer Features table. See the multiclassing rules in “Character Creation” to determine your available spell slots.
+- '**Sorcerer Class Features**'
+- As a Sorcerer, you gain the following class features when you reach the specified Sorcerer levels. These features are listed in the Sorcerer Features table.
+- '**Metamagic Options**'
+- The following options are available to your Metamagic feature. The options are presented in alphabetical order.
+- '**Sorcerer Spell List**'
+- This section presents the Sorcerer spell list. The spells are organized by spell level and then alphabetized, and each spell’s school of magic is listed. In the Special column, *C* means the spell requires Concentration, *R* means it’s a Ritual, and *M* means it requires a specific Material component.
+table_columns:
+- key: sorcery_points
+  label: Sorcery Points
+- key: cantrips
+  label: Cantrips
+- key: prepared
+  label: Prepared Spells
+table:
+- level: 1
+  pb: 2
+  features: [spellcasting, innate-sorcery]
+  sorcery_points: null
+  cantrips: 4
+  prepared: 2
+  slots:
+    1: 2
+- level: 2
+  pb: 2
+  features: [font-of-magic, metamagic]
+  sorcery_points: 2
+  cantrips: 4
+  prepared: 4
+  slots:
+    1: 3
+- level: 3
+  pb: 2
+  features: [sorcerer-subclass]
+  sorcery_points: 3
+  cantrips: 4
+  prepared: 6
+  slots:
+    1: 4
+    2: 2
+- level: 4
+  pb: 2
+  features: [ability-score-improvement]
+  sorcery_points: 4
+  cantrips: 5
+  prepared: 7
+  slots:
+    1: 4
+    2: 3
+- level: 5
+  pb: 3
+  features: [sorcerous-restoration]
+  sorcery_points: 5
+  cantrips: 5
+  prepared: 9
+  slots:
+    1: 4
+    2: 3
+    3: 2
+- level: 6
+  pb: 3
+  features: []
+  subclass_feature: true
+  sorcery_points: 6
+  cantrips: 5
+  prepared: 10
+  slots:
+    1: 4
+    2: 3
+    3: 3
+- level: 7
+  pb: 3
+  features: [sorcery-incarnate]
+  sorcery_points: 7
+  cantrips: 5
+  prepared: 11
+  slots:
+    1: 4
+    2: 3
+    3: 3
+    4: 1
+- level: 8
+  pb: 3
+  features: [ability-score-improvement]
+  sorcery_points: 8
+  cantrips: 5
+  prepared: 12
+  slots:
+    1: 4
+    2: 3
+    3: 3
+    4: 2
+- level: 9
+  pb: 4
+  features: []
+  sorcery_points: 9
+  cantrips: 5
+  prepared: 14
+  slots:
+    1: 4
+    2: 3
+    3: 3
+    4: 3
+    5: 1
+- level: 10
+  pb: 4
+  features: [metamagic]
+  sorcery_points: 10
+  cantrips: 6
+  prepared: 15
+  slots:
+    1: 4
+    2: 3
+    3: 3
+    4: 3
+    5: 2
+- level: 11
+  pb: 4
+  features: []
+  sorcery_points: 11
+  cantrips: 6
+  prepared: 16
+  slots:
+    1: 4
+    2: 3
+    3: 3
+    4: 3
+    5: 2
+    6: 1
+- level: 12
+  pb: 4
+  features: [ability-score-improvement]
+  sorcery_points: 12
+  cantrips: 6
+  prepared: 16
+  slots:
+    1: 4
+    2: 3
+    3: 3
+    4: 3
+    5: 2
+    6: 1
+- level: 13
+  pb: 5
+  features: []
+  sorcery_points: 13
+  cantrips: 6
+  prepared: 17
+  slots:
+    1: 4
+    2: 3
+    3: 3
+    4: 3
+    5: 2
+    6: 1
+    7: 1
+- level: 14
+  pb: 5
+  features: []
+  subclass_feature: true
+  sorcery_points: 14
+  cantrips: 6
+  prepared: 17
+  slots:
+    1: 4
+    2: 3
+    3: 3
+    4: 3
+    5: 2
+    6: 1
+    7: 1
+- level: 15
+  pb: 5
+  features: []
+  sorcery_points: 15
+  cantrips: 6
+  prepared: 18
+  slots:
+    1: 4
+    2: 3
+    3: 3
+    4: 3
+    5: 2
+    6: 1
+    7: 1
+    8: 1
+- level: 16
+  pb: 5
+  features: [ability-score-improvement]
+  sorcery_points: 16
+  cantrips: 6
+  prepared: 18
+  slots:
+    1: 4
+    2: 3
+    3: 3
+    4: 3
+    5: 2
+    6: 1
+    7: 1
+    8: 1
+- level: 17
+  pb: 6
+  features: [metamagic]
+  sorcery_points: 17
+  cantrips: 6
+  prepared: 19
+  slots:
+    1: 4
+    2: 3
+    3: 3
+    4: 3
+    5: 2
+    6: 1
+    7: 1
+    8: 1
+    9: 1
+- level: 18
+  pb: 6
+  features: []
+  subclass_feature: true
+  sorcery_points: 18
+  cantrips: 6
+  prepared: 20
+  slots:
+    1: 4
+    2: 3
+    3: 3
+    4: 3
+    5: 3
+    6: 1
+    7: 1
+    8: 1
+    9: 1
+- level: 19
+  pb: 6
+  features: [epic-boon]
+  sorcery_points: 19
+  cantrips: 6
+  prepared: 21
+  slots:
+    1: 4
+    2: 3
+    3: 3
+    4: 3
+    5: 3
+    6: 2
+    7: 1
+    8: 1
+    9: 1
+- level: 20
+  pb: 6
+  features: [arcane-apotheosis]
+  sorcery_points: 20
+  cantrips: 6
+  prepared: 22
+  slots:
+    1: 4
+    2: 3
+    3: 3
+    4: 3
+    5: 3
+    6: 2
+    7: 2
+    8: 1
+    9: 1
+features:
+- id: spellcasting
+  name: Spellcasting
+  level: 1
+  text:
+  - Drawing from your innate magic, you can cast spells. See “Spells” for the rules on spellcasting. The information below details how you use those rules with Sorcerer spells, which appear in the Sorcerer spell list later in the class’s description.
+  - '**Cantrips.** You know four Sorcerer cantrips of your choice. *Light*, *Prestidigitation*, *Shocking Grasp*, and *Sorcerous Burst* are recommended. Whenever you gain a Sorcerer level, you can replace one of your cantrips from this feature with another Sorcerer cantrip of your choice.'
+  - When you reach Sorcerer levels 4 and 10, you learn another Sorcerer cantrip of your choice, as shown in the Cantrips column of the Sorcerer Features table.
+  - '**Spell Slots.** The Sorcerer Features table shows how many spell slots you have to cast your level 1+ spells. You regain all expended slots when you finish a Long Rest.'
+  - '**Prepared Spells of Level 1+.** You prepare the list of level 1+ spells that are available for you to cast with this feature. To start, choose two level 1 Sorcerer spells. *Burning Hands* and *Detect Magic* are recommended.'
+  - The number of spells on your list increases as you gain Sorcerer levels, as shown in the Prepared Spells column of the Sorcerer Features table. Whenever that number increases, choose additional Sorcerer spells until the number of spells on your list matches the number in the Sorcerer Features table. The chosen spells must be of a level for which you have spell slots. For example, if you’re a level 3 Sorcerer, your list of prepared spells can include six Sorcerer spells of level 1 or 2 in any combination.
+  - If another Sorcerer feature gives you spells that you always have prepared, those spells don’t count against the number of spells you can prepare with this feature, but those spells otherwise count as Sorcerer spells for you.
+  - '**Changing Your Prepared Spells.** Whenever you gain a Sorcerer level, you can replace one spell on your list with another Sorcerer spell for which you have spell slots.'
+  - '**Spellcasting Ability.** Charisma is your spellcasting ability for your Sorcerer spells.'
+  - '**Spellcasting Focus.** You can use an Arcane Focus as a Spellcasting Focus for your Sorcerer spells.'
+- id: innate-sorcery
+  name: Innate Sorcery
+  level: 1
+  text:
+  - 'An event in your past left an indelible mark on you, infusing you with simmering magic. As a Bonus Action, you can unleash that magic for 1 minute, during which you gain the following benefits:'
+  - • The spell save DC of your Sorcerer spells increases by 1.
+  - • You have Advantage on the attack rolls of Sorcerer spells you cast. You can use this feature twice, and you regain all expended uses of it when you finish a Long Rest.
+  uses:
+    count: 2
+    recharge: long
+- id: font-of-magic
+  name: Font of Magic
+  level: 2
+  text:
+  - You can tap into the wellspring of magic within yourself. This wellspring is represented by Sorcery Points, which allow you to create a variety of magical effects.
+  - You have 2 Sorcery Points, and you gain more as you reach higher levels, as shown in the Sorcery Points column of the Sorcerer Features table. You can’t have more Sorcery Points than the number shown in the table for your level. You regain all expended Sorcery Points when you finish a Long Rest.
+  - You can use your Sorcery Points to fuel the options below, along with other features, such as Metamagic, that use those points.
+  - '**Converting Spell Slots to Sorcery Points.** You can expend a spell slot to gain a number of Sorcery Points equal to the slot’s level (no action required).'
+  - '**Creating Spell Slots.** As a Bonus Action, you can transform unexpended Sorcery Points into one spell slot. The Creating Spell Slots table shows the cost of creating a spell slot of a given level, and it lists the minimum Sorcerer level you must be to create a slot. You can create a spell slot no higher than level 5.'
+  - Any spell slot you create with this feature vanishes when you finish a Long Rest.
+  - table:
+      caption: Creating Spell Slots
+      columns:
+      - Spell Slot Level
+      - Sorcery Point Cost
+      - Min. Sorcerer Level
+      rows:
+      - ['1', '2', '2']
+      - ['2', '3', '3']
+      - ['3', '5', '5']
+      - ['4', '6', '7']
+      - ['5', '7', '9']
+  uses:
+    from_table: sorcery_points
+    recharge: long
+- id: metamagic
+  name: Metamagic
+  level: 2
+  text:
+  - Because your magic flows from within, you can alter your spells to suit your needs; you gain two Metamagic options of your choice from “Meta magic Options” later in this class’s description. You use the chosen options to temporarily modify spells you cast. To use an option, you must spend the number of Sorcery Points that it costs.
+  - You can use only one Metamagic option on a spell when you cast it unless otherwise noted in one of those options.
+  - Whenever you gain a Sorcerer level, you can replace one of your Metamagic options with one you don’t know. You gain two more options at Sorcerer level 10 and two more at Sorcerer level 17.
+  choices:
+  - id: metamagic
+    choose: 2
+    from_options: metamagic
+- id: sorcerer-subclass
+  name: Sorcerer Subclass
+  level: 3
+  text:
+  - You gain a Sorcerer subclass of your choice. The Draconic Sorcery subclass is detailed after this class’s description. A subclass is a specialization that grants you features at certain Sorcerer levels. For the rest of your career, you gain each of your subclass’s features that are of your Sorcerer level or lower.
+- id: ability-score-improvement
+  name: Ability Score Improvement
+  level: 4
+  text:
+  - You gain the Ability Score Improvement feat (see “Feats”) or another feat of your choice for which you qualify. You gain this feature again at Sorcerer levels 8, 12, and 16.
+- id: sorcerous-restoration
+  name: Sorcerous Restoration
+  level: 5
+  text:
+  - When you finish a Short Rest, you can regain expended Sorcery Points, but no more than a number equal to half your Sorcerer level (round down). Once you use this feature, you can’t do so again until you finish a Long Rest.
+- id: sorcery-incarnate
+  name: Sorcery Incarnate
+  level: 7
+  text:
+  - If you have no uses of Innate Sorcery left, you can use it if you spend 2 Sorcery Points when you take the Bonus Action to activate it.
+  - In addition, while your Innate Sorcery feature is active, you can use up to two of your Metamagic options on each spell you cast.
+- id: epic-boon
+  name: Epic Boon
+  level: 19
+  text:
+  - You gain an Epic Boon feat (see “Feats”) or another feat of your choice for which you qualify. Boon of Dimensional Travel is recommended.
+- id: arcane-apotheosis
+  name: Arcane Apotheosis
+  level: 20
+  text:
+  - While your Innate Sorcery feature is active, you can use one Metamagic option on each of your turns without spending Sorcery Points on it.
+spell_list:
+  0:
+  - acid-splash
+  - chill-touch
+  - dancing-lights
+  - elementalism
+  - fire-bolt
+  - light
+  - mage-hand
+  - mending
+  - message
+  - minor-illusion
+  - poison-spray
+  - prestidigitation
+  - ray-of-frost
+  - shocking-grasp
+  - sorcerous-burst
+  - true-strike
+  1:
+  - burning-hands
+  - charm-person
+  - chromatic-orb
+  - color-spray
+  - comprehend-languages
+  - detect-magic
+  - disguise-self
+  - expeditious-retreat
+  - false-life
+  - feather-fall
+  - fog-cloud
+  - grease
+  - ice-knife
+  - jump
+  - mage-armor
+  - magic-missile
+  - ray-of-sickness
+  - shield
+  - silent-image
+  - sleep
+  - thunderwave
+  2:
+  - alter-self
+  - blindness-deafness
+  - blur
+  - darkness
+  - darkvision
+  - detect-thoughts
+  - dragons-breath
+  - enhance-ability
+  - enlarge-reduce
+  - flame-blade
+  - flaming-sphere
+  - gust-of-wind
+  - hold-person
+  - invisibility
+  - knock
+  - levitate
+  - magic-weapon
+  - mirror-image
+  - misty-step
+  - scorching-ray
+  - see-invisibility
+  - shatter
+  - spider-climb
+  - suggestion
+  - web
+  3:
+  - blink
+  - clairvoyance
+  - counterspell
+  - daylight
+  - dispel-magic
+  - fear
+  - fireball
+  - fly
+  - gaseous-form
+  - haste
+  - hypnotic-pattern
+  - lightning-bolt
+  - major-image
+  - protection-from-energy
+  - sleet-storm
+  - slow
+  - stinking-cloud
+  - tongues
+  - vampiric-touch
+  - water-breathing
+  - water-walk
+  4:
+  - banishment
+  - blight
+  - charm-monster
+  - confusion
+  - dimension-door
+  - dominate-beast
+  - fire-shield
+  - greater-invisibility
+  - ice-storm
+  - polymorph
+  - stoneskin
+  - vitriolic-sphere
+  - wall-of-fire
+  5:
+  - animate-objects
+  - arcane-hand
+  - cloudkill
+  - cone-of-cold
+  - creation
+  - dominate-person
+  - hold-monster
+  - insect-plague
+  - seeming
+  - telekinesis
+  - teleportation-circle
+  - wall-of-stone
+  6:
+  - chain-lightning
+  - circle-of-death
+  - disintegrate
+  - eyebite
+  - flesh-to-stone
+  - freezing-sphere
+  - globe-of-invulnerability
+  - mass-suggestion
+  - move-earth
+  - sunbeam
+  - true-seeing
+  7:
+  - delayed-blast-fireball
+  - etherealness
+  - finger-of-death
+  - fire-storm
+  - plane-shift
+  - prismatic-spray
+  - reverse-gravity
+  - teleport
+  8:
+  - demiplane
+  - dominate-monster
+  - earthquake
+  - incendiary-cloud
+  - power-word-stun
+  - sunburst
+  9:
+  - gate
+  - meteor-swarm
+  - power-word-kill
+  - time-stop
+  - wish
+options:
+- id: careful-spell
+  list: metamagic
+  name: Careful Spell
+  cost: 1 Sorcery Point
+  text:
+  - When you cast a spell that forces other creatures to make a saving throw, you can protect some of those creatures from the spell’s full force. To do so, spend 1 Sorcery Point and choose a number of those creatures up to your Charisma modifier (minimum of one creature). A chosen creature automatically succeeds on its saving throw against the spell, and it takes no damage if it would normally take half damage on a successful save.
+- id: distant-spell
+  list: metamagic
+  name: Distant Spell
+  cost: 1 Sorcery Point
+  text:
+  - When you cast a spell that has a range of at least 5 feet, you can spend 1 Sorcery Point to double the spell’s range. Or when you cast a spell that has a range of Touch, you can spend 1 Sorcery Point to make the spell’s range 30 feet.
+- id: empowered-spell
+  list: metamagic
+  name: Empowered Spell
+  cost: 1 Sorcery Point
+  text:
+  - When you roll damage for a spell, you can spend 1 Sorcery Point to reroll a number of the damage dice up to your Charisma modifier (minimum of one), and you must use the new rolls.
+  - You can use Empowered Spell even if you’ve already used a different Metamagic option during the casting of the spell.
+- id: extended-spell
+  list: metamagic
+  name: Extended Spell
+  cost: 1 Sorcery Point
+  text:
+  - When you cast a spell that has a duration of 1 minute or longer, you can spend 1 Sorcery Point to double its duration to a maximum duration of 24 hours.
+  - If the affected spell requires Concentration, you have Advantage on any saving throw you make to maintain that Concentration.
+- id: heightened-spell
+  list: metamagic
+  name: Heightened Spell
+  cost: 2 Sorcery Points
+  text:
+  - When you cast a spell that forces a creature to make a saving throw, you can spend 2 Sorcery Points to give one target of the spell Disadvantage on saves against the spell.
+- id: quickened-spell
+  list: metamagic
+  name: Quickened Spell
+  cost: 2 Sorcery Points
+  text:
+  - When you cast a spell that has a casting time of an action, you can spend 2 Sorcery Points to change the casting time to a Bonus Action for this casting. You can’t modify a spell in this way if you’ve already cast a level 1+ spell on the current turn, nor can you cast a level 1+ spell on this turn after modifying a spell in this way.
+- id: seeking-spell
+  list: metamagic
+  name: Seeking Spell
+  cost: 1 Sorcery Point
+  text:
+  - If you make an attack roll for a spell and miss, you can spend 1 Sorcery Point to reroll the d20, and you must use the new roll.
+  - You can use Seeking Spell even if you’ve already used a different Metamagic option during the casting of the spell.
+- id: subtle-spell
+  list: metamagic
+  name: Subtle Spell
+  cost: 1 Sorcery Point
+  text:
+  - When you cast a spell, you can spend 1 Sorcery Point to cast it without any Verbal, Somatic, or Material components, except Material components that are consumed by the spell or that have a cost specified in the spell.
+- id: transmuted-spell
+  list: metamagic
+  name: Transmuted Spell
+  cost: 1 Sorcery Point
+  text:
+  - 'When you cast a spell that deals a type of damage from the following list, you can spend 1 Sorcery Point to change that damage type to one of the other listed types: Acid, Cold, Fire, Lightning, Poison, Thunder.'
+- id: twinned-spell
+  list: metamagic
+  name: Twinned Spell
+  cost: 1 Sorcery Point
+  text:
+  - When you cast a spell, such as *Charm Person*, that can be cast with a higher-level spell slot to target an additional creature, you can spend 1 Sorcery Point to increase the spell’s effective level by 1.

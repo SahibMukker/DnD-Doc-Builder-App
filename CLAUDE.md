@@ -12,10 +12,14 @@ campaign lore are private, added by the user, never shipped or committed.
 Full v1 scope and phases: `docs/SCOPE.md`. **Phase 1 (Engine)** (merged Nov 18 2026) and
 **Phase 1b (Content format)** (merged Nov 19 2026) are done: Elias builds from YAML content,
 identical to his approved PDFs, checked automatically, and the engine never runs code from a
-character folder. **Phase 2a (Rules data: foundation)** is done on branch `phase-2a-rules`: the
-rules format, the PDF converter and its checks, proven on Elias's SRD content.
-Next: **Phase 2b** (every SRD spell, class, species, background, feat, the rest of the equipment,
-conditions; and the private layer).
+character folder. **Phase 2 (Rules data)** is done: 2a (merged) built the format, the converter
+and its checks; 2b (branch `phase-2b-rules`) converted the whole SRD 5.2.1 (12 classes, 12
+subclasses, 9 species, 4 backgrounds, 17 feats, 339 spells, 15 conditions, the equipment tables),
+added cross-reference checks, `rules_id` on library cards, the fixture's rules layer and the
+private layer (book stubs checked against the PHB by `tools/check_private`). Spot check: 25 / 25
+(docs/spot-check-phase2.md).
+Next: **Phase 3 (Backend)**: create / update characters from rules entries (diff + confirm),
+render, Claude-written text grounded in the rules data.
 
 ## Repo layout
 ```
@@ -48,20 +52,26 @@ dnd-doc-builder/
     paths.py           fonts, field map, resources folder, blank sheet
     cli.py             `dnd-doc-builder render | fill-official | carry-over | check-math | validate | schema | format | rules | check-library`
     rules/             rules data (Phase 2): models.py (pydantic, every kind), loader.py (registry, layers,
-                       replaces:), check.py (rules validate/show/search, name resolution, check-library)
+                       replaces:), check.py (rules validate/show/search, name resolution, check-library),
+                       xref.py (cross-reference checks)
       data/sources.yaml       the source registry (SRD shippable; books / homebrew private)
-      data/srd-5.2.1/         _dataset.yaml (attribution, PDF sha256, page offset, converter commit),
-                              classes/ subclasses/ spells/ (one entry per file), equipment/ (lists)
+      data/srd-5.2.1/         _dataset.yaml (attribution, PDF sha256, page offset, converter commit,
+                              known inconsistencies of the SRD), classes/ subclasses/ species/
+                              backgrounds/ feats/ spells/ conditions/ (one entry per file), equipment/ (lists)
     official_map.json  field map of the official sheet
     assets/fonts/      Carlito / Caladea + their SIL OFL licence files
   tools/convert_1b/    one-off converter: Python content -> YAML (trusted-input dev tool; see its README)
   tools/convert_srd/   SRD PDF -> rules data: column-aware extraction (pdfplumber), per-kind parsers,
                        overlays/ for hand structure; README explains the column joining
-  tools/check_srd/     verbatim check, stat-line / table round trips, exceptions.yaml, Open5e oracle diff
-  .cache/              gitignored: SRD page text (srd-pages/), fetched oracle JSON (oracles/), reports/
+  tools/check_srd/     verbatim check, stat-line / table round trips, exceptions.yaml, oracle diffs
+                       (Open5e, The DM's Toolkit), the spot-check sheet (spotcheck.py)
+  tools/check_private/ local only: the private phb-2024 stubs' fields against the PHB PDF
+  .cache/              gitignored: SRD page text (srd-pages/), the PHB's lines (private-books/), fetched
+                       oracle JSON (oracles/), reports/
   tests/               identical-rebuild, story snapshots, level shift, include, validate, canonical
                        writer, check_math, determinism, carry-over, no-code-execution scan, ...
-    fixtures/          an invented character + library + campaign (no rules content) and its story snapshots
+    fixtures/          an invented character + library + campaign, its rules layer (rules/, source
+                       `fixture`) and its story snapshots
   .gitignore
   .gitattributes       LF line endings for text; PDFs, fonts, PNGs binary
 ```
@@ -94,11 +104,22 @@ Rules:
     Radiance in `spells.yaml`).
 - From the skill, **only the engine code (`scripts/`) may be committed**. A `library/` entry enters
   the repo only after it is confirmed as SRD 5.2.1 and tagged with its source.
-- Never create or modify anything inside `dnd-app-resources\`; it is read-only input. The one
-  exception is `content-1b\`: Elias's YAML content lives there and is edited there, the snapshots
-  are rewritten there (`--update-snapshots`), and `tools/convert_1b` (only at the tag
-  `pre-1b-python-removal`) rewrites its `characters/`, `campaigns/`, `library/spells*.yaml` and
-  `library/features/`. `library/guide/*.yaml` there was converted by hand.
+- Never create or modify anything inside `dnd-app-resources\`; it is read-only input. The
+  exceptions:
+  - `content-1b\`: Elias's YAML content lives there and is edited there, the snapshots are
+    rewritten there (`--update-snapshots`), and `tools/convert_1b` (only at the tag
+    `pre-1b-python-removal`) rewrites its `characters/`, `campaigns/`, `library/spells*.yaml` and
+    `library/features/`. `library/guide/*.yaml` there was converted by hand. The Sallow campaign's
+    homebrew rules entries live in `content-1b/campaigns/sallow/rules/` (the campaign layer).
+  - `private/rules/` **may be written**: the private rules layer (book and homebrew stubs, with
+    structured fields from the rules and `text` in Sahib's own words), plus
+    `private/rules/phb-2024/_dataset.yaml` (the PHB's sha256 and page count, from
+    `tools/check_private`).
+  - `private/books/` is **read-only**: the 2024 Player's Handbook PDF.
+- **Nothing from `private/rules/` or `private/books/` may ever be committed, quoted in tests,
+  snapshots or committed docs, or copied into entry text.** Tests that use them read them by
+  path and skip without them; reports compare structured fields only (field, our value, the
+  book's value, the page), never the book's wording.
 - **The blank official 5E character sheet is Wizards' form, not covered by the SRD licence.** Read
   it by path from `01-skill/assets/official_sheet_blank.pdf`; never commit it.
 - The **Carlito and Caladea fonts (SIL OFL)** may be committed, together with their licence files

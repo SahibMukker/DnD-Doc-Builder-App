@@ -23,7 +23,9 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
+import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -44,10 +46,27 @@ def fetch(name, url, refresh=False):
     path = CACHE / f"{name}.json"
     if refresh or not path.exists():
         CACHE.mkdir(parents=True, exist_ok=True)
-        req = urllib.request.Request(url + ("&" if "?" in url else "?") + "format=json", headers={"User-Agent": UA})
-        with urllib.request.urlopen(req, timeout=30) as r:
-            path.write_bytes(r.read())
+        path.write_bytes(http_get(url + ("&" if "?" in url else "?") + "format=json"))
     return json.loads(path.read_text(encoding="utf-8"))
+
+
+def http_get(url, ua=UA) -> bytes:
+    """GET with a generic User-Agent. If Python's OpenSSL can't verify the server's certificate
+    chain (seen on Windows: "certificate has expired" for a chain the system store accepts), fall
+    back to curl, which verifies it with the system's TLS stack. Certificates are always checked."""
+    import ssl
+    req = urllib.request.Request(url, headers={"User-Agent": ua})
+    try:
+        with urllib.request.urlopen(req, timeout=30) as r:
+            return r.read()
+    except urllib.error.URLError as e:
+        if not isinstance(e.reason, ssl.SSLCertVerificationError):
+            raise
+    import subprocess
+    done = subprocess.run(["curl", "-sS", "--fail", "--max-time", "30", "-A", ua, url], capture_output=True)
+    if done.returncode != 0:
+        raise OSError(f"curl {url}: {done.stderr.decode(errors='replace').strip()}")
+    return done.stdout
 
 
 def kebab(s):
@@ -66,16 +85,21 @@ def ours_spell(e):
     c = e["components"]
     return {"level": e["level"], "school": e["school"], "classes": sorted(e["classes"]),
             "casting_time": cast, "range": lines[2][len("Range: "):],
-            "v": c["v"], "s": c["s"], "m": bool(c.get("m")), "material": c.get("m") or "",
+            "v": c["v"], "s": c["s"], "m": bool(c.get("m")), "material": quotes(c.get("m") or ""),
             "material_cost": c.get("m_cost_gp"), "material_consumed": bool(c.get("m_consumed")),
             "duration": dur, "concentration": bool(d.get("concentration")), "ritual": bool(e.get("ritual"))}
+
+
+def quotes(s):
+    """Curly quotes -> straight (the oracle straightens them; the PDF has curly ones)."""
+    return s.replace("’", "'").replace("‘", "'").replace("“", '"').replace("”", '"')
 
 
 def oracle_spell(o):
     return {"level": o["level"], "school": o["school"]["name"],
             "classes": sorted(kebab(c["name"]) for c in o["classes"]),
             "casting_time": o["casting_time"], "range": o["range_text"],
-            "v": o["verbal"], "s": o["somatic"], "m": o["material"], "material": o["material_specified"] or "",
+            "v": o["verbal"], "s": o["somatic"], "m": o["material"], "material": quotes(o["material_specified"] or ""),
             "material_cost": o["material_cost"], "material_consumed": bool(o["material_consumed"]),
             "duration": (o["duration"] or "").lower(), "concentration": o["concentration"], "ritual": o["ritual"]}
 
@@ -87,15 +111,37 @@ def pdf_evidence(e, pages, field):
     return lines[idx] if idx < len(lines) else "(not found)"
 
 
+_SPELLS = {}
+
+
+def oracle_spells(refresh=False) -> dict:
+    """{key: spell} for the whole srd-2024 document, from the paged list endpoint (cached per page)."""
+    if _SPELLS and not refresh:
+        return _SPELLS
+    url, n = f"{API}/spells/?document__key=srd-2024&limit=100", 1
+    while url:
+        data = fetch(f"spells-srd-2024-page-{n}", url, refresh)
+        for o in data["results"]:
+            _SPELLS[o["key"]] = o
+        url, n = data.get("next"), n + 1
+        if url:
+            url = url.replace("&format=json", "").replace("?format=json&", "?")
+    return _SPELLS
+
+
 def spell_diffs(e, pages, refresh):
-    o = fetch(f"spell-{e['id']}", f"{API}/spells/srd-2024_{e['id']}/", refresh)
+    # the oracle's keys drop a slash's hyphen: Enlarge/Reduce is srd-2024_enlargereduce
+    o = oracle_spells(refresh).get(f"srd-2024_{kebab(e['name'].replace('/', ''))}")
+    if o is None:
+        return [f"spell {e['name']} (p. {', '.join(map(str, pages))}): not in the oracle as srd-2024_{e['id']}"]
     a, b = ours_spell(e), oracle_spell(o)
     out = []
     for k in a:
         if a[k] != b[k]:
             pdf = pdf_evidence(e, pages, k)
             rendered = statlines.spell_lines(e)
-            verdict = "PDF agrees with ours" if pdf in rendered else "check by hand"
+            # the "Component:" label typo (exceptions.yaml) doesn't change what the line says
+            verdict = "PDF agrees with ours" if pdf.replace("Component:", "Components:") in rendered else "check by hand"
             if k == "material_consumed":
                 verdict = ("PDF agrees with ours (the material line doesn't say the spell consumes it)"
                            if "consume" not in pdf else "PDF agrees with the oracle")
@@ -108,11 +154,14 @@ def spell_diffs(e, pages, refresh):
 
 # ---------------------------------------------------------------- classes
 def class_diffs(e, pages, refresh):
+    """Hit die, saves, and per level: PB, every class column (Open5e names each column's data
+    after its printed label; spell slots "1st" .. "9th"; Pact Magic "Spell Slots" / "Slot
+    Level"), and the class features gained (by name, the table's notes included)."""
+    from tools.check_srd.oracle_dmstoolkit import ours_class_rows
     o = fetch(e["id"], f"{API}/classes/srd-2024_{e['id']}/", refresh)
     out = []
     pdf_rows = statlines.pdf_class_rows(e, pages)
-    ours_rows = statlines.class_rows(e)
-    page = next((n for n in pages if pdf_rows), pages[0])
+    page = pages[0]
 
     def note(what, a, b, pdf):
         verdict = "PDF agrees with ours" if pdf == a else ("PDF agrees with the oracle" if pdf == b else "check by hand")
@@ -124,36 +173,35 @@ def class_diffs(e, pages, refresh):
     saves = sorted(s["name"][:3].lower() for s in o["saving_throws"])
     if saves != sorted(e["saves"]):
         note("saves", sorted(e["saves"]), saves, sorted(e["saves"]))
-    cols = {}
-    gained = {}
+    ordinal = {"1st": "1", "2nd": "2", "3rd": "3", "4th": "4", "5th": "5", "6th": "6", "7th": "7", "8th": "8", "9th": "9"}
+    cols, gained = {}, {}
     for f in o["features"]:
         if f["feature_type"] == "CLASS_LEVEL_FEATURE":
             for g in f["gained_at"]:
                 gained.setdefault(g["level"], []).append(f["name"])
         elif f["data_for_class_table"]:
-            cols[f["key"].split("_", 1)[1].replace(f"{e['id']}_", "")] = {d["level"]: d["column_value"]
-                                                                         for d in f["data_for_class_table"]}
-    keymap = {"proficiency-bonus": 1, "channel-divinity-uses": 3, "cantrips": 4, "prepared-spells": 5}
-    for i, nth in enumerate(("1st", "2nd", "3rd", "4th", "5th", "6th", "7th", "8th", "9th")):
-        keymap[f"slots-{nth}"] = 6 + i
-    names = {f["name"] for f in e["features"]}
+            cols[ordinal.get(f["name"], f["name"])] = {d["level"]: d["column_value"] for d in f["data_for_class_table"]}
+    ours = ours_class_rows(e)
+    header = ["Level", "Proficiency Bonus", "Class Features"] + [c["label"] for c in e.get("table_columns", [])]
     for lvl in range(1, 21):
-        ours = ours_rows[lvl - 1]
-        pdf = pdf_rows[lvl - 1] if pdf_rows else None
-        for key, ci in keymap.items():
-            ov = cols.get(key, {}).get(lvl)
-            ov = "—" if ov in (None, "", "0") else str(ov)
-            if ov != ours[ci]:
-                note(f"level {lvl} {key} (p. {page})", ours[ci], ov, pdf[ci] if pdf else None)
-        ours_feats = sorted(x for x in ours[2].split(", ") if x != "—")
-        oracle_feats = sorted(gained.get(lvl, []))
-        # compare the features both describe as class features (the oracle lists the spell list and
-        # the subclass entry under other names; "Subclass feature" levels aren't class features there)
-        a = [x for x in ours_feats if x != "Subclass feature"]
-        b = [x for x in oracle_feats if x not in ("Cleric Spell List",)]
+        pdf = dict(zip(header, pdf_rows[lvl - 1])) if pdf_rows else {}
+        for k, v in ours[lvl].items():
+            if k == "Class Features":
+                continue
+            if k not in cols and v == "—":
+                continue
+            ov = cols.get(k, {}).get(lvl)
+            ov = "—" if ov in (None, "", "0") else ordinal.get(str(ov), str(ov))
+            if ov != v:
+                note(f"level {lvl} {k} (p. {page})", v, ov, pdf.get(k, v))
+        names = {f["id"]: f["name"] for f in e["features"]}
+        row = e["table"][lvl - 1]
+        a = sorted(quotes(names[f]) for f in row["features"])
+        b = sorted(quotes(x) for x in gained.get(lvl, []) if not x.endswith(" Spell List"))
         if a != b:
-            note(f"level {lvl} features (p. {page})", a, b, sorted(x for x in (pdf[2] if pdf else "").split(", ")
-                                                                  if x not in ("—", "Subclass feature")))
+            pdf_feats = sorted(quotes(re.sub(r" \(.+\)$", "", x)) for x in (pdf_rows[lvl - 1][2] if pdf_rows else "")
+                               .split(", ") if x not in ("—", "Subclass feature"))
+            note(f"level {lvl} features (p. {page})", a, b, pdf_feats)
     return out
 
 

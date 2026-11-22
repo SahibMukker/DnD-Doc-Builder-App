@@ -1,0 +1,34 @@
+# SRD 5.2.1 (CC-BY-4.0; attribution in _dataset.yaml). Written by tools/convert_srd from the PDF:
+# don't edit by hand (fix the converter or its overlay, then rerun it).
+id: sage
+kind: background
+name: Sage
+source: srd-5.2.1
+page: 83
+abilities:
+- con
+- int
+- wis
+feat: magic-initiate
+feat_choice: wizard
+equipment:
+- id: A
+  items:
+  - quarterstaff
+  - calligraphers-supplies
+  - id: book
+    note: history
+  - id: parchment
+    note: 8 sheets
+  - robe
+  gp: 8
+- id: B
+  gp: 50
+grants:
+  proficiencies:
+    skills:
+    - arcana
+    - history
+    tools:
+    - calligraphers-supplies
+text: []

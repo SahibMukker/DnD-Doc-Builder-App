@@ -1,0 +1,13 @@
+# SRD 5.2.1 (CC-BY-4.0; attribution in _dataset.yaml). Written by tools/convert_srd from the PDF:
+# don't edit by hand (fix the converter or its overlay, then rerun it).
+id: boon-of-truesight
+kind: feat
+name: Boon of Truesight
+source: srd-5.2.1
+page: 88
+category: epic_boon
+prerequisite: Level 19+
+text:
+- You gain the following benefits.
+- '**Ability Score Increase.** Increase one ability score of your choice by 1, to a maximum of 30.'
+- '**Truesight.** You have Truesight with a range of 60 feet.'

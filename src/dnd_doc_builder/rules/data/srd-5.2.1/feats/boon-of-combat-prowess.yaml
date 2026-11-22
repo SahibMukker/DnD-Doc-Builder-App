@@ -1,0 +1,13 @@
+# SRD 5.2.1 (CC-BY-4.0; attribution in _dataset.yaml). Written by tools/convert_srd from the PDF:
+# don't edit by hand (fix the converter or its overlay, then rerun it).
+id: boon-of-combat-prowess
+kind: feat
+name: Boon of Combat Prowess
+source: srd-5.2.1
+page: 88
+category: epic_boon
+prerequisite: Level 19+
+text:
+- You gain the following benefits.
+- '**Ability Score Increase.** Increase one ability score of your choice by 1, to a maximum of 30.'
+- '**Peerless Aim.** When you miss with an attack roll, you can hit instead. Once you use this benefit, you can’t use it again until the start of your next turn.'

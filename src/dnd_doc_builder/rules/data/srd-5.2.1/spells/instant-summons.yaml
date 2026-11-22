@@ -1,0 +1,28 @@
+# SRD 5.2.1 (CC-BY-4.0; attribution in _dataset.yaml). Written by tools/convert_srd from the PDF:
+# don't edit by hand (fix the converter or its overlay, then rerun it).
+id: instant-summons
+kind: spell
+name: Instant Summons
+source: srd-5.2.1
+page: 143
+level: 6
+school: Conjuration
+classes:
+- wizard
+casting_time:
+  unit: minute
+  amount: 1
+range:
+  kind: touch
+components:
+  v: true
+  s: true
+  m: a sapphire worth 1,000+ GP
+  m_cost_gp: 1000
+duration:
+  kind: until_dispelled
+ritual: true
+text:
+- You touch the sapphire used in the casting and an object weighing 10 pounds or less whose longest dimension is 6 feet or less. The spell leaves an Invisible mark on that object and invisibly inscribes the object’s name on the sapphire. Each time you cast this spell, you must use a different sapphire.
+- Thereafter, you can take a Magic action to speak the object’s name and crush the sapphire. The object instantly appears in your hand regardless of physical or planar distances, and the spell ends.
+- If another creature is holding or carrying the object, crushing the sapphire doesn’t transport it, but instead you learn who that creature is and where that creature is currently located.

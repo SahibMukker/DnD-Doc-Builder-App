@@ -1,0 +1,30 @@
+# SRD 5.2.1 (CC-BY-4.0; attribution in _dataset.yaml). Written by tools/convert_srd from the PDF:
+# don't edit by hand (fix the converter or its overlay, then rerun it).
+id: bane
+kind: spell
+name: Bane
+source: srd-5.2.1
+page: 112
+level: 1
+school: Enchantment
+classes:
+- bard
+- cleric
+- warlock
+casting_time:
+  unit: action
+range:
+  kind: distance
+  feet: 30
+components:
+  v: true
+  s: true
+  m: a drop of blood
+duration:
+  kind: timed
+  amount: 1
+  unit: minute
+  concentration: true
+text:
+- Up to three creatures of your choice that you can see within range must each make a Charisma saving throw. Whenever a target that fails this save makes an attack roll or a saving throw before the spell ends, the target must subtract 1d4 from the attack roll or save.
+higher_level: You can target one additional creature for each spell slot level above 1.

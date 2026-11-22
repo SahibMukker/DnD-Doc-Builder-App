@@ -1,0 +1,35 @@
+# Hand-structured parts of the Human species that the PDF states only in prose: species-level
+# grants, and per trait (by id) grants / uses / a choice. A choice's options are the trait's bold
+# run-in paragraphs (options: {id: extra}) or a table's rows (from_table: <caption>). Read by
+# tools/convert_srd/origins.py.
+traits:
+  skillful:
+    grants:
+      proficiencies:
+        skills:
+        - choose: 1
+          from:
+          - acrobatics
+          - animal-handling
+          - arcana
+          - athletics
+          - deception
+          - history
+          - insight
+          - intimidation
+          - investigation
+          - medicine
+          - nature
+          - perception
+          - performance
+          - persuasion
+          - religion
+          - sleight-of-hand
+          - stealth
+          - survival
+  versatile:
+    choices:
+      id: origin-feat
+      choose: 1
+      from_feats:
+        category: origin

@@ -12,7 +12,9 @@ it after normalising, on both sides:
     two letters in the entry's text may then be missing in the PDF text (so "self-important",
     broken at a line end in the PDF, still matches). A hyphen the entry lacks is not forgiven.
 Paragraphs are: `text` strings, `higher_level`, and the text of features, options and traits.
-Table cells are checked by the table round trips in statlines.py, not here.
+Table cells (captions, column labels, cells) are checked too: each equals a cell the extractor
+found in a table on its pages, or appears in their text (a stat block's ability names: ignoring
+case, since the PDF text layer has their small capitals in mixed case: "dex", "WiS").
 
 Exceptions: tools/check_srd/exceptions.yaml (each with a reason and a page).
 """
@@ -43,7 +45,8 @@ def normalise(s: str) -> str:
 
 def join_lines(texts) -> str:
     """Lines of the PDF joined: a line ending in letter + '-' followed by a letter is joined
-    without the hyphen; otherwise with a space."""
+    without the hyphen; a line ending in a closed-up em dash ('type—') joins without a space;
+    otherwise with a space."""
     out = ""
     for t in texts:
         t = t.strip()
@@ -51,17 +54,26 @@ def join_lines(texts) -> str:
             continue
         if re.search(r"[A-Za-z]-$", out) and t[:1].isalpha():
             out = out[:-1] + t
+        elif re.search(r"\S—$", out) and t[:1].isalnum():
+            out = out + t
         else:
             out = f"{out} {t}" if out else t
     return out
 
 
-def page_text(n: int) -> str:
-    return join_lines(ln["text"] for ln in extract.page(n)["lines"])
+def _prose(ln) -> bool:
+    """Body text: not a table line, and not Gill Sans (sidebars, stat lines) below heading size."""
+    return ln["table"] is None and not (ln["spans"][0][1].startswith("GillSans") and ln["size"] < 11.5)
 
 
-def haystack(pages) -> str:
-    return normalise(join_lines(page_text(n) for n in pages))
+def page_text(n: int, tables=True) -> str:
+    """The page's text in reading order; tables=False keeps only body text (a paragraph that
+    runs on past a full-width class table or a sidebar box is then contiguous)."""
+    return join_lines(ln["text"] for ln in extract.page(n)["lines"] if tables or _prose(ln))
+
+
+def haystack(pages, tables=True) -> str:
+    return normalise(join_lines(page_text(n, tables) for n in pages))
 
 
 def plain(md: str) -> str:
@@ -76,10 +88,13 @@ def plain(md: str) -> str:
 
 
 def needle(md: str) -> re.Pattern:
+    """A paragraph as a pattern. A paragraph that is one bold run (a heading inside an entry, e.g.
+    a sidebar's small-capital title) matches ignoring case."""
     text = normalise(plain(md))
     pat = re.escape(text)
     pat = re.sub(r"(?<=[A-Za-z])\\-(?=[A-Za-z])", "-?", pat)
-    return re.compile(pat)
+    heading = re.fullmatch(r"\*\*[^*]+\*\*", md.strip()) is not None
+    return re.compile(pat, re.IGNORECASE if heading else 0)
 
 
 def paragraphs(entry: dict):
@@ -99,6 +114,58 @@ def paragraphs(entry: dict):
             for i, x in enumerate(v):
                 yield from walk(x, path + (i,))
     yield from walk(entry, ())
+
+
+ABILITY_GRID = ["", "", "MOD", "SAVE"]          # a stat block's ability table (tools/convert_srd/statblock.py)
+
+
+def table_cells(entry: dict):
+    """(path, cell text, case-insensitive?) for every non-empty cell, caption and column label of
+    every table in an entry's text (features, options and traits included)."""
+    def walk(v, path):
+        if isinstance(v, dict):
+            if "table" in v and isinstance(v["table"], dict) and "rows" in v["table"]:
+                t = v["table"]
+                grid = t["columns"] == ABILITY_GRID
+                if t.get("caption"):
+                    yield path + ("caption",), t["caption"], False
+                for j, c in enumerate(t["columns"]):
+                    if c:
+                        yield path + ("columns", j), c, False
+                for i, row in enumerate(t["rows"]):
+                    for j, c in enumerate(row):
+                        if c not in (None, ""):
+                            yield path + ("rows", i, j), str(c), grid and j == 0
+                return
+            for k, x in v.items():
+                if k != "table":
+                    yield from walk(x, path + (k,))
+        elif isinstance(v, list):
+            for i, x in enumerate(v):
+                yield from walk(x, path + (i,))
+    for k in ("text", "features", "traits", "options"):
+        if k in entry:
+            yield from walk(entry[k], (k,))
+
+
+def pdf_cells(pages) -> set[str]:
+    """Every cell, caption and header the extractor found in the tables of these pages, normalised."""
+    out = set()
+    for n in pages:
+        for t in extract.page(n)["tables"]:
+            if t.get("caption"):
+                out.add(normalise(t["caption"]))
+            for r in t["rows"]:
+                out.update(normalise(c) for c in r["cells"] if c.strip())
+    return out
+
+
+def cell_found(text: str, hay: str, cells: set[str], case_insensitive=False) -> bool:
+    """A table cell is verbatim if it is a cell of a PDF table on its pages, or is in their text."""
+    t = normalise(plain(text))
+    if case_insensitive:
+        return t.lower() in hay.lower()
+    return t in cells or bool(needle(text).search(hay))
 
 
 def check_entry(entry: dict, pages) -> list[str]:

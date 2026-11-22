@@ -1,0 +1,30 @@
+# SRD 5.2.1 (CC-BY-4.0; attribution in _dataset.yaml). Written by tools/convert_srd from the PDF:
+# don't edit by hand (fix the converter or its overlay, then rerun it).
+id: antimagic-field
+kind: spell
+name: Antimagic Field
+source: srd-5.2.1
+page: 109
+level: 8
+school: Abjuration
+classes:
+- cleric
+- wizard
+casting_time:
+  unit: action
+range:
+  kind: self
+components:
+  v: true
+  s: true
+  m: iron filings
+duration:
+  kind: timed
+  amount: 1
+  unit: hour
+  concentration: true
+text:
+- An aura of antimagic surrounds you in 10-foot Emanation. No one can cast spells, take Magic actions, or create other magical effects inside the aura, and those things can’t target or otherwise affect anything inside it. Magical properties of magic items don’t work inside the aura or on anything inside it.
+- Areas of effect created by spells or other magic can’t extend into the aura, and no one can teleport into or out of it or use planar travel there. Portals close temporarily while in the aura.
+- Ongoing spells, except those cast by an Artifact or a deity, are suppressed in the area. While an effect is suppressed, it doesn’t function, but the time it spends suppressed counts against its duration.
+- '*Dispel Magic* has no effect on the aura, and the auras created by different *Antimagic Field* spells don’t nullify each other.'

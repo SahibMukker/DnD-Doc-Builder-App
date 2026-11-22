@@ -1,0 +1,30 @@
+# SRD 5.2.1 (CC-BY-4.0; attribution in _dataset.yaml). Written by tools/convert_srd from the PDF:
+# don't edit by hand (fix the converter or its overlay, then rerun it).
+id: charm-monster
+kind: spell
+name: Charm Monster
+source: srd-5.2.1
+pages: [114, 115]
+level: 4
+school: Enchantment
+classes:
+- bard
+- druid
+- sorcerer
+- warlock
+- wizard
+casting_time:
+  unit: action
+range:
+  kind: distance
+  feet: 30
+components:
+  v: true
+  s: true
+duration:
+  kind: timed
+  amount: 1
+  unit: hour
+text:
+- One creature you can see within range makes a Wisdom saving throw. It does so with Advantage if you or your allies are fighting it. On a failed save, the target has the Charmed condition until the spell ends or until you or your allies damage it. The Charmed creature is Friendly to you. When the spell ends, the target knows it was Charmed by you.
+higher_level: You can target one additional creature for each spell slot level above 4.

@@ -1,0 +1,27 @@
+# SRD 5.2.1 (CC-BY-4.0; attribution in _dataset.yaml). Written by tools/convert_srd from the PDF:
+# don't edit by hand (fix the converter or its overlay, then rerun it).
+id: protection-from-poison
+kind: spell
+name: Protection from Poison
+source: srd-5.2.1
+page: 157
+level: 2
+school: Abjuration
+classes:
+- cleric
+- druid
+- paladin
+- ranger
+casting_time:
+  unit: action
+range:
+  kind: touch
+components:
+  v: true
+  s: true
+duration:
+  kind: timed
+  amount: 1
+  unit: hour
+text:
+- You touch a creature and end the Poisoned condition on it. For the duration, the target has Advantage on saving throws to avoid or end the Poisoned condition, and it has Resistance to Poison damage.

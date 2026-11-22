@@ -1,0 +1,25 @@
+# SRD 5.2.1 (CC-BY-4.0; attribution in _dataset.yaml). Written by tools/convert_srd from the PDF:
+# don't edit by hand (fix the converter or its overlay, then rerun it).
+id: arcane-lock
+kind: spell
+name: Arcane Lock
+source: srd-5.2.1
+page: 110
+level: 2
+school: Abjuration
+classes:
+- wizard
+casting_time:
+  unit: action
+range:
+  kind: touch
+components:
+  v: true
+  s: true
+  m: gold dust worth 25+ GP, which the spell consumes
+  m_cost_gp: 25
+  m_consumed: true
+duration:
+  kind: until_dispelled
+text:
+- You touch a closed door, window, gate, container, or hatch and magically lock it for the duration. This lock can’t be unlocked by any nonmagical means. You and any creatures you designate when you cast the spell can open and close the object despite the lock. You can also set a password that, when spoken within 5 feet of the object, unlocks it for 1 minute.

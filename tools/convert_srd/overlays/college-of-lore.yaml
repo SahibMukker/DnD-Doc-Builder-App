@@ -1,0 +1,26 @@
+# Hand-structured parts of this subclass (see overlays/cleric.yaml).
+features:
+  bonus-proficiencies:
+    grants:
+      proficiencies:
+        skills:
+        - choose: 3
+          from:
+          - acrobatics
+          - animal-handling
+          - arcana
+          - athletics
+          - deception
+          - history
+          - insight
+          - intimidation
+          - investigation
+          - medicine
+          - nature
+          - perception
+          - performance
+          - persuasion
+          - religion
+          - sleight-of-hand
+          - stealth
+          - survival

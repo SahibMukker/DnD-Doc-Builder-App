@@ -195,4 +195,18 @@ def tools():
 
 
 def files():
-    return {"armour.yaml": armour(), "weapons.yaml": weapons(), "gear.yaml": gear(), "tools.yaml": tools()}
+    """Every equipment file: the Armor and Weapons tables, all adventuring gear, packs and tools
+    (gear.py)."""
+    from . import gear as g
+    arm, wpn = armour(), weapons()
+    tls = g.tools()
+    gr, packs = g.gear_and_packs({e["id"] for e in arm + wpn + tls})
+    g.resolve_craft(tls, {e["id"] for e in arm + wpn + tls + gr + packs})
+    return {"armour.yaml": arm, "weapons.yaml": wpn, "gear.yaml": gr, "packs.yaml": packs, "tools.yaml": tls}
+
+
+def groups() -> dict[str, list[str]]:
+    """{group name: [item ids]} for "a <group> of your choice" (Musical Instrument, Gaming Set,
+    Artisan's Tools)."""
+    from . import gear as g
+    return g.groups(g.tools())

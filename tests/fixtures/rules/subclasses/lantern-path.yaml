@@ -1,0 +1,29 @@
+# Invented rules entries for the test fixture (source: fixture). Not rules content from any book.
+# A private-style layer: tests pass it as --private (tests/test_fixture.py, tests/test_rules.py).
+id: lantern-path
+kind: subclass
+name: Lantern Path
+source: fixture
+parent: warden
+text:
+- '*Keepers of the Long Light*'
+- An invented subclass for the test fixture.
+features:
+- id: keepers-watch
+  name: Keeper’s Watch
+  level: 3
+  text:
+  - When an ally near you is hit, you can steady them.
+- id: lantern-path-spells
+  name: Lantern Path Spells
+  level: 3
+  text:
+  - You always have the Lantern Path spells prepared.
+- id: deep-lantern
+  name: Deep Lantern
+  level: 6
+  text:
+  - Your lantern’s light reaches 40 feet.
+always_prepared:
+  3:
+  - mend

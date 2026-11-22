@@ -1,0 +1,24 @@
+# SRD 5.2.1 (CC-BY-4.0; attribution in _dataset.yaml). Written by tools/convert_srd from the PDF:
+# don't edit by hand (fix the converter or its overlay, then rerun it).
+id: misty-step
+kind: spell
+name: Misty Step
+source: srd-5.2.1
+page: 150
+level: 2
+school: Conjuration
+classes:
+- sorcerer
+- warlock
+- wizard
+casting_time:
+  unit: bonus_action
+range:
+  kind: self
+components:
+  v: true
+  s: false
+duration:
+  kind: instantaneous
+text:
+- Briefly surrounded by silvery mist, you teleport up to 30 feet to an unoccupied space you can see.

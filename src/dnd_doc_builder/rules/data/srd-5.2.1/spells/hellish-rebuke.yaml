@@ -1,0 +1,25 @@
+# SRD 5.2.1 (CC-BY-4.0; attribution in _dataset.yaml). Written by tools/convert_srd from the PDF:
+# don't edit by hand (fix the converter or its overlay, then rerun it).
+id: hellish-rebuke
+kind: spell
+name: Hellish Rebuke
+source: srd-5.2.1
+page: 140
+level: 1
+school: Evocation
+classes:
+- warlock
+casting_time:
+  unit: reaction
+  trigger: which you take in response to taking damage from a creature that you can see within 60 feet of yourself
+range:
+  kind: distance
+  feet: 60
+components:
+  v: true
+  s: true
+duration:
+  kind: instantaneous
+text:
+- The creature that damaged you is momentarily surrounded by green flames. It makes a Dexterity saving throw, taking 2d10 Fire damage on a failed save or half as much damage on a successful one.
+higher_level: The damage increases by 1d10 for each spell slot level above 1.
