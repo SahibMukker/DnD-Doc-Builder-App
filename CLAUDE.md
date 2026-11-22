@@ -18,8 +18,17 @@ subclasses, 9 species, 4 backgrounds, 17 feats, 339 spells, 15 conditions, the e
 added cross-reference checks, `rules_id` on library cards, the fixture's rules layer and the
 private layer (book stubs checked against the PHB by `tools/check_private`). Spot check: 25 / 25
 (docs/spot-check-phase2.md).
-Next: **Phase 3 (Backend)**: create / update characters from rules entries (diff + confirm),
-render, Claude-written text grounded in the rules data.
+**Phase 3a (characters from rules)** is done (branch `phase-3a-characters`, not merged): the
+character.yaml model and schema (`build` as rules_ids, ability method / base / increases,
+`choices` by key, `rulings`, `companions`), the resolver (features, grants, spellcasting, open
+choices, conflicts, rulings needed, edition notes), `characters new` from an answers file, the
+base layouts (`extends: base`, named slots, --draft placeholders), generated sections with hashes
+and locks (`content status`), and `characters level-up` with diff + confirm. Elias and the fixture
+are migrated (his documents unchanged). Step 0 added the resolver's rules data: ASI / Epic Boon /
+Expertise / Weapon Mastery choices, SRD feat grants and choices, the language tables.
+Next: **Phase 3b** (the Claude layer: library cards and guide sections written from rules
+entries, into the named slots, stamped as generated), which **needs the API key**; then 3c
+(the two other party characters from their PDFs).
 
 ## Repo layout
 ```
@@ -33,6 +42,7 @@ dnd-doc-builder/
   docs/content.schema.json  JSON Schema of the blocks (generated: `dnd-doc-builder schema`; a test keeps it current)
   docs/RULES_FORMAT.md the rules data format (sources, layers, every kind, the checks)
   docs/rules.schema.json    JSON Schema of the rules data (`dnd-doc-builder rules schema`; a test keeps it current)
+  docs/character.schema.json JSON Schema of character.yaml (`dnd-doc-builder characters schema`; a test keeps it current)
   src/dnd_doc_builder/ the engine
     render.py          build_documents(): builds the three documents; refuses Python content
     common.py          Character: loads character.yaml, derives every number; safe {{ }} evaluator
@@ -50,7 +60,12 @@ dnd-doc-builder/
     check_math.py      derived numbers, AC / HP / Hit Dice checks, stale-number scan of the PDFs (pypdf)
     limits.py          40 KB warning for character data files
     paths.py           fonts, field map, resources folder, blank sheet
-    cli.py             `dnd-doc-builder render | fill-official | carry-over | check-math | validate | schema | format | rules | check-library`
+    cli.py             `dnd-doc-builder render | fill-official | carry-over | check-math | validate | schema | format | rules | check-library | characters | content`
+    characters/        Phase 3a: models.py (character.yaml, choice keys), check.py (build / abilities checks),
+                       resolve.py (the resolver), create.py (`characters new`), layouts.py (base layouts,
+                       data-driven blocks, missing pieces), sections.py (generated sections: hashes, locks,
+                       status), levelup.py (`characters level-up`), cli.py
+    layouts/base/      the base layouts (package data): v2/, guide/ (_doc.yaml + section files), official.yaml
     rules/             rules data (Phase 2): models.py (pydantic, every kind), loader.py (registry, layers,
                        replaces:), check.py (rules validate/show/search, name resolution, check-library),
                        xref.py (cross-reference checks)
@@ -71,7 +86,8 @@ dnd-doc-builder/
   tests/               identical-rebuild, story snapshots, level shift, include, validate, canonical
                        writer, check_math, determinism, carry-over, no-code-execution scan, ...
     fixtures/          an invented character + library + campaign, its rules layer (rules/, source
-                       `fixture`) and its story snapshots
+                       `fixture`) and its story snapshots; answers/ (an invented Warden, Wren, at levels 1
+                       and 5, and 1 -> 5) and wren-slots/ (her named slots) for the base layouts
   .gitignore
   .gitattributes       LF line endings for text; PDFs, fonts, PNGs binary
 ```
@@ -111,6 +127,9 @@ Rules:
     `pre-1b-python-removal`) rewrites its `characters/`, `campaigns/`, `library/spells*.yaml` and
     `library/features/`. `library/guide/*.yaml` there was converted by hand. The Sallow campaign's
     homebrew rules entries live in `content-1b/campaigns/sallow/rules/` (the campaign layer).
+  - `content-1b/characters/elias-lumeri/character.yaml` was migrated in Phase 3a (build, ability
+    method / base / increases, choices, a ruling); the old one is in this repo's
+    `.cache/elias-migration/` (gitignored).
   - `private/rules/` **may be written**: the private rules layer (book and homebrew stubs, with
     structured fields from the rules and `text` in Sahib's own words), plus
     `private/rules/phb-2024/_dataset.yaml` (the PHB's sha256 and page count, from
