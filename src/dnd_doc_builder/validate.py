@@ -16,7 +16,8 @@ Checks, collecting every problem (not stopping at the first):
   - Python content (v2.py, guide.py) in the folder is an error: convert it to YAML first
   - character.yaml's schema (characters/models.py), its build's rules_ids and the names that must
     agree with them, and its ability scores (base + increases, standard array / point buy / rolled
-    ranges, the 20 cap): characters/check.py
+    ranges, the 20 cap): characters/check.py; then the resolver (characters/resolve.py):
+    conflicts are errors, open choices and rulings needed are warnings
   - rules names: class, subclass, species, background, feats and spells in character.yaml are
     matched to rules entries by name (built-in SRD 5.2.1, private layers, the campaign's and the
     character's rules/ folders); a name that matches nothing is a warning (book content not in a
@@ -235,7 +236,24 @@ def check_rules_names(ch: Character, rep: Report, private_rules=()):
     errors, warnings = check_file(ch.folder, rules)       # the schema, build and ability scores
     rep.errors += errors
     rep.warnings += warnings
+    if not errors and ch.d.get("build"):
+        check_resolved(ch, rules, rep)
     return rules
+
+
+def check_resolved(ch: Character, rules, rep: Report):
+    """The resolver (characters/resolve.py): conflicts are errors; open choices and rulings
+    needed are warnings. Skipped when the build names an entry that isn't in the rules data
+    (that's already a warning)."""
+    from .characters.models import CharacterFile
+    from .characters.resolve import ResolveError, resolve
+    try:
+        r = resolve(CharacterFile.model_validate(ch.d), rules)
+    except ResolveError:
+        return
+    rep.errors += [f"character.yaml: conflict {c}" for c in r.conflicts]
+    rep.warnings += [f"character.yaml: open choice {c.key}: pick {c.choose} ({c.label})" for c in r.open]
+    rep.warnings += [f"character.yaml: ruling needed: {x}" for x in r.rulings_needed]
 
 
 def validate(folder, library_dirs=(), campaign_dirs=(), private_rules=()) -> Report:

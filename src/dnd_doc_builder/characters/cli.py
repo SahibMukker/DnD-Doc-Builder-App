@@ -1,7 +1,15 @@
-"""`dnd-doc-builder characters ...`: schema | resolve | choices | new | level-up (Phase 3a)."""
+"""`dnd-doc-builder characters ...`: schema | resolve | choices | new | level-up (Phase 3a).
+
+A character is named by its folder, or by its slug in a `--characters` folder. `--private` with
+no folder means the resources folder's private/rules/; `--campaign NAME` (or the character's own
+`campaign:`) is looked up in the `--campaigns` folders, and its rules/ folder is the campaign layer.
+"""
 from __future__ import annotations
 
 import sys
+from pathlib import Path
+
+from ..paths import resources_dir
 
 
 def _write(text, out):
@@ -13,12 +21,79 @@ def _write(text, out):
         sys.stdout.write(text)
 
 
+def find_character(slug, characters=()) -> Path:
+    p = Path(slug)
+    if (p / "character.yaml").exists():
+        return p
+    for base in characters:
+        if (Path(base) / slug / "character.yaml").exists():
+            return Path(base) / slug
+    raise SystemExit(f"no character {slug!r} (a folder with character.yaml, or a slug in --characters)")
+
+
+def campaign_folder(name, campaigns=()):
+    if not name:
+        return None
+    if (Path(name) / "campaign.yaml").exists():
+        return Path(name)
+    for base in campaigns:
+        if (Path(base) / name / "campaign.yaml").exists():
+            return Path(base) / name
+    raise SystemExit(f"no campaign {name!r} in --campaigns {', '.join(map(str, campaigns)) or '(none given)'}")
+
+
+def load_for(a, folder):
+    """(CharacterFile, rules) for a character folder and the command's layer options."""
+    from ..content_yaml import load
+    from ..rules.loader import load_rules
+    from .models import CharacterFile
+    c = CharacterFile.model_validate(load(folder / "character.yaml").data)
+    camp = campaign_folder(a.campaign or c.campaign, a.campaigns) if (a.campaign or a.campaigns) else None
+    rules = load_rules(private=a.private, campaign=camp, character=folder)
+    return c, rules
+
+
 def cmd_characters(a):
+    from ..content_yaml import dump
     if a.characters_command == "schema":
         from ..schema import character_schema_text
         _write(character_schema_text(), a.out)
         return 0
+    if a.characters_command in ("resolve", "choices"):
+        from .resolve import ResolveError, choices_lines, resolve, text_lines, to_data
+        folder = find_character(a.character, a.characters)
+        c, rules = load_for(a, folder)
+        try:
+            r = resolve(c, rules, level=a.level)
+        except ResolveError as e:
+            print(f"error: {e}")
+            return 1
+        if a.characters_command == "choices":
+            print("\n".join(choices_lines(r)))
+            return 0
+        if a.format == "yaml":
+            sys.stdout.write(dump(to_data(r)))
+        else:
+            print("\n".join(text_lines(r, c.name)))
+        return 1 if r.conflicts else 0
+    if a.characters_command == "new":
+        from .create import cmd_new
+        return cmd_new(a)
+    if a.characters_command == "level-up":
+        from .levelup import cmd_level_up
+        return cmd_level_up(a)
     raise SystemExit(f"unknown characters command {a.characters_command!r}")
+
+
+def _layer_args(p):
+    p.add_argument("--characters", action="append", default=[], metavar="DIR",
+                   help="a folder of character folders, to name a character by slug (repeatable)")
+    p.add_argument("--private", action="append", default=[], nargs="?", metavar="DIR",
+                   const=str(resources_dir() / "private" / "rules"),
+                   help="a private rules folder (repeatable; no DIR: the resources folder's private/rules)")
+    p.add_argument("--campaigns", action="append", default=[], metavar="DIR",
+                   help="a folder holding <campaign>/campaign.yaml (repeatable)")
+    p.add_argument("--campaign", metavar="NAME", help="the campaign (default: the character's campaign:)")
 
 
 def add_parsers(sub):
@@ -26,5 +101,27 @@ def add_parsers(sub):
     csub = p.add_subparsers(dest="characters_command", required=True)
     sp = csub.add_parser("schema", help="write character.yaml's JSON Schema")
     sp.add_argument("--out", help="output file (default: print it)")
+    sp = csub.add_parser("resolve", help="features, grants, spellcasting, open choices and conflicts")
+    sp.add_argument("character", help="a character folder, or a slug in --characters")
+    _layer_args(sp)
+    sp.add_argument("--level", type=int, help="resolve at another level (default: the character's)")
+    sp.add_argument("--format", choices=("text", "yaml"), default="text")
+    sp = csub.add_parser("choices", help="the whole choice catalogue (answered and open)")
+    sp.add_argument("character")
+    _layer_args(sp)
+    sp.add_argument("--level", type=int, help="the catalogue at another level (default: the character's)")
+    sp = csub.add_parser("new", help="create a character folder from an answers file")
+    sp.add_argument("slug")
+    sp.add_argument("--answers", required=True, help="the answers file (YAML)")
+    sp.add_argument("--out", default=".", help="the folder to create <slug>/ in (default: current folder)")
+    _layer_args(sp)
+    sp = csub.add_parser("level-up", help="plan (and with --apply, make) a level-up: diff + confirm")
+    sp.add_argument("character")
+    sp.add_argument("--to", type=int, required=True, dest="to_level")
+    sp.add_argument("--answers", help="answers for the new choices (YAML)")
+    sp.add_argument("--apply", action="store_true", help="write the change (needs every new choice answered)")
+    sp.add_argument("--yes", action="store_true", help="don't ask for confirmation")
+    sp.add_argument("--force", action="store_true", help="also rewrite locked sections")
+    _layer_args(sp)
     p.set_defaults(func=cmd_characters)
     return csub
