@@ -44,7 +44,7 @@ def test_the_fixture_resolves_with_no_open_choices_and_no_conflicts(fixture_rule
     assert r.edition_notes == []                       # fixture entries have no edition
     assert {f.rid for f in r.features} >= {"fixture:class:warden/kindle", "fixture:subclass:lantern-path/keepers-watch",
                                            "fixture:species:fenling/riverborn", "srd-5.2.1:feat:grappler"}
-    assert r.spellcasting["slots"] == {1: 4, 2: 2} and r.columns == {"kindle": 2, "cantrips": 1}
+    assert r.spellcasting["slots"] == {1: 4, 2: 2} and r.columns == {"kindle": 2, "cantrips": 1, "prepared": 2}
     assert r.uses == [{"rid": "fixture:class:warden/kindle", "name": "Kindle", "count": 2, "recharge": "long",
                        "regain": None}]
     assert r.choice("core/languages").ruled                   # the Hollow ruling
@@ -110,7 +110,7 @@ def _pick(key, pick):
     (_set(["proficiencies", "senses"], "Darkvision 60 ft"), "sense", "the rules give {'low light sight': 30}"),
     (_set(["speed"], 35), "speed", "speed 35; the rules give 30"),
     (_set(["spellcasting", "slots"], {1: 4, 2: 3}), "slots", "gives {1: 4, 2: 2}"),
-    (_set(["spellcasting", "prepared_count"], 3), "prepared", "2 prepared spells listed, prepared_count 3"),
+    (_set(["spellcasting", "prepared_count"], 3), "prepared", "prepared_count 3; the table gives 2"),
     (lambda d: d["spellcasting"]["cantrips"].append({"name": "Spark Two"}), "cantrips", "2 cantrips from the class"),
     (lambda d: d["spellcasting"]["cantrips"].pop(1), "cantrips", "grants the Glimmer cantrip"),
     (lambda d: d["spellcasting"]["spells"][0].update({"domain": False}), "always-prepared", "Mend: always prepared"),

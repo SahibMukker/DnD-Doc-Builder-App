@@ -56,7 +56,7 @@ def test_fixture_layer_loads_clean():
     for x in rules.entries.values():
         if x.layer.name == "private":
             counts[x.entry.kind] = counts.get(x.entry.kind, 0) + 1
-    assert counts == {"class": 1, "subclass": 1, "species": 1, "background": 1, "feat": 1, "spell": 5,
+    assert counts == {"class": 1, "subclass": 1, "species": 1, "background": 1, "feat": 1, "spell": 6,
                       "gear": 1, "boon": 1, "language": 1, "weapon": 1, "tool": 1}
     assert fixture_problems(rules) == []
     assert [f"{x.entry.source}:{x.entry.id}" for x in rules.replaced] == ["srd-5.2.1:healers-kit"]
@@ -111,7 +111,7 @@ def test_cross_reference_problems_name_the_file_and_the_id(tmp_path, key, change
 def test_spell_and_class_lists_agree_both_ways(tmp_path):
     ents = fixture_entries()
     w = copy.deepcopy(ents[("class", "warden")])
-    w["spell_list"][1] = ["mend"]                              # Steady Light dropped from the list
+    w["spell_list"][1] = ["mend", "river-call"]                # Steady Light dropped from the list
     w["spell_list"][2] = ["lantern-ward", "spark"]             # Spark is a cantrip (also listed at 0)
     rules = load_rules(private=[layer_with(tmp_path, {("class", "warden"): w})])
     got = sorted(str(p).split(": ", 2)[-1] for p in fixture_problems(rules))
@@ -250,7 +250,7 @@ def test_check_library_uses_rules_id(tmp_path):
 
 def test_fixture_library_resolves_with_the_fixture_layer():
     out = check_library(REPO / "tests" / "fixtures" / "library", private=[FIXTURE_RULES])
-    assert out[-1].startswith("10 card(s) checked against the rules data, 0 difference(s)"), out
+    assert out[-1].startswith("11 card(s) checked against the rules data, 0 difference(s)"), out
     assert not any("not checked" in line for line in out), out
 
 

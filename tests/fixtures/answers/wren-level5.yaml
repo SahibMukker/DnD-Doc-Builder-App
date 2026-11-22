@@ -1,0 +1,71 @@
+# Answers for `dnd-doc-builder characters new wren-example --answers ...`: an invented test
+# character (tests/test_create.py). Everything here is made up.
+name: Wren Example
+short_name: Wren
+player: Sam
+campaign: hollow
+rules: '2024'
+level: 5
+alignment: Neutral
+build:
+  class: fixture:class:warden
+  subclass: fixture:subclass:lantern-path
+  species: fixture:species:fenling
+  background: fixture:background:ferryhand
+abilities:
+  method: standard_array
+  base:
+    str: 12
+    dex: 14
+    con: 13
+    int: 10
+    wis: 15
+    cha: 8
+  increases:
+  - from: fixture:background:ferryhand
+    wis: 2
+    con: 1
+  - from: srd-5.2.1:feat:ability-score-improvement@4
+    wis: 1
+    con: 1
+hp: average
+choices:
+  fixture:class:warden/skills:
+  - nature
+  - perception
+  fixture:class:warden/lantern-bearer/warden-order:
+  - wanderer
+  fixture:class:warden/starting-equipment:
+  - A
+  fixture:background:ferryhand/equipment:
+  - A
+  fixture:class:warden/spellcasting/cantrips:
+  - fixture:spell:spark
+  fixture:class:warden/spellcasting/prepared:
+  - fixture:spell:steady-light
+  - fixture:spell:river-call
+  - fixture:spell:lantern-ward
+  core/languages:
+  - srd-5.2.1:language:elvish
+  - srd-5.2.1:language:halfling
+  fixture:class:warden/ward-techniques/ward-techniques:
+  - bright-ward
+  - steady-ward
+  fixture:class:warden/ability-score-improvement/feat@4:
+  - srd-5.2.1:feat:ability-score-improvement
+details:
+  age: '24'
+  height: 5'2"
+  eyes: Green
+  hair: Red, short
+story:
+  traits: Quiet on the water, loud on land.
+  ideals: Every crossing ends on the far bank.
+  bonds: The ferry she grew up on.
+  flaws: Can't leave a lantern unlit.
+  appearance: Freckled, with a ferry-guild badge on her coat.
+  allies: The Ferry Guild.
+  backstory:
+  - [Childhood, Raised on a river ferry.]
+  - [Now, Carries the light for travellers.]
+  treasure: A brass whistle.
