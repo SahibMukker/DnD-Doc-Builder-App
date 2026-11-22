@@ -312,10 +312,9 @@ def _item_notes(ctx, it):
 def slot_blocks(ctx, doc, name, optional, guide=False):
     path = Path(ctx.ch.folder) / doc / SLOTS_DIR / f"{name}.yaml"
     if path.exists():
-        data = load(path).data
+        from .sections import split
+        data, _ = split(load(path).data, str(path))       # a list, or {generated, blocks}
         if data:
-            if not isinstance(data, list):
-                raise ContentError(f"{path}: a slot file is a YAML list of blocks")
             return data
     if optional:
         return []

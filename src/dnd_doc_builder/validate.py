@@ -199,14 +199,15 @@ def check_content(ch: Character, doc: str, rep: Report):
             except PROBLEMS as e:
                 rep.errors.append(_msg(e))
                 continue
-            data = loaded.data
-            if data is None:
-                continue
-            if not isinstance(data, list):
-                rep.errors.append(f"{doc}/{path.name}: a section file is a YAML list of blocks")
+            from .characters.sections import split
+            try:
+                data, meta = split(loaded.data, f"{doc}/{path.name}")
+            except PROBLEMS as e:
+                rep.errors.append(_msg(e))
                 continue
             for i, item in enumerate(data):
-                where = f"{doc}/{path.name}:{loaded.item_lines[i]}: block {i + 1}"
+                line = loaded.item_lines[i] if isinstance(loaded.data, list) else loaded.line_of(["blocks", i])
+                where = f"{doc}/{path.name}:{line}: block {i + 1}"
                 try:
                     name, m = B.parse_block(item, renderer.kinds, where)
                     renderer.render(name, m, where)

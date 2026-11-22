@@ -1,4 +1,5 @@
-"""`dnd-doc-builder characters ...`: schema | resolve | choices | new | level-up (Phase 3a).
+"""`dnd-doc-builder characters ...`: schema | resolve | choices | new | level-up, and
+`dnd-doc-builder content status` (Phase 3a).
 
 A character is named by its folder, or by its slug in a `--characters` folder. `--private` with
 no folder means the resources folder's private/rules/; `--campaign NAME` (or the character's own
@@ -124,4 +125,30 @@ def add_parsers(sub):
     sp.add_argument("--force", action="store_true", help="also rewrite locked sections")
     _layer_args(sp)
     p.set_defaults(func=cmd_characters)
+
+    p = sub.add_parser("content", help="a character's sections: status (hand-written / generated-current / stale / locked)")
+    ssub = p.add_subparsers(dest="content_command", required=True)
+    sp = ssub.add_parser("status", help="each section and slot file's state")
+    sp.add_argument("character", help="a character folder, or a slug in --characters")
+    _layer_args(sp)
+    p.set_defaults(func=cmd_content)
     return csub
+
+
+def cmd_content(a):
+    from .resolve import resolve
+    from .sections import status
+    folder = find_character(a.character, a.characters)
+    c, rules = load_for(a, folder)
+    r = resolve(c, rules, check_fields=False)
+    from ..content_yaml import load
+    rows = status(folder, load(folder / "character.yaml").data, r, rules)    # the inputs: character.yaml as written
+    width = max([len(str(x.path.relative_to(folder))) for x in rows] + [10])
+    for x in rows:
+        print(f"{str(x.path.relative_to(folder)).replace(chr(92), '/'):<{width}}  {x.state}"
+              + (f"  ({x.task})" if x.task else ""))
+    counts = {}
+    for x in rows:
+        counts[x.state] = counts.get(x.state, 0) + 1
+    print(", ".join(f"{n} {k}" for k, n in sorted(counts.items())) or "no section files")
+    return 0

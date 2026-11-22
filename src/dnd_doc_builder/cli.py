@@ -10,6 +10,7 @@
   format         rewrite every YAML file in a folder in the canonical form (--check: only list them)
   rules          the rules data (SRD 5.2.1 + --private layers): validate | show <kind> <id> | search <text> | schema
   characters     characters from rules: schema | resolve | choices | new | level-up
+  content        a character's sections: status (hand-written / generated-current / stale / locked)
 
 Library and campaign folders are passed explicitly (--library / --campaigns, repeatable): the
 engine's only built-in rules content is the SRD 5.2.1 rules data (`rules`).

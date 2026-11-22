@@ -49,15 +49,13 @@ def section_files(folder: Path, listed: list[str]) -> list[Path]:
 
 def read_section(path: Path, kinds: dict) -> list[tuple[str, str, B.Block]]:
     """[(where, type name, model)] for every block in a section file."""
+    from .characters.sections import split
     loaded = load(path)
-    data = loaded.data
-    if data is None:
-        return []
-    if not isinstance(data, list):
-        raise ContentError(f"{path}: a section file is a YAML list of blocks")
+    data, meta = split(loaded.data, str(path))        # a list, or {generated, blocks}
     out = []
     for i, item in enumerate(data):
-        where = f"{path.parent.name}/{path.name}:{loaded.item_lines[i]}: block {i + 1}"
+        line = loaded.item_lines[i] if meta is None and isinstance(loaded.data, list) else loaded.line_of(["blocks", i])
+        where = f"{path.parent.name}/{path.name}:{line}: block {i + 1}"
         name, model = B.parse_block(item, kinds, where)
         out.append((where, name, model))
     return out
