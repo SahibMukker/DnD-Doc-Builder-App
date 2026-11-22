@@ -9,6 +9,7 @@
   schema         write the content format's JSON Schema
   format         rewrite every YAML file in a folder in the canonical form (--check: only list them)
   rules          the rules data (SRD 5.2.1 + --private layers): validate | show <kind> <id> | search <text> | schema
+  characters     characters from rules: schema | resolve | choices | new | level-up
 
 Library and campaign folders are passed explicitly (--library / --campaigns, repeatable): the
 engine's only built-in rules content is the SRD 5.2.1 rules data (`rules`).
@@ -191,6 +192,9 @@ def main(argv=None):
         if name == "schema":
             rp.add_argument("--out", help="output file (default: print it)")
     p.set_defaults(func=cmd_rules)
+
+    from .characters.cli import add_parsers as add_character_parsers
+    add_character_parsers(sub)
 
     p = sub.add_parser("format", help="rewrite YAML files in the canonical form")
     p.add_argument("folder")

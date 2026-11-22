@@ -27,4 +27,4 @@ grants:
   languages:
   - riverspeak
   senses:
-    darkvision: 30
+    low_light_sight: 30

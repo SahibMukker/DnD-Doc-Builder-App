@@ -92,3 +92,25 @@ def rules_schema() -> dict:
 
 def rules_schema_text() -> str:
     return json.dumps(rules_schema(), indent=2, ensure_ascii=False, sort_keys=False) + "\n"
+
+
+# ---------------------------------------------------------------- character.yaml
+def character_schema() -> dict:
+    """JSON Schema of character.yaml (`dnd-doc-builder characters schema --out
+    docs/character.schema.json`). It is also the tool schema Claude fills in when it imports a
+    character (Phase 3c). The rules checks (build rules_ids, choices, conflicts) are
+    `dnd-doc-builder validate` / `characters resolve`, not the schema."""
+    from .characters.models import CharacterFile
+    s = CharacterFile.model_json_schema(ref_template="#/$defs/{model}", by_alias=True)
+    return {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "title": "dnd-doc-builder character.yaml",
+        "description": "Generated from dnd_doc_builder/characters/models.py. character.yaml records the "
+                       "character's choices and inputs; every number is derived. Choice keys: "
+                       "<rules_id>[/<feature>]/<choice>[@<level>] or core/<choice> (docs/DATA_FORMAT.md).",
+        **{k: v for k, v in s.items() if k != "title"},
+    }
+
+
+def character_schema_text() -> str:
+    return json.dumps(character_schema(), indent=2, ensure_ascii=False, sort_keys=False) + "\n"

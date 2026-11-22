@@ -53,12 +53,18 @@ FIXTURE_UNRESOLVED = [("class", "Warden"), ("subclass", "Lantern Path"), ("speci
                       ("spell", "Steady Light"), ("spell", "Lantern Ward")]
 
 
+FIXTURE_UNRESOLVED_BUILD = [("class", "fixture:class:warden"), ("subclass", "fixture:subclass:lantern-path"),
+                            ("species", "fixture:species:fenling"), ("background", "fixture:background:ferryhand")]
+
+
 def test_fixture_validates_clean():
     rep = validate(TESS, library_dirs=[LIB], campaign_dirs=[CAMPAIGNS])
     assert rep.errors == [], rep.lines()
-    got = [re.match(r"character\.yaml:\d+: (\w+) '(.+)' isn't in the rules data \(.*\): unresolved$", w) for w in rep.warnings]
-    assert all(got), rep.lines()                                   # no other kind of warning
-    assert [(m.group(1), m.group(2)) for m in got] == FIXTURE_UNRESOLVED
+    names = [re.match(r"character\.yaml:\d+: (\w+) '(.+)' isn't in the rules data \(.*\): unresolved$", w) for w in rep.warnings]
+    build = [re.match(r"character\.yaml:\d+: build\.(\w+) '(.+)' isn't in the rules data: unresolved$", w) for w in rep.warnings]
+    assert all(a or b for a, b in zip(names, build)), rep.lines()   # no other kind of warning
+    assert [(m.group(1), m.group(2)) for m in names if m] == FIXTURE_UNRESOLVED
+    assert [(m.group(1), m.group(2)) for m in build if m] == FIXTURE_UNRESOLVED_BUILD
 
 
 def test_fixture_validates_with_zero_warnings_with_its_rules_layer():

@@ -14,6 +14,9 @@ Checks, collecting every problem (not stopping at the first):
   - file sizes: over 256 KB is an error (content files are refused); character data files over
     40 KB are warnings (limits.py)
   - Python content (v2.py, guide.py) in the folder is an error: convert it to YAML first
+  - character.yaml's schema (characters/models.py), its build's rules_ids and the names that must
+    agree with them, and its ability scores (base + increases, standard array / point buy / rolled
+    ranges, the 20 cap): characters/check.py
   - rules names: class, subclass, species, background, feats and spells in character.yaml are
     matched to rules entries by name (built-in SRD 5.2.1, private layers, the campaign's and the
     character's rules/ folders); a name that matches nothing is a warning (book content not in a
@@ -218,6 +221,7 @@ def check_sizes(folder: Path, rep: Report):
 
 
 def check_rules_names(ch: Character, rep: Report, private_rules=()):
+    from .characters.check import check_file
     from .rules.check import resolve_names
     from .rules.loader import load_rules
     rules = load_rules(private=private_rules, campaign=ch.campaign_folder(), character=ch.folder, strict=False)
@@ -228,6 +232,10 @@ def check_rules_names(ch: Character, rep: Report, private_rules=()):
         if entry is None:
             rep.warnings.append(f"character.yaml:{loaded.line_of(keys)}: {kind} {name!r} isn't in the rules data "
                                 f"({layers}): unresolved")
+    errors, warnings = check_file(ch.folder, rules)       # the schema, build and ability scores
+    rep.errors += errors
+    rep.warnings += warnings
+    return rules
 
 
 def validate(folder, library_dirs=(), campaign_dirs=(), private_rules=()) -> Report:

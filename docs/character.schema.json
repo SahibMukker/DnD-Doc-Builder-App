@@ -1,0 +1,1882 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "dnd-doc-builder character.yaml",
+  "description": "character.yaml.",
+  "$defs": {
+    "Abilities": {
+      "additionalProperties": false,
+      "description": "The six final scores (what the sheets print), and how they were made.",
+      "properties": {
+        "str": {
+          "description": "Final Strength score",
+          "maximum": 30,
+          "minimum": 1,
+          "title": "Str",
+          "type": "integer"
+        },
+        "dex": {
+          "description": "Final Dexterity score",
+          "maximum": 30,
+          "minimum": 1,
+          "title": "Dex",
+          "type": "integer"
+        },
+        "con": {
+          "description": "Final Constitution score",
+          "maximum": 30,
+          "minimum": 1,
+          "title": "Con",
+          "type": "integer"
+        },
+        "int": {
+          "description": "Final Intelligence score",
+          "maximum": 30,
+          "minimum": 1,
+          "title": "Int",
+          "type": "integer"
+        },
+        "wis": {
+          "description": "Final Wisdom score",
+          "maximum": 30,
+          "minimum": 1,
+          "title": "Wis",
+          "type": "integer"
+        },
+        "cha": {
+          "description": "Final Charisma score",
+          "maximum": 30,
+          "minimum": 1,
+          "title": "Cha",
+          "type": "integer"
+        },
+        "method": {
+          "anyOf": [
+            {
+              "enum": [
+                "standard_array",
+                "point_buy",
+                "rolled",
+                "manual"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "How the base scores were made",
+          "title": "Method"
+        },
+        "base": {
+          "anyOf": [
+            {
+              "additionalProperties": {
+                "type": "integer"
+              },
+              "propertyNames": {
+                "enum": [
+                  "str",
+                  "dex",
+                  "con",
+                  "int",
+                  "wis",
+                  "cha"
+                ]
+              },
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The six scores before any increase",
+          "title": "Base"
+        },
+        "increases": {
+          "default": [],
+          "description": "Every increase, from its source, in the order taken",
+          "items": {
+            "$ref": "#/$defs/Increase"
+          },
+          "title": "Increases",
+          "type": "array"
+        }
+      },
+      "required": [
+        "str",
+        "dex",
+        "con",
+        "int",
+        "wis",
+        "cha"
+      ],
+      "title": "Abilities",
+      "type": "object"
+    },
+    "Ac": {
+      "additionalProperties": false,
+      "properties": {
+        "value": {
+          "description": "The AC the sheet shows",
+          "title": "Value",
+          "type": "integer"
+        },
+        "parts": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AcParts"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "equipped": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AcEquipped"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "modes": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "default": {},
+          "description": "Other ACs by snake_case name: {two_handed: 16}",
+          "title": "Modes",
+          "type": "object"
+        },
+        "sub": {
+          "anyOf": [
+            {
+              "description": "Text; may hold {{ }} templates",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Sub"
+        },
+        "note": {
+          "anyOf": [
+            {
+              "description": "Text; may hold {{ }} templates",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Note"
+        }
+      },
+      "required": [
+        "value"
+      ],
+      "title": "Ac",
+      "type": "object"
+    },
+    "AcEquipped": {
+      "additionalProperties": false,
+      "properties": {
+        "armour": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Armour"
+        },
+        "shield": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Shield"
+        }
+      },
+      "title": "AcEquipped",
+      "type": "object"
+    },
+    "AcParts": {
+      "additionalProperties": false,
+      "properties": {
+        "armor": {
+          "title": "Armor",
+          "type": "integer"
+        },
+        "dex_cap": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Dex Cap"
+        },
+        "shield": {
+          "default": 0,
+          "title": "Shield",
+          "type": "integer"
+        },
+        "other": {
+          "default": 0,
+          "title": "Other",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "armor"
+      ],
+      "title": "AcParts",
+      "type": "object"
+    },
+    "Answer": {
+      "additionalProperties": false,
+      "properties": {
+        "pick": {
+          "description": "What was picked: option ids (protector, insight, B), or rules_ids for entries (feats, languages, tools, weapons)",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Pick",
+          "type": "array"
+        },
+        "level": {
+          "description": "The character level the pick was made at",
+          "maximum": 20,
+          "minimum": 1,
+          "title": "Level",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "pick",
+        "level"
+      ],
+      "title": "Answer",
+      "type": "object"
+    },
+    "Build": {
+      "additionalProperties": false,
+      "description": "What the character is built from, as rules_ids (<source>:<kind>:<id>). One class only in v1\n(multiclassing isn't supported).",
+      "properties": {
+        "class": {
+          "description": "The class: srd-5.2.1:class:cleric",
+          "pattern": "^[a-z0-9]+(?:[-.][a-z0-9]+)*:[a-z]+:[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Class",
+          "type": "string"
+        },
+        "subclass": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z0-9]+(?:[-.][a-z0-9]+)*:[a-z]+:[a-z0-9]+(?:-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The subclass, once chosen: srd-5.2.1:subclass:life-domain",
+          "title": "Subclass"
+        },
+        "species": {
+          "description": "The species: phb-2024:species:aasimar",
+          "pattern": "^[a-z0-9]+(?:[-.][a-z0-9]+)*:[a-z]+:[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Species",
+          "type": "string"
+        },
+        "background": {
+          "description": "The background: phb-2024:background:hermit",
+          "pattern": "^[a-z0-9]+(?:[-.][a-z0-9]+)*:[a-z]+:[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Background",
+          "type": "string"
+        },
+        "boons": {
+          "default": [],
+          "description": "Boons the DM or campaign granted: homebrew-sallow:boon:defender-mark",
+          "items": {
+            "pattern": "^[a-z0-9]+(?:[-.][a-z0-9]+)*:[a-z]+:[a-z0-9]+(?:-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "title": "Boons",
+          "type": "array"
+        }
+      },
+      "required": [
+        "class",
+        "species",
+        "background"
+      ],
+      "title": "Build",
+      "type": "object"
+    },
+    "Cantrip": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "description": "The cantrip's name as printed",
+          "title": "Name",
+          "type": "string"
+        },
+        "source": {
+          "anyOf": [
+            {
+              "description": "Text; may hold {{ }} templates",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Where it comes from, when not the class (Aasimar)",
+          "title": "Source"
+        },
+        "ability": {
+          "anyOf": [
+            {
+              "enum": [
+                "str",
+                "dex",
+                "con",
+                "int",
+                "wis",
+                "cha"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ability"
+        },
+        "sheet_label": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Sheet Label"
+        },
+        "new": {
+          "default": false,
+          "title": "New",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "title": "Cantrip",
+      "type": "object"
+    },
+    "ClassEntry": {
+      "additionalProperties": false,
+      "properties": {
+        "class": {
+          "description": "The class name as printed (Cleric). Must agree with build.class",
+          "title": "Class",
+          "type": "string"
+        },
+        "subclass": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The subclass name as printed (Life Domain). Must agree with build.subclass",
+          "title": "Subclass"
+        },
+        "level": {
+          "description": "The character's level in this class (v1: the character's level)",
+          "maximum": 20,
+          "minimum": 1,
+          "title": "Level",
+          "type": "integer"
+        },
+        "hit_die": {
+          "description": "The class's hit die (8 for d8). Must agree with the class entry",
+          "enum": [
+            6,
+            8,
+            10,
+            12
+          ],
+          "title": "Hit Die",
+          "type": "integer"
+        },
+        "order": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The name of the class's level-1 order pick, if any (Divine Order: Protector); must agree with that choice",
+          "title": "Order"
+        }
+      },
+      "required": [
+        "class",
+        "level",
+        "hit_die"
+      ],
+      "title": "ClassEntry",
+      "type": "object"
+    },
+    "Companion": {
+      "additionalProperties": false,
+      "description": "A creature that travels with the character (a drake, a familiar): its stat block.",
+      "properties": {
+        "name": {
+          "description": "The companion's name",
+          "title": "Name",
+          "type": "string"
+        },
+        "source": {
+          "description": "What grants it: a rules_id (ftod:subclass:drakewarden/drake-companion) or text",
+          "title": "Source",
+          "type": "string"
+        },
+        "kind": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Size and type line (Small Dragon)",
+          "title": "Kind"
+        },
+        "ac": {
+          "anyOf": [
+            {
+              "description": "Text; may hold {{ }} templates",
+              "type": "string"
+            },
+            {
+              "type": "integer"
+            }
+          ],
+          "description": "Armour Class (a number, or a template)",
+          "title": "Ac"
+        },
+        "hp": {
+          "anyOf": [
+            {
+              "description": "Text; may hold {{ }} templates",
+              "type": "string"
+            },
+            {
+              "type": "integer"
+            }
+          ],
+          "description": "Hit points (a number, or a template such as {{5 * ranger_level}})",
+          "title": "Hp"
+        },
+        "speeds": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "description": "Speeds in feet: {walk: 40, fly: 40}",
+          "title": "Speeds",
+          "type": "object"
+        },
+        "abilities": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "description": "The six scores",
+          "propertyNames": {
+            "enum": [
+              "str",
+              "dex",
+              "con",
+              "int",
+              "wis",
+              "cha"
+            ]
+          },
+          "title": "Abilities",
+          "type": "object"
+        },
+        "attacks": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/CompanionAttack"
+          },
+          "title": "Attacks",
+          "type": "array"
+        },
+        "traits": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/CompanionTrait"
+          },
+          "title": "Traits",
+          "type": "array"
+        }
+      },
+      "required": [
+        "name",
+        "source",
+        "ac",
+        "hp",
+        "speeds",
+        "abilities"
+      ],
+      "title": "Companion",
+      "type": "object"
+    },
+    "CompanionAttack": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "to_hit": {
+          "anyOf": [
+            {
+              "description": "Text; may hold {{ }} templates",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "To Hit"
+        },
+        "damage": {
+          "anyOf": [
+            {
+              "description": "Text; may hold {{ }} templates",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Damage"
+        },
+        "notes": {
+          "anyOf": [
+            {
+              "description": "Text; may hold {{ }} templates",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Notes"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "title": "CompanionAttack",
+      "type": "object"
+    },
+    "CompanionTrait": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "text": {
+          "description": "Text; may hold {{ }} templates",
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "text"
+      ],
+      "title": "CompanionTrait",
+      "type": "object"
+    },
+    "Details": {
+      "additionalProperties": false,
+      "properties": {
+        "age": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Age"
+        },
+        "height": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Height"
+        },
+        "weight": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Weight"
+        },
+        "eyes": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Eyes"
+        },
+        "hair": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Hair"
+        },
+        "skin": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Skin"
+        }
+      },
+      "title": "Details",
+      "type": "object"
+    },
+    "EquipmentItem": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "description": "The item: a rules_id (srd-5.2.1:weapon:longsword) or a plain id (longsword)",
+          "title": "Id",
+          "type": "string"
+        },
+        "count": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Count"
+        },
+        "note": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Note"
+        },
+        "name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "How the sheets name it, when not the rules name",
+          "title": "Name"
+        },
+        "equipped": {
+          "default": false,
+          "title": "Equipped",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "title": "EquipmentItem",
+      "type": "object"
+    },
+    "ExtraSkill": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "ability": {
+          "enum": [
+            "str",
+            "dex",
+            "con",
+            "int",
+            "wis",
+            "cha"
+          ],
+          "title": "Ability",
+          "type": "string"
+        },
+        "proficient": {
+          "default": false,
+          "title": "Proficient",
+          "type": "boolean"
+        },
+        "note": {
+          "anyOf": [
+            {
+              "description": "Text; may hold {{ }} templates",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Note"
+        }
+      },
+      "required": [
+        "name",
+        "ability"
+      ],
+      "title": "ExtraSkill",
+      "type": "object"
+    },
+    "FeatLine": {
+      "additionalProperties": false,
+      "description": "A feat as the sheets list it (display; the pick itself is in choices / the background).",
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "type": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Type"
+        },
+        "source": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source"
+        },
+        "level": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Level"
+        },
+        "asi": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Asi"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "title": "FeatLine",
+      "type": "object"
+    },
+    "Increase": {
+      "additionalProperties": false,
+      "description": "One ability score increase, from the entry that grants it.",
+      "properties": {
+        "from": {
+          "description": "Who grants it: the rules_id of the background, feat, species or boon (phb-2024:background:hermit); a feat picked at a level adds @<level> (phb-2024:feat:war-caster@4)",
+          "title": "From",
+          "type": "string"
+        },
+        "str": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Str"
+        },
+        "dex": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Dex"
+        },
+        "con": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Con"
+        },
+        "int": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Int"
+        },
+        "wis": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Wis"
+        },
+        "cha": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cha"
+        }
+      },
+      "required": [
+        "from"
+      ],
+      "title": "Increase",
+      "type": "object"
+    },
+    "Money": {
+      "additionalProperties": false,
+      "properties": {
+        "cp": {
+          "default": 0,
+          "title": "Cp",
+          "type": "integer"
+        },
+        "sp": {
+          "default": 0,
+          "title": "Sp",
+          "type": "integer"
+        },
+        "ep": {
+          "default": 0,
+          "title": "Ep",
+          "type": "integer"
+        },
+        "gp": {
+          "default": 0,
+          "title": "Gp",
+          "type": "integer"
+        },
+        "pp": {
+          "default": 0,
+          "title": "Pp",
+          "type": "integer"
+        }
+      },
+      "title": "Money",
+      "type": "object"
+    },
+    "Proficiencies": {
+      "additionalProperties": false,
+      "properties": {
+        "armour": {
+          "anyOf": [
+            {
+              "description": "Text; may hold {{ }} templates",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Armour"
+        },
+        "weapons": {
+          "anyOf": [
+            {
+              "description": "Text; may hold {{ }} templates",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Weapons"
+        },
+        "tools": {
+          "anyOf": [
+            {
+              "description": "Text; may hold {{ }} templates",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Tools"
+        },
+        "languages": {
+          "anyOf": [
+            {
+              "description": "Text; may hold {{ }} templates",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Languages"
+        },
+        "languages_note": {
+          "anyOf": [
+            {
+              "description": "Text; may hold {{ }} templates",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Languages Note"
+        },
+        "senses": {
+          "anyOf": [
+            {
+              "description": "Text; may hold {{ }} templates",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Senses"
+        }
+      },
+      "title": "Proficiencies",
+      "type": "object"
+    },
+    "Ruling": {
+      "additionalProperties": false,
+      "description": "A DM decision the rules data can't make (mixed-edition ability scores, a house rule).",
+      "properties": {
+        "about": {
+          "description": "What it's about: a rules_id or a choice key",
+          "minLength": 1,
+          "title": "About",
+          "type": "string"
+        },
+        "by": {
+          "description": "Who ruled: the campaign name, or \"dm\"",
+          "minLength": 1,
+          "title": "By",
+          "type": "string"
+        },
+        "text": {
+          "description": "The ruling, in the player's words",
+          "minLength": 1,
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "about",
+        "by",
+        "text"
+      ],
+      "title": "Ruling",
+      "type": "object"
+    },
+    "SpellLine": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "description": "The spell's name as printed",
+          "title": "Name",
+          "type": "string"
+        },
+        "level": {
+          "maximum": 9,
+          "minimum": 1,
+          "title": "Level",
+          "type": "integer"
+        },
+        "domain": {
+          "default": false,
+          "description": "Always prepared by the subclass",
+          "title": "Domain",
+          "type": "boolean"
+        },
+        "ritual": {
+          "default": false,
+          "title": "Ritual",
+          "type": "boolean"
+        },
+        "always": {
+          "default": false,
+          "description": "Always prepared by something other than the subclass",
+          "title": "Always",
+          "type": "boolean"
+        },
+        "source": {
+          "anyOf": [
+            {
+              "description": "Text; may hold {{ }} templates",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Where it comes from, when not the class (Magic Initiate)",
+          "title": "Source"
+        },
+        "sheet_label": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Sheet Label"
+        },
+        "new": {
+          "default": false,
+          "title": "New",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "name",
+        "level"
+      ],
+      "title": "SpellLine",
+      "type": "object"
+    },
+    "Spellcasting": {
+      "additionalProperties": false,
+      "properties": {
+        "class": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The spellcasting class's name (Cleric)",
+          "title": "Class"
+        },
+        "subclass_label": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Subclass Label"
+        },
+        "ability": {
+          "enum": [
+            "str",
+            "dex",
+            "con",
+            "int",
+            "wis",
+            "cha"
+          ],
+          "title": "Ability",
+          "type": "string"
+        },
+        "focus": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Focus"
+        },
+        "prepared_count": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Prepared Count"
+        },
+        "slots": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "default": {},
+          "title": "Slots",
+          "type": "object"
+        },
+        "cantrips": {
+          "default": [],
+          "description": "Every cantrip known, in sheet order",
+          "items": {
+            "$ref": "#/$defs/Cantrip"
+          },
+          "title": "Cantrips",
+          "type": "array"
+        },
+        "spells": {
+          "default": [],
+          "description": "Every prepared spell (always-prepared ones too), in sheet order",
+          "items": {
+            "$ref": "#/$defs/SpellLine"
+          },
+          "title": "Spells",
+          "type": "array"
+        }
+      },
+      "required": [
+        "ability"
+      ],
+      "title": "Spellcasting",
+      "type": "object"
+    },
+    "Story": {
+      "additionalProperties": false,
+      "description": "The player's own text for the base layouts' story pages (personality, backstory).",
+      "properties": {
+        "traits": {
+          "anyOf": [
+            {
+              "description": "Text; may hold {{ }} templates",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Traits"
+        },
+        "ideals": {
+          "anyOf": [
+            {
+              "description": "Text; may hold {{ }} templates",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ideals"
+        },
+        "bonds": {
+          "anyOf": [
+            {
+              "description": "Text; may hold {{ }} templates",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Bonds"
+        },
+        "flaws": {
+          "anyOf": [
+            {
+              "description": "Text; may hold {{ }} templates",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Flaws"
+        },
+        "appearance": {
+          "anyOf": [
+            {
+              "description": "Text; may hold {{ }} templates",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Appearance"
+        },
+        "allies": {
+          "anyOf": [
+            {
+              "description": "Text; may hold {{ }} templates",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Allies"
+        },
+        "backstory": {
+          "default": [],
+          "description": "[[stage, text], ...]: the backstory table",
+          "items": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "title": "Backstory",
+          "type": "array"
+        },
+        "treasure": {
+          "anyOf": [
+            {
+              "description": "Text; may hold {{ }} templates",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Treasure"
+        }
+      },
+      "title": "Story",
+      "type": "object"
+    },
+    "Weapon": {
+      "additionalProperties": false,
+      "description": "A weapon line as an older character records it (literal numbers).",
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "attack": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Attack"
+        },
+        "damage": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Damage"
+        },
+        "versatile": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Versatile"
+        },
+        "sheet_damage": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Sheet Damage"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "title": "Weapon",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "name": {
+      "description": "The character's full name",
+      "title": "Name",
+      "type": "string"
+    },
+    "short_name": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "What the guide calls them (default: the first word of name)",
+      "title": "Short Name"
+    },
+    "player": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Player"
+    },
+    "campaign": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "The campaign folder name (sallow)",
+      "title": "Campaign"
+    },
+    "rules": {
+      "default": "2024",
+      "description": "Which edition's rules the character uses",
+      "enum": [
+        "2014",
+        "2024"
+      ],
+      "title": "Rules",
+      "type": "string"
+    },
+    "classes": {
+      "description": "One entry (multiclassing isn't supported in v1)",
+      "items": {
+        "$ref": "#/$defs/ClassEntry"
+      },
+      "minItems": 1,
+      "title": "Classes",
+      "type": "array"
+    },
+    "species": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "The species name as printed; must agree with build.species",
+      "title": "Species"
+    },
+    "background": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "The background name as printed; must agree with build.background",
+      "title": "Background"
+    },
+    "alignment": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Alignment"
+    },
+    "xp": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Xp"
+    },
+    "faction": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Faction"
+    },
+    "class_line": {
+      "anyOf": [
+        {
+          "description": "Text; may hold {{ }} templates",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Class Line"
+    },
+    "build": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Build"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "The rules entries the character is built from"
+    },
+    "abilities": {
+      "$ref": "#/$defs/Abilities"
+    },
+    "ability_history": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Free text: how the scores came about",
+      "title": "Ability History"
+    },
+    "choices": {
+      "additionalProperties": {
+        "$ref": "#/$defs/Answer"
+      },
+      "default": {},
+      "description": "Every choice the build asks for: choice key -> answer",
+      "title": "Choices",
+      "type": "object"
+    },
+    "rulings": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/Ruling"
+      },
+      "title": "Rulings",
+      "type": "array"
+    },
+    "save_proficiencies": {
+      "default": [],
+      "items": {
+        "enum": [
+          "str",
+          "dex",
+          "con",
+          "int",
+          "wis",
+          "cha"
+        ],
+        "type": "string"
+      },
+      "title": "Save Proficiencies",
+      "type": "array"
+    },
+    "skill_proficiencies": {
+      "additionalProperties": {
+        "description": "Text; may hold {{ }} templates",
+        "type": "string"
+      },
+      "default": {},
+      "description": "{Skill name: where it comes from}, in print order",
+      "title": "Skill Proficiencies",
+      "type": "object"
+    },
+    "expertise": {
+      "default": [],
+      "items": {
+        "type": "string"
+      },
+      "title": "Expertise",
+      "type": "array"
+    },
+    "extra_skills": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/ExtraSkill"
+      },
+      "title": "Extra Skills",
+      "type": "array"
+    },
+    "skill_notes": {
+      "additionalProperties": {
+        "description": "Text; may hold {{ }} templates",
+        "type": "string"
+      },
+      "default": {},
+      "title": "Skill Notes",
+      "type": "object"
+    },
+    "speed": {
+      "default": 30,
+      "title": "Speed",
+      "type": "integer"
+    },
+    "ac": {
+      "$ref": "#/$defs/Ac"
+    },
+    "hp_max": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Only if HP was rolled (otherwise fixed average)",
+      "title": "Hp Max"
+    },
+    "hp_bonus_per_level": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Hp Bonus Per Level"
+    },
+    "initiative_bonus": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Initiative Bonus"
+    },
+    "footer_class": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Footer Class"
+    },
+    "feats": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/FeatLine"
+      },
+      "title": "Feats",
+      "type": "array"
+    },
+    "spellcasting": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Spellcasting"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "proficiencies": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Proficiencies"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "money": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Money"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "details": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Details"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "weapons": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/Weapon"
+      },
+      "title": "Weapons",
+      "type": "array"
+    },
+    "equipment": {
+      "default": [],
+      "description": "What the character carries, by item id",
+      "items": {
+        "$ref": "#/$defs/EquipmentItem"
+      },
+      "title": "Equipment",
+      "type": "array"
+    },
+    "companions": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/Companion"
+      },
+      "title": "Companions",
+      "type": "array"
+    },
+    "story": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Story"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "vars": {
+      "additionalProperties": {
+        "anyOf": [
+          {
+            "type": "integer"
+          },
+          {
+            "type": "number"
+          },
+          {
+            "type": "string"
+          }
+        ]
+      },
+      "default": {},
+      "title": "Vars",
+      "type": "object"
+    }
+  },
+  "required": [
+    "name",
+    "classes",
+    "abilities",
+    "ac"
+  ],
+  "type": "object"
+}

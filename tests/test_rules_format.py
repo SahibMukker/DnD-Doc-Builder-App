@@ -57,7 +57,7 @@ def test_fixture_layer_loads_clean():
         if x.layer.name == "private":
             counts[x.entry.kind] = counts.get(x.entry.kind, 0) + 1
     assert counts == {"class": 1, "subclass": 1, "species": 1, "background": 1, "feat": 1, "spell": 5,
-                      "gear": 1, "boon": 1, "language": 1}
+                      "gear": 1, "boon": 1, "language": 1, "weapon": 1, "tool": 1}
     assert fixture_problems(rules) == []
     assert [f"{x.entry.source}:{x.entry.id}" for x in rules.replaced] == ["srd-5.2.1:healers-kit"]
     assert rules.get("gear", "healers-kit").source == "fixture"
@@ -71,7 +71,7 @@ def test_fixture_layer_shapes():
     ward = next(f for f in w.features if f.id == "ward-techniques").choices[0]
     assert ward.from_options == "ward-techniques" and ward.choose == 2
     asi = next(f for f in w.features if f.id == "ability-score-improvement").choices[0]
-    assert asi.from_feats.category == "origin"
+    assert asi.from_feats.category == "general"
     assert w.starting_equipment[0].items[2].id == "dagger" and w.starting_equipment[0].items[2].count == 2
     bg = rules.get("background", "ferryhand")
     assert (bg.feat, bg.feat_choice) == ("river-sense", "river")
