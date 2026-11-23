@@ -789,7 +789,7 @@
     },
     "Choose": {
       "additionalProperties": false,
-      "description": "`{choose: N, from: [...]}`: pick N of the listed options (names or ids).",
+      "description": "`{choose: N, from: [...]}`: pick N of the listed options (names or ids). In\ngrants.languages only, `default: <id>` (\"you learn Draconic, or another language of your\nchoice if you already know it\"): the default is granted, unless the character already knows\nit, and then the choice is made.",
       "properties": {
         "choose": {
           "minimum": 1,
@@ -803,6 +803,18 @@
           "minItems": 1,
           "title": "From",
           "type": "array"
+        },
+        "default": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Default"
         }
       },
       "required": [

@@ -54,14 +54,20 @@ TextItem = Union[str, TableBlock]
 
 # ---------------------------------------------------------------- choices and grants
 class Choose(Model):
-    """`{choose: N, from: [...]}`: pick N of the listed options (names or ids)."""
+    """`{choose: N, from: [...]}`: pick N of the listed options (names or ids). In
+    grants.languages only, `default: <id>` ("you learn Draconic, or another language of your
+    choice if you already know it"): the default is granted, unless the character already knows
+    it, and then the choice is made."""
     choose: int = Field(ge=1)
     from_: list[str] = Field(alias="from", min_length=1)
+    default: str | None = None
 
     @model_validator(mode="after")
     def _enough(self):
         if self.choose > len(self.from_):
             raise ValueError(f"choose {self.choose} from only {len(self.from_)} options")
+        if self.default is not None and self.choose != 1:
+            raise ValueError("default: only with choose: 1 (the one language you'd otherwise learn)")
         return self
 
 
@@ -149,6 +155,15 @@ class Grants(Model):
     resistances: list[StrOrChoose] = []
     asi: dict[Ability, int] | list[AsiGrant] | None = None
     cantrips: list[StrOrChoose] = []            # spell ids
+
+    @model_validator(mode="after")
+    def _defaults(self):
+        p = self.proficiencies
+        others = list(self.resistances) + list(self.cantrips) + (
+            list(p.armour) + list(p.weapons) + list(p.tools) + list(p.skills) if p else [])
+        if any(isinstance(x, Choose) and x.default is not None for x in others):
+            raise ValueError("default: only in grants.languages")
+        return self
 
 
 # ---------------------------------------------------------------- the common fields

@@ -130,7 +130,11 @@ picks N of the listed names / ids. `grants: {proficiencies: {armour, weapons, to
 saves}, languages, senses: {darkvision: 60}, speed: {walk: 30}, resistances, asi, cantrips}`:
 simple, unconditional grants only (no effects engine: anything conditional stays text, and
 character.yaml keeps holding the numbers). `languages` are language ids (kind `language`) or
-`{choose, from: [language ids]}`.
+`{choose, from: [language ids]}`; `{choose: 1, from: [...], default: <id>}` is "you learn
+Draconic, or another language of your choice if you already know it": the resolver grants the
+default unless the character knows it from elsewhere (decided once every other language is
+known), and then offers the choice (`default` only in `languages`, only with `choose: 1`; the id
+is cross-referenced).
 
 **Ability increases** (`asi`): a fixed `{wis: 1}`, or a list of the player's increases, each one of
 - `{choose: N, from: [abilities], amount: A, max_score?: 20}`: +A to each of N different

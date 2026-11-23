@@ -99,6 +99,9 @@ def cross_references(rules) -> list[XrefProblem]:
                                            f"spell {sid!r} is level {sp.level}, not a cantrip"))
             for lid in _choice_ids(g.languages):
                 need(f"{what} grants.languages", "language", lid)
+            for lang in g.languages:
+                if isinstance(lang, Choose) and lang.default is not None:
+                    need(f"{what} grants.languages default", "language", lang.default)
 
         def prepared(what, table):
             for lvl, ids in table.items():

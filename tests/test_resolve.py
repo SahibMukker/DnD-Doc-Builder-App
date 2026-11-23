@@ -149,6 +149,26 @@ def test_a_player_ruling_is_accepted_and_said_to_be_one(fixture_rules):
     assert r.notes == ["fixture:class:warden/skills: accepted on the player's word (rulings by: player), not a DM ruling"]
 
 
+@pytest.mark.parametrize("default, opens", [("riverspeak", False), ("common", True)])
+def test_a_language_default_unless_already_known(tmp_path, default, opens):
+    """Fenling granting "Riverspeak, or another language if you already know it": the default
+    is granted, unless it's known already (Common: the 2024 rules give it), then it's a choice."""
+    import shutil
+    from dnd_doc_builder.content_yaml import dump
+    layer = tmp_path / "rules"
+    shutil.copytree(FIXTURES / "rules", layer)
+    fen = load(layer / "species" / "fenling.yaml").data
+    fen["grants"]["languages"] = [{"choose": 1, "from": ["riverspeak", "elvish", "common"], "default": default}]
+    (layer / "species" / "fenling.yaml").write_text(dump(fen), encoding="utf-8")
+    r = resolve(tess(), load_rules(private=[layer]), check_fields=False)
+    key = "fixture:species:fenling/grant-languages"
+    if opens:
+        (ch,) = [c for c in r.open if c.key == key]
+        assert ch.allowed == ["fixture:language:riverspeak", "srd-5.2.1:language:elvish"] and ch.note == "common is already known"
+    else:
+        assert "riverspeak" in r.languages and r.choice(key) is None
+
+
 def test_an_unanswered_choice_is_open(fixture_rules):
     r = resolve(tess(x=lambda d: d["choices"].pop("fixture:class:warden/ability-score-improvement/feat@4")), fixture_rules)
     (ch,) = r.open
@@ -206,7 +226,17 @@ def test_smoke_ranger_drakewarden_human_outlander(private_rules):
         "core/languages": 2}
     asi = r.choice("srd-5.2.1:class:ranger/ability-score-improvement/feat@4")
     assert "srd-5.2.1:feat:boon-of-fate" not in asi.allowed and "srd-5.2.1:feat:archery" in asi.allowed
-    assert "thaumaturgy" in r.cantrips                 # Draconic Gift
+    assert "thaumaturgy" in r.cantrips and "draconic" in r.languages            # Draconic Gift
+    # Draconic, or another language if the character already knows it (picked under core/languages)
+    c = CharacterFile.model_validate({
+        "name": "Smoke", "classes": [{"class": "Ranger", "level": 4, "hit_die": 10}],
+        "abilities": {a: 12 for a in ("str", "dex", "con", "int", "wis", "cha")}, "ac": {"value": 10},
+        "build": {"class": "srd-5.2.1:class:ranger", "subclass": "ftod:subclass:drakewarden",
+                  "species": "srd-5.2.1:species:human", "background": "phb-2014:background:outlander"},
+        "choices": {"core/languages": {"pick": ["srd-5.2.1:language:draconic", "srd-5.2.1:language:elvish"], "level": 1}}})
+    r2 = resolve(c, load_rules(private=[private_rules]), check_fields=False)
+    gift = r2.choice("ftod:subclass:drakewarden/draconic-gift/grant-languages")
+    assert gift.is_open and gift.note == "draconic is already known" and "srd-5.2.1:language:draconic" not in gift.allowed
 
 
 def test_smoke_sorcerer_draconic_variant_human_haunted_one(private_rules):

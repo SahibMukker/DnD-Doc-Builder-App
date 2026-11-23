@@ -166,6 +166,7 @@ class _Resolver:
                 self.r.notes.append(f"{x.about}: accepted on the player's word (rulings by: player), not a DM ruling")
         self.cls = self.sub = self.species = self.bg = None
         self.feat_queue: list = []
+        self.deferred: list = []          # language grants with a default (Choose.default)
 
     # ---- entries
     def load_build(self):
@@ -313,6 +314,10 @@ class _Resolver:
                 if isinstance(v, Choose):
                     n[field] = n.get(field, 0) + 1
                     cid = f"grant-{field}" + (f"-{n[field]}" if n[field] > 1 else "")
+                    if v.default is not None:
+                        # the default unless already known: decided once every language is known
+                        self.deferred.append((f"{owner}/{cid}{suffix}", owner, f"{label}: {field}", v, level, kind))
+                        continue
                     allowed = [self.as_rid(kind, x) for x in v.from_] if kind else list(v.from_)
                     ch = self.add_choice(Choice(f"{owner}/{cid}{suffix}", owner, f"{label}: {field}", v.choose, allowed, level))
                     for x in ch.answer or []:
@@ -480,11 +485,25 @@ class _Resolver:
                                          and x.id != "common"], 1))
             for x in ch.answer or []:
                 self.r.languages.add(x.split(":")[-1])
+        self.defaults()
         self.check_increases()
         self.check_proficient_picks()
         if self.check_fields:
             self.check_character()
         return self.r
+
+    def defaults(self):
+        """Choose.default grants (languages): the default, unless the character already knows it;
+        then a choice of the others it doesn't know."""
+        for key, owner, label, v, level, kind in self.deferred:
+            if v.default not in self.r.languages:
+                self.r.languages.add(v.default)
+                continue
+            allowed = [self.as_rid(kind, x) for x in v.from_ if x not in self.r.languages]
+            ch = self.add_choice(Choice(key, owner, label, v.choose, allowed, level,
+                                        note=f"{v.default} is already known"))
+            for x in ch.answer or []:
+                self.r.languages.add(x.split(":")[-1])
 
     def offer_and_apply(self, e, f, fc, level, suffix, label):
         owner = rid(e, f.id if f is not None else None)

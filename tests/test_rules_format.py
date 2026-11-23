@@ -307,3 +307,22 @@ def test_grant_languages_and_choice_spell_lists_are_cross_referenced(tmp_path):
     probs = [str(p) for p in fixture_problems(load_rules(private=[folder], strict=False))]
     assert any("grants.languages: no language 'Riverspeak'" in p for p in probs), probs
     assert any("choice c from_spells: no class 'nobody'" in p for p in probs), probs
+
+
+@pytest.mark.parametrize("grants, message", [
+    ({"skills": [{"choose": 1, "from": ["insight"], "default": "insight"}]}, None),
+    ({"languages": [{"choose": 2, "from": ["a-lang", "b-lang"], "default": "a-lang"}]}, "default: only with choose: 1"),
+])
+def test_a_language_default_shapes(tmp_path, grants, message):
+    g = {"proficiencies": grants} if "skills" in grants else grants
+    folder = write(tmp_path / "r", "x.yaml", _feat(grants=g)).parent
+    problems = load_rules(private=[folder], builtin=False, strict=False).problems
+    assert any((message or "default: only in grants.languages") in p for p in problems), problems
+
+
+def test_a_language_default_is_cross_referenced(tmp_path):
+    fen = fixture_entries()[("species", "fenling")]
+    folder = layer_with(tmp_path, {("species", "fenling"): {**fen, "grants": {**fen["grants"], "languages": [
+        {"choose": 1, "from": ["riverspeak"], "default": "seaspeak"}]}}})
+    probs = [str(p) for p in fixture_problems(load_rules(private=[folder], strict=False))]
+    assert any("grants.languages default: no language 'seaspeak'" in p for p in probs), probs
