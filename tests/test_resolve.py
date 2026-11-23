@@ -54,6 +54,8 @@ def test_elias_resolves_with_no_open_choices_and_no_conflicts(content_1b, privat
     c = CharacterFile.model_validate(load(content_1b / "characters" / ELIAS_SLUG / "character.yaml").data)
     r = resolve(c, load_rules(private=[private_rules], campaign=content_1b / "campaigns" / "sallow"))
     assert r.open == [] and r.conflicts == [] and r.rulings_needed == [] and r.edition_notes == []
+    # Celestial is a rare language: his player's own pick, recorded as such (no DM ruled on it)
+    assert r.notes == ["core/languages: accepted on the player's word (rulings by: player), not a DM ruling"]
     assert r.spellcasting["slots"] == {1: 4, 2: 3} and r.spellcasting["prepared"] == 7
     assert sorted(r.always_prepared) == ["aid", "bless", "cure-wounds", "lesser-restoration"]
     assert [x for x, _ in r.feats] == ["phb-2024:feat:war-caster", "phb-2024:feat:healer"]
@@ -137,6 +139,14 @@ def test_a_ruling_about_a_choice_accepts_the_pick(fixture_rules):
                      y=lambda d: d["rulings"].append({"about": "fixture:class:warden/skills", "by": "dm", "text": "ok"})),
                 fixture_rules)
     assert not [c for c in r.conflicts if c.code == "pick"]
+
+
+def test_a_player_ruling_is_accepted_and_said_to_be_one(fixture_rules):
+    r = resolve(tess(x=_pick("fixture:class:warden/skills", ["insight", "stealth"]),
+                     y=lambda d: d["rulings"].append({"about": "fixture:class:warden/skills", "by": "player",
+                                                     "text": "my pick"})), fixture_rules)
+    assert not [c for c in r.conflicts if c.code == "pick"]
+    assert r.notes == ["fixture:class:warden/skills: accepted on the player's word (rulings by: player), not a DM ruling"]
 
 
 def test_an_unanswered_choice_is_open(fixture_rules):

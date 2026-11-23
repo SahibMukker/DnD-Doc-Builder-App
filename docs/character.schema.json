@@ -1101,7 +1101,7 @@
     },
     "Ruling": {
       "additionalProperties": false,
-      "description": "A DM decision the rules data can't make (mixed-edition ability scores, a house rule).",
+      "description": "A decision the rules data can't make (mixed-edition ability scores, a house rule): the DM's,\nthe campaign's, or the player's own (by: player), which is recorded, not ruled.",
       "properties": {
         "about": {
           "description": "What it's about: a rules_id or a choice key",
@@ -1110,7 +1110,7 @@
           "type": "string"
         },
         "by": {
-          "description": "Who ruled: the campaign name, or \"dm\"",
+          "description": "Who decided: \"dm\", the campaign name (a house rule), or \"player\" (the player's own call, recorded so the resolver accepts it; it is not a DM ruling, and the resolver says so)",
           "minLength": 1,
           "title": "By",
           "type": "string"

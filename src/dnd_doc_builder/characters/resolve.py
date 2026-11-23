@@ -161,6 +161,9 @@ class _Resolver:
         self.level = level or c.level
         self.r = Resolution(self.level, c.rules)
         self.ruled = {x.about for x in c.rulings}
+        for x in c.rulings:
+            if x.by == "player":
+                self.r.notes.append(f"{x.about}: accepted on the player's word (rulings by: player), not a DM ruling")
         self.cls = self.sub = self.species = self.bg = None
         self.feat_queue: list = []
 

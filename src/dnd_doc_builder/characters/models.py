@@ -128,9 +128,12 @@ class Answer(Model):
 
 
 class Ruling(Model):
-    """A DM decision the rules data can't make (mixed-edition ability scores, a house rule)."""
+    """A decision the rules data can't make (mixed-edition ability scores, a house rule): the DM's,
+    the campaign's, or the player's own (by: player), which is recorded, not ruled."""
     about: str = Field(min_length=1, description="What it's about: a rules_id or a choice key")
-    by: str = Field(min_length=1, description='Who ruled: the campaign name, or "dm"')
+    by: str = Field(min_length=1, description='Who decided: "dm", the campaign name (a house rule), or "player" '
+                                               "(the player's own call, recorded so the resolver accepts it; it is "
+                                               "not a DM ruling, and the resolver says so)")
     text: str = Field(min_length=1, description="The ruling, in the player's words")
 
 
