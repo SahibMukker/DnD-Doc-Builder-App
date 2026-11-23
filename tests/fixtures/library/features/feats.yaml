@@ -1,0 +1,3 @@
+# Invented feature cards for the test fixture: our own short words for two SRD feats.
+source: Test fixture (invented cards for SRD feats)
+features: [{name: Ability Score Improvement, rules_id: 'srd-5.2.1:feat:ability-score-improvement', src: General feat, text: 'Two points of ability scores: +2 to one, or +1 to two (20 at most).'}, {name: Grappler, rules_id: 'srd-5.2.1:feat:grappler', src: General feat, text: '+1 Strength or Dexterity, and you are better at grappling.'}]

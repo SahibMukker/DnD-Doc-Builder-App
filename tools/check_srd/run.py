@@ -5,7 +5,8 @@
 Checks (see verbatim.py and statlines.py):
   verbatim   every paragraph is in the PDF text of the entry's page(s)
   statline   spells: the level line and the four stat lines, rendered from the fields, equal the PDF
-  table      armour / weapon rows and the class table, rendered from the fields, equal the PDF rows
+  table      armour / weapon rows, the class table and the language tables, rendered from the fields,
+             equal the PDF rows
 Exceptions (tools/check_srd/exceptions.yaml) excuse a known difference; an exception that no longer
 matches anything is itself an error. The report goes to .cache/reports/check_srd.txt.
 """
@@ -113,6 +114,13 @@ def check(entry: dict, pages, checks=CHECKS) -> list[Problem]:
             for i, (a, b) in enumerate(zip(ours, (pdf or []) + [""] * len(ours))):
                 if a != b and not _craft_matches(a, b):
                     out.append(Problem(key, "statline", f"line {i + 1}", a, b, pg))
+        elif entry["kind"] == "language":
+            ours = statlines.language_cells(entry)
+            cap = "Standard Languages" if entry["rarity"] == "standard" else "Rare Languages"
+            rows = statlines.pdf_caption_rows(cap, pages) or []
+            found = ours in rows if len(ours) == 2 else any(ours[0] in r for r in rows[1:])
+            if not found:
+                out.append(Problem(key, "table", cap, " | ".join(ours), "(no such row / cell)", pg))
         if entry["kind"] == "background":
             labels = ("Ability Scores", "Feat", "Skill Proficiencies", "Tool Proficiency", "Equipment")
             ours = statlines.background_lines(entry, _items(), _feats())

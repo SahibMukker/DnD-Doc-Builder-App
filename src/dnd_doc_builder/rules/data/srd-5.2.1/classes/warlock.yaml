@@ -300,6 +300,10 @@ features:
   level: 4
   text:
   - You gain the Ability Score Improvement feat (see “Feats”) or another feat of your choice for which you qualify. You gain this feature again at Warlock levels 8, 12, and 16.
+  choices:
+  - id: feat
+    choose: 1
+    from_feats: {}
 - id: contact-patron
   name: Contact Patron
   level: 9
@@ -322,6 +326,10 @@ features:
   level: 19
   text:
   - You gain an Epic Boon feat (see “Feats”) or another feat of your choice for which you qualify. Boon of Fate is recommended.
+  choices:
+  - id: feat
+    choose: 1
+    from_feats: {}
 - id: eldritch-master
   name: Eldritch Master
   level: 20

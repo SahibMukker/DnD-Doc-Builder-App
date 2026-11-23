@@ -25,6 +25,6 @@ traits:
     - glimmer
 grants:
   languages:
-  - Riverspeak
+  - riverspeak
   senses:
-    darkvision: 30
+    low_light_sight: 30

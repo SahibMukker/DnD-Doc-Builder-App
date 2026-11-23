@@ -347,7 +347,8 @@ def run(resources: Path, write=False, log=print) -> int:
     meta = extract.meta(SOURCE)
     ds_path = stubs_dir / "_dataset.yaml"
     ds = {"source": SOURCE, "pdf": pdf.name, "pdf_sha256": meta["sha256"], "pdf_pages": meta["pages"],
-          "page_offset": 3, "note": "private: never committed. page_offset: printed page = PDF index - 3 (the footers)."}
+          "page_basis": "pdf_index", "page_offset": 3,
+          "note": "private: never committed. page_offset: printed page = PDF index - 3 (the footers)."}
     ds_path.write_bytes(dump(ds, "# The 2024 Player's Handbook copy the phb-2024 stubs are checked against (tools/check_private).")
                         .encode("utf-8"))
     book = extract.pages(SOURCE)

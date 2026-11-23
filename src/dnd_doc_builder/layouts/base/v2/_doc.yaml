@@ -1,0 +1,14 @@
+# The base v2 sheet (Phase 3a): generic, driven by the character's data, the resolver and the
+# library cards; no character text and no book text. Used with `extends: base` (DATA_FORMAT.md).
+sections:
+- page-one.yaml
+- attacks.yaml
+- tracker.yaml
+- resting.yaml
+- spellcasting.yaml
+- features.yaml
+- companions.yaml
+- equipment.yaml
+- story.yaml
+- roleplay.yaml
+- glossary.yaml

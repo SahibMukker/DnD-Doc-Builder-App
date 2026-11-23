@@ -1,0 +1,8 @@
+# Invented rules entries for the test fixture (source: fixture). Not rules content from any book.
+id: riverspeak
+kind: language
+name: Riverspeak
+source: fixture
+text:
+- An invented language of the river folk.
+rarity: standard

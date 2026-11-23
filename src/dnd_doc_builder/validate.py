@@ -14,6 +14,10 @@ Checks, collecting every problem (not stopping at the first):
   - file sizes: over 256 KB is an error (content files are refused); character data files over
     40 KB are warnings (limits.py)
   - Python content (v2.py, guide.py) in the folder is an error: convert it to YAML first
+  - character.yaml's schema (characters/models.py), its build's rules_ids and the names that must
+    agree with them, and its ability scores (base + increases, standard array / point buy / rolled
+    ranges, the 20 cap): characters/check.py; then the resolver (characters/resolve.py):
+    conflicts are errors, open choices and rulings needed are warnings
   - rules names: class, subclass, species, background, feats and spells in character.yaml are
     matched to rules entries by name (built-in SRD 5.2.1, private layers, the campaign's and the
     character's rules/ folders); a name that matches nothing is a warning (book content not in a
@@ -110,6 +114,14 @@ def check_official(ch: Character, rep: Report):
     if not path.exists():
         return
     loaded = load(path)
+    if (loaded.data or {}).get("extends") == "base":
+        from .characters.layouts import official_values
+        if ch.layout is None:
+            return                          # reported with the base layouts' context
+        for keys, text in _walk_strings(official_values(ch, loaded.data)):
+            if isinstance(text, str) and "{{" in text:
+                _templates(ch, text, f"official.yaml (base): {'.'.join(map(str, keys))}", rep)
+        return
     for keys, text in _walk_strings(loaded.data or {}):
         if "{{" in text:
             _templates(ch, text, f"official.yaml:{loaded.line_of(list(keys))}: {'.'.join(map(str, keys))}", rep)
@@ -167,7 +179,10 @@ def check_content(ch: Character, doc: str, rep: Report):
     renderer = (content_render.V2Renderer if doc == "v2" else content_render.GuideRenderer)(ch)
     try:
         d, dp = content_render.read_doc(folder, model)
-        files = content_render.section_files(folder, d.sections)
+        files = content_render.doc_sections(folder, d, doc)
+        if doc == "guide":
+            from .characters.layouts import guide_settings
+            d = guide_settings(folder, d)
     except PROBLEMS as e:
         rep.errors.append(_msg(e))
         return
@@ -184,14 +199,15 @@ def check_content(ch: Character, doc: str, rep: Report):
             except PROBLEMS as e:
                 rep.errors.append(_msg(e))
                 continue
-            data = loaded.data
-            if data is None:
-                continue
-            if not isinstance(data, list):
-                rep.errors.append(f"{doc}/{path.name}: a section file is a YAML list of blocks")
+            from .characters.sections import split
+            try:
+                data, meta = split(loaded.data, f"{doc}/{path.name}")
+            except PROBLEMS as e:
+                rep.errors.append(_msg(e))
                 continue
             for i, item in enumerate(data):
-                where = f"{doc}/{path.name}:{loaded.item_lines[i]}: block {i + 1}"
+                line = loaded.item_lines[i] if isinstance(loaded.data, list) else loaded.line_of(["blocks", i])
+                where = f"{doc}/{path.name}:{line}: block {i + 1}"
                 try:
                     name, m = B.parse_block(item, renderer.kinds, where)
                     renderer.render(name, m, where)
@@ -218,6 +234,7 @@ def check_sizes(folder: Path, rep: Report):
 
 
 def check_rules_names(ch: Character, rep: Report, private_rules=()):
+    from .characters.check import check_file
     from .rules.check import resolve_names
     from .rules.loader import load_rules
     rules = load_rules(private=private_rules, campaign=ch.campaign_folder(), character=ch.folder, strict=False)
@@ -228,6 +245,27 @@ def check_rules_names(ch: Character, rep: Report, private_rules=()):
         if entry is None:
             rep.warnings.append(f"character.yaml:{loaded.line_of(keys)}: {kind} {name!r} isn't in the rules data "
                                 f"({layers}): unresolved")
+    errors, warnings = check_file(ch.folder, rules)       # the schema, build and ability scores
+    rep.errors += errors
+    rep.warnings += warnings
+    if not errors and ch.d.get("build"):
+        check_resolved(ch, rules, rep)
+    return rules
+
+
+def check_resolved(ch: Character, rules, rep: Report):
+    """The resolver (characters/resolve.py): conflicts are errors; open choices and rulings
+    needed are warnings. Skipped when the build names an entry that isn't in the rules data
+    (that's already a warning)."""
+    from .characters.models import CharacterFile
+    from .characters.resolve import ResolveError, resolve
+    try:
+        r = resolve(CharacterFile.model_validate(ch.d), rules)
+    except ResolveError:
+        return
+    rep.errors += [f"character.yaml: conflict {c}" for c in r.conflicts]
+    rep.warnings += [f"character.yaml: open choice {c.key}: pick {c.choose} ({c.label})" for c in r.open]
+    rep.warnings += [f"character.yaml: ruling needed: {x}" for x in r.rulings_needed]
 
 
 def validate(folder, library_dirs=(), campaign_dirs=(), private_rules=()) -> Report:
@@ -251,7 +289,16 @@ def validate(folder, library_dirs=(), campaign_dirs=(), private_rules=()) -> Rep
                             f"{', '.join(map(str, campaign_dirs)) or 'no --campaigns folder'}")
     from .check_math import check_ac, check_hit_dice, check_hp
     rep.errors += [f"character.yaml: {p}" for p in check_ac(ch) + check_hp(ch) + check_hit_dice(ch)]
-    _try(rep, lambda: check_rules_names(ch, rep, private_rules))
+    rules = []
+    _try(rep, lambda: rules.append(check_rules_names(ch, rep, private_rules)))
+    from .characters.layouts import context_for, uses_base
+    if uses_base(folder):
+        try:
+            if not rules or rules[0] is None:
+                raise ContentError("the rules data didn't load")
+            context_for(ch, rules[0], draft=True)
+        except PROBLEMS as e:
+            rep.errors.append(f"base layouts: can't resolve the character ({_msg(e)}); pass --private / the campaign")
     with ch.markdown_text():
         _try(rep, lambda: check_character_fields(ch, rep))
     _try(rep, lambda: check_official(ch, rep))
@@ -259,4 +306,6 @@ def validate(folder, library_dirs=(), campaign_dirs=(), private_rules=()) -> Rep
     for doc in ("v2", "guide"):
         if (folder / doc).is_dir():
             check_content(ch, doc, rep)
+    if ch.layout is not None:
+        rep.warnings += [f"base layout: {m} (a normal build fails; --draft shows a placeholder)" for m in ch.layout.missing]
     return rep

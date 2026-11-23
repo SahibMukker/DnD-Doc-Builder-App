@@ -1,0 +1,13 @@
+# An invented library guide section for the test fixture (base guide: include_rules).
+rules_id: fixture:subclass:lantern-path
+slots:
+  intro: Lantern Path wardens keep a light for others.
+  extra: []
+blocks:
+- section:
+    title: The Lantern Path
+    sub: for {{short}}
+    colour: subclass
+- para:
+    slot: intro
+- slot: extra

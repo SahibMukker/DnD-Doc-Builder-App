@@ -11,3 +11,14 @@ text:
 - Increase one ability score of your choice by 2, or increase two ability scores of your choice by 1. This feat can’t increase an ability score above 20.
 - '**Repeatable.** You can take this feat more than once.'
 repeatable: true
+grants:
+  asi:
+  - points: 2
+    max_each: 2
+    from:
+    - str
+    - dex
+    - con
+    - int
+    - wis
+    - cha

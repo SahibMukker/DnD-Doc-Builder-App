@@ -39,7 +39,11 @@ Status: Phases 0, 1, 1b and 2 are done (1b merged Nov 19 2026; Phase 2 on branch
 `phase-2b-rules`, Nov 20 2026): the whole SRD 5.2.1 as checked rules data, and the private layer.
 Phase 2's spot check (25 entries, every field against the PDF) was done by Claude in the
 planning chat with an independent extractor (poppler's `pdftotext`), not re-checked by hand by
-Sahib: 25 / 25 pass ([spot-check-phase2.md](spot-check-phase2.md)). **Next: Phase 3 (backend).**
+Sahib: 25 / 25 pass ([spot-check-phase2.md](spot-check-phase2.md)). Phase 2 merged Nov 22 2026.
+Phase 3 comes in three parts: **3a (characters from rules) is done** (branch
+`phase-3a-characters`, Nov 22 2026: schema, resolver, create, base layouts, generated sections
+with locks, level-up with diff + confirm); **next: 3b** (Claude-written cards and guide sections,
+needs the API key), then 3c (the two other party characters from their PDFs).
 
 | Phase | Build | Done when |
 |---|---|---|

@@ -46,3 +46,11 @@ spells:
   desc: |-
     A ward of light around one ally.
     The first hit against them each turn deals {{pb}} less damage.
+- name: River Call
+  level: 1
+  school: Divination
+  casting_time: Action
+  range: Self
+  duration: 10 minutes
+  components: V
+  desc: You hear the river and know which way it runs.

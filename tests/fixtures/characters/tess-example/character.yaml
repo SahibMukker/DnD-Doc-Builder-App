@@ -17,6 +17,11 @@ alignment: Neutral Good
 xp: Milestone (level 4)
 faction: The Ferry Guild
 class_line: Warden (Lantern Path, **Keeper** order)
+build:
+  class: fixture:class:warden
+  subclass: fixture:subclass:lantern-path
+  species: fixture:species:fenling
+  background: fixture:background:ferryhand
 abilities:
   str: 14
   dex: 12
@@ -24,6 +29,43 @@ abilities:
   int: 10
   wis: 17
   cha: 8
+  method: standard_array
+  base:
+    str: 13
+    dex: 12
+    con: 14
+    int: 10
+    wis: 15
+    cha: 8
+  increases:
+  - from: fixture:background:ferryhand
+    wis: 2
+    con: 1
+  - from: srd-5.2.1:feat:grappler@4
+    str: 1
+choices:
+  fixture:class:warden/ability-score-improvement/feat@4:
+    pick:
+    - srd-5.2.1:feat:grappler
+    level: 4
+  fixture:class:warden/lantern-bearer/warden-order:
+    pick:
+    - keeper
+    level: 1
+  fixture:class:warden/skills:
+    pick:
+    - insight
+    - perception
+    level: 1
+  fixture:class:warden/ward-techniques/ward-techniques:
+    pick:
+    - bright-ward
+    - steady-ward
+    level: 2
+rulings:
+- about: core/languages
+  by: hollow
+  text: In the Hollow, characters know Common and their species’ language only.
 save_proficiencies:
 - wis
 - con

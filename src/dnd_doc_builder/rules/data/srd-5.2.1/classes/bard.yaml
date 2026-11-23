@@ -398,6 +398,10 @@ features:
   text:
   - You gain Expertise (see “Rules Glossary”) in two of your skill proficiencies of your choice. Performance and Persuasion are recommended if you have proficiency in them.
   - At Bard level 9, you gain Expertise in two more of your skill proficiencies of your choice.
+  choices:
+  - id: expertise
+    choose: 2
+    from_skills: proficient
 - id: jack-of-all-trades
   name: Jack of All Trades
   level: 2
@@ -414,6 +418,10 @@ features:
   level: 4
   text:
   - You gain the Ability Score Improvement feat (see “Feats”) or another feat of your choice for which you qualify. You gain this feature again at Bard levels 8, 12, and 16.
+  choices:
+  - id: feat
+    choose: 1
+    from_feats: {}
 - id: font-of-inspiration
   name: Font of Inspiration
   level: 5
@@ -440,6 +448,10 @@ features:
   level: 19
   text:
   - You gain an Epic Boon feat (see “Feats”) or another feat of your choice for which you qualify. Boon of Spell Recall is recommended.
+  choices:
+  - id: feat
+    choose: 1
+    from_feats: {}
 - id: words-of-creation
   name: Words of Creation
   level: 20

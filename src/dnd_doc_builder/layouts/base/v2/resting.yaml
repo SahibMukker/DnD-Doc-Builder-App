@@ -1,0 +1,8 @@
+- space: 8
+- bar: Resting
+- table:
+    widths: [0.16, 0.12, 0.72]
+    header: [Rest, Length, What you get back]
+    rows:
+    - [Short rest, 1 hour, 'Spend any number of Hit Dice: roll each d{{hit_die}} and add {{sgn(mod.con)}} (Con) to heal. Resources marked Short rest in the tracker come back.']
+    - [Long rest, 8 hours, 'All your Hit Points, all Hit Dice, all spell slots and every resource in the tracker.']

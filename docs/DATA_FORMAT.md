@@ -22,6 +22,8 @@ The block schema as JSON Schema: [content.schema.json](content.schema.json) (`dn
 | `edited_sheet.pdf` | Optional: the player's hand-edited official sheet; filled on top of, so their edits survive | official sheet |
 | `played_v2.pdf` | Optional: the v2 the player filled in at the table; its typed/ticked values carry over | v2 sheet |
 | `library/` | Optional: the character's own spells / features / guide sections | v2, guide |
+| `rules/` | Optional: the character's own rules entries (the character rules layer) | resolver |
+| `.backup/<timestamp>/` | Written by `characters level-up --apply`: the character.yaml it replaced | - |
 
 A document is built only if its source exists (`official.yaml`, `v2/`, `guide/`). The engine never
 writes to the character folder. A `v2.py` / `guide.py` (or `guide_2.py`, ...) in the folder is an
@@ -38,6 +40,7 @@ carry_from=None, reset_play=False)`, or the CLI:
 
 ```bash
 dnd-doc-builder render <folder> --out <dir> --library <dir> --campaigns <dir> [--template <pdf>]
+                       [--private <dir>] [--draft]        # base layouts: the rules layers; placeholders
 dnd-doc-builder validate <folder> --library <dir> --campaigns <dir>
 dnd-doc-builder check-math <folder> --library <dir> --campaigns <dir> --pdfs <dir>
 dnd-doc-builder format <folder> [--check]
@@ -72,7 +75,9 @@ numbers.
 **Canonical form** (`dnd-doc-builder format`, `content_yaml.dump`): one way to write a file, so
 files the app writes and their diffs are stable.
 - The leading block of `#` comment lines is kept; other comments are dropped.
-- Mappings are written in block style, keys in their original order.
+- Mappings are written in block style, keys in their original order, except a `choices` mapping
+  (character.yaml, answers files), whose keys are sorted: the same choices always give the same
+  text, so a character levelled up to N is byte-identical to one created at N.
 - Flow style (one line): a list inside a list (a table row, a pair), the lists under `widths`,
   `header`, `cols`, `cells`, `highlight_rows`, `order`, `features`, `otherwise`, any list of
   numbers, and a mapping inside such a row (`{text: x, style: cell}`).
@@ -82,13 +87,38 @@ files the app writes and their diffs are stable.
 
 ## character.yaml
 
-- **Required**: `name`, `classes` (list of `{class, subclass?, level, hit_die, order?}`),
-  `abilities` (`str dex con int wis cha`), `ac: {value, ...}`.
-- **Usual**: `short_name`, `player`, `campaign`, `rules`, `species`, `background`, `alignment`, `xp`,
-  `faction`, `class_line`, `save_proficiencies`, `skill_proficiencies` (`Skill: source`, in print
-  order), `expertise`, `extra_skills` (`{name, ability, proficient, note}`), `skill_notes`, `speed`,
-  `feats`, `proficiencies` (`armour weapons tools languages languages_note senses`), `money`
-  (`cp sp ep gp pp`), `details` (`age height weight eyes hair skin`), `weapons`.
+character.yaml records the character's **choices and inputs**; everything else is derived (the
+numbers by `common.Character`, the features and grants by the resolver). The model is
+`characters/models.py`; its JSON Schema is [character.schema.json](character.schema.json)
+(`dnd-doc-builder characters schema`; a test keeps it current), which is also the tool schema
+Claude fills in when it imports a character (Phase 3c).
+
+**One class only** in v1: a second `classes` entry is refused (multiclassing isn't supported).
+
+| Field | What it holds |
+|---|---|
+| `name`, `short_name`, `player`, `campaign`, `alignment`, `xp`, `faction` | identity (plain text) |
+| `rules` | `'2014'` or `'2024'` (default `'2024'`): the edition's rules the character uses |
+| `classes` | `[{class, subclass?, level, hit_die, order?}]`: names as printed; `hit_die` and `order` (the level 1 order pick: Divine Order's Protector) must agree with the rules |
+| `species`, `background` | names as printed; must agree with `build` |
+| `class_line` | the v2 sheet's class line (Markdown-lite) |
+| **`build`** | `{class, subclass?, species, background, boons?}` as rules_ids (`srd-5.2.1:class:cleric`, `phb-2024:species:aasimar`, `homebrew-sallow:boon:defender-mark`). Without it a character still loads and builds (the names-only form), with a warning per name; the resolver needs it |
+| **`abilities`** | the six **final** scores (`str` ... `cha`: what the sheets print), plus `method` (`standard_array`, `point_buy`, `rolled`, `manual`), `base` (the six scores before any increase) and `increases` (`[{from: <rules_id>[@<level>], wis: 2, con: 1}]`, in the order taken). Checked: base + increases = the final scores; a standard array base is 8 10 12 13 14 15; point buy is 8-15 for 27 points at most; rolled is 3-18; no score over 20 unless an increase's rules entry allows more (the Epic Boons: 30) |
+| `ability_history` | free text |
+| **`choices`** | `{<choice key>: {pick: [ids], level: n}}`: every choice the build asks for (below) |
+| **`rulings`** | `[{about, by, text}]`: a DM decision the rules data can't make. `about` a choice key: the character's pick is accepted as it is (not checked against what's allowed), and unanswered it isn't open. `about` a rules_id: e.g. a 2014 background's ability scores under the 2024 rules. `by`: `dm`, the campaign (a house rule), or `player`: the player's own call, accepted the same way but never presented as a ruling (the resolver adds a note saying so) |
+| `companions` | `[{name, source, kind?, ac, hp, speeds, abilities, attacks: [{name, to_hit, damage, notes}], traits: [{name, text}]}]`: stat blocks (the base v2 sheet gives each a page) |
+| `save_proficiencies`, `skill_proficiencies` (`Skill: source`, print order), `expertise`, `extra_skills`, `skill_notes`, `speed` | as the sheets show them; the resolver checks them against the rules |
+| `ac` | `value`, plus `parts`, `equipped`, `modes`, `sub`, `note` (below) |
+| `hp_max`, `hp_bonus_per_level`, `initiative_bonus`, `footer_class`, `vars` | overrides (below) |
+| `feats` | `[{name, type?, source?, level?, asi?}]`: the feats as the sheets list them; each must be a feat the build takes |
+| `spellcasting` | below; its `cantrips` and `spells` lists answer the spell choices |
+| `proficiencies` | `armour weapons tools languages languages_note senses`: the sheet's lines (Markdown-lite); the resolver compares them with the grants (parentheses ignored: `heavy (Protector)`) |
+| `money`, `details` | `cp sp ep gp pp`; `age height weight eyes hair skin` |
+| `weapons` | `[{name, attack, damage, versatile?, sheet_damage?}]`: older characters' literal weapon lines |
+| `equipment` | `[{id, count?, note?, name?, equipped?}]`: items as rules_ids (`srd-5.2.1:weapon:longsword`); the base layouts' attacks, tracker and equipment pages read it |
+| `story` | `{traits, ideals, bonds, flaws, appearance, allies, backstory: [[stage, text]], treasure}`: the player's own text for the base layouts |
+
 - **`ac`**: `value`, plus optionally
   - `parts: {armor, dex_cap, shield, other}`: must add up to `value`, with the Dex modifier capped at
     `dex_cap` (`0` = heavy armour, Dex not added at all; no `dex_cap` = the full modifier);
@@ -106,12 +136,97 @@ files the app writes and their diffs are stable.
 - **`spellcasting`** (omit for non-casters): `class`, `subclass_label`, `ability`, `focus`,
   `prepared_count`, `slots` (`{level: count}`), `cantrips` and `spells` (lists of
   `{name, level, domain?, ritual?, always?, source?, sheet_label?, new?}`, in sheet order). Every
-  listed spell must exist in a spell library.
+  listed spell must exist in a spell library. `domain: true` marks a spell the subclass always
+  prepares; `source` one that comes from somewhere other than the class (a species, a feat).
 
 **Derived, never typed**: modifiers, saves, skill bonuses, passives, proficiency bonus, spell DC
 and attack, Hit Dice, fixed-average HP, initiative, carrying capacity (`common.Character`).
 `check-math` and `validate` check AC parts (and `ac.equipped` against the rules data), a rolled
 `hp_max` and the Hit Dice.
+
+### Choice keys
+
+```
+key     := owner "/" choice [ "@" level ]
+owner   := <rules_id>[/<feature id>]   the entry or feature the choice belongs to
+           | core                      the character-creation rules of the `rules:` edition
+choice  := the choice's id in the rules data (divine-order, feat, form, expertise ...)
+           | skills | tools            a class's skill / tool proficiency pick
+           | starting-equipment        a class's starting equipment (A / B)
+           | equipment                 a background's equipment (A / B)
+           | grant-<field>[-<n>]       a {choose} inside grants: grant-skills, grant-tools,
+                                       grant-languages, grant-cantrips, grant-asi
+           | <option id>/grant-<field> a {choose} inside a picked option's grants
+           | spellcasting/cantrips | spellcasting/prepared
+level   := the character level the pick was made at, present when the same choice is made more
+           than once: the class table lists the feature at several levels (Ability Score
+           Improvement, Expertise), or its count grows with a table column (Eldritch
+           Invocations, Weapon Mastery: a key per level the count grows, for the new picks), or a
+           feat picked by such a key (its own choices: srd-5.2.1:feat:ability-score-improvement/grant-asi@8)
+```
+
+Examples (Elias): `srd-5.2.1:class:cleric/skills`, `srd-5.2.1:class:cleric/divine-order/divine-order`,
+`srd-5.2.1:class:cleric/ability-score-improvement/feat@4`, `core/languages`. A level-up adds keys
+and never edits one. Picks are option ids (`protector`, `insight`, `A`) or, for entries, rules_ids
+(`phb-2024:feat:war-caster`, `srd-5.2.1:language:elvish`).
+
+Three kinds of choice are answered somewhere else, so nothing is written twice:
+- **ability increases** (`grant-asi`, a background's ability scores) by `abilities.increases`,
+  whose `from` is the key's owner entry (and `@level`): `phb-2024:background:hermit`,
+  `phb-2024:feat:war-caster@4`;
+- **spells** (`.../spellcasting/cantrips`, `/prepared`) by the `spellcasting` lists, by count:
+  class cantrips are the ones with no `source`; prepared spells the ones with no `domain`,
+  `always` or `source`;
+- **the subclass** by `build.subclass`.
+
+`core/languages` (2024 rules): Common, plus two Standard languages. Starting equipment is required
+by `characters new` only; on any other character it's optional, and unanswered it isn't open.
+A choice the rules mark `per_use` (Aasimar's Celestial Revelation) is made each time and never
+recorded.
+
+### The resolver
+
+`dnd-doc-builder characters resolve <slug> [--private [DIR]] [--campaigns DIR] [--campaign NAME]
+[--level N] [--format text|yaml]` (characters/resolve.py; deterministic, no effects engine)
+works out, up to the character's level: the features gained by level (rules_ids, source,
+edition); the grants applied (proficiencies, saves, skills, expertise, languages, senses, speed,
+resistances, cantrips, feats); spellcasting (slots or Pact Magic slots, cantrips and prepared
+counts, always-prepared spells) and the class table's columns; uses; the **open choices** (keys,
+allowed picks, how many); the **conflicts** (character.yaml says one thing and the rules another:
+saves, skills, expertise, armour / weapon / tool proficiencies, languages, senses, speed, slots,
+prepared count, cantrips, always-prepared spells, a spell off the list or above the slots, a pick
+that isn't allowed or the wrong number of them, a feat whose prerequisite isn't met, an ability
+increase that doesn't fit its grant or comes from nowhere, the order, a feat line, a subclass
+before its level); **rulings needed** (a 2014 background under the 2024 rules: its ability scores);
+and **edition notes** (an option from another edition: information). `characters choices <slug>
+[--level N]` lists the whole catalogue, answered and open. `validate` reports conflicts as errors
+and open choices and rulings needed as warnings.
+
+Feat prerequisites are read from their printed line (`Level 4+`, `Strength or Dexterity 13+`,
+`Spellcasting or Pact Magic Feature`, `Fighting Style Feature`; the character's final scores); a
+form it can't read is a note, never a silent pass. Feats a choice may take are listed only when
+their prerequisite is met.
+
+### Creating and levelling up
+
+- `dnd-doc-builder characters new <slug> --answers <file> [--out DIR]`: an answers file (name,
+  player text, rules, level, build, abilities, the catalogue's picks, starting equipment, HP
+  average or rolled) to a character folder (characters/create.py's docstring has the format).
+  Anything unanswered is listed and nothing is written. The folder's `v2/`, `guide/` and
+  `official.yaml` extend the base layouts.
+- `dnd-doc-builder characters level-up <slug> --to N [--answers <file>] [--apply] [--yes]`
+  (characters/levelup.py): without --apply nothing is written; it prints the new features and
+  choices, a unified diff of character.yaml and the sections the change makes stale: generated
+  ones by their hashes; hand-written ones that mention the old level, a use whose count changes,
+  spell slots, the old prepared count or proficiency bonus, or **hold a literal that equals a
+  derived number the level-up changes** (`DC 15` for the spell save DC or any 8 + PB + modifier,
+  `attack +7` for the spell attack or any PB + modifier, `HP 35`, `4d8 Hit Dice`; templates are
+  left out, since they follow by themselves). A literal that only happens to equal one (a
+  concentration save's "DC 10") is listed too: a person decides. --apply
+  needs every new choice answered and no new conflict, asks first (unless --yes), and backs up
+  character.yaml to `.backup/<timestamp>/`. A display field `characters new` derives is
+  re-derived only when it still equals the old derivation; one edited by hand is kept and listed
+  (spellcasting's slots, prepared count and new spells are updated in it all the same).
 
 **Text that reaches the v2 sheet** follows one of two rules (`common.MARKDOWN_FIELDS` /
 `PLAIN_FIELDS`):
@@ -131,6 +246,10 @@ and attack, Hit Dice, fixed-average HP, initiative, carrying capacity (`common.C
 text box; text is pre-wrapped and a fit report flags OVERFLOW), and `fields` (sheet field name:
 text). Plain text; any string can use `{{ }}` templates.
 
+`extends: base`: the base mapping (`layouts/base/official.yaml`: the weapon rows from
+`equipment`, every text box from data, numbers as templates), with the character's own `fields`,
+`sizes`, `weapon_rows` or `passive_skill` on top. `weapon_rows: auto` is the first three weapons.
+
 ## Content folders (v2/, guide/)
 
 ```
@@ -141,6 +260,92 @@ guide/_doc.yaml        sections: [...], cover: {title, subtitle, line, colour}, 
 
 Every `*.yaml` in the folder except `_doc.yaml` must be listed in `sections`, and every listed file
 must exist (no `.yml`, no `.py`). Errors give `<folder>/<file>:<line>: block <n>`.
+
+A section file is a YAML list of blocks, or `{generated: {...}, blocks: [...]}` (a generated
+section: see "Generated sections").
+
+### Base layouts
+
+`layouts/base/` (package data; no character text, no book text) holds a generic v2 sheet, guide
+and official mapping, driven by the character's data, the resolver and the library cards. A
+character uses them with `extends: base`:
+
+```yaml
+# v2/_doc.yaml (or guide/_doc.yaml)
+extends: base
+add: [{file: my-notes.yaml, after: attacks}]     # after a base section, "start", or (no after) at the end
+replace: {glossary: my-glossary.yaml}            # a base section -> the character's own file
+remove: [resting]
+# guide only, all optional (the base has templates): cover, title, author, footer
+```
+
+Every own `*.yaml` in the folder must be used by `add` or `replace`. Base sections (by name):
+- **v2**: `page-one attacks tracker resting spellcasting features companions equipment story
+  roleplay glossary`;
+- **guide**: `introduction at-a-glance class subclass species combat outside-combat spells gear
+  stats-and-feats build-paths checklist tips summary`.
+
+**Named slots** hold what's specific to the character (3b's writer fills them): the block
+`named_slot: <name>` takes `<doc>/slots/<name>.yaml` (a list of blocks, or a generated section).
+Base slots: v2 `roleplay` (and optional `attacks`, `tracker`, `features`); guide `intro`,
+`combat`, `outside-combat`, `build-paths`, `tips`, `summary` (and optional `glance`, `spells`,
+`gear`, `stats`, `checklist`). An optional slot left empty prints nothing.
+
+**Missing pieces**: a feature with no library card (found by its `rules_id`), a spell with no spell
+card, a class / subclass / species with no library guide section (a guide section's `rules_id`),
+a required slot left empty. `render --draft` prints a placeholder ("card missing: <rules_id>",
+"slot empty: <doc>/<name>"); a normal build fails before writing anything and lists them all;
+`validate` lists them as warnings. Feature cards skip Ability Score Improvement, Epic Boon and
+Spellcasting (the picked feat and the spell pages cover them) and the "<Class> Subclass" feature.
+
+The base layouts' blocks (any section may use them; they need the character's rules data):
+
+| v2 block | |
+|---|---|
+| `attacks_auto` (`notes?`) | every weapon in `equipment` (to hit, damage, range, properties, mastery; templates), the Unarmed Strike, the spell attack and DC |
+| `resource_tracker` | spell slots, every feature / trait / boon with uses (count from the class column, an ability or a number), Hit Dice: tick boxes |
+| `feature_cards: {auto: true}` | every feature the resolver lists, grouped by class, subclass, species, background, feats, boons |
+| `equipment_table` | `equipment` with the rules data's structured fields (armour, damage, weight), then the money row |
+| `companions` | a page per companion (nothing without companions) |
+| `story_auto` | appearance, personality, allies, treasure, backstory from `story` |
+| `spellcasting_auto` | for a caster: the spellcasting bar, spell strip and spell cards |
+| `named_slot` | `name`, `optional?` |
+
+| Guide block | |
+|---|---|
+| `include_rules` | `of: class \| subclass \| species \| background`, `slots?`: the library guide section whose `rules_id` is the build's |
+| `spells_auto` | `colour?`: for a caster, a Spells section with a table of the character's spells |
+| `gear_auto`, `feats_auto` | tables of `equipment` and the feats taken |
+| `timeline_auto` | `colour?`: levels 1-20 of the class: features and choices |
+| `named_slot` | as v2 |
+
+The base layouts' extra template names: `class_name subclass_name class_title species_name
+background_name rules_edition hit_die col.<class column> story.<field>` and the official sheet's
+text boxes (`attacks_text proficiencies_text equipment_text features_text backstory_text`).
+
+### Generated sections
+
+```yaml
+generated:                      # never printed
+  by: claude-<model> | test
+  task: guide.combat            # characters/sections.py TASKS
+  grounded_in: [rules_ids]      # the rules entries it was written from
+  inputs_sha256: <hex>
+  text_sha256: <hex>
+blocks: [...]
+```
+
+- `text_sha256`: sha256 of `blocks` in canonical YAML (reformatting doesn't change it).
+- `inputs_sha256`: sha256 of canonical JSON (sorted keys, no spaces) of `{task, character: the
+  task's character.yaml fields as the file holds them, resolver: the task's resolver outputs
+  (level, features, choices, spellcasting, uses, grants), rules: each grounded_in rules entry or
+  feature as data}`. `TASKS` says what each task reads (a task it doesn't list reads build,
+  classes, abilities, choices, rulings and the level, features and choices).
+
+`dnd-doc-builder content status <slug>` gives each section and slot file's state:
+**hand-written** (no `generated`), **generated-current**, **stale** (its inputs changed) or
+**locked** (its text changed since it was written: a person edited it). Hand edits win: a locked or
+hand-written section is never rewritten without `--force`.
 
 A block is a mapping with exactly one type key: `- table: {...}`. Short forms:
 - the one main field given directly: `- para: "text"`, `- space: 4`, `- bullets: [a, b]`,

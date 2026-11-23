@@ -48,188 +48,222 @@ table_columns:
   label: Kindle
 - key: cantrips
   label: Cantrips
+- key: prepared
+  label: Prepared Spells
 table:
 - level: 1
   pb: 2
   features: [lantern-bearer]
   kindle: null
-  cantrips: 2
+  cantrips: 1
   slots:
     1: 2
+  prepared: 1
 - level: 2
   pb: 2
   features: [kindle, ward-techniques]
   kindle: 2
-  cantrips: 2
+  cantrips: 1
   slots:
     1: 3
+  prepared: 2
 - level: 3
   pb: 2
   features: [warden-subclass]
   kindle: 2
-  cantrips: 2
+  cantrips: 1
   slots:
     1: 4
     2: 2
+  prepared: 2
 - level: 4
   pb: 2
   features: [ability-score-improvement]
   kindle: 2
-  cantrips: 3
+  cantrips: 1
   slots:
     1: 4
     2: 2
+  prepared: 2
 - level: 5
   pb: 3
   features: []
   kindle: 2
-  cantrips: 3
+  cantrips: 1
   slots:
     1: 4
     2: 3
+  prepared: 3
 - level: 6
   pb: 3
   features: []
   subclass_feature: true
   kindle: 3
-  cantrips: 3
+  cantrips: 1
   slots:
     1: 4
     2: 3
+  prepared: 3
 - level: 7
   pb: 3
   features: []
   kindle: 3
-  cantrips: 3
+  cantrips: 1
   slots:
     1: 4
     2: 3
     3: 2
+  prepared: 3
 - level: 8
   pb: 3
   features: [ability-score-improvement]
   kindle: 3
-  cantrips: 3
+  cantrips: 1
   slots:
     1: 4
     2: 3
     3: 2
+  prepared: 3
 - level: 9
   pb: 4
   features: []
   kindle: 3
-  cantrips: 3
+  cantrips: 1
   slots:
     1: 4
     2: 3
     3: 3
+  prepared: 4
 - level: 10
   pb: 4
   features: []
   subclass_feature: true
   kindle: 3
-  cantrips: 3
+  cantrips: 2
   slots:
     1: 4
     2: 3
     3: 3
+  prepared: 4
 - level: 11
   pb: 4
   features: []
   kindle: 3
-  cantrips: 3
+  cantrips: 2
   slots:
     1: 4
     2: 3
     3: 3
+  prepared: 4
 - level: 12
   pb: 4
   features: [ability-score-improvement]
   kindle: 3
-  cantrips: 3
+  cantrips: 2
   slots:
     1: 4
     2: 3
     3: 3
+  prepared: 4
 - level: 13
   pb: 5
   features: []
   kindle: 3
-  cantrips: 3
+  cantrips: 2
   slots:
     1: 4
     2: 3
     3: 3
+  prepared: 4
 - level: 14
   pb: 5
   features: []
   subclass_feature: true
   kindle: 3
-  cantrips: 3
+  cantrips: 2
   slots:
     1: 4
     2: 3
     3: 3
+  prepared: 4
 - level: 15
   pb: 5
   features: []
   kindle: 3
-  cantrips: 3
+  cantrips: 2
   slots:
     1: 4
     2: 3
     3: 3
+  prepared: 4
 - level: 16
   pb: 5
   features: [ability-score-improvement]
   kindle: 3
-  cantrips: 3
+  cantrips: 2
   slots:
     1: 4
     2: 3
     3: 3
+  prepared: 4
 - level: 17
   pb: 6
   features: []
   kindle: 3
-  cantrips: 3
+  cantrips: 2
   slots:
     1: 4
     2: 3
     3: 3
+  prepared: 4
 - level: 18
   pb: 6
   features: []
   kindle: 3
-  cantrips: 3
+  cantrips: 2
   slots:
     1: 4
     2: 3
     3: 3
+  prepared: 4
 - level: 19
   pb: 6
   features: [ability-score-improvement]
   kindle: 3
-  cantrips: 3
+  cantrips: 2
   slots:
     1: 4
     2: 3
     3: 3
+  prepared: 4
 - level: 20
   pb: 6
   features: []
   kindle: 3
-  cantrips: 3
+  cantrips: 2
   slots:
     1: 4
     2: 3
     3: 3
+  prepared: 4
 features:
 - id: lantern-bearer
   name: Lantern Bearer
   level: 1
   text:
   - You carry a lantern that sheds bright light for 20 feet.
+  choices:
+  - id: warden-order
+    choose: 1
+    options:
+    - id: keeper
+      name: Keeper
+      text:
+      - You keep the light for others.
+    - id: wanderer
+      name: Wanderer
+      text:
+      - You carry the light ahead.
 - id: kindle
   name: Kindle
   level: 2
@@ -256,12 +290,12 @@ features:
   name: Ability Score Improvement
   level: 4
   text:
-  - You gain an invented feat.
+  - You gain a General feat of your choice for which you qualify.
   choices:
   - id: feat
     choose: 1
     from_feats:
-      category: origin
+      category: general
 options:
 - id: bright-ward
   list: ward-techniques
@@ -286,6 +320,7 @@ spell_list:
   - spark
   1:
   - mend
+  - river-call
   - steady-light
   2:
   - lantern-ward

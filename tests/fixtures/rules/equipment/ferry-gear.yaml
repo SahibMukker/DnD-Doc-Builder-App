@@ -1,0 +1,30 @@
+# Invented rules entries for the test fixture (source: fixture). Not rules content from any book.
+- id: boathook
+  kind: weapon
+  name: Boathook
+  source: fixture
+  text:
+  - An invented pole with a hook, for the test fixture.
+  category: martial
+  weapon_kind: melee
+  damage:
+    dice: 1d8
+    type: Piercing
+  properties:
+  - Reach
+  - Two-Handed
+  mastery: Push
+  weight_lb: 6
+  cost_gp: 2
+- id: rope-makers-tools
+  kind: tool
+  name: Rope-Maker’s Tools
+  source: fixture
+  text:
+  - Invented tools for the test fixture.
+  group: artisans_tools
+  cost_gp: 5
+  weight_lb: 4
+  ability: dex
+  utilize:
+  - Splice a rope (DC 10)

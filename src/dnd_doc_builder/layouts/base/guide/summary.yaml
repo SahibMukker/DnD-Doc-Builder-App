@@ -1,0 +1,6 @@
+- page_break
+- section:
+    title: Quick-glance summary
+    sub: '{{short}} on one page'
+    colour: summary
+- named_slot: summary

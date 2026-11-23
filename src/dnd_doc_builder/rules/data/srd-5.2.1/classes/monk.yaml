@@ -311,6 +311,10 @@ features:
   level: 4
   text:
   - You gain the Ability Score Improvement feat (see “Feats”) or another feat of your choice for which you qualify. You gain this feature again at Monk levels 8, 12, and 16.
+  choices:
+  - id: feat
+    choose: 1
+    from_feats: {}
 - id: slow-fall
   name: Slow Fall
   level: 4
@@ -382,6 +386,10 @@ features:
   level: 19
   text:
   - You gain an Epic Boon feat (see “Feats”) or another feat of your choice for which you qualify. Boon of Irresistible Offense is recommended.
+  choices:
+  - id: feat
+    choose: 1
+    from_feats: {}
 - id: body-and-mind
   name: Body and Mind
   level: 20

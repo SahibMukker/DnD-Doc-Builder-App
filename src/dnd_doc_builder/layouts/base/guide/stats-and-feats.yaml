@@ -1,0 +1,20 @@
+- page_break
+- section:
+    title: Stats and feats
+    sub: scores, modifiers and saving throws
+    colour: stats
+- table:
+    widths: [0.34, 0.22, 0.22, 0.22]
+    header: [Ability, Score, Modifier, Save]
+    rows:
+    - [Strength, '{{score.str}}', '{{sgn(mod.str)}}', '{{sgn(save.str)}}']
+    - [Dexterity, '{{score.dex}}', '{{sgn(mod.dex)}}', '{{sgn(save.dex)}}']
+    - [Constitution, '{{score.con}}', '{{sgn(mod.con)}}', '{{sgn(save.con)}}']
+    - [Intelligence, '{{score.int}}', '{{sgn(mod.int)}}', '{{sgn(save.int)}}']
+    - [Wisdom, '{{score.wis}}', '{{sgn(mod.wis)}}', '{{sgn(save.wis)}}']
+    - [Charisma, '{{score.cha}}', '{{sgn(mod.cha)}}', '{{sgn(save.cha)}}']
+- h3: Feats
+- feats_auto
+- named_slot:
+    name: stats
+    optional: true

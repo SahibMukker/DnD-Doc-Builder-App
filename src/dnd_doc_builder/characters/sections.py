@@ -1,0 +1,199 @@
+"""Generated sections: their hashes, their state, and the lock (hand edits win).
+
+A section file (v2/ or guide/, or a named slot in <doc>/slots/) is a YAML list of blocks, or
+
+    generated:                      # metadata: never printed
+      by: claude-<model> | test     # who wrote it
+      task: guide.combat            # what was asked for (TASKS below)
+      grounded_in: [rules_ids]      # the rules entries it was written from
+      inputs_sha256: <hex>          # the inputs, when it was written (below)
+      text_sha256: <hex>            # its blocks, when it was written
+    blocks: [...]
+
+**text_sha256**: sha256 of the blocks in canonical YAML (content_yaml.dump), so reformatting the
+file doesn't change it but any edit to the text does.
+
+**inputs_sha256**: sha256 of canonical JSON (sorted keys, no spaces) of
+    {"task": task,
+     "character": {field: value} for the task's character.yaml fields (TASKS), as the file holds them,
+     "resolver": {name: value} for the task's resolver outputs (resolver_outputs),
+     "rules": {rules_id: the entry (or feature) as data} for every grounded_in rules_id}
+A task not in TASKS uses DEFAULT_TASK.
+
+State (`dnd-doc-builder content status <slug>`):
+    hand-written       no `generated`
+    locked             text_sha256 differs from the blocks now: edited by hand since it was written
+    stale              inputs_sha256 differs from the inputs now: the character or the rules changed
+    generated-current  neither
+A locked or hand-written section is never rewritten without force (write_generated).
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+from dataclasses import dataclass
+from pathlib import Path
+
+from pydantic import BaseModel, ConfigDict, Field
+
+from ..content_yaml import ContentError, dump, load
+
+HEX = r"^[0-9a-f]{64}$"
+
+
+class Generated(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    by: str = Field(min_length=1)
+    task: str = Field(min_length=1)
+    grounded_in: list[str] = []
+    inputs_sha256: str = Field(pattern=HEX)
+    text_sha256: str = Field(pattern=HEX)
+
+
+# What each task reads. character: top-level character.yaml fields; resolver: resolver_outputs.
+DEFAULT_TASK = {"character": ["build", "classes", "abilities", "choices", "rulings"],
+                "resolver": ["level", "features", "choices"]}
+TASKS = {
+    "card": {"character": [], "resolver": []},          # a library card: its rules entry only
+    "guide.intro": {"character": ["name", "short_name", "build", "classes", "story"], "resolver": ["level", "features"]},
+    "guide.glance": {"character": ["build", "classes", "abilities", "ac", "equipment"],
+                     "resolver": ["level", "features", "spellcasting"]},
+    "guide.combat": {"character": ["build", "classes", "abilities", "choices", "equipment", "spellcasting"],
+                     "resolver": ["level", "features", "spellcasting", "uses"]},
+    "guide.outside-combat": {"character": ["build", "classes", "abilities", "choices", "spellcasting"],
+                             "resolver": ["level", "features", "grants"]},
+    "guide.spells": {"character": ["build", "classes", "spellcasting"], "resolver": ["level", "spellcasting"]},
+    "guide.build-paths": {"character": ["build", "classes", "abilities", "choices"],
+                          "resolver": ["level", "features", "choices"]},
+    "guide.tips": {"character": ["build", "classes", "abilities", "choices", "spellcasting", "equipment"],
+                   "resolver": ["level", "features", "uses"]},
+    "guide.summary": {"character": ["build", "classes", "abilities", "choices", "spellcasting", "equipment"],
+                      "resolver": ["level", "features", "spellcasting", "uses"]},
+    "v2.roleplay": {"character": ["name", "short_name", "story", "build"], "resolver": []},
+}
+
+
+def resolver_outputs(r) -> dict:
+    """The resolver's outputs a task can depend on, as plain data."""
+    return {
+        "level": r.level,
+        "features": sorted([f.level, f.rid] for f in r.features),
+        "choices": sorted([c.key, c.answer] for c in r.choices if c.answer is not None),
+        "spellcasting": ({**{k: v for k, v in r.spellcasting.items() if k != "slots"},
+                          "slots": {str(k): v for k, v in r.spellcasting["slots"].items()},
+                          "always_prepared": sorted(r.always_prepared)} if r.spellcasting else None),
+        "uses": sorted([u["rid"], u["count"], u["recharge"]] for u in r.uses),
+        "grants": {"skills": sorted(r.skills), "saves": sorted(r.saves), "armour": sorted(r.armour),
+                   "weapons": sorted(r.weapons), "tools": sorted(r.tools), "languages": sorted(r.languages),
+                   "expertise": sorted(r.expertise)},
+    }
+
+
+def _canonical_json(v) -> str:
+    return json.dumps(v, sort_keys=True, separators=(",", ":"), ensure_ascii=False, default=str)
+
+
+def text_hash(blocks) -> str:
+    return hashlib.sha256(dump(blocks).encode("utf-8")).hexdigest()
+
+
+def rules_data(rules, rules_id):
+    """A rules entry (or one of its features) as data, for the inputs hash; None if it's gone."""
+    from ..rules.check import resolve_rules_id
+    try:
+        e, f = resolve_rules_id(rules, rules_id)
+    except KeyError:
+        return None
+    return (f or e).model_dump(by_alias=True, exclude_none=True, mode="json")
+
+
+def inputs(task, character: dict, resolution, rules, grounded_in) -> dict:
+    spec = TASKS.get(task, DEFAULT_TASK)
+    out_r = resolver_outputs(resolution) if resolution is not None else {}
+    return {"task": task,
+            "character": {k: character.get(k) for k in spec["character"]},
+            "resolver": {k: out_r.get(k) for k in spec["resolver"]},
+            "rules": {rid: rules_data(rules, rid) for rid in sorted(grounded_in)}}
+
+
+def inputs_hash(task, character, resolution, rules, grounded_in) -> str:
+    return hashlib.sha256(_canonical_json(inputs(task, character, resolution, rules, grounded_in)).encode("utf-8")).hexdigest()
+
+
+# ---------------------------------------------------------------- reading a section file
+def split(data, where):
+    """(blocks, Generated or None) of a loaded section file."""
+    if data is None:
+        return [], None
+    if isinstance(data, list):
+        return data, None
+    if isinstance(data, dict) and "blocks" in data and set(data) <= {"generated", "blocks"}:
+        gen = data.get("generated")
+        try:
+            meta = Generated.model_validate(gen) if gen is not None else None
+        except Exception as e:  # pydantic ValidationError
+            raise ContentError(f"{where}: generated: {e}") from None
+        if not isinstance(data["blocks"], list):
+            raise ContentError(f"{where}: blocks: a YAML list of blocks")
+        return data["blocks"], meta
+    raise ContentError(f"{where}: a section file is a YAML list of blocks (or {{generated, blocks}})")
+
+
+@dataclass
+class SectionState:
+    path: Path
+    state: str               # hand-written | generated-current | stale | locked
+    task: str | None = None
+
+
+def state_of(path, character: dict, resolution, rules) -> SectionState:
+    blocks, meta = split(load(path).data, str(path))
+    if meta is None:
+        return SectionState(Path(path), "hand-written")
+    if text_hash(blocks) != meta.text_sha256:
+        return SectionState(Path(path), "locked", meta.task)
+    if inputs_hash(meta.task, character, resolution, rules, meta.grounded_in) != meta.inputs_sha256:
+        return SectionState(Path(path), "stale", meta.task)
+    return SectionState(Path(path), "generated-current", meta.task)
+
+
+def section_paths(folder) -> list[Path]:
+    """Every section and slot file of a character folder (v2/, guide/, their slots/)."""
+    folder = Path(folder)
+    out = []
+    for doc in ("v2", "guide"):
+        for sub in (folder / doc, folder / doc / "slots"):
+            if sub.is_dir():
+                out += sorted(p for p in sub.glob("*.yaml") if p.name != "_doc.yaml")
+    return out
+
+
+def status(folder, character: dict, resolution, rules) -> list[SectionState]:
+    return [state_of(p, character, resolution, rules) for p in section_paths(folder)]
+
+
+# ---------------------------------------------------------------- writing
+class LockedError(ContentError):
+    """A section that a person wrote or edited: not overwritten without force."""
+
+
+def stamp(blocks, by, task, grounded_in, character, resolution, rules) -> dict:
+    """A section file's data with its `generated` metadata (3b's writer; the tests' helper)."""
+    return {"generated": {"by": by, "task": task, "grounded_in": sorted(grounded_in),
+                          "inputs_sha256": inputs_hash(task, character, resolution, rules, grounded_in),
+                          "text_sha256": text_hash(blocks)},
+            "blocks": blocks}
+
+
+def write_generated(path, data, character, resolution, rules, force=False):
+    """Write a generated section, unless the file there is hand-written or locked (force: write
+    anyway). Returns the previous state, or None for a new file."""
+    path = Path(path)
+    prev = None
+    if path.exists():
+        prev = state_of(path, character, resolution, rules)
+        if prev.state in ("hand-written", "locked") and not force:
+            raise LockedError(f"{path}: {prev.state}; not overwritten (hand edits win: pass --force to replace it)")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(dump(data).encode("utf-8"))
+    return prev

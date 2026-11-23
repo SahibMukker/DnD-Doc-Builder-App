@@ -264,7 +264,7 @@
     },
     "AsiChoice": {
       "additionalProperties": false,
-      "description": "Ability score increases the player distributes: e.g. +2 / +1 among three abilities.",
+      "description": "`{choose: N, from: [abilities], amount: A}`: +A to each of N different abilities from the\nlist (\"Increase your Strength or Dexterity score by 1\": choose 1, amount 1). `max_score`: the\ncap these increases respect (20; the Epic Boons' \"to a maximum of 30\").",
       "properties": {
         "choose": {
           "minimum": 1,
@@ -291,6 +291,13 @@
           "minimum": 1,
           "title": "Amount",
           "type": "integer"
+        },
+        "max_score": {
+          "default": 20,
+          "maximum": 30,
+          "minimum": 1,
+          "title": "Max Score",
+          "type": "integer"
         }
       },
       "required": [
@@ -299,6 +306,52 @@
         "amount"
       ],
       "title": "AsiChoice",
+      "type": "object"
+    },
+    "AsiPoints": {
+      "additionalProperties": false,
+      "description": "`{points: P, max_each: M, from: [abilities]}`: P points spread over the listed abilities, at\nmost M on any one. The 2024 background rule (\"increase one by 2 and another by 1, or all three\nby 1\": points 3, max_each 2) and the Ability Score Improvement feat (\"one by 2, or two by 1\":\npoints 2, max_each 2) are this form.",
+      "properties": {
+        "points": {
+          "minimum": 1,
+          "title": "Points",
+          "type": "integer"
+        },
+        "max_each": {
+          "minimum": 1,
+          "title": "Max Each",
+          "type": "integer"
+        },
+        "from": {
+          "items": {
+            "enum": [
+              "str",
+              "dex",
+              "con",
+              "int",
+              "wis",
+              "cha"
+            ],
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "From",
+          "type": "array"
+        },
+        "max_score": {
+          "default": 20,
+          "maximum": 30,
+          "minimum": 1,
+          "title": "Max Score",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "points",
+        "max_each",
+        "from"
+      ],
+      "title": "AsiPoints",
       "type": "object"
     },
     "Background": {
@@ -736,7 +789,7 @@
     },
     "Choose": {
       "additionalProperties": false,
-      "description": "`{choose: N, from: [...]}`: pick N of the listed options (names or ids).",
+      "description": "`{choose: N, from: [...]}`: pick N of the listed options (names or ids). In\ngrants.languages only, `default: <id>` (\"you learn Draconic, or another language of your\nchoice if you already know it\"): the default is granted, unless the character already knows\nit, and then the choice is made.",
       "properties": {
         "choose": {
           "minimum": 1,
@@ -750,6 +803,18 @@
           "minItems": 1,
           "title": "From",
           "type": "array"
+        },
+        "default": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Default"
         }
       },
       "required": [
@@ -1781,6 +1846,14 @@
             }
           ],
           "default": null
+        },
+        "choices": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/FeatureChoice"
+          },
+          "title": "Choices",
+          "type": "array"
         }
       },
       "required": [
@@ -1795,21 +1868,27 @@
     },
     "FeatsOfCategory": {
       "additionalProperties": false,
+      "description": "Feats to pick from: those of a category, or (no category) any feat. Either way the\ncharacter must meet the feat's prerequisite (\"another feat of your choice for which you\nqualify\").",
       "properties": {
         "category": {
-          "enum": [
-            "origin",
-            "general",
-            "fighting_style",
-            "epic_boon"
+          "anyOf": [
+            {
+              "enum": [
+                "origin",
+                "general",
+                "fighting_style",
+                "epic_boon"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
           ],
-          "title": "Category",
-          "type": "string"
+          "default": null,
+          "title": "Category"
         }
       },
-      "required": [
-        "category"
-      ],
       "title": "FeatsOfCategory",
       "type": "object"
     },
@@ -1887,7 +1966,7 @@
     },
     "FeatureChoice": {
       "additionalProperties": false,
-      "description": "A choice inside a feature: pick `choose` (or the class table's `choose_from_table` column) of\nthe inline `options` (Divine Order: Protector / Thaumaturge), of a class `options` list\n(`from_options: metamagic`) or of the feats of a category (`from_feats: {category: fighting_style}`).",
+      "description": "A choice inside a feature or a feat: pick `choose` (or the class table's `choose_from_table`\ncolumn) of the union of these sources:\n  - the inline `options` (Divine Order: Protector / Thaumaturge);\n  - a class `options` list (`from_options: metamagic`);\n  - feats (`from_feats: {category: fighting_style}`, or `{}` for any feat);\n  - skills (`from_skills: all | proficient`: Expertise picks skill proficiencies);\n  - tools (`from_tools: all`), languages (`from_languages: all | standard | rare`), weapons\n    (`from_weapons`), spells (`from_spells`).\n`per_use: true`: the choice is made each time the feature is used (Aasimar's Celestial\nRevelation form), so a character never records it and it's never an open choice.",
       "properties": {
         "id": {
           "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
@@ -1951,6 +2030,79 @@
             }
           ],
           "default": null
+        },
+        "from_skills": {
+          "anyOf": [
+            {
+              "enum": [
+                "all",
+                "proficient"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "From Skills"
+        },
+        "from_tools": {
+          "anyOf": [
+            {
+              "const": "all",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "From Tools"
+        },
+        "from_languages": {
+          "anyOf": [
+            {
+              "enum": [
+                "all",
+                "standard",
+                "rare"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "From Languages"
+        },
+        "from_weapons": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/WeaponFilter"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "from_spells": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SpellFilter"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "per_use": {
+          "default": false,
+          "title": "Per Use",
+          "type": "boolean"
         }
       },
       "required": [
@@ -2337,7 +2489,14 @@
             },
             {
               "items": {
-                "$ref": "#/$defs/AsiChoice"
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/AsiChoice"
+                  },
+                  {
+                    "$ref": "#/$defs/AsiPoints"
+                  }
+                ]
               },
               "type": "array"
             },
@@ -2492,6 +2651,163 @@
         "reason"
       ],
       "title": "KnownInconsistency",
+      "type": "object"
+    },
+    "Language": {
+      "additionalProperties": false,
+      "description": "A row of the Standard Languages or Rare Languages table (Character Creation). `roll`: the\nstandard table's 1d12 cell (\"3–4\"; null for Common's \"—\").",
+      "properties": {
+        "id": {
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "const": "language",
+          "title": "Kind",
+          "type": "string"
+        },
+        "name": {
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "source": {
+          "minLength": 1,
+          "title": "Source",
+          "type": "string"
+        },
+        "page": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Page"
+        },
+        "pages": {
+          "anyOf": [
+            {
+              "items": {
+                "minimum": 1,
+                "type": "integer"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Pages"
+        },
+        "edition": {
+          "anyOf": [
+            {
+              "enum": [
+                "2014",
+                "2024"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Edition"
+        },
+        "verified": {
+          "anyOf": [
+            {
+              "enum": [
+                "memory",
+                "book"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Verified"
+        },
+        "ref": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ref"
+        },
+        "text": {
+          "default": [],
+          "items": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "$ref": "#/$defs/TableBlock"
+              }
+            ]
+          },
+          "title": "Text",
+          "type": "array"
+        },
+        "replaces": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z0-9]+([-.][a-z0-9]+)*:[a-z0-9]+(-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Replaces"
+        },
+        "rarity": {
+          "enum": [
+            "standard",
+            "rare"
+          ],
+          "title": "Rarity",
+          "type": "string"
+        },
+        "roll": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Roll"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "name",
+        "source",
+        "rarity"
+      ],
+      "title": "Language",
       "type": "object"
     },
     "Monster": {
@@ -2864,6 +3180,92 @@
         "weight_lb"
       ],
       "title": "Pack",
+      "type": "object"
+    },
+    "PrivateDataset": {
+      "additionalProperties": false,
+      "description": "<private layer>/<source>/_dataset.yaml: what a private source's `page` numbers count.\npage_basis: pdf_index  the PDF page index (1-based) of the copy named here; printed page =\n                       index - page_offset. tools/check_private writes it (phb-2024: offset 3)\npage_basis: printed    the book's printed page numbers (no PDF copy here): allowed only while\n                       every entry from the source is `verified: memory`",
+      "properties": {
+        "source": {
+          "title": "Source",
+          "type": "string"
+        },
+        "page_basis": {
+          "enum": [
+            "pdf_index",
+            "printed"
+          ],
+          "title": "Page Basis",
+          "type": "string"
+        },
+        "page_offset": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Page Offset"
+        },
+        "pdf": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Pdf"
+        },
+        "pdf_sha256": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Pdf Sha256"
+        },
+        "pdf_pages": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Pdf Pages"
+        },
+        "note": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Note"
+        }
+      },
+      "required": [
+        "source",
+        "page_basis"
+      ],
+      "title": "PrivateDataset",
       "type": "object"
     },
     "Range": {
@@ -3392,6 +3794,37 @@
         "duration"
       ],
       "title": "Spell",
+      "type": "object"
+    },
+    "SpellFilter": {
+      "additionalProperties": false,
+      "description": "`from_spells: {list, level}`: spells of one level from a class's spell list. `list:\nfeat_choice` is the list the feat was taken for (Magic Initiate (Cleric): the background's\nfeat_choice, or the feat's own `spell-list` pick).",
+      "properties": {
+        "level": {
+          "maximum": 9,
+          "minimum": 0,
+          "title": "Level",
+          "type": "integer"
+        },
+        "list": {
+          "anyOf": [
+            {
+              "const": "feat_choice",
+              "type": "string"
+            },
+            {
+              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+              "type": "string"
+            }
+          ],
+          "title": "List"
+        }
+      },
+      "required": [
+        "level",
+        "list"
+      ],
+      "title": "SpellFilter",
       "type": "object"
     },
     "Spellcasting": {
@@ -4235,6 +4668,43 @@
       "title": "Weapon",
       "type": "object"
     },
+    "WeaponFilter": {
+      "additionalProperties": false,
+      "description": "`from_weapons`: kinds of weapons (weapon ids). Empty lists mean any; `proficient`: only\nweapons the character is proficient with (\"weapons of your choice with which you have\nproficiency\").",
+      "properties": {
+        "category": {
+          "default": [],
+          "items": {
+            "enum": [
+              "simple",
+              "martial"
+            ],
+            "type": "string"
+          },
+          "title": "Category",
+          "type": "array"
+        },
+        "weapon_kind": {
+          "default": [],
+          "items": {
+            "enum": [
+              "melee",
+              "ranged"
+            ],
+            "type": "string"
+          },
+          "title": "Weapon Kind",
+          "type": "array"
+        },
+        "proficient": {
+          "default": false,
+          "title": "Proficient",
+          "type": "boolean"
+        }
+      },
+      "title": "WeaponFilter",
+      "type": "object"
+    },
     "WeaponRange": {
       "additionalProperties": false,
       "properties": {
@@ -4302,6 +4772,9 @@
         },
         {
           "$ref": "#/$defs/Monster"
+        },
+        {
+          "$ref": "#/$defs/Language"
         }
       ]
     },
@@ -4317,6 +4790,9 @@
           }
         }
       ]
+    },
+    "private_dataset_file": {
+      "$ref": "#/$defs/PrivateDataset"
     },
     "sources_file": {
       "$ref": "#/$defs/SourcesFile"

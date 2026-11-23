@@ -1,0 +1,7 @@
+# boon-of-truesight (feat): "Increase one ability score of your choice by 1, to a maximum of 30."
+grants:
+  asi:
+  - choose: 1
+    from: [str, dex, con, int, wis, cha]
+    amount: 1
+    max_score: 30

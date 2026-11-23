@@ -141,17 +141,22 @@ def test_field_values_patterns():
 ELIAS_UNRESOLVED = [("species", "Aasimar"), ("background", "Hermit"), ("feat", "Healer"), ("feat", "War Caster"),
                     ("spell", "Toll the Dead"), ("spell", "Word of Radiance")]
 UNRESOLVED_RE = re.compile(r"character\.yaml:\d+: (\w+) '(.+)' isn't in the rules data \(.*\): unresolved$")
+# ... and, since Phase 3a, the two book entries his build names by rules_id
+ELIAS_UNRESOLVED_BUILD = [("species", "phb-2024:species:aasimar"), ("background", "phb-2024:background:hermit")]
+BUILD_RE = re.compile(r"character\.yaml:\d+: build\.(\w+) '(.+)' isn't in the rules data: unresolved$")
 
 
 def test_elias_validates_clean(content_1b):
-    """No errors; the only warnings are the six expected unresolved names: no more, no fewer, no
-    other warnings."""
+    """No errors; the only warnings are the six expected unresolved names and the two unresolved
+    build rules_ids: no more, no fewer, no other warnings."""
     a = yaml_build_args(content_1b)
     rep = validate(a["folder"], library_dirs=a["library_dirs"], campaign_dirs=a["campaign_dirs"])
     assert rep.errors == [], rep.lines()
-    got = [UNRESOLVED_RE.match(w) for w in rep.warnings]
-    assert all(got), rep.lines()
-    assert [(m.group(1), m.group(2)) for m in got] == ELIAS_UNRESOLVED
+    names = [UNRESOLVED_RE.match(w) for w in rep.warnings]
+    build = [BUILD_RE.match(w) for w in rep.warnings]
+    assert all(a or b for a, b in zip(names, build)), rep.lines()
+    assert [(m.group(1), m.group(2)) for m in names if m] == ELIAS_UNRESOLVED
+    assert [(m.group(1), m.group(2)) for m in build if m] == ELIAS_UNRESOLVED_BUILD
     assert (content_1b / "characters" / ELIAS_SLUG / "v2").is_dir()
 
 
@@ -170,7 +175,7 @@ def test_elias_cli_exits_0_with_the_warnings(content_1b, capsys):
     args = (["validate", str(a["folder"])] + [x for d in a["library_dirs"] for x in ("--library", str(d))]
             + [x for d in a["campaign_dirs"] for x in ("--campaigns", str(d))])
     assert main(args) == 0
-    assert "0 error(s), 6 warning(s)" in capsys.readouterr().out
+    assert "0 error(s), 8 warning(s)" in capsys.readouterr().out
 
 
 def test_a_private_layer_resolves_a_name(tmp_path):
@@ -182,11 +187,15 @@ def test_a_private_layer_resolves_a_name(tmp_path):
         "name: X\nclasses: [{class: Cleric, level: 1, hit_die: 8}]\nspecies: Fenling\n"
         "abilities: {str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10}\nac: {value: 10}\n", encoding="utf-8")
     rep = validate(folder)
-    assert rep.warnings == ["character.yaml:3: species 'Fenling' isn't in the rules data (srd-5.2.1): unresolved"]
+    names_only = ["character.yaml:2: class 'Cleric' has no rules_id: add build.class (the names-only form still "
+                  "builds; the resolver needs build)",
+                  "character.yaml:3: species 'Fenling' has no rules_id: add build.species (the names-only form "
+                  "still builds; the resolver needs build)"]
+    assert rep.warnings == ["character.yaml:3: species 'Fenling' isn't in the rules data (srd-5.2.1): unresolved"] + names_only
     priv = tmp_path / "private"
     priv.mkdir()
     (priv / "fenling.yaml").write_text(dump({"id": "fenling", "kind": "species", "name": "Fenling",
                                              "source": "homebrew-sallow", "ref": "notes", "verified": "memory",
                                              "size": ["Small"], "speed": 30}), encoding="utf-8")
     rep = validate(folder, private_rules=[priv])
-    assert rep.errors == [] and rep.warnings == [], rep.lines()
+    assert rep.errors == [] and rep.warnings == names_only, rep.lines()

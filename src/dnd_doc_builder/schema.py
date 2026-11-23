@@ -44,13 +44,15 @@ def _field_schema(model, field_name, defs_of):
 
 
 def content_schema() -> dict:
-    models = sorted(set(B.V2_BLOCKS.values()) | set(B.GUIDE_BLOCKS.values())
+    v2 = {**B.V2_BLOCKS, **B.V2_DATA_BLOCKS}
+    guide = {**B.GUIDE_BLOCKS, **B.GUIDE_DATA_BLOCKS}
+    models = sorted(set(v2.values()) | set(guide.values())
                     | {B.V2Doc, B.GuideDoc, B.LibrarySection}, key=lambda m: m.__name__)
     keys, top = models_json_schema([(m, "validation") for m in models], ref_template="#/$defs/{model}")
     defs = dict(top.get("$defs", {}))
     defs_of = {m: keys[(m, "validation")] for m in models}
-    defs["v2_section"] = _block_list(B.V2_BLOCKS, defs_of)
-    defs["guide_section"] = _block_list(B.GUIDE_BLOCKS, defs_of)
+    defs["v2_section"] = _block_list(v2, defs_of)
+    defs["guide_section"] = _block_list(guide, defs_of)
     defs["v2_doc"] = defs_of[B.V2Doc]
     defs["guide_doc"] = defs_of[B.GuideDoc]
     defs["library_section"] = defs_of[B.LibrarySection]
@@ -73,7 +75,7 @@ def rules_schema() -> dict:
     and one model per entry kind. Markdown-lite, layering and the source rules are checked by
     `dnd-doc-builder rules validate`, not by the schema."""
     from .rules import models as R
-    models = sorted(set(R.MODELS.values()) | {R.SourcesFile, R.Dataset}, key=lambda m: m.__name__)
+    models = sorted(set(R.MODELS.values()) | {R.SourcesFile, R.Dataset, R.PrivateDataset}, key=lambda m: m.__name__)
     _, top = models_json_schema([(m, "validation") for m in models], ref_template="#/$defs/{model}")
     defs = dict(top.get("$defs", {}))
     entry = {"oneOf": [{"$ref": f"#/$defs/{m.__name__}"} for m in R.MODELS.values()]}
@@ -81,6 +83,7 @@ def rules_schema() -> dict:
     defs["entry_file"] = {"anyOf": [{"$ref": "#/$defs/entry"}, {"type": "array", "items": {"$ref": "#/$defs/entry"}}]}
     defs["sources_file"] = {"$ref": "#/$defs/SourcesFile"}
     defs["dataset_file"] = {"$ref": "#/$defs/Dataset"}
+    defs["private_dataset_file"] = {"$ref": "#/$defs/PrivateDataset"}
     return {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "title": "dnd-doc-builder rules data (entry files, sources.yaml, _dataset.yaml)",
@@ -92,3 +95,25 @@ def rules_schema() -> dict:
 
 def rules_schema_text() -> str:
     return json.dumps(rules_schema(), indent=2, ensure_ascii=False, sort_keys=False) + "\n"
+
+
+# ---------------------------------------------------------------- character.yaml
+def character_schema() -> dict:
+    """JSON Schema of character.yaml (`dnd-doc-builder characters schema --out
+    docs/character.schema.json`). It is also the tool schema Claude fills in when it imports a
+    character (Phase 3c). The rules checks (build rules_ids, choices, conflicts) are
+    `dnd-doc-builder validate` / `characters resolve`, not the schema."""
+    from .characters.models import CharacterFile
+    s = CharacterFile.model_json_schema(ref_template="#/$defs/{model}", by_alias=True)
+    return {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "title": "dnd-doc-builder character.yaml",
+        "description": "Generated from dnd_doc_builder/characters/models.py. character.yaml records the "
+                       "character's choices and inputs; every number is derived. Choice keys: "
+                       "<rules_id>[/<feature>]/<choice>[@<level>] or core/<choice> (docs/DATA_FORMAT.md).",
+        **{k: v for k, v in s.items() if k != "title"},
+    }
+
+
+def character_schema_text() -> str:
+    return json.dumps(character_schema(), indent=2, ensure_ascii=False, sort_keys=False) + "\n"

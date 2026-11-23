@@ -1,0 +1,7 @@
+# sage (background): the 2024 background rule (Background Descriptions, "Ability Scores"): increase
+# one of the three listed scores by 2 and another by 1, or all three by 1; none above 20.
+grants:
+  asi:
+  - points: 3
+    max_each: 2
+    from: [con, int, wis]

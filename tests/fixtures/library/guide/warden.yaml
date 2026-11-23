@@ -1,4 +1,5 @@
 # An invented library guide section for the test fixture (include blocks).
+rules_id: fixture:class:warden
 slots:
   number: 2
   intro: A warden carries a lantern and keeps the party's light burning.

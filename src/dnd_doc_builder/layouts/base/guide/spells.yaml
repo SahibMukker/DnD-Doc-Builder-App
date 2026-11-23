@@ -1,0 +1,4 @@
+- spells_auto
+- named_slot:
+    name: spells
+    optional: true

@@ -117,13 +117,16 @@ def load_data(path):
 #
 # One way to write any content file, so that files the app writes (and diffs of them) are stable:
 #   - a leading block of `#` comment lines is kept (the file's header); other comments are not
-#   - mappings in block style, keys in their original order
+#   - mappings in block style, keys in their original order, except a `choices` mapping (a
+#     character's choice keys: character.yaml, answers files), whose keys are sorted, so the
+#     same choices always write the same text however they were added
 #   - flow style (one line) for: a list inside a list (a table row, a pair), the lists under
 #     FLOW_KEYS, and a list of numbers; a mapping inside a flow list ({text: ..., style: ...})
 #   - quoting: a string is written plain when YAML reads it back as the same string, otherwise in
 #     single quotes ('+4', 'No', '18', 'a: b'); a string with a line break is a literal block (|-)
 #   - no line wrapping, UTF-8, LF line endings, one trailing newline
 FLOW_KEYS = frozenset({"widths", "header", "cols", "cells", "highlight_rows", "order", "features", "otherwise"})
+SORTED_KEYS = frozenset({"choices"})
 
 
 class _Flow(list):
@@ -165,7 +168,8 @@ def _shape(v, key=None, in_list=False, in_flow=False):
             if not flat:
                 raise ContentError("a mapping inside a table row must hold plain values only")
             return _FlowMap(v)
-        return {k: _shape(x, key=k) for k, x in v.items()}
+        items = sorted(v.items()) if key in SORTED_KEYS else v.items()
+        return {k: _shape(x, key=k) for k, x in items}
     if isinstance(v, list):
         nums = bool(v) and all(isinstance(x, (int, float)) and not isinstance(x, bool) for x in v)
         flow = in_flow or in_list or key in FLOW_KEYS or nums

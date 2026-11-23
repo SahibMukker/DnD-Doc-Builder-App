@@ -27,3 +27,19 @@ features:
   rules_id: fixture:species:fenling/riverborn
   src: Fenling
   text: You can hold your breath for **{{5 + mod.con}}** minutes.
+- name: Ward Techniques
+  rules_id: fixture:class:warden/ward-techniques
+  src: Warden 2
+  text: You know two Ward Techniques; each changes how your lantern protects.
+- name: Lantern Path Spells
+  rules_id: fixture:subclass:lantern-path/lantern-path-spells
+  src: Lantern Path 3
+  text: Mend is always prepared, and doesn’t count against your prepared spells.
+- name: Fen Light
+  rules_id: fixture:species:fenling/fen-light
+  src: Fenling
+  text: You know the Glimmer cantrip; {{cast_name}} is your spellcasting ability for it.
+- name: River Sense
+  rules_id: fixture:feat:river-sense
+  src: Origin feat
+  text: 'You read the river well: you always know which way is downstream.'

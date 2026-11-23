@@ -1,0 +1,10 @@
+- space: 6
+- cond_page_break: 2in
+- bar:
+    title: Features & Traits
+    sub: 'what each feature does: class, subclass, species, background, feats'
+- feature_cards:
+    auto: true
+- named_slot:
+    name: features
+    optional: true

@@ -11,7 +11,9 @@ Status: early development. Phases 1 (engine) and 1b (content format) are done: t
 `dnd_doc_builder` package builds the reference character from YAML content, identical to his
 approved documents, checked automatically, and never runs code from a character folder. Phase 2
 (rules data: the whole SRD 5.2.1 as structured data, and a private layer for book content and
-homebrew) is done. Scope and phases:
+homebrew) is done. Phase 3a (characters from rules: a character schema, a resolver, creating
+and levelling up characters with diff + confirm, generic base layouts, generated sections that
+hand edits lock) is done; 3b (Claude-written text) is next. Scope and phases:
 [docs/SCOPE.md](docs/SCOPE.md). Character folder format: [docs/DATA_FORMAT.md](docs/DATA_FORMAT.md).
 Rules data format: [docs/RULES_FORMAT.md](docs/RULES_FORMAT.md).
 
@@ -21,6 +23,22 @@ python -m venv .venv
 .venv/Scripts/python.exe -m pytest                 # or: -m "not slow" for a quick run
 .venv/Scripts/dnd-doc-builder validate <character folder> --library <dir> --campaigns <dir>
 .venv/Scripts/dnd-doc-builder render <character folder> --out out --library <dir> --campaigns <dir>
+```
+
+## Characters from rules
+
+character.yaml records a character's choices (`build` as rules_ids, ability score method and
+increases, `choices` by key); the resolver works out the rest from the rules data. Format:
+[docs/DATA_FORMAT.md](docs/DATA_FORMAT.md); schema: [docs/character.schema.json](docs/character.schema.json).
+
+```bash
+.venv/Scripts/dnd-doc-builder characters resolve <slug or folder> [--private [DIR]] [--campaigns DIR] [--level N] [--format yaml]
+.venv/Scripts/dnd-doc-builder characters choices <slug or folder> [--level N]        # the whole choice catalogue
+.venv/Scripts/dnd-doc-builder characters new <slug> --answers <file> [--out DIR]     # a folder on the base layouts
+.venv/Scripts/dnd-doc-builder characters level-up <slug> --to N [--answers <file>] [--apply] [--yes]
+.venv/Scripts/dnd-doc-builder characters schema --out docs/character.schema.json
+.venv/Scripts/dnd-doc-builder content status <slug or folder>                        # hand-written / current / stale / locked
+.venv/Scripts/dnd-doc-builder render <folder> --out out ... [--private DIR] [--draft]  # base layouts: placeholders with --draft
 ```
 
 ## Rules data

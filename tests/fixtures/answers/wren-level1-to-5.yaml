@@ -1,0 +1,17 @@
+# Answers for levelling the fixture Wren (wren-level1.yaml) up to level 5 (tests/test_levelup.py):
+# the same picks as wren-level5.yaml makes directly. Invented.
+build:
+  subclass: fixture:subclass:lantern-path
+choices:
+  fixture:class:warden/ability-score-improvement/feat@4:
+  - srd-5.2.1:feat:ability-score-improvement
+  fixture:class:warden/spellcasting/prepared:
+  - fixture:spell:river-call
+  - fixture:spell:lantern-ward
+  fixture:class:warden/ward-techniques/ward-techniques:
+  - bright-ward
+  - steady-ward
+increases:
+- from: srd-5.2.1:feat:ability-score-improvement@4
+  wis: 1
+  con: 1

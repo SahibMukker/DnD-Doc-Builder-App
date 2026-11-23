@@ -1,0 +1,6 @@
+- page_break
+- section:
+    title: Tips, tricks and things to know
+    sub: small things that matter at the table
+    colour: tips
+- named_slot: tips

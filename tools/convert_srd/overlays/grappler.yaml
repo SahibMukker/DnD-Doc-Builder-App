@@ -1,0 +1,7 @@
+# Grappler (feat): "Increase your Strength or Dexterity score by 1, to a maximum of 20." The rest is
+# conditional and stays text.
+grants:
+  asi:
+  - choose: 1
+    from: [str, dex]
+    amount: 1

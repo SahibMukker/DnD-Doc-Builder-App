@@ -97,23 +97,33 @@ def cross_references(rules) -> list[XrefProblem]:
                 if sp is not None and sp.level != 0:
                     out.append(XrefProblem(x.where, owner, f"{what} grants.cantrips", "spell", sid,
                                            f"spell {sid!r} is level {sp.level}, not a cantrip"))
+            for lid in _choice_ids(g.languages):
+                need(f"{what} grants.languages", "language", lid)
+            for lang in g.languages:
+                if isinstance(lang, Choose) and lang.default is not None:
+                    need(f"{what} grants.languages default", "language", lang.default)
 
         def prepared(what, table):
             for lvl, ids in table.items():
                 for sid in ids:
                     need(f"{what} always_prepared {lvl}", "spell", sid)
 
+        def choices(label, chs):
+            for ch in chs:
+                cat = ch.from_feats.category if ch.from_feats is not None else None
+                if cat is not None and cat not in feat_categories:
+                    out.append(XrefProblem(x.where, owner, f"{label} choice {ch.id} from_feats", "feat",
+                                           f"category:{cat}", f"no feat of category {cat}"))
+                if ch.from_spells is not None and ch.from_spells.list != "feat_choice":
+                    need(f"{label} choice {ch.id} from_spells", "class", ch.from_spells.list)
+                for o in ch.options:
+                    grants(f"{label} option {o.id}", o.grants)
+                    prepared(f"{label} option {o.id}", o.always_prepared)
+
         def features(feats, label="feature"):
             for f in feats:
                 grants(f"{label} {f.id}", f.grants)
-                for ch in f.choices:
-                    if ch.from_feats and ch.from_feats.category not in feat_categories:
-                        out.append(XrefProblem(x.where, owner, f"{label} {f.id} choice {ch.id} from_feats", "feat",
-                                               f"category:{ch.from_feats.category}",
-                                               f"no feat of category {ch.from_feats.category}"))
-                    for o in ch.options:
-                        grants(f"{label} {f.id} option {o.id}", o.grants)
-                        prepared(f"{label} {f.id} option {o.id}", o.always_prepared)
+                choices(f"{label} {f.id}", f.choices)
 
         if kind == "spell":
             for c in e.classes:
@@ -170,6 +180,8 @@ def cross_references(rules) -> list[XrefProblem]:
             features(e.features)
         elif kind in ("feat", "boon"):
             grants(kind, e.grants)
+            if kind == "feat":
+                choices("feat", e.choices)
         elif kind == "tool":
             for ref in e.craft:
                 if isinstance(ref, str):

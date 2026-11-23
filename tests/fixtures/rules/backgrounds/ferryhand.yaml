@@ -23,6 +23,16 @@ equipment:
   gp: 50
 grants:
   proficiencies:
+    weapons:
+    - boathook
+    tools:
+    - rope-makers-tools
     skills:
     - medicine
-    - nature
+  asi:
+  - points: 3
+    max_each: 2
+    from:
+    - str
+    - con
+    - wis

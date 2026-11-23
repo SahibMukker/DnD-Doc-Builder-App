@@ -9,6 +9,8 @@
   schema         write the content format's JSON Schema
   format         rewrite every YAML file in a folder in the canonical form (--check: only list them)
   rules          the rules data (SRD 5.2.1 + --private layers): validate | show <kind> <id> | search <text> | schema
+  characters     characters from rules: schema | resolve | choices | new | level-up
+  content        a character's sections: status (hand-written / generated-current / stale / locked)
 
 Library and campaign folders are passed explicitly (--library / --campaigns, repeatable): the
 engine's only built-in rules content is the SRD 5.2.1 rules data (`rules`).
@@ -35,7 +37,8 @@ def _content_args(p):
 def cmd_render(a):
     docs = [d for d in a.docs.split(",") if d] if a.docs else None
     build_documents(a.folder, a.out, docs=docs, library_dirs=a.library, campaign_dirs=a.campaigns,
-                    template=a.template, carry_from=a.carry_from, reset_play=a.reset_play)
+                    template=a.template, carry_from=a.carry_from, reset_play=a.reset_play,
+                    private_rules=a.private, draft=a.draft)
 
 
 def cmd_fill_official(a):
@@ -134,6 +137,10 @@ def main(argv=None):
     p.add_argument("--template", help="official sheet to fill on top of (default: edited_sheet.pdf, else blank)")
     p.add_argument("--carry-from", help="the player's filled-in v2 PDF (default: <folder>/played_v2.pdf)")
     p.add_argument("--reset-play", action="store_true", help="long rest / level-up: clear used resources")
+    p.add_argument("--private", action="append", default=[], metavar="DIR",
+                   help="a private rules folder (repeatable): base layouts resolve the character with it")
+    p.add_argument("--draft", action="store_true",
+                   help="base layouts: placeholders for missing cards and empty slots instead of failing")
     p.set_defaults(func=cmd_render)
 
     p = sub.add_parser("fill-official", help="fill the official sheet, or --diff it")
@@ -191,6 +198,9 @@ def main(argv=None):
         if name == "schema":
             rp.add_argument("--out", help="output file (default: print it)")
     p.set_defaults(func=cmd_rules)
+
+    from .characters.cli import add_parsers as add_character_parsers
+    add_character_parsers(sub)
 
     p = sub.add_parser("format", help="rewrite YAML files in the canonical form")
     p.add_argument("folder")

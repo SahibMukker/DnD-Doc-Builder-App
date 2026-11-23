@@ -17,3 +17,32 @@ choice_values:
 - cleric
 - druid
 - wizard
+choices:
+- id: spell-list
+  choose: 1
+  options:
+  - id: cleric
+    name: Cleric
+  - id: druid
+    name: Druid
+  - id: wizard
+    name: Wizard
+- id: cantrips
+  choose: 2
+  from_spells:
+    level: 0
+    list: feat_choice
+- id: spell
+  choose: 1
+  from_spells:
+    level: 1
+    list: feat_choice
+- id: ability
+  choose: 1
+  options:
+  - id: int
+    name: Intelligence
+  - id: wis
+    name: Wisdom
+  - id: cha
+    name: Charisma

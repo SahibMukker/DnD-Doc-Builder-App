@@ -293,6 +293,11 @@ features:
   text:
   - Your training with weapons allows you to use the mastery properties of two kinds of weapons of your choice with which you have proficiency, such as Longswords and Javelins.
   - Whenever you finish a Long Rest, you can change the kinds of weapons you chose. For example, you could switch to using the mastery properties of Halberds and Flails.
+  choices:
+  - id: weapon-mastery
+    choose: 2
+    from_weapons:
+      proficient: true
 - id: fighting-style
   name: Fighting Style
   level: 2
@@ -346,6 +351,10 @@ features:
   level: 4
   text:
   - You gain the Ability Score Improvement feat (see “Feats”) or another feat of your choice for which you qualify. You gain this feature again at Paladin levels 8, 12, and 16.
+  choices:
+  - id: feat
+    choose: 1
+    from_feats: {}
 - id: extra-attack
   name: Extra Attack
   level: 5
@@ -394,6 +403,10 @@ features:
   level: 19
   text:
   - You gain an Epic Boon feat (see “Feats”) or another feat of your choice for which you qualify. Boon of Truesight is recommended.
+  choices:
+  - id: feat
+    choose: 1
+    from_feats: {}
 spell_list:
   1:
   - bless

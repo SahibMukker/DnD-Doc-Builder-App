@@ -10,6 +10,7 @@
   feats        "Feat Descriptions" (pp. 87-88): a 12 pt name heading, the italic category line
                ("General Feat (Prerequisite: Level 4+)", possibly wrapped), the text
   conditions   the Rules Glossary's "<Name> [Condition]" entries (pp. 176-191)
+  languages    the Standard Languages and Rare Languages tables (Character Creation, p. 20)
 What the PDF says only in prose (grants, choices, Magic Initiate's spell lists) comes from the
 overlay overlays/<id>.yaml.
 """
@@ -116,6 +117,10 @@ def backgrounds(tool_groups):
         tm = re.fullmatch(r"Choose one kind of (.+?) \(see “Equipment”\)", tool)
         tools = [{"choose": 1, "from": list(tool_groups[tm.group(1)])}] if tm else [item_refs.resolve(tool, item_refs_known())]
         e["grants"] = {"proficiencies": {"skills": _skills(stats["Skill Proficiencies"]), "tools": tools}}
+        over = overlay(e["id"])                 # the ability increase (the 2024 background rule)
+        e["grants"].update((over.get("grants") or {}))
+        if [a for x in e["grants"].get("asi", []) for a in x["from"]] not in ([], e["abilities"]):
+            raise ConvertError(f"background {name}: the overlay's asi abilities aren't the Ability Scores line")
         e["text"] = stream.blocks(rest)
         out.append(e)
     return out
@@ -286,7 +291,7 @@ def feats():
         if any(isinstance(t, str) and t.startswith("**Repeatable.**") for t in e["text"]):
             e["repeatable"] = True
         over = overlay(e["id"])
-        for k in ("choice_values", "grants"):
+        for k in ("choice_values", "grants", "choices"):
             if over.get(k):
                 e[k] = over[k]
         out.append(e)
@@ -304,4 +309,44 @@ def conditions():
         name = m.group(1)
         out.append({"id": kebab(name), "kind": "condition", "name": name, "source": "srd-5.2.1",
                     **_pages([head] + body), "text": stream.blocks(body)})
+    return out
+
+
+# ---------------------------------------------------------------- languages
+LANGUAGES_PAGE = 20
+
+
+def languages():
+    """The Standard Languages table (1d12, Language; Common's roll is "—") and the Rare Languages
+    table (two columns of names, read down the first column then the second, and a footnote row
+    for Primordial's dialects), in print order."""
+    from . import extract
+    tables = {t.get("caption"): [[c.strip() for c in r["cells"]] for r in t["rows"]]
+              for t in extract.page(LANGUAGES_PAGE)["tables"]}
+    for cap in ("Standard Languages", "Rare Languages"):
+        if cap not in tables:
+            raise ConvertError(f"no {cap!r} table on p. {LANGUAGES_PAGE}")
+    out = []
+    head, *rows = tables["Standard Languages"]
+    if head != ["1d12", "Language"]:
+        raise ConvertError(f"Standard Languages header {head}")
+    for roll, name in rows:
+        e = {"id": kebab(name), "kind": "language", "name": name, "source": "srd-5.2.1", "page": LANGUAGES_PAGE,
+             "rarity": "standard"}
+        if roll != "—":
+            e["roll"] = roll
+        out.append(e)
+    head, *rows = tables["Rare Languages"]
+    notes = [r[0] for r in rows if r[0].startswith("*")]
+    names = [r[0] for r in rows if not r[0].startswith("*")] + [r[1] for r in rows if r[1] and not r[0].startswith("*")]
+    for name in names:
+        clean = name.rstrip("*")
+        e = {"id": kebab(clean), "kind": "language", "name": clean, "source": "srd-5.2.1", "page": LANGUAGES_PAGE,
+             "rarity": "rare"}
+        if name.endswith("*"):
+            note = next((n for n in notes if n.startswith(f"*{clean} ")), None)
+            if note is None:
+                raise ConvertError(f"rare language {clean}: no footnote")
+            e["text"] = [note[1:]]                  # the footnote, without its marker
+        out.append(e)
     return out

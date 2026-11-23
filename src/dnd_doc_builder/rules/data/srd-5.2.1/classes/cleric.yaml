@@ -400,6 +400,10 @@ features:
   level: 4
   text:
   - You gain the Ability Score Improvement feat (see “Feats”) or another feat of your choice for which you qualify. You gain this feature again at Cleric levels 8, 12, and 16.
+  choices:
+  - id: feat
+    choose: 1
+    from_feats: {}
 - id: sear-undead
   name: Sear Undead
   level: 5
@@ -442,6 +446,10 @@ features:
   level: 19
   text:
   - You gain an Epic Boon feat (see “Feats”) or another feat of your choice for which you qualify. Boon of Fate is recommended.
+  choices:
+  - id: feat
+    choose: 1
+    from_feats: {}
 - id: greater-divine-intervention
   name: Greater Divine Intervention
   level: 20

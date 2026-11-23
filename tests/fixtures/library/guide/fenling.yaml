@@ -1,0 +1,13 @@
+# An invented library guide section for the test fixture (base guide: include_rules).
+rules_id: fixture:species:fenling
+slots:
+  intro: Fenlings are an invented river folk.
+  extra: []
+blocks:
+- section:
+    title: The Fenling
+    sub: for {{short}}
+    colour: species
+- para:
+    slot: intro
+- slot: extra

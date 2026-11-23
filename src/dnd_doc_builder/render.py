@@ -88,7 +88,7 @@ def run_yaml_content(folder, doc, ch, out):
 
 
 def build_documents(folder, out_dir, docs=None, library_dirs=(), campaign_dirs=(), template=None,
-                    carry_from=None, reset_play=False, log=print):
+                    carry_from=None, reset_play=False, log=print, private_rules=(), draft=False):
     """Build a character's documents into out_dir. Returns {doc: path written}.
 
     folder         the character folder (read only; nothing is written there)
@@ -97,9 +97,23 @@ def build_documents(folder, out_dir, docs=None, library_dirs=(), campaign_dirs=(
     template       the official sheet to fill on top of (default: the folder's edited_sheet.pdf,
                    else the blank sheet)
     carry_from     the player's filled-in v2 (default: <folder>/played_v2.pdf if present)
+    private_rules  private rules folders (the base layouts resolve the character: book entries)
+    draft          base layouts: placeholders for missing cards / empty slots instead of failing
     """
     check_no_python_content(folder)
     ch = Character(folder, library_dirs=library_dirs, campaign_dirs=campaign_dirs)
+    from .characters.layouts import context_for, uses_base
+    if uses_base(folder):
+        from .rules.loader import load_rules
+        rules = load_rules(private=private_rules, campaign=ch.campaign_folder(), character=ch.folder)
+        ctx = context_for(ch, rules, draft=draft)
+        if not draft:
+            # every missing card / empty slot, before any document is written
+            ctx.missing = []
+            for d in ("v2", "guide"):
+                if (docs is None or d in docs) and os.path.isdir(os.path.join(ch.folder, d)):
+                    content_render.stories_only(ch, os.path.join(ch.folder, d), d)
+            ctx.check(ch.folder)
     warn_oversized(ch.folder, log=log)
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)

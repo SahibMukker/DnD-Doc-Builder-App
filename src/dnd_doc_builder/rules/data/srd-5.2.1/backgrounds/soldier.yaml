@@ -37,4 +37,11 @@ grants:
       - dragonchess
       - playing-cards
       - three-dragon-ante
+  asi:
+  - points: 3
+    max_each: 2
+    from:
+    - str
+    - dex
+    - con
 text: []
