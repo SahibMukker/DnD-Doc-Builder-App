@@ -75,7 +75,7 @@ def rules_schema() -> dict:
     and one model per entry kind. Markdown-lite, layering and the source rules are checked by
     `dnd-doc-builder rules validate`, not by the schema."""
     from .rules import models as R
-    models = sorted(set(R.MODELS.values()) | {R.SourcesFile, R.Dataset}, key=lambda m: m.__name__)
+    models = sorted(set(R.MODELS.values()) | {R.SourcesFile, R.Dataset, R.PrivateDataset}, key=lambda m: m.__name__)
     _, top = models_json_schema([(m, "validation") for m in models], ref_template="#/$defs/{model}")
     defs = dict(top.get("$defs", {}))
     entry = {"oneOf": [{"$ref": f"#/$defs/{m.__name__}"} for m in R.MODELS.values()]}
@@ -83,6 +83,7 @@ def rules_schema() -> dict:
     defs["entry_file"] = {"anyOf": [{"$ref": "#/$defs/entry"}, {"type": "array", "items": {"$ref": "#/$defs/entry"}}]}
     defs["sources_file"] = {"$ref": "#/$defs/SourcesFile"}
     defs["dataset_file"] = {"$ref": "#/$defs/Dataset"}
+    defs["private_dataset_file"] = {"$ref": "#/$defs/PrivateDataset"}
     return {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "title": "dnd-doc-builder rules data (entry files, sources.yaml, _dataset.yaml)",

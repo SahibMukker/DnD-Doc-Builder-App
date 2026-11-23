@@ -225,3 +225,47 @@ def test_cli_rules_validate_fails_on_problems(tmp_path, capsys):
     out = capsys.readouterr().out
     mine = str(tmp_path / "p" / "x.yaml")
     assert sum(mine in line for line in out.splitlines() if line.startswith("error:")) == 1, out
+
+
+# ---------------------------------------------------------------- page basis of private sources (Phase 3a step 8)
+def _layer(tmp_path, entries, datasets=()):
+    for i, e in enumerate(entries):
+        write(tmp_path / "p" / e["source"], f"e{i}.yaml", e)
+    for d in datasets:
+        write(tmp_path / "p" / d["source"], "_dataset.yaml", d)
+    return load_rules(private=[tmp_path / "p"], strict=False).problems
+
+
+PDF_INDEX = {"source": "phb-2024", "page_basis": "pdf_index", "page_offset": 3, "pdf_pages": 389}
+
+
+@pytest.mark.parametrize("entry, datasets, message", [
+    (spell(verified="book"), [], "verified: book needs phb-2024/_dataset.yaml with page_basis: pdf_index"),
+    (spell(verified="book", page=400), [PDF_INDEX], "page 400 is past the PDF's 389 pages"),
+    (spell(source="phb-2014", verified="book"), [{"source": "phb-2014", "page_basis": "printed"}],
+     "phb-2014 is on printed pages (page_basis: printed"),
+    (spell(source="phb-2014", verified="book"), [{"source": "phb-2014", "page_basis": "pdf_index", "page_offset": 0}], None),
+    (spell(), [{"source": "phb-2024", "page_basis": "pdf_index"}], "page_basis: pdf_index needs page_offset"),
+    (spell(), [{"source": "phb-2014", "page_basis": "printed", "page_offset": 2}], "page_basis: printed has no PDF"),
+    (spell(), [{"source": "srd-5.2.1", "page_basis": "printed"}], "must be a private (non-shippable) source"),
+])
+def test_page_basis_of_private_sources(tmp_path, entry, datasets, message):
+    problems = _layer(tmp_path, [entry], datasets)
+    if message is None:
+        assert problems == [], problems
+    else:
+        assert any(message in p for p in problems), problems
+
+
+def test_memory_entries_need_no_dataset(tmp_path):
+    assert _layer(tmp_path, [spell(), spell(id_="glow", name="Glow", source="phb-2014")],
+                  [{"source": "phb-2014", "page_basis": "printed"}]) == []
+
+
+def test_the_private_layer_declares_its_page_basis(private_rules):
+    from dnd_doc_builder.rules.loader import Layer, private_datasets
+    found = {k: v[0] for k, v in private_datasets(Layer("private", private_rules), load_sources(), []).items()}
+    assert found["phb-2024"].page_basis == "pdf_index" and found["phb-2024"].page_offset == 3
+    assert {k: v.page_basis for k, v in found.items() if k != "phb-2024"} == {
+        "phb-2014": "printed", "vrgr": "printed", "ftod": "printed"}
+    assert load_rules(private=[private_rules], strict=False).problems == []

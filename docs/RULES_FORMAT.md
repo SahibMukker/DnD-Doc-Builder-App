@@ -723,6 +723,22 @@ and the page, never the book's words. The PHB's sha256 and page count are record
 `private/rules/phb-2024/_dataset.yaml` (private). 2014-source stubs have no book here and stay
 `verified: memory`.
 
+### Page basis
+
+What a private source's `page` numbers count is set by `<private layer>/<source>/_dataset.yaml`
+(`PrivateDataset` in models.py; private, never committed):
+
+| `page_basis` | Pages are | Fields | Here |
+|---|---|---|---|
+| `pdf_index` | the PDF page index (1-based) of the copy named, like the SRD's | `page_offset` (required: printed page = index - offset), `pdf`, `pdf_sha256`, `pdf_pages` | `phb-2024`: offset 3 (tools/check_private writes the file) |
+| `printed` | the book's printed page numbers (no PDF copy here) | none of the PDF fields | `phb-2014`, `vrgr`, `ftod` |
+
+`rules validate` (every load) enforces it: a `verified: book` entry needs its source's
+`_dataset.yaml` with `page_basis: pdf_index`, and its pages inside `pdf_pages`; a source on
+`printed` pages may only have `verified: memory` entries (to verify one against a book, add the
+book's PDF and switch the source to `pdf_index`); a `_dataset.yaml` names a private source, once
+per layer. A `verified: memory` entry from a source without a `_dataset.yaml` is accepted.
+
 ## Name resolution
 
 `validate` matches character.yaml names (`classes[].class`, `classes[].subclass`, `species`,

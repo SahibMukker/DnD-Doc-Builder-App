@@ -692,6 +692,29 @@ class KnownInconsistency(Model):
     reason: str
 
 
+class PrivateDataset(Model):
+    """<private layer>/<source>/_dataset.yaml: what a private source's `page` numbers count.
+      page_basis: pdf_index  the PDF page index (1-based) of the copy named here; printed page =
+                             index - page_offset. tools/check_private writes it (phb-2024: offset 3)
+      page_basis: printed    the book's printed page numbers (no PDF copy here): allowed only while
+                             every entry from the source is `verified: memory`"""
+    source: str
+    page_basis: Literal["pdf_index", "printed"]
+    page_offset: int | None = None
+    pdf: str | None = None
+    pdf_sha256: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$")
+    pdf_pages: int | None = Field(default=None, ge=1)
+    note: str | None = None
+
+    @model_validator(mode="after")
+    def _basis(self):
+        if self.page_basis == "pdf_index" and self.page_offset is None:
+            raise ValueError("page_basis: pdf_index needs page_offset (printed page = PDF index - page_offset)")
+        if self.page_basis == "printed" and (self.page_offset is not None or self.pdf or self.pdf_pages):
+            raise ValueError("page_basis: printed has no PDF: no page_offset, pdf or pdf_pages")
+        return self
+
+
 class Dataset(Model):
     """<dataset>/_dataset.yaml: where a built-in dataset came from."""
     source: str

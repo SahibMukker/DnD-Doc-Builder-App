@@ -29,7 +29,7 @@ from pydantic import TypeAdapter, ValidationError
 from .. import markdown_lite
 from ..content_yaml import ContentError, load
 from ..paths import PACKAGE_DIR
-from .models import KINDS, MODELS, AnyEntry, Dataset, Entry, SourcesFile
+from .models import KINDS, MODELS, AnyEntry, Dataset, Entry, PrivateDataset, SourcesFile
 
 DATA_DIR = PACKAGE_DIR / "rules" / "data"
 SOURCES_FILE = DATA_DIR / "sources.yaml"
@@ -289,6 +289,53 @@ def _check_entry(e: Entry, layer: Layer, sources: dict, where: str, problems: li
         problems.append(f"{where}: {e.kind} {e.id}: a private entry says how it was verified (verified: memory | book)")
 
 
+def private_datasets(layer: Layer, sources: dict, problems: list) -> dict:
+    """{source: PrivateDataset} from every _dataset.yaml below a private / campaign layer."""
+    out = {}
+    for path in sorted(Path(layer.path).rglob(DATASET_FILE)):
+        try:
+            loaded = load(path)
+            ds = PrivateDataset.model_validate(loaded.data)
+        except ContentError as e:
+            problems.append(str(e))
+            continue
+        except ValidationError as e:
+            problems.extend(_pydantic_problems(e, loaded, str(path)))
+            continue
+        src = sources.get(ds.source)
+        if src is None or src.shippable:
+            problems.append(f"{path}: source {ds.source!r} must be a private (non-shippable) source in sources.yaml")
+        elif ds.source in out:
+            problems.append(f"{path}: a second _dataset.yaml for {ds.source} in layer {layer.name}")
+        else:
+            out[ds.source] = (ds, path)
+    return out
+
+
+def check_page_basis(layer: Layer, located: list, sources: dict, problems: list):
+    """Page numbers of private paged sources (RULES_FORMAT.md, "Page basis"): a `verified: book`
+    entry cites the PDF page index of the copy its source's _dataset.yaml names (page_basis:
+    pdf_index), inside that PDF; a source on printed pages (page_basis: printed) has only
+    `verified: memory` entries."""
+    datasets = private_datasets(layer, sources, problems)
+    for x in located:
+        e = x.entry
+        src = sources.get(e.source)
+        if src is None or src.shippable or not src.paged:
+            continue
+        ds, dpath = datasets.get(e.source, (None, None))
+        if e.verified == "book" and (ds is None or ds.page_basis != "pdf_index"):
+            problems.append(f"{x.where}: {e.kind} {e.id}: verified: book needs {e.source}/_dataset.yaml with "
+                            f"page_basis: pdf_index (its pages are the PDF copy's)")
+        if ds is not None and ds.page_basis == "printed" and e.verified != "memory":
+            problems.append(f"{x.where}: {e.kind} {e.id}: {e.source} is on printed pages (page_basis: printed, "
+                            f"{dpath}); only verified: memory entries can cite them")
+        if ds is not None and ds.page_basis == "pdf_index" and ds.pdf_pages:
+            bad = [p for p in e.page_list if p > ds.pdf_pages]
+            if bad:
+                problems.append(f"{x.where}: {e.kind} {e.id}: page {bad[0]} is past the PDF's {ds.pdf_pages} pages")
+
+
 def merge(layers_entries, rules: Rules):
     """Add each layer's entries in order, applying the same-id and `replaces:` rules."""
     for layer, located in layers_entries:
@@ -338,6 +385,9 @@ def load_rules(private=(), campaign=None, character=None, builtin=True, sources_
             rules.problems.append(f"{layer.path}: no such folder (layer {layer.name})")
             continue
         loaded.append((layer, load_layer(layer, sources, rules.problems)))
+    for layer, located in loaded:
+        if not layer.builtin:
+            check_page_basis(layer, located, sources, rules.problems)
     merge(loaded, rules)
     if strict and rules.problems:
         raise RulesError(rules.problems)

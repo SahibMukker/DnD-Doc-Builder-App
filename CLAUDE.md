@@ -132,8 +132,9 @@ Rules:
     `.cache/elias-migration/` (gitignored).
   - `private/rules/` **may be written**: the private rules layer (book and homebrew stubs, with
     structured fields from the rules and `text` in Sahib's own words), plus
-    `private/rules/phb-2024/_dataset.yaml` (the PHB's sha256 and page count, from
-    `tools/check_private`).
+    `private/rules/phb-2024/_dataset.yaml` (the PHB's sha256 and page count, `page_basis:
+    pdf_index`, `page_offset: 3`, from `tools/check_private`) and the 2014 sources'
+    `_dataset.yaml` (`page_basis: printed`; RULES_FORMAT.md, "Page basis").
   - `private/books/` is **read-only**: the 2024 Player's Handbook PDF.
 - **Nothing from `private/rules/` or `private/books/` may ever be committed, quoted in tests,
   snapshots or committed docs, or copied into entry text.** Tests that use them read them by
