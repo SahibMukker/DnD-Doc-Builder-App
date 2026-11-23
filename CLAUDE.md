@@ -12,20 +12,22 @@ campaign lore are private, added by the user, never shipped or committed.
 Full v1 scope and phases: `docs/SCOPE.md`. **Phase 1 (Engine)** (merged Nov 18 2026) and
 **Phase 1b (Content format)** (merged Nov 19 2026) are done: Elias builds from YAML content,
 identical to his approved PDFs, checked automatically, and the engine never runs code from a
-character folder. **Phase 2 (Rules data)** is done: 2a (merged) built the format, the converter
-and its checks; 2b (branch `phase-2b-rules`) converted the whole SRD 5.2.1 (12 classes, 12
+character folder. **Phase 2 (Rules data)** is done (merged Nov 22 2026): 2a built the format,
+the converter and its checks; 2b converted the whole SRD 5.2.1 (12 classes, 12
 subclasses, 9 species, 4 backgrounds, 17 feats, 339 spells, 15 conditions, the equipment tables),
 added cross-reference checks, `rules_id` on library cards, the fixture's rules layer and the
 private layer (book stubs checked against the PHB by `tools/check_private`). Spot check: 25 / 25
 (docs/spot-check-phase2.md).
-**Phase 3a (characters from rules)** is done (branch `phase-3a-characters`, not merged): the
+**Phase 3a done; next: 3b (needs the API key).** Phase 3a (characters from rules; merged Nov 23
+2026, `d3d40dc`) built the
 character.yaml model and schema (`build` as rules_ids, ability method / base / increases,
 `choices` by key, `rulings`, `companions`), the resolver (features, grants, spellcasting, open
 choices, conflicts, rulings needed, edition notes), `characters new` from an answers file, the
 base layouts (`extends: base`, named slots, --draft placeholders), generated sections with hashes
 and locks (`content status`), and `characters level-up` with diff + confirm. Elias and the fixture
 are migrated (his documents unchanged). Step 0 added the resolver's rules data: ASI / Epic Boon /
-Expertise / Weapon Mastery choices, SRD feat grants and choices, the language tables.
+Expertise / Weapon Mastery choices, SRD feat grants and choices, the language tables; step 8 the
+page basis of private sources. Open: Elias's Celestial is recorded `by: player` until the DM rules.
 Next: **Phase 3b** (the Claude layer: library cards and guide sections written from rules
 entries, into the named slots, stamped as generated), which **needs the API key**; then 3c
 (the two other party characters from their PDFs).
