@@ -3,14 +3,14 @@
 build:
   subclass: fixture:subclass:lantern-path
 choices:
-  fixture:class:warden/ward-techniques/ward-techniques:
-  - bright-ward
-  - steady-ward
   fixture:class:warden/ability-score-improvement/feat@4:
   - srd-5.2.1:feat:ability-score-improvement
   fixture:class:warden/spellcasting/prepared:
   - fixture:spell:river-call
   - fixture:spell:lantern-ward
+  fixture:class:warden/ward-techniques/ward-techniques:
+  - bright-ward
+  - steady-ward
 increases:
 - from: srd-5.2.1:feat:ability-score-improvement@4
   wis: 1

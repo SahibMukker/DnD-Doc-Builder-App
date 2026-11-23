@@ -44,24 +44,24 @@ abilities:
   - from: srd-5.2.1:feat:grappler@4
     str: 1
 choices:
+  fixture:class:warden/ability-score-improvement/feat@4:
+    pick:
+    - srd-5.2.1:feat:grappler
+    level: 4
+  fixture:class:warden/lantern-bearer/warden-order:
+    pick:
+    - keeper
+    level: 1
   fixture:class:warden/skills:
     pick:
     - insight
     - perception
-    level: 1
-  fixture:class:warden/lantern-bearer/warden-order:
-    pick:
-    - keeper
     level: 1
   fixture:class:warden/ward-techniques/ward-techniques:
     pick:
     - bright-ward
     - steady-ward
     level: 2
-  fixture:class:warden/ability-score-improvement/feat@4:
-    pick:
-    - srd-5.2.1:feat:grappler
-    level: 4
 rulings:
 - about: core/languages
   by: hollow

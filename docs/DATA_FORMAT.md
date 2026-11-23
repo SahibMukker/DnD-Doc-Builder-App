@@ -75,7 +75,9 @@ numbers.
 **Canonical form** (`dnd-doc-builder format`, `content_yaml.dump`): one way to write a file, so
 files the app writes and their diffs are stable.
 - The leading block of `#` comment lines is kept; other comments are dropped.
-- Mappings are written in block style, keys in their original order.
+- Mappings are written in block style, keys in their original order, except a `choices` mapping
+  (character.yaml, answers files), whose keys are sorted: the same choices always give the same
+  text, so a character levelled up to N is byte-identical to one created at N.
 - Flow style (one line): a list inside a list (a table row, a pair), the lists under `widths`,
   `header`, `cols`, `cells`, `highlight_rows`, `order`, `features`, `otherwise`, any list of
   numbers, and a mapping inside such a row (`{text: x, style: cell}`).

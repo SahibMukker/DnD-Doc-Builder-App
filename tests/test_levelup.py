@@ -48,15 +48,24 @@ def level_up(folder, to, *extra, answers=None):
 
 # ---------------------------------------------------------------- the fixture
 def test_levelling_up_equals_creating_at_that_level(rules):
-    """Wren levelled 1 -> 5 is the Wren created at 5. Documented difference: only the YAML order
-    of the keys (level-up adds the new choice keys after the old ones, and never reorders them)."""
+    """Wren levelled 1 -> 5 is the Wren created at 5: the same data, and the same canonical text."""
     one, _ = create(load(ANSWERS / "wren-level1.yaml").data, rules)
     five, _ = create(load(ANSWERS / "wren-level5.yaml").data, rules)
     up, report = plan(one, rules, 5, load(ANSWERS / "wren-level1-to-5.yaml").data)
     assert report["unanswered"] == [] and report["hand_fields"] == []
-    assert up == five
-    assert list(up["choices"]) != list(five["choices"])          # the documented difference: key order
-    assert sorted(up["choices"]) == sorted(five["choices"])
+    assert up == five and dump(up) == dump(five)                  # the same data, written the same way
+
+
+def test_levelling_up_writes_the_same_bytes_as_creating(tmp_path, rules):
+    """`characters new` at 5 and `characters new` at 1 then `level-up --to 5 --apply` write the
+    same character.yaml, byte for byte (the canonical writer sorts the choice keys)."""
+    for level in (1, 5):
+        assert main(["characters", "new", "wren-example", "--answers", str(ANSWERS / f"wren-level{level}.yaml"),
+                     "--out", str(tmp_path / f"new{level}"), "--private", str(RULES),
+                     "--campaigns", str(CAMPAIGNS)]) == 0
+    up = tmp_path / "new1" / "wren-example"
+    assert level_up(up, 5, "--apply", "--yes", answers=ANSWERS / "wren-level1-to-5.yaml") == 0
+    assert (up / "character.yaml").read_bytes() == (tmp_path / "new5" / "wren-example" / "character.yaml").read_bytes()
 
 
 def test_the_plan_lists_features_and_choices(rules):

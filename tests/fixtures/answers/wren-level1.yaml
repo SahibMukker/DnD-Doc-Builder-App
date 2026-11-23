@@ -26,22 +26,22 @@ abilities:
     con: 1
 hp: average
 choices:
+  core/languages:
+  - srd-5.2.1:language:elvish
+  - srd-5.2.1:language:halfling
+  fixture:background:ferryhand/equipment:
+  - A
+  fixture:class:warden/lantern-bearer/warden-order:
+  - wanderer
   fixture:class:warden/skills:
   - nature
   - perception
-  fixture:class:warden/lantern-bearer/warden-order:
-  - wanderer
-  fixture:class:warden/starting-equipment:
-  - A
-  fixture:background:ferryhand/equipment:
-  - A
   fixture:class:warden/spellcasting/cantrips:
   - fixture:spell:spark
   fixture:class:warden/spellcasting/prepared:
   - fixture:spell:steady-light
-  core/languages:
-  - srd-5.2.1:language:elvish
-  - srd-5.2.1:language:halfling
+  fixture:class:warden/starting-equipment:
+  - A
 details:
   age: '24'
   height: 5'2"
