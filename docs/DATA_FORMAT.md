@@ -216,7 +216,13 @@ their prerequisite is met.
   `official.yaml` extend the base layouts.
 - `dnd-doc-builder characters level-up <slug> --to N [--answers <file>] [--apply] [--yes]`
   (characters/levelup.py): without --apply nothing is written; it prints the new features and
-  choices, a unified diff of character.yaml and the sections the change makes stale. --apply
+  choices, a unified diff of character.yaml and the sections the change makes stale: generated
+  ones by their hashes; hand-written ones that mention the old level, a use whose count changes,
+  spell slots, the old prepared count or proficiency bonus, or **hold a literal that equals a
+  derived number the level-up changes** (`DC 15` for the spell save DC or any 8 + PB + modifier,
+  `attack +7` for the spell attack or any PB + modifier, `HP 35`, `4d8 Hit Dice`; templates are
+  left out, since they follow by themselves). A literal that only happens to equal one (a
+  concentration save's "DC 10") is listed too: a person decides. --apply
   needs every new choice answered and no new conflict, asks first (unless --yes), and backs up
   character.yaml to `.backup/<timestamp>/`. A display field `characters new` derives is
   re-derived only when it still equals the old derivation; one edited by hand is kept and listed

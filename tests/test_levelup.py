@@ -100,6 +100,22 @@ def test_dry_run_writes_nothing_and_lists_stale_sections(tmp_path, rules, capsys
     assert "Dry run: nothing written." in out
 
 
+def test_a_hand_written_literal_of_a_changed_number_is_listed(tmp_path, rules, capsys):
+    """Wren 1 -> 5: spell DC 13 -> 15, spell attack +5 -> +7, HP 10 -> 38. A hand-written section
+    that copies those numbers is listed; one that templates them isn't."""
+    folder = make_wren(tmp_path, rules, 1)
+    (folder / "guide" / "slots" / "tips.yaml").write_text(dump([{"para": "Save DC 13, spell attack +5, HP 10."}]),
+                                                         encoding="utf-8")
+    (folder / "guide" / "slots" / "summary.yaml").write_text(dump([{"para": "Save DC {{dc}}, attack {{sgn(atk)}}."}]),
+                                                            encoding="utf-8")
+    assert level_up(folder, 5, answers=ANSWERS / "wren-level1-to-5.yaml") == 0
+    lines = capsys.readouterr().out.splitlines()
+    tips = next(x for x in lines if "guide/slots/tips.yaml" in x)
+    assert "holds 'DC 13' (spell save DC 13 -> 15; 8 + PB + Wis 13 -> 15)" in tips
+    assert "holds 'attack +5' (spell attack +5 -> +7; PB + Wis +5 -> +7)" in tips and "holds 'HP 10' (hp 10 -> 38)" in tips
+    assert not any("guide/slots/summary.yaml" in x for x in lines)
+
+
 def test_apply_needs_every_new_choice(tmp_path, rules, capsys):
     folder = make_wren(tmp_path, rules, 1)
     before = checksum(folder)
@@ -153,6 +169,10 @@ def test_elias_level_5_dry_run(content_1b, private_rules, capsys):
     assert "OPEN     srd-5.2.1:class:cleric/spellcasting/prepared: pick 2 more" in out
     assert "HP 35 -> 43 (fixed average)" in out and "Proficiency bonus +2 -> +3" in out
     assert "-  level: 4" in out and "+  level: 5" in out
+    # his checklist's level-4 history line copies the numbers the level-up changes
+    assert ("guide/12-level-by-level-checklist.yaml: hand-written: mentions level 4; mentions spell slots; "
+            "holds 'HP 35' (hp 35 -> 43); holds 'DC 15' (spell save DC 15 -> 16; 8 + PB + Wis 15 -> 16); "
+            "holds 'attack +7' (spell attack +7 -> +8; PB + Wis +7 -> +8)") in out
 
 
 @pytest.mark.slow

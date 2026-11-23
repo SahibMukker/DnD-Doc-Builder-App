@@ -1,7 +1,9 @@
 """`dnd-doc-builder characters level-up <slug> --to N [--answers <file>] [--apply] [--yes]`.
 
 Without --apply nothing is written: it prints the new features, the new choices (keys, what may be
-picked, how many), a unified diff of character.yaml, and the sections the change makes stale.
+picked, how many), a unified diff of character.yaml, and the sections the change makes stale
+(generated ones by their hashes; hand-written ones that mention the old level, or hold a literal
+equal to a derived number the level-up changes: literal_checks).
 --apply needs every new choice answered, asks y/N (unless --yes), backs up character.yaml to
 <character>/.backup/<timestamp>/ and writes the new one.
 
@@ -234,6 +236,61 @@ def _update_spellcasting(d1, r0, r1, rules, picks):
 
 
 # ---------------------------------------------------------------- stale sections
+def derived_values(d) -> dict:
+    """{label: value} of the derived numbers hand-written text tends to copy: the proficiency
+    bonus, the spell save DC and attack, 8 + PB + each ability's modifier (save DCs: grapple,
+    a species trait), PB + each modifier (attack bonuses), HP and Hit Dice."""
+    c = d["classes"][0]
+    level = c["level"]
+    pb = 2 + (level - 1) // 4
+    mod = {a: (d["abilities"][a] - 10) // 2 for a in ABILITIES}
+    out = {"proficiency bonus": ("pb", pb), "hp": ("hp", d.get("hp_max") or _fixed_hp(d)),
+           "hit dice": ("hd", f"{level}d{c['hit_die']}")}
+    sc = d.get("spellcasting") or {}
+    if sc.get("ability"):
+        out["spell save DC"] = ("dc", 8 + pb + mod[sc["ability"]])
+        out["spell attack"] = ("atk", pb + mod[sc["ability"]])
+    for a in ABILITIES:
+        out[f"8 + PB + {a.capitalize()}"] = ("dc", 8 + pb + mod[a])
+        out[f"PB + {a.capitalize()}"] = ("atk", pb + mod[a])
+    return out
+
+
+def literal_checks(d0, d1):
+    """[(label, regex)]: each derived value the level-up changes, as hand-written text would hold
+    it literally (templates are removed before the search: they follow by themselves)."""
+    v0, v1 = derived_values(d0), derived_values(d1)
+    out, seen = [], set()
+    for label, (kind, old) in v0.items():
+        new = v1[label][1]
+        if old == new or (kind, old) in seen:
+            continue
+        labels = [lb for lb, (k, v) in v0.items() if k == kind and v == old and v1[lb][1] != v]
+        seen.add((kind, old))
+        text = "; ".join(f"{lb} {_show(kind, old)} -> {_show(kind, v1[lb][1])}" for lb in labels)
+        if kind == "dc":
+            rx = rf"\bDC {old}\b"
+        elif kind == "atk":
+            s = re.escape(sgn_str(old))
+            rx = rf"(?i)(?:attack|to hit)[^.\n0-9+-]{{0,15}}{s}(?!\d)|{s}(?!\d)[^.\n]{{0,6}}(?:to hit|attack)"
+        elif kind == "pb":
+            continue                                   # the proficiency bonus check above
+        elif kind == "hp":
+            rx = rf"(?i)\b(?:HP|hit points):? {old}\b|\b{old} HP (?:max|maximum)\b"
+        else:
+            rx = rf"(?i)\b{old}\b[^.\n]{{0,12}}hit dice|hit dice[^.\n]{{0,12}}\b{old}\b"
+        out.append((text, re.compile(rx)))
+    return out
+
+
+def sgn_str(n):
+    return f"+{n}" if n >= 0 else str(n)
+
+
+def _show(kind, v):
+    return sgn_str(v) if kind in ("atk", "pb") else str(v)
+
+
 def stale_sections(folder, d0, d1, report, rules):
     """[(file, why)] for the sections the change makes stale: generated ones from their hashes,
     hand-written ones that mention the old level or something whose number changes."""
@@ -277,6 +334,10 @@ def stale_sections(folder, d0, d1, report, rules):
                 why.append(label)
         if pb0 != pb1 and re.search(rf"proficiency bonus[^.\n]{{0,20}}\+{pb0}\b|\+{pb0} proficiency", text, re.I):
             why.append(f"mentions the old proficiency bonus +{pb0}")
+        for label, rx in literal_checks(d0, d1):
+            m = rx.search(text)
+            if m:
+                why.append(f"holds {m.group(0).strip()!r} ({label})")
         if why:
             out.append((rel, "hand-written: " + "; ".join(why) + " (a person, or 3b, updates it)"))
     return out
