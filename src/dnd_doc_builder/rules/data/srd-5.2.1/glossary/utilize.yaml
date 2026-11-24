@@ -1,0 +1,10 @@
+# SRD 5.2.1 (CC-BY-4.0; attribution in _dataset.yaml). Written by tools/convert_srd from the PDF:
+# don't edit by hand (fix the converter or its overlay, then rerun it).
+id: utilize
+kind: rule
+name: Utilize
+source: srd-5.2.1
+tag: Action
+page: 191
+text:
+- You normally interact with an object while doing something else, such as when you draw a sword as part of the Attack action. When an object requires an action for its use, you take the Utilize action.

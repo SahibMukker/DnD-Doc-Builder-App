@@ -1,0 +1,20 @@
+# SRD 5.2.1 (CC-BY-4.0; attribution in _dataset.yaml). Written by tools/convert_srd from the PDF:
+# don't edit by hand (fix the converter or its overlay, then rerun it).
+id: search
+kind: rule
+name: Search
+source: srd-5.2.1
+tag: Action
+page: 187
+text:
+- When you take the Search action, you make a Wisdom check to discern something that isn’t obvious. The Search table suggests which skills are applicable when you take this action, depending on what you’re trying to detect.
+- table:
+    caption: Search
+    columns:
+    - Skill
+    - Thing to Detect
+    rows:
+    - [Insight, Creature’s state of mind]
+    - [Medicine, Creature’s ailment or cause of death]
+    - [Perception, Concealed creature or object]
+    - [Survival, Tracks or food]

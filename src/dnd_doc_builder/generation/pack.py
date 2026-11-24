@@ -1,0 +1,483 @@
+"""The grounding pack: everything one generation call is given, in three layers.
+
+  1. static (system, cache breakpoint): the task's instructions, the style guide, the output
+     contract (schema meaning, Markdown-lite, numbers), the validators in plain words, the template
+     catalogue, and the SRD rules of play and conditions (kinds `rule`, `condition`);
+  2. subject (system, cache breakpoint):
+     - a character: character.yaml (player text included), the full resolver output, the template
+       values, every rules entry of its resolved features, options, feats, spells and items (SRD
+       verbatim; private stubs as written), the class table, the campaign layer if it has one, and
+       exemplars (D12: none for Elias or the fixtures);
+     - a card or library guide section: the rules entry and the entries it refers to; no character;
+  3. section (the user message, never cached): the slot, its purpose and length budget, the rules_ids
+     it focuses on, and the titles of the document's other sections.
+
+The builder records what the pack holds (consent.Holds) and every rules_id in it (V1, V2).
+Consent (D13): the campaign layer and the character's own text leave out every list item or field
+that names a party member without an `api` consent. Packs are deterministic (same inputs, same
+bytes: cache hits and stable replay keys). Nothing here opens a PDF.
+"""
+from __future__ import annotations
+
+import json
+import math
+import re
+from dataclasses import dataclass, field
+from pathlib import Path
+
+from ..content_yaml import dump, load
+from ..paths import REPO_DIR, resources_dir
+from . import consent as C
+from .consent import Holds
+from .templates import catalogue_text, values
+
+HERE = Path(__file__).resolve().parent
+STATIC = HERE / "static"
+STYLE = HERE / "style.md"
+SLOTS = HERE / "slots.yaml"
+PACKS = REPO_DIR / ".cache" / "packs"
+FIXTURES = REPO_DIR / "tests" / "fixtures"
+NO_EXEMPLARS = ("elias-lumeri",)          # D12: Elias's own text is never an exemplar for himself
+TASK_FILES = {"card": "task-card.md", "library-guide": "task-library-guide.md",
+              "guide-section": "task-guide-section.md", "v2-section": "task-v2-section.md"}
+
+
+# ---------------------------------------------------------------- the pack
+@dataclass
+class Layer:
+    name: str            # static | subject | section
+    text: str
+    cache: bool
+
+    @property
+    def tokens(self) -> int:
+        """Offline estimate: about 4 characters a token."""
+        return math.ceil(len(self.text) / 4)
+
+
+@dataclass
+class Pack:
+    target: str          # rules_id, or <slug>:<slot>
+    task: str            # a generation.yaml task
+    slot: str            # a slots.yaml key
+    layers: list
+    holds: Holds = field(default_factory=Holds)
+    rules_ids: list = field(default_factory=list)      # every rules entry in the pack (sorted)
+    focus: list = field(default_factory=list)
+    shareable: bool = False                            # nothing private: its replay may be committed
+    names: list = field(default_factory=list)          # character / companion / place names (V2's warnings)
+    dropped: int = 0                                   # list items / fields left out for consent
+
+    def system(self, ttl="5m") -> list:
+        cc = {"type": "ephemeral", **({"ttl": "1h"} if ttl == "1h" else {})}
+        return [{"type": "text", "text": l.text, **({"cache_control": cc} if l.cache else {})}
+                for l in self.layers if l.name != "section"]
+
+    def messages(self) -> list:
+        return [{"role": "user", "content": next(l.text for l in self.layers if l.name == "section")}]
+
+    def to_data(self) -> dict:
+        return {"target": self.target, "task": self.task, "slot": self.slot,
+                "layers": [{"name": l.name, "cache": l.cache, "tokens_estimate": l.tokens, "text": l.text}
+                           for l in self.layers],
+                "holds": {"characters": [list(x) for x in self.holds.characters],
+                          "campaigns": [list(x) for x in self.holds.campaigns]},
+                "rules_ids": self.rules_ids, "focus": self.focus, "shareable": self.shareable,
+                "names": self.names, "dropped_for_consent": self.dropped}
+
+    def to_json(self) -> str:
+        return json.dumps(self.to_data(), indent=1, ensure_ascii=False, sort_keys=True) + "\n"
+
+
+def write(pack: Pack, out_dir=PACKS) -> Path:
+    out_dir = Path(out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    p = out_dir / (re.sub(r"[^A-Za-z0-9.@-]+", "_", pack.target) + ".json")
+    p.write_text(pack.to_json(), encoding="utf-8", newline="\n")
+    return p
+
+
+def slot_specs() -> dict:
+    return load(SLOTS).data
+
+
+def style_version() -> int:
+    m = re.search(r"^version:\s*(\d+)", STYLE.read_text(encoding="utf-8"), re.M)
+    return int(m.group(1)) if m else 0
+
+
+# ---------------------------------------------------------------- layer 1
+def _rules_of_play(rules) -> tuple[str, list]:
+    entries = sorted(rules.all("rule"), key=lambda e: e.id) + sorted(rules.all("condition"), key=lambda e: e.id)
+    data = [{"rules_id": _rid(e), "name": e.name, **({"tag": e.tag} if getattr(e, "tag", None) else {}),
+             "text": e.model_dump(mode="json")["text"]} for e in entries]
+    return dump(data), [_rid(e) for e in entries]
+
+
+def static_layer(task: str, rules) -> tuple[str, list]:
+    parts = [(STATIC / TASK_FILES[task]).read_text(encoding="utf-8"), STYLE.read_text(encoding="utf-8"),
+             (STATIC / "output.md").read_text(encoding="utf-8"), (STATIC / "validators.md").read_text(encoding="utf-8"),
+             catalogue_text()]
+    rop, ids = _rules_of_play(rules)
+    parts.append("# Rules of play and conditions (SRD 5.2.1, verbatim)\n" + rop)
+    return "\n\n".join(p.strip() for p in parts) + "\n", ids
+
+
+# ---------------------------------------------------------------- helpers
+def _rid(e, feature=None):
+    return f"{e.source}:{e.kind}:{e.id}" + (f"/{feature}" if feature else "")
+
+
+def _data(rules, rid):
+    from ..characters.sections import rules_data
+    return rules_data(rules, rid)
+
+
+def _shippable(rules, rid) -> bool:
+    src = rid.split(":")[0]
+    s = rules.sources.get(src)
+    return bool(s and s.shippable)
+
+
+def _class_table(k) -> list:
+    keys = [c.key for c in k.table_columns]
+    out = []
+    for row in k.table:
+        extra = row.model_extra or {}
+        out.append({"level": row.level, "pb": row.pb, "features": list(row.features),
+                    **{c: extra.get(c) for c in keys}, **({"slots": dict(row.slots)} if row.slots else {})})
+    return out
+
+
+def _entry_summary(e) -> dict:
+    """An entry without its features / traits / table (those go in apart)."""
+    d = e.model_dump(by_alias=True, exclude_none=True, mode="json")
+    for k in ("features", "traits", "table", "options", "spell_list"):
+        d.pop(k, None)
+    return {"rules_id": _rid(e), **d}
+
+
+# ---------------------------------------------------------------- consent filtering
+def _mentions(v, names) -> bool:
+    if isinstance(v, str):
+        return any(re.search(rf"\b{re.escape(n)}\b", v) for n in names)
+    if isinstance(v, dict):
+        return any(_mentions(x, names) for x in v.values())
+    if isinstance(v, list):
+        return any(_mentions(x, names) for x in v)
+    return False
+
+
+def leave_out(v, names):
+    """`v` without every list item / mapping field that mentions one of `names`; (data, how many left out)."""
+    n = 0
+    if isinstance(v, dict):
+        out = {}
+        for k, x in v.items():
+            if isinstance(x, (str, int, float, bool)) or x is None:
+                if _mentions(x, names):
+                    n += 1
+                    continue
+                out[k] = x
+            else:
+                out[k], m = leave_out(x, names)
+                n += m
+        return out, n
+    if isinstance(v, list):
+        out = []
+        for x in v:
+            if _mentions(x, names) and not isinstance(x, list):
+                n += 1
+                continue
+            y, m = leave_out(x, names)
+            n += m
+            out.append(y)
+        return out, n
+    return v, 0
+
+
+# ---------------------------------------------------------------- subjects
+@dataclass
+class Subject:
+    slug: str
+    folder: Path
+    fixture: bool
+    library_dirs: list
+    campaign_dirs: list
+    private: list
+    exemplar_sources: list = field(default_factory=list)   # D12: approved sections other characters may see
+
+
+def locate(slug_or_folder, characters=()) -> Subject:
+    """A character by folder or slug, with its layers: committed fixtures (tests/fixtures), then
+    the resources folder's content-1b, then --characters folders."""
+    p = Path(slug_or_folder)
+    res = resources_dir()
+    c1b = res / "content-1b"
+    cands = [p] if (p / "character.yaml").exists() else []
+    for base in [FIXTURES / "characters", c1b / "characters", *map(Path, characters)]:
+        if (base / str(slug_or_folder) / "character.yaml").exists():
+            cands.append(base / str(slug_or_folder))
+    if not cands:
+        raise SystemExit(f"no character {slug_or_folder!r} (a folder, or a slug in tests/fixtures/characters, "
+                         f"content-1b/characters or --characters)")
+    folder = cands[0].resolve()
+    fixture = FIXTURES.resolve() in folder.parents
+    if fixture:
+        return Subject(folder.name, folder, True, [FIXTURES / "library"], [FIXTURES / "campaigns"], [FIXTURES / "rules"])
+    return Subject(folder.name, folder, False, [c1b / "library"], [c1b / "campaigns"], [res / "private" / "rules"])
+
+
+def exemplars(subject: Subject) -> list[str]:
+    """D12: approved sections given as style examples; never for Elias himself or a fixture."""
+    if subject.fixture or subject.slug in NO_EXEMPLARS:
+        return []
+    return [Path(p).read_text(encoding="utf-8") for p in subject.exemplar_sources]
+
+
+def _load(subject: Subject):
+    from ..characters.layouts import context_for, uses_base
+    from ..characters.models import CharacterFile
+    from ..characters.resolve import resolve
+    from ..common import Character
+    from ..rules.loader import load_rules
+    d = load(subject.folder / "character.yaml").data
+    camp = None
+    if d.get("campaign"):
+        for base in subject.campaign_dirs:
+            if (Path(base) / d["campaign"] / "campaign.yaml").exists():
+                camp = Path(base) / d["campaign"]
+                break
+    rules = load_rules(private=subject.private, campaign=camp, character=subject.folder)
+    ch = Character(subject.folder, library_dirs=subject.library_dirs, campaign_dirs=subject.campaign_dirs)
+    if uses_base(subject.folder):
+        context_for(ch, rules)
+    c = CharacterFile.model_validate(d)
+    return d, c, rules, resolve(c, rules, check_fields=False), ch, camp
+
+
+# ---------------------------------------------------------------- layer 2: a character
+def focus_ids(kind, r, c, rules) -> list:
+    feats = [f.rid for f in r.features if f.rid.split("/")[-1] not in ("ability-score-improvement", "spellcasting")]
+    spells = _spell_ids(c, rules)
+    if kind == "features":
+        return feats
+    if kind == "spells":
+        return spells
+    if kind == "concentration":
+        return [s for s in spells if (e := _entry(rules, s)) is not None and e.duration.concentration] + \
+               ["srd-5.2.1:rule:concentration"]
+    if kind == "gear":
+        return [it.id for it in c.equipment]
+    if kind == "outside":
+        return [f.rid for f in r.features if f.origin in ("species", "background", "feat")] + \
+               ["srd-5.2.1:rule:influence", "srd-5.2.1:rule:search", "srd-5.2.1:rule:study"]
+    b = c.build
+    return [x for x in (b.class_, b.subclass, b.species, b.background, *b.boons) if x]
+
+
+def _entry(rules, rid):
+    parts = rid.split("/")[0].split(":")
+    if len(parts) != 3:
+        return None
+    e = rules.get(parts[1], parts[2])
+    return e if e is not None and e.source == parts[0] else None
+
+
+def _spell_ids(c, rules) -> list:
+    sc = c.spellcasting
+    if sc is None:
+        return []
+    out = []
+    for x in list(sc.cantrips) + list(sc.spells):
+        e = rules.by_name("spell", x.name)
+        if e is not None:
+            out.append(_rid(e))
+    return sorted(set(out))
+
+
+def character_layer(subject: Subject, consents=None):
+    """(text, rules_ids, holds, names, dropped) for a character's layer 2."""
+    from ..characters.resolve import to_data
+    d, c, rules, r, ch, camp = _load(subject)
+    holds = Holds(characters=[(subject.slug, subject.fixture)])
+    names = [d.get("name"), d.get("short_name")] + [x.name for x in c.companions]
+    blocked, dropped, camp_data = [], 0, None
+    if camp is not None:
+        camp_data = load(camp / "campaign.yaml").data or {}
+        fixture_camp = FIXTURES.resolve() in camp.resolve().parents
+        holds.campaigns.append((camp.name, fixture_camp))
+        party = [p.get("character") for p in camp_data.get("party") or [] if p.get("character")]
+        if party and not fixture_camp:
+            reg = C.load_register(consents)
+            for n in party:
+                s = C.slug_for(n, reg)
+                if s is None or "api" not in reg.characters[s].scope:
+                    blocked.append(n)
+                elif s != subject.slug and (s, False) not in holds.characters:
+                    holds.characters.append((s, False))
+                    names.append(n)
+        camp_data, dropped = leave_out(camp_data, blocked)
+        names += list((camp_data.get("terms") or {}).values()) if isinstance(camp_data.get("terms"), dict) else []
+    char_data, n = leave_out(d, blocked)
+    dropped += n
+    # rules entries: the build, every resolved feature / option / feat / boon, spells, items, the campaign's
+    ids = set()
+    b = c.build
+    build = [x for x in (b.class_, b.subclass, b.species, b.background) if x]
+    entries = []
+    for x in build:
+        e = _entry(rules, x)
+        if e is not None:
+            entries.append(_entry_summary(e))
+            ids.add(x)
+    for f in r.features:
+        data = _data(rules, f.rid)
+        if data is not None:
+            entries.append({"rules_id": f.rid, "level": f.level, "origin": f.origin, **data})
+            ids.add(f.rid)
+    for s in _spell_ids(c, rules) + sorted(f"{e.source}:spell:{x}" for x, _ in r.always_prepared.items()
+                                           for e in [rules.get("spell", x)] if e is not None):
+        if s not in ids:
+            entries.append({"rules_id": s, **_data(rules, s)})
+            ids.add(s)
+    for it in c.equipment:
+        e = _entry(rules, it.id)
+        if e is not None and it.id not in ids:
+            entries.append({"rules_id": it.id, **e.model_dump(by_alias=True, exclude_none=True, mode="json")})
+            ids.add(it.id)
+    if camp is not None:
+        for e in sorted((x.entry for x in rules.entries.values() if x.layer.name == "campaign"), key=_rid):
+            if _rid(e) not in ids:
+                entries.append({"rules_id": _rid(e), **e.model_dump(by_alias=True, exclude_none=True, mode="json")})
+                ids.add(_rid(e))
+    k = _entry(rules, b.class_)
+    future = [{"level": f.level, "rules_id": _rid(e, f.id), "name": f.name}
+              for e in [k, _entry(rules, b.subclass) if b.subclass else None] if e is not None
+              for f in e.features if f.level > r.level]
+    parts = [
+        "# The character (character.yaml; the player's own text included)\n" + dump(char_data),
+        "# Resolver output (what the rules give this character)\n" + dump(to_data(r)),
+        "# Template values for this character\n" + dump(values(ch)),
+        "# Rules entries of this character (SRD verbatim; private sources as written)\n" + dump(entries),
+        f"# {k.name} class table (levels 1-20)\n" + dump(_class_table(k)),
+        "# Class and subclass features still to come\n" + dump(future),
+    ]
+    if camp_data is not None:
+        parts.append(f"# The campaign ({camp.name}; DM's text, consented)\n" + dump(camp_data))
+    ex = exemplars(subject)
+    parts.append("# Exemplars (approved sections, for style only)\n" + ("\n\n".join(ex) if ex else "(none)"))
+    return "\n\n".join(parts) + "\n", sorted(ids), holds, [x for x in names if x], dropped, (d, c, rules, r, ch)
+
+
+def _titles(subject: Subject, doc: str, skip: str | None = None) -> list[str]:
+    """The titles of the document's sections (base layout, then the character's own files), but
+    the one the slot is in (`skip`: a base section name or an own file's stem)."""
+    from .. import blocks as B
+    from ..characters.layouts import BASE, DOC_FILE, doc_paths
+    folder = subject.folder / doc
+    out = []
+    src = folder if (folder / DOC_FILE).exists() else BASE / doc
+    d = B.parse_doc(load(src / DOC_FILE).data, B.V2Doc if doc == "v2" else B.GuideDoc, str(src))
+    paths = doc_paths(src, d, doc)
+    for p in paths:
+        if p.name == "_doc.yaml" or (skip and (p.stem == skip or p.stem.split("-", 1)[-1] == skip)):
+            continue
+        data = load(p).data
+        blocks = data.get("blocks") if isinstance(data, dict) else data
+        for b in blocks or []:
+            if isinstance(b, dict):
+                v = b.get("section") or b.get("bar")
+                t = v.get("title") if isinstance(v, dict) else v
+                if isinstance(t, str):
+                    out.append(t)
+                    break
+    return out
+
+
+def section_layer(slot: str, spec: dict, focus: list, titles: list) -> str:
+    lo, hi = spec["words"]
+    lines = [f"Write: {slot}. {spec['purpose']}.", f"Document: {spec['doc']}" +
+             (f", section {spec.get('title') or spec.get('section')}" if spec.get("section") else "") + ".",
+             f"Length: {lo} to {hi} words.",
+             "Focus on these rules entries: " + (", ".join(focus) if focus else "(the whole pack)") + "."]
+    if titles:
+        lines.append("The document's other sections (don't repeat what they show): " + "; ".join(titles) + ".")
+    return "\n".join(lines) + "\n"
+
+
+def character_pack(subject: Subject, slot: str, consents=None) -> Pack:
+    spec = slot_specs()[slot]
+    text2, ids2, holds, names, dropped, (d, c, rules, r, ch) = character_layer(subject, consents)
+    text1, ids1 = static_layer(spec["task"], rules)
+    focus = focus_ids(spec["focus"], r, c, rules)
+    text3 = section_layer(slot, spec, focus, _titles(subject, spec["doc"], spec.get("section")))
+    ids = sorted(set(ids1) | set(ids2))
+    shareable = not holds.real and all(_shippable(rules, x) for x in ids)
+    return Pack(f"{subject.slug}:{slot}", spec["task"], slot,
+                [Layer("static", text1, True), Layer("subject", text2, True), Layer("section", text3, False)],
+                holds, ids, focus, shareable, sorted(set(names)), dropped)
+
+
+# ---------------------------------------------------------------- layer 2: a card or library guide section
+def entry_pack(rules, rules_id: str, slot: str = "card") -> Pack:
+    """A card (a feature or an option) or a library guide section (a class, subclass or species):
+    the entry and what it refers to; no character data."""
+    from ..rules.check import resolve_rules_id, rules_option
+    spec = slot_specs()[slot]
+    e, f = resolve_rules_id(rules, rules_id)
+    o = rules_option(rules, rules_id)
+    ids = {rules_id, _rid(e)}
+    parts = [f"# The owner entry\n" + dump(_entry_summary(e))]
+    if f is not None:
+        fd = f.model_dump(by_alias=True, exclude_none=True, mode="json")
+        parts.append(f"# The feature ({_rid(e, f.id)})\n" + dump(fd))
+        ids.add(_rid(e, f.id))
+        if o is not None:
+            parts.append(f"# The option ({rules_id})\n" + dump(o.model_dump(by_alias=True, exclude_none=True, mode="json")))
+    else:
+        for x in list(getattr(e, "features", []) or []) + list(getattr(e, "traits", []) or []):
+            parts.append(f"# Feature {_rid(e, x.id)}\n" + dump(x.model_dump(by_alias=True, exclude_none=True, mode="json")))
+            ids.add(_rid(e, x.id))
+    k = e if e.kind == "class" else rules.get("class", e.parent) if e.kind == "subclass" else None
+    if k is not None:
+        parts.append(f"# {k.name} class table (levels 1-20)\n" + dump(_class_table(k)))
+        ids.add(_rid(k))
+    refs = set()
+    _collect_spells(o or f or e, refs)
+    for sid in sorted(refs):
+        sp = rules.get("spell", sid)
+        if sp is not None:
+            parts.append(f"# Spell {_rid(sp)}\n" + dump(sp.model_dump(by_alias=True, exclude_none=True, mode="json")))
+            ids.add(_rid(sp))
+    text1, ids1 = static_layer(spec["task"], rules)
+    what = f"the {'card' if slot == 'card' else 'library guide section'} for {rules_id}"
+    text3 = section_layer(slot, {**spec, "purpose": spec["purpose"] + f": {what}"}, [rules_id], [])
+    all_ids = sorted(ids | set(ids1))
+    shareable = all(_shippable(rules, x) for x in all_ids)
+    return Pack(rules_id, spec["task"], slot,
+                [Layer("static", text1, True), Layer("subject", "\n\n".join(parts) + "\n", True),
+                 Layer("section", text3, False)], Holds(), all_ids, [rules_id], shareable, [], 0)
+
+
+def _collect_spells(obj, out: set):
+    """Spell ids an entry grants or always prepares (cantrip grants, always_prepared tables)."""
+    d = obj.model_dump(by_alias=True, exclude_none=True, mode="json") if hasattr(obj, "model_dump") else obj
+    def walk(v, key=None):
+        if isinstance(v, dict):
+            for k, x in v.items():
+                if k == "always_prepared" and isinstance(x, dict):
+                    for ids in x.values():
+                        out.update(i for i in ids if isinstance(i, str))
+                elif k == "cantrips" and isinstance(x, list):
+                    for i in x:
+                        if isinstance(i, str):
+                            out.add(i)
+                        elif isinstance(i, dict):
+                            out.update(j for j in i.get("from", []) if isinstance(j, str))
+                else:
+                    walk(x, k)
+        elif isinstance(v, list):
+            for x in v:
+                walk(x, key)
+    walk(d)

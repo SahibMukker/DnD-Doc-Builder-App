@@ -1,0 +1,9 @@
+# SRD 5.2.1 (CC-BY-4.0; attribution in _dataset.yaml). Written by tools/convert_srd from the PDF:
+# don't edit by hand (fix the converter or its overlay, then rerun it).
+id: temporary-hit-points
+kind: rule
+name: Temporary Hit Points
+source: srd-5.2.1
+page: 190
+text:
+- Temporary Hit Points are granted by certain effects and act as a buffer against losing real Hit Points. *See also* “Playing the Game” (“Damage and Healing”).

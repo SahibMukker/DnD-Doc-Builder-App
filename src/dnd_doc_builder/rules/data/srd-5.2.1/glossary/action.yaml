@@ -1,0 +1,9 @@
+# SRD 5.2.1 (CC-BY-4.0; attribution in _dataset.yaml). Written by tools/convert_srd from the PDF:
+# don't edit by hand (fix the converter or its overlay, then rerun it).
+id: action
+kind: rule
+name: Action
+source: srd-5.2.1
+page: 176
+text:
+- 'On your turn, you can take one action. Choose which action to take from those below or from the special actions provided by your features. *See also* “Playing the Game” (“Actions”). These actions are defined elsewhere in this glossary: Attack Dodge Influence Search Dash Help Magic Study Disengage Hide Ready Utilize'

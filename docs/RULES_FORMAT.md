@@ -7,7 +7,8 @@ packs), plus a private layer in the same format for book content and homebrew. P
 added what a character resolver needs: the choices of Ability Score Improvement, Epic Boon,
 Expertise and Weapon Mastery, the SRD feats' plain grants and choices, the 2024 backgrounds'
 ability increase, the language tables, and the format below (`asi` points, the `from_*` choice
-sources, `per_use`, feat `choices`, kind `language`). The JSON Schema:
+sources, `per_use`, feat `choices`, kind `language`). Phase 3b added kind `rule`: 25 rules of play
+from the Rules Glossary and the Spellcasting chapter, for the generated sections. The JSON Schema:
 [rules.schema.json](rules.schema.json) (`dnd-doc-builder rules schema`; a test keeps it current).
 The models: `src/dnd_doc_builder/rules/models.py`.
 
@@ -31,6 +32,7 @@ src/dnd_doc_builder/rules/data/
     classes/ subclasses/ species/ backgrounds/ feats/ spells/ conditions/   one entry per file (<id>.yaml)
     equipment/armour.yaml  weapons.yaml  gear.yaml  tools.yaml  packs.yaml  a list of entries per file
     languages/languages.yaml    the Standard and Rare Languages tables (a list)
+    glossary/                   rules of play (kind `rule`), one entry per file
 ```
 
 Files whose name starts with `_` are metadata, not entries (`_dataset.yaml`; a private layer's
@@ -98,7 +100,7 @@ classes' Level 2 spell tables (pp. 33, 68, 80) don't list them.
 | Field | |
 |---|---|
 | `id` | kebab-case, unique within its kind |
-| `kind` | `class subclass species background feat spell weapon armour gear tool pack condition boon monster language` (`monster`: reserved, common fields only) |
+| `kind` | `class subclass species background feat spell weapon armour gear tool pack condition boon monster language rule` (`monster`: reserved, common fields only) |
 | `name` | as printed |
 | `source` | a key in `sources.yaml` |
 | `page` / `pages: [a, b]` | the PDF page index, 1-based, as a PDF viewer shows it (exactly one of the two; `pages` ascending); neither for an unpaged source |
@@ -667,6 +669,17 @@ The Standard Languages and Rare Languages tables (Character Creation, p. 20; 10 
 "—"), `text` (Primordial: the table's footnote about its dialects, without the `*`). Round trip:
 each standard language's `[roll, name]` is a row of the PDF table, each rare language's name (with
 `*` where it has the footnote) a cell of the rare table.
+
+### rule
+
+A rule of play the generated sections explain (Phase 3b): the common fields plus `tag`, the
+bracketed word of a Rules Glossary heading ("Attack [Action]": name `Attack`, tag `Action`). 25
+entries, verbatim: the glossary's Action, Bonus Action, Reaction, the twelve actions (Attack,
+Dash, Disengage, Dodge, Help, Hide, Influence, Magic, Ready, Search, Study, Utilize), Opportunity
+Attacks, Unarmed Strike, Concentration, Bloodied, Temporary Hit Points, Death Saving Throw, Hit
+Point Dice, Short Rest and Long Rest (pp. 176-191), and the Spellcasting chapter's "One Spell with a
+Spell Slot per Turn" (p. 105). Round trip: the name (with ` [tag]`) is a 12 pt heading on the
+cited page. The grounding pack's static layer carries all of them, with the conditions.
 
 ### monster
 

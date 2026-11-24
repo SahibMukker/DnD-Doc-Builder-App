@@ -433,6 +433,17 @@ def pdf_feat_line(name: str, pages) -> str | None:
     return None
 
 
+def rule_heading(e: dict) -> str:
+    """A rule as its heading prints: "Concentration", "Attack [Action]"."""
+    return f"{e['name']} [{e['tag']}]" if e.get("tag") else e["name"]
+
+
+def pdf_has_heading(text: str, pages, size=12) -> bool:
+    """Whether a `size` pt heading line reads exactly `text` on the pages."""
+    return any(ln["text"].strip() == text and abs(ln["size"] - size) < 0.3
+               for n in pages for ln in extract.page(n)["lines"])
+
+
 def pack_contents_line(e: dict, names: dict) -> str:
     """The pack's "contains the following items: ..." list, from its contents and the items'
     names (natural order: "Hooded Lantern"; a count: "10 Candles", "7 flasks of Oil")."""

@@ -132,7 +132,7 @@ def test_counts_per_kind(rules):
         counts[e.kind] = counts.get(e.kind, 0) + 1
     assert counts == {"class": 12, "subclass": 12, "species": 9, "background": 4, "feat": 17, "spell": 339,
                       "weapon": 38, "armour": 13, "gear": 91, "tool": 39, "pack": 7, "condition": 15,
-                      "language": 19}
+                      "language": 19, "rule": 25}
     gear = rules.all("gear")
     assert sum(1 for g in gear if not g.category) == 75            # the Adventuring Gear table, packs aside
     assert sorted({g.category for g in gear if g.category}) == ["Ammunition", "Arcane Focus", "Druidic Focus",
@@ -366,6 +366,31 @@ def test_feats(rules):
         "archery", "defense", "great-weapon-fighting", "two-weapon-fighting"]
     assert f["grappler"].prerequisite == "Level 4+, Strength or Dexterity 13+"
     assert f["magic-initiate"].repeatable and f["ability-score-improvement"].repeatable and not f["alert"].repeatable
+
+
+def test_rules_of_play(rules):
+    """Phase 3b: the Rules Glossary entries and the chapter rule the generated sections explain."""
+    r = {e.id: e for e in rules.all("rule")}
+    assert sorted(r) == sorted([
+        "action", "bonus-action", "reaction", "attack", "dash", "disengage", "dodge", "help", "hide", "influence",
+        "magic", "ready", "search", "study", "utilize", "opportunity-attacks", "unarmed-strike", "concentration",
+        "bloodied", "temporary-hit-points", "death-saving-throw", "hit-point-dice", "short-rest", "long-rest",
+        "one-spell-with-a-spell-slot-per-turn"])
+    assert sorted(e.id for e in r.values() if e.tag == "Action") == [
+        "attack", "dash", "disengage", "dodge", "help", "hide", "influence", "magic", "ready", "search", "study",
+        "utilize"]
+    assert "The DC equals 10 or half the damage taken (round down), whichever number is higher, up to a maximum "            "DC of 30." in r["concentration"].text[2]
+    assert (r["concentration"].page, r["one-spell-with-a-spell-slot-per-turn"].page) == (179, 105)
+
+
+def test_a_rule_heading_must_round_trip(srd_pdf):
+    sys.path.insert(0, str(REPO))
+    from dnd_doc_builder.content_yaml import load
+    from tools.check_srd.run import check
+    e = load(REPO / "src/dnd_doc_builder/rules/data/srd-5.2.1/glossary/attack.yaml").data
+    assert check(e, [177]) == []
+    bad = check({**e, "tag": "Bonus Action"}, [177])
+    assert [(p.check, p.where, p.ours) for p in bad] == [("statline", "heading", "Attack [Bonus Action]")]
 
 
 def test_conditions(rules):

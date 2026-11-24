@@ -2,6 +2,8 @@
 
   claude check                       one tiny live call: the key, the model, a ledger line, the cost arithmetic
   claude spend [--since DATE] [--by task|command|step]   totals from the ledger
+  claude pack <slug | folder | rules_id> [--section NAME] [--out DIR]
+                                     the grounding pack as JSON (no API call), with a token estimate per layer
 """
 from __future__ import annotations
 
@@ -57,6 +59,33 @@ def cmd_spend(a):
     return 0
 
 
+T2_SLOTS = ("guide.intro", "guide.glance", "guide.combat", "guide.outside-combat", "guide.spells",
+            "guide.build-paths", "guide.tips", "guide.summary", "v2.combat-modes", "v2.your-turn", "v2.concentration")
+
+
+def cmd_pack(a):
+    from . import pack as P
+    out = a.out or P.PACKS
+    if ":" in a.subject:                                     # a rules_id: a card or a library guide section
+        from ..paths import resources_dir
+        from ..rules.loader import load_rules
+        priv = a.private or ([resources_dir() / "private" / "rules"]
+                             if (resources_dir() / "private" / "rules").is_dir() else [])
+        rules = load_rules(private=priv)
+        slot = "card" if "/" in a.subject else "library-guide"
+        packs = [P.entry_pack(rules, a.subject, slot)]
+    else:
+        subj = P.locate(a.subject, a.characters)
+        packs = [P.character_pack(subj, s) for s in (a.section or T2_SLOTS)]
+    for pk in packs:
+        path = P.write(pk, out)
+        est = ", ".join(f"{l.name} ~{l.tokens}" for l in pk.layers)
+        print(f"{path}: {est} tokens (estimate); {len(pk.rules_ids)} rules entries; "
+              f"{'shareable' if pk.shareable else 'private'}"
+              + (f"; {pk.dropped} item(s) left out for consent" if pk.dropped else ""))
+    return 0
+
+
 def run(fn, a):
     """Run a command; the layer's errors are one scrubbed line and exit 1 (never a traceback with data)."""
     try:
@@ -67,11 +96,18 @@ def run(fn, a):
 
 
 def add_parsers(sub):
-    p = sub.add_parser("claude", help="the Claude layer: check | spend")
+    p = sub.add_parser("claude", help="the Claude layer: check | spend | pack")
     csub = p.add_subparsers(dest="claude_command", required=True)
     q = csub.add_parser("check", help="one tiny live call (key, model, ledger line, cost)")
     _common(q, live_only=True)
     q.set_defaults(func=lambda a: run(cmd_check, a))
+    q = csub.add_parser("pack", help="write a grounding pack as JSON (no API call)")
+    q.add_argument("subject", help="a character slug or folder, or a rules_id (a card or a library guide section)")
+    q.add_argument("--section", action="append", metavar="NAME", help="a slot (slots.yaml), repeatable; default: all T2 slots")
+    q.add_argument("--out", metavar="DIR", help="default: .cache/packs/")
+    q.add_argument("--characters", action="append", default=[], metavar="DIR")
+    q.add_argument("--private", action="append", default=[], metavar="DIR", help="private rules for a rules_id")
+    q.set_defaults(func=lambda a: run(cmd_pack, a))
     q = csub.add_parser("spend", help="ledger totals")
     q.add_argument("--since", metavar="YYYY-MM-DD")
     q.add_argument("--by", choices=("task", "command", "step"))

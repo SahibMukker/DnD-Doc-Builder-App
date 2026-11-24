@@ -312,6 +312,44 @@ def conditions():
     return out
 
 
+# ---------------------------------------------------------------- rules of play (Phase 3b)
+# The Rules Glossary entries the documents explain (a turn, concentration, resting, healing), by
+# their printed heading, and the one chapter rule they need that isn't a glossary entry.
+RULE_HEADINGS = (
+    "Action", "Bonus Action", "Reaction",
+    "Attack [Action]", "Dash [Action]", "Disengage [Action]", "Dodge [Action]", "Help [Action]", "Hide [Action]",
+    "Influence [Action]", "Magic [Action]", "Ready [Action]", "Search [Action]", "Study [Action]",
+    "Utilize [Action]",
+    "Opportunity Attacks", "Unarmed Strike", "Concentration", "Bloodied", "Temporary Hit Points",
+    "Death Saving Throw", "Hit Point Dice", "Short Rest", "Long Rest",
+)
+RULE_SECTIONS = (("One Spell with a Spell Slot per Turn", 105),)    # (heading, PDF page): Spellcasting chapter
+
+
+def _rule(head, body, name, tag=None):
+    return {"id": kebab(name), "kind": "rule", "name": name, "source": "srd-5.2.1", **({"tag": tag} if tag else {}),
+            **_pages([head] + body), "text": stream.blocks(body)}
+
+
+def rules():
+    got = {}
+    for head, body in entries(stream.lines(range(176, 192))):
+        t = head.text.strip()
+        if t in RULE_HEADINGS:
+            m = re.fullmatch(r"(.+) \[(\w+)\]", t)
+            got[t] = _rule(head, body, *(m.groups() if m else (t,)))
+    missing = [h for h in RULE_HEADINGS if h not in got]
+    if missing:
+        raise ConvertError(f"Rules Glossary: no entry {missing}")
+    out = [got[h] for h in RULE_HEADINGS]
+    for heading, page in RULE_SECTIONS:
+        hit = [(h, b) for h, b in entries(stream.lines([page])) if h.text.strip() == heading]
+        if len(hit) != 1:
+            raise ConvertError(f"p. {page}: {len(hit)} headings {heading!r}")
+        out.append(_rule(*hit[0], heading))
+    return out
+
+
 # ---------------------------------------------------------------- languages
 LANGUAGES_PAGE = 20
 

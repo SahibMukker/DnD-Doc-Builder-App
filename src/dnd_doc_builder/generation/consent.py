@@ -1,7 +1,7 @@
 """The consent register (D13): `<resources>/private/consents.yaml`, private, never committed.
 
     characters:
-      <slug>: {by: <who consented>, date: YYYY-MM-DD, scope: [private, api]}
+      <slug>: {by: <who consented>, date: YYYY-MM-DD, scope: [private, api], names: [other spellings]}
     campaigns:
       <name>: {by: ..., date: ..., scope: [storage, api]}
 
@@ -12,6 +12,7 @@ missing. Committed fixtures (the invented Wren and Tess, the fixture campaign) n
 """
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Literal
@@ -33,6 +34,7 @@ class Consent(BaseModel):
     by: str = Field(min_length=1)
     date: str = Field(pattern=r"^\d{4}-\d{2}-\d{2}$")
     scope: list[Scope] = Field(min_length=1)
+    names: list[str] = []        # how campaign text names the character (a nickname, a misspelling), besides its slug
 
 
 class Register(BaseModel):
@@ -82,6 +84,15 @@ def check(holds: Holds, path=None):
                 bad.append(f"{kind} {name!r} is listed without `api` (scope: {', '.join(c.scope)})")
     if bad:
         raise ConsentError("consent guard: " + "; ".join(bad) + " (nothing was sent)")
+
+
+def slug_for(name: str, reg: Register) -> str | None:
+    """The register slug a character's printed name belongs to (its slug, or one of its names)."""
+    k = re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
+    for slug, c in reg.characters.items():
+        if k == slug or name in c.names:
+            return slug
+    return None
 
 
 def allowed(kind: str, name: str, path=None) -> bool:

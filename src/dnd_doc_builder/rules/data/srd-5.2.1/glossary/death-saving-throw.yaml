@@ -1,0 +1,9 @@
+# SRD 5.2.1 (CC-BY-4.0; attribution in _dataset.yaml). Written by tools/convert_srd from the PDF:
+# don't edit by hand (fix the converter or its overlay, then rerun it).
+id: death-saving-throw
+kind: rule
+name: Death Saving Throw
+source: srd-5.2.1
+page: 181
+text:
+- A player character must make a Death Saving Throw (also called a Death Save) if they start their turn with 0 Hit Points. *See also* “Playing the Game” (“Damage and Healing”).
