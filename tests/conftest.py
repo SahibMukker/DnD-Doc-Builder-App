@@ -76,7 +76,17 @@ def _guard_sockets():
             raise ConnectionRefusedError(f"network blocked in the default test suite: {address!r} (run pytest -m live)")
         return real_connect_ex(self, address)
 
+    real_getaddrinfo = socket.getaddrinfo
+
+    def getaddrinfo(host, *args, **kwargs):       # no DNS lookups either
+        h = host.decode() if isinstance(host, bytes) else host
+        if h is not None and not local((h,)) and h not in ("0.0.0.0", ""):
+            BLOCKED.append(h)
+            raise socket.gaierror(f"network blocked in the default test suite: no DNS lookup of {h!r} (run pytest -m live)")
+        return real_getaddrinfo(host, *args, **kwargs)
+
     socket.socket.connect, socket.socket.connect_ex = connect, connect_ex
+    socket.getaddrinfo = getaddrinfo
 
 
 def pytest_configure(config):

@@ -235,6 +235,7 @@ def test_the_key_never_reaches_a_ledger_line_a_replay_or_an_error(ledger, tmp_pa
 
 
 # ---------------------------------------------------------------- the network guard
+@pytest.mark.slow          # importing the anthropic SDK takes ~4 s; the guard itself is on in every run
 def test_a_live_call_in_the_default_suite_fails_loudly(ledger, tmp_path, monkeypatch):
     monkeypatch.setenv("ANTHROPIC_API_KEY", PLANTED)
     before = len(BLOCKED)
@@ -243,3 +244,31 @@ def test_a_live_call_in_the_default_suite_fails_loudly(ledger, tmp_path, monkeyp
         c.call(req(c), Meta("card", "x"))
     assert len(BLOCKED) > before                                        # the guard refused the socket
     assert [x["outcome"] for x in L.read(ledger)] == ["error"]
+
+
+def test_the_guard_refuses_outbound_sockets_and_dns_lookups():
+    import socket
+    with pytest.raises(socket.gaierror, match="network blocked"):
+        socket.create_connection(("api.anthropic.com", 443), timeout=1)
+    s = socket.socket()
+    try:
+        with pytest.raises(ConnectionRefusedError, match="network blocked"):
+            s.connect(("160.79.104.10", 443))
+    finally:
+        s.close()
+
+
+# ---------------------------------------------------------------- thinking is part of output_tokens
+def test_thinking_tokens_are_information_only():
+    """The API counts thinking inside output_tokens; cost_usd uses output_tokens alone, so the same
+    output with more or less of it thinking costs the same."""
+    assert cost(usage(o=400, thinking=0), P) == cost(usage(o=400, thinking=399), P) == pytest.approx(0.0113)
+    assert cost(usage(o=800, thinking=399), P) == pytest.approx(0.0113 + 400 * 10 / 1e6)
+
+
+def test_the_ledger_prices_output_tokens_and_records_thinking_apart(ledger, tmp_path):
+    c = client(ledger, tmp_path, Fake(use=usage(i=0, w=0, r=0, o=1000, thinking=900)))
+    c.call(req(c), Meta("card", "x"))
+    line = L.read(ledger)[-1]
+    assert (line["output_tokens"], line["thinking_tokens"]) == (1000, 900)
+    assert line["cost_usd"] == pytest.approx(1000 * 10 / 1e6)          # not (1000 + 900) × $10/M

@@ -520,12 +520,41 @@ def feats_blocks(ctx):
     return [{"table": {"widths": [0.4, 0.2, 0.4], "header": ["Feat", "Taken at level", "Kind"], "rows": rows}}]
 
 
+def timeline_picks(ctx) -> dict:
+    """{level: [names]}: every pick of a feature's option (inline, like a Divine Order, or from a
+    class option list, like Metamagic) and every feat picked by a choice, at the level of its
+    choice key. Skills, tools, languages, equipment, spells and ability increases aren't listed:
+    the sheets show those."""
+    from ..rules.check import rules_option
+    out = {}
+    for ch in ctx.res20.choices:
+        if ch.answered_by != "choices" or ch.creation_only or not ch.answer:
+            continue
+        for p in ch.answer:
+            name = None
+            if ":feat:" in p:
+                e = ctx.entry(p)
+                name = e.name if e is not None else None
+            elif ch.owner.count("/") == 1:                     # the owner is a feature: p may be its option
+                try:
+                    o = rules_option(ctx.rules, f"{ch.owner}/{p.split('/')[-1]}")
+                except KeyError:
+                    o = None
+                name = o.name if o is not None else None
+            if name:
+                out.setdefault(ch.level, []).append(name)
+    return out
+
+
 def timeline_blocks(ctx, colour):
+    """Levels 1-20: the title names the class and subclass features gained (three at most); the
+    row's lines list every pick made at that level (timeline_picks), so no pick is cut off."""
     by_level = {}
     for f in ctx.res20.features:
-        # a picked option-list option (rules_id <entry>/<feature>/<option>) is shown as its level's choice
+        # a picked option-list option (rules_id <entry>/<feature>/<option>) is listed with the picks
         if f.origin in ("class", "subclass") and not f.rid.endswith("-subclass") and f.rid.count("/") < 2:
             by_level.setdefault(f.level, []).append(f.name)
+    picks = timeline_picks(ctx)
     choice_levels = {ch.level for ch in ctx.res20.choices if not ch.creation_only and ch.answered_by != "spellcasting"}
     rows = []
     for lv in range(1, 21):
@@ -533,7 +562,10 @@ def timeline_blocks(ctx, colour):
         if not names_ and lv not in choice_levels:
             continue
         title = ", ".join(names_[:3]) + (" …" if len(names_) > 3 else "") or "A new choice"
-        rows.append({"level": str(lv), "title": title, "choice": lv in choice_levels, "hot": lv == ctx.c.level})
+        row = {"level": str(lv), "title": title, "choice": lv in choice_levels, "hot": lv == ctx.c.level}
+        if picks.get(lv):
+            row["lines"] = ["Picked: " + ", ".join(picks[lv])]
+        rows.append(row)
     return [{"level_timeline": {"colour": colour, "rows": rows}}]
 
 

@@ -316,7 +316,7 @@ The base layouts' blocks (any section may use them; they need the character's ru
 | `include_rules` | `of: class \| subclass \| species \| background`, `slots?`: the library guide section whose `rules_id` is the build's |
 | `spells_auto` | `colour?`: for a caster, a Spells section with a table of the character's spells |
 | `gear_auto`, `feats_auto` | tables of `equipment` and the feats taken |
-| `timeline_auto` | `colour?`: levels 1-20 of the class: features and choices |
+| `timeline_auto` | `colour?`: levels 1-20 of the class: the features gained (up to three in the title) and, on a line of their own, every pick made at that level: a feature's option (inline, like a Divine Order, or from a class option list, like Metamagic) and every feat a choice picked. Skills, tools, languages, equipment, spells and ability increases aren't listed (the sheets show them) |
 | `named_slot` | as v2 |
 
 The base layouts' extra template names: `class_name subclass_name class_title species_name
