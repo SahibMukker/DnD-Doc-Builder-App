@@ -43,6 +43,60 @@ def pytest_addoption(parser):
                      help="rewrite the story snapshots (tests/snapshots.py) from the current build")
 
 
+# ---------------------------------------------------------------- the Claude layer (Phase 3b)
+# The default suite (quick and full) never reaches the network: outbound sockets are refused
+# (loopback is allowed), generation runs in replay mode, and the ledger is a throwaway file.
+# Tests marked `live` (real API calls, real money) run only when -m selects them: `pytest -m live`.
+BLOCKED: list = []          # every outbound address the guard refused (tests/test_generation_client.py)
+
+
+def live_selected(config) -> bool:
+    expr = (config.getoption("markexpr") or "").replace("(", " ").replace(")", " ").split()
+    return "live" in expr and not any(a == "not" and b == "live" for a, b in zip(expr, expr[1:]))
+
+
+def _guard_sockets():
+    import socket
+
+    def local(address):
+        host = address[0] if isinstance(address, tuple) else address
+        return isinstance(host, str) and (host in ("localhost", "::1") or host.startswith("127."))
+
+    real_connect, real_connect_ex = socket.socket.connect, socket.socket.connect_ex
+
+    def connect(self, address):
+        if self.family != getattr(socket, "AF_UNIX", None) and not local(address):
+            BLOCKED.append(address)
+            raise ConnectionRefusedError(f"network blocked in the default test suite: {address!r} (run pytest -m live)")
+        return real_connect(self, address)
+
+    def connect_ex(self, address):
+        if self.family != getattr(socket, "AF_UNIX", None) and not local(address):
+            BLOCKED.append(address)
+            raise ConnectionRefusedError(f"network blocked in the default test suite: {address!r} (run pytest -m live)")
+        return real_connect_ex(self, address)
+
+    socket.socket.connect, socket.socket.connect_ex = connect, connect_ex
+
+
+def pytest_configure(config):
+    if live_selected(config):
+        return
+    _guard_sockets()
+    os.environ["DND_GEN_MODE"] = "replay"
+    import tempfile
+    os.environ["DND_GEN_LEDGER"] = str(Path(tempfile.mkdtemp(prefix="dnd-ledger-")) / "api-ledger.jsonl")
+
+
+def pytest_collection_modifyitems(config, items):
+    if live_selected(config):
+        return
+    skip = pytest.mark.skip(reason="live API test: run with pytest -m live")
+    for item in items:
+        if "live" in item.keywords:
+            item.add_marker(skip)
+
+
 @pytest.fixture(scope="session")
 def update_snapshots(request) -> bool:
     return request.config.getoption("--update-snapshots")

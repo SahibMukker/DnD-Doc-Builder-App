@@ -1,0 +1,49 @@
+# Claude generation settings (Phase 3b; docs/GENERATION.md). Committed; no secrets here.
+# The API key is read from ANTHROPIC_API_KEY or the repo's .env (gitignored), never from this file.
+phase: 3b
+caps:
+  phase_usd: 20          # every ledger line of the phase (since phase_start), worst case of the next call included
+  command_usd: 2         # one command's calls; `--cap USD` may lower it for a run, never raise it
+  phase_start: '2026-11-23'
+cache_ttl: 5m            # the pack's cache breakpoints: 5m or 1h
+tasks:
+  card:
+    model: claude-sonnet-5-5
+    max_tokens: 6000
+    effort: low
+    thinking: adaptive
+    retries: 1
+  library-guide:
+    model: claude-sonnet-5-5
+    max_tokens: 16000
+    effort: medium
+    thinking: adaptive
+    retries: 1
+  guide-section:
+    model: claude-sonnet-5-5
+    max_tokens: 12000
+    effort: medium
+    thinking: adaptive
+    retries: 1
+  v2-section:
+    model: claude-sonnet-5-5
+    max_tokens: 12000
+    effort: medium
+    thinking: adaptive
+    retries: 1
+  check:
+    model: claude-sonnet-5-5
+    max_tokens: 16
+    effort: low
+    thinking: between_tools      # thinking off (Sonnet 5.5 refuses `disabled`)
+    retries: 1
+# USD per million tokens.
+prices:
+  claude-sonnet-5-5:
+    date: '2026-11-23'
+    source: https://platform.claude.com/docs/en/about-claude/pricing
+    input: 2.0
+    output: 10.0
+    cache_write_5m: 2.5
+    cache_write_1h: 4.0
+    cache_read: 0.1

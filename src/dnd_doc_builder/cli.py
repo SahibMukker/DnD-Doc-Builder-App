@@ -11,6 +11,7 @@
   rules          the rules data (SRD 5.2.1 + --private layers): validate | show <kind> <id> | search <text> | schema
   characters     characters from rules: schema | resolve | choices | new | level-up
   content        a character's sections: status (hand-written / generated-current / stale / locked)
+  claude         the Claude layer (Phase 3b): check | spend
 
 Library and campaign folders are passed explicitly (--library / --campaigns, repeatable): the
 engine's only built-in rules content is the SRD 5.2.1 rules data (`rules`).
@@ -201,6 +202,9 @@ def main(argv=None):
 
     from .characters.cli import add_parsers as add_character_parsers
     add_character_parsers(sub)
+
+    from .generation.cli import add_parsers as add_claude_parsers     # imports no SDK until a live call
+    add_claude_parsers(sub)
 
     p = sub.add_parser("format", help="rewrite YAML files in the canonical form")
     p.add_argument("folder")

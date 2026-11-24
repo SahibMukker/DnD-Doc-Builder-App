@@ -137,6 +137,10 @@ Rules:
     `private/rules/phb-2024/_dataset.yaml` (the PHB's sha256 and page count, `page_basis:
     pdf_index`, `page_offset: 3`, from `tools/check_private`) and the 2014 sources'
     `_dataset.yaml` (`page_basis: printed`; RULES_FORMAT.md, "Page basis").
+  - `private/consents.yaml` **may be written** (Phase 3b): the consent register (D13), which
+    characters and campaigns may go to the Claude API (`generation/consent.py`).
+  - `private/library/` **may be written** (Phase 3b): the private card library (`features/`,
+    `guide/`), cards and library guide sections Claude wrote from the private rules stubs.
   - `private/books/` is **read-only**: the 2024 Player's Handbook PDF.
 - **Nothing from `private/rules/` or `private/books/` may ever be committed, quoted in tests,
   snapshots or committed docs, or copied into entry text.** Tests that use them read them by
