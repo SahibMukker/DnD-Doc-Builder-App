@@ -21,7 +21,7 @@ def _words(t: str) -> list[str]:
 
 
 def test_the_style_guide_has_a_version_and_is_in_every_static_layer():
-    assert STYLE.startswith("---\nversion: 1\n---\n") and P.style_version() == 1
+    assert STYLE.startswith("---\nversion: 2\n---\n") and P.style_version() == 2
     rules = load_rules()
     for task in P.TASK_FILES:
         assert "# Style guide" in P.static_layer(task, rules)[0]
@@ -31,9 +31,20 @@ def test_the_style_guide_covers_what_step_4_asks_for():
     for heading in ("## Voice and person", "## Sentences and paragraphs", "## Layouts that work", "## Naming rules",
                     "## Numbers", "## Spelling and characters", "## Never"):
         assert heading in STYLE
-    for point in ("turn plan", "Canadian spelling", "Never invent a rule", "only the DM can make", "No filler",
+    for point in ("turn plan", "Canadian spelling", "Never invent a rule", "ask the DM only about", "No filler",
                   "is a template, never typed"):
         assert point in STYLE
+
+
+def test_version_2s_rules():
+    assert "two uses" not in STYLE.replace('("two uses", "twice per Long Rest")', "")   # only as what not to write
+    assert "-ize, not -ise" in STYLE and "organize" in STYLE and "organise" not in STYLE and "personalised" not in STYLE
+    assert "a level 3 spell slot" in STYLE and "level 1+ slots" in STYLE
+    assert "third-level" not in STYLE.replace('Not "third-level slot"', "")
+    assert "four rows: Action, Bonus action, Reaction and Movement" in STYLE and "Any time" not in STYLE
+    assert STYLE.count("free action") == 1 and "never write the phrase" in STYLE
+    assert "exactly as the pack states it" in STYLE and "only about what the pack leaves open" in STYLE
+    assert "Choices at the next 2 choice levels" in STYLE
 
 
 def test_the_style_guide_quotes_none_of_elias(content_1b):

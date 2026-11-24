@@ -6,8 +6,10 @@
   2. subject (system, cache breakpoint):
      - a character: character.yaml (player text included), the full resolver output, the template
        values, every rules entry of its resolved features, options, feats, spells and items (SRD
-       verbatim; private stubs as written), the class table, the campaign layer if it has one, and
-       exemplars (D12: none for Elias or the fixtures);
+       verbatim; private stubs as written), the class table, the choices at the character's next
+       two choice levels with every allowed option's entry (`characters choices --level`: build
+       paths name only these), the campaign layer if it has one, and exemplars (D12: none for
+       Elias or the fixtures);
      - a card or library guide section: the rules entry and the entries it refers to; no character;
   3. section (the user message, never cached): the slot, its purpose and length budget, the rules_ids
      it focuses on, and the titles of the document's other sections.
@@ -275,6 +277,41 @@ def _load(subject: Subject):
 
 
 # ---------------------------------------------------------------- layer 2: a character
+CHOICE_LEVELS = 2
+
+
+def next_choices(c, rules, level: int, n: int = CHOICE_LEVELS) -> list:
+    """The choices first opened at the character's next `n` choice levels (as `characters choices
+    --level L` lists them), with every allowed option as a rules entry: [{level, key, label, choose,
+    options: [{rules_id, name, entry}]}]."""
+    from ..characters.resolve import resolve
+    from ..rules.check import resolve_rules_id, rules_option
+    out, levels = [], 0
+    for lv in range(level + 1, 21):
+        r2 = resolve(c, rules, level=lv, check_fields=False)
+        new = [x for x in r2.choices if x.level == lv and not x.creation_only and not x.answer]
+        if not new:
+            continue
+        for x in sorted(new, key=lambda x: x.key):
+            opts = []
+            for a in x.allowed:
+                rid = a if ":" in a else f"{x.owner}/{a}"
+                try:
+                    e, f = resolve_rules_id(rules, rid)
+                except KeyError:
+                    opts.append({"id": a})
+                    continue
+                o = rules_option(rules, rid)
+                obj = o or f or e
+                data = obj.model_dump(by_alias=True, exclude_none=True, mode="json")
+                opts.append({"rules_id": rid, "name": obj.name, "entry": data})
+            out.append({"level": lv, "key": x.key, "label": x.label, "choose": x.choose, "options": opts})
+        levels += 1
+        if levels == n:
+            break
+    return out
+
+
 def focus_ids(kind, r, c, rules) -> list:
     feats = [f.rid for f in r.features if f.rid.split("/")[-1] not in ("ability-score-improvement", "spellcasting")]
     spells = _spell_ids(c, rules)
@@ -370,6 +407,11 @@ def character_layer(subject: Subject, consents=None):
             if _rid(e) not in ids:
                 entries.append({"rules_id": _rid(e), **e.model_dump(by_alias=True, exclude_none=True, mode="json")})
                 ids.add(_rid(e))
+    coming = next_choices(c, rules, r.level)
+    for ch_ in coming:
+        for o in ch_["options"]:
+            if "rules_id" in o:
+                ids.add(o["rules_id"])
     k = _entry(rules, b.class_)
     future = [{"level": f.level, "rules_id": _rid(e, f.id), "name": f.name}
               for e in [k, _entry(rules, b.subclass) if b.subclass else None] if e is not None
@@ -381,6 +423,8 @@ def character_layer(subject: Subject, consents=None):
         "# Rules entries of this character (SRD verbatim; private sources as written)\n" + dump(entries),
         f"# {k.name} class table (levels 1-20)\n" + dump(_class_table(k)),
         "# Class and subclass features still to come\n" + dump(future),
+        f"# Choices at the next {CHOICE_LEVELS} choice levels, with every allowed option (build paths name only "
+        "these)\n" + (dump(coming) if coming else "(none)\n"),
     ]
     if camp_data is not None:
         parts.append(f"# The campaign ({camp.name}; DM's text, consented)\n" + dump(camp_data))

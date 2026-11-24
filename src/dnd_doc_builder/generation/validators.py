@@ -8,14 +8,18 @@ so a retry can send them back. Errors fail the output; warnings are listed for t
                 entries is in the pack fails. No allow-list: every rule of play and condition is in
                 every pack's static layer. A single capitalised word at the start of a sentence,
                 item or cell (Shield, Light, Command as ordinary words) is only a warning when it
-                isn't in the pack, unless it's bold or italic. Title-Case phrases in no lexicon and
-                not a name from the pack (the character, companions, campaign terms) are warnings.
+                isn't in the pack, unless it's bold or italic. A Title-Case phrase that is no name
+                in the pack (rules, the character, companions, places, campaign terms) fails when it
+                has two or more words and stands mid-sentence or in bold; a bullet's bold lead-in
+                (ending in a full stop) and headings are exempt. Single capitalised words, and
+                phrases at the start of a sentence in plain text, are warnings.
   V3 numbers    templates out, then:
                 - a dice expression (with its + N) must appear in the pack's rules text;
                 - a number in a derived-value context (after a signed + / -, DC, AC, to hit /
                   attack, HP / hit points, modifier, proficiency bonus; a count of slots, uses,
-                  charges or Hit Point Dice) that equals one of the character's derived values
-                  fails: it must be a template;
+                  charges, attacks or Hit Point Dice) that equals one of the character's derived
+                  values fails: it must be a template. In the counts, the words one to twenty do
+                  too, and once / twice / thrice per rest;
                 - every other number must appear in the pack (rules text or character data);
                 - const(N) passes only when N is in the pack's rules text; a template with no
                   name in it ({{15}}) fails.
@@ -100,7 +104,7 @@ def entry_context(rules, pack) -> Context:
 
 # ---------------------------------------------------------------- the pack's text
 RULES_HEADINGS = ("Rules of play and conditions", "Rules entries", "The owner entry", "The feature", "The option",
-                  "Feature ", "Spell ", "Class and subclass features")
+                  "Feature ", "Spell ", "Class and subclass features", "Choices at the next")
 
 
 def _chunks(text):
@@ -207,6 +211,8 @@ def lexicon(rules) -> dict:
     for e in rules.all():
         rid = _rid(e)
         add(e.name, rid)
+        if e.kind in ("rule", "condition"):              # Opportunity Attack(s), Bonus Action(s)
+            add(e.name[:-1] if e.name.endswith("s") else e.name + "s", rid)
         feats = list(getattr(e, "features", []) or []) + list(getattr(e, "traits", []) or [])
         lists = {}
         for f in feats:
@@ -254,9 +260,17 @@ def _sentence_start(s: str, i: int) -> bool:
     return j < 0 or s[j] in SENTENCE_END
 
 
+def _lead_in(s: str, emph: list) -> int:
+    """The length of a bullet's bold lead-in (bold from the start, ending in a full stop), or 0."""
+    k = 0
+    while k < len(s) and emph[k]:
+        k += 1
+    return k if k and s[:k].rstrip().endswith(".") else 0
+
+
 def name_hits(ctx, out: GenOutput):
     """(location, name, rules_ids, sentence-initial single word, emphasised) for every lexicon hit,
-    and the Title-Case phrases in no lexicon."""
+    and (location, phrase, fails) for the Title-Case phrases in no lexicon."""
     lex, pat = _lex(ctx)
     hits, unknown = [], []
     for loc, text, heading in fields(out):
@@ -272,14 +286,18 @@ def name_hits(ctx, out: GenOutput):
                 covered[k] = True
         if heading:
             continue
+        lead = _lead_in(s, emph) if ".items[" in loc else 0
         for m in CAP_RUN.finditer(s):
             if any(covered[m.start():m.end()]):
                 continue
-            phrase = m.group(0).rstrip("’'s").rstrip("’'")
+            phrase = re.sub(r"['’]s?$", "", m.group(0))
             words = phrase.split()
-            if len(words) == 1 and _sentence_start(s, m.start()):
+            initial = _sentence_start(s, m.start())
+            if len(words) == 1 and initial:
                 continue
-            unknown.append((loc, phrase))
+            bold = any(emph[m.start():m.end()])
+            fails = len(words) > 1 and (not initial or bold) and not m.end() <= lead
+            unknown.append((loc, phrase, fails))
     return hits, unknown
 
 
@@ -321,13 +339,20 @@ def v2(ctx, hits, unknown) -> list:
         msgs.append(Message("V2", loc, f"{name!r} names {', '.join(sorted(rids))}",
                             "that entry isn't in this pack: name only what the pack gives you"))
     known = {_apos(n) for n in ctx.pack.names} | VOCAB
+    known |= {w for n in known for w in n.split()}
     seen = set()
-    for loc, phrase in unknown:
-        if phrase in known or phrase in seen or all(w in known for w in phrase.split()):
+    for loc, phrase, fails in unknown:
+        words = [re.sub(r"['’]s?$", "", w) for w in phrase.split() if w not in ("of", "the", "and", "to", "in", "on")]
+        if phrase in known or (loc, phrase) in seen or all(w in known for w in words):
             continue
-        seen.add(phrase)
-        msgs.append(Message("V2", loc, f"{phrase!r}", "a Title-Case phrase in no rules lexicon and no name from the "
-                                                       "pack: check it isn't invented", "warning"))
+        seen.add((loc, phrase))
+        if fails:
+            msgs.append(Message("V2", loc, f"{phrase!r}", "a Title-Case name that is no rules name, character, "
+                                                           "companion, place or campaign term in this pack: don't "
+                                                           "invent names (write it in lower case if it isn't a name)"))
+        else:
+            msgs.append(Message("V2", loc, f"{phrase!r}", "a Title-Case word in no rules lexicon and no name from the "
+                                                           "pack: check it isn't invented", "warning"))
     return msgs
 
 
@@ -341,12 +366,28 @@ CONTEXTS = [
     r"\b(\d+)\s*(?:HP|hit points?)\b", r"\b(?:HP|hit points?)\s*(?::|of|is)?\s*(\d+)\b",
     r"\bmodifier\s+(?:of\s+|is\s+)?(\d+)\b", r"\b(\d+)\s+modifier\b",
     r"\bproficiency bonus\s+(?:of\s+|is\s+)?(\d+)\b",
-    r"\b(\d+)\s+(?:(?:level[- ]\d+|\d+(?:st|nd|rd|th)|first|second|third|fourth|fifth|sixth|seventh|eighth|ninth)"
-    r"(?:[- ]level)?\s+)?(?:spell\s+)?slots?\b",
-    r"\b(\d+)\s+(?:uses?|charges?)\b",
-    r"\b(\d+)\s+(?:Hit Point Dice|Hit Dice)\b",
+    r"(?<!level )(?<!level-)\b(\d+)\s+" + r"(?:(?:level[- ]\d+\+?|\d+(?:st|nd|rd|th)|first|second|third|fourth|fifth|"
+    r"sixth|seventh|eighth|ninth)(?:[- ]level)?\s+)?(?:spell\s+)?slots?\b",
+    r"(?<!level )\b(\d+)\s+(?:uses?|charges?)\b",
+    r"(?<!level )\b(\d+)\s+(?:Hit Point Dice|Hit Dice)\b",
+    r"(?<!level )\b(\d+)\s+(?:weapon\s+)?attacks?\b",
 ]
 CONTEXT_RES = [re.compile(p, re.IGNORECASE) for p in CONTEXTS]
+NUMBER_WORDS = {w: i for i, w in enumerate(
+    "one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen "
+    "eighteen nineteen twenty".split(), 1)}
+_W = "|".join(NUMBER_WORDS)
+# the count contexts with the count in words ("two uses"), and once / twice / thrice per rest
+WORD_CONTEXTS = [re.compile(p, re.IGNORECASE) for p in (
+    rf"\b({_W})\s+(?:(?:level[- ]\d+\+?|\d+(?:st|nd|rd|th)|first|second|third|fourth|fifth|sixth|seventh|eighth|"
+    rf"ninth)(?:[- ]level)?\s+)?(?:spell\s+)?slots?\b",
+    rf"\b({_W})\s+(?:uses?|charges?)\b",
+    rf"\b({_W})\s+(?:Hit Point Dice|Hit Dice)\b",
+    rf"\b({_W})\s+(?:weapon\s+)?attacks?\b",
+    r"\b(once|twice|thrice)\b(?=[^.;]{0,40}?\b(?:per|a|each|every|before|after|between|until)\s+(?:your\s+next\s+|a\s+)?"
+    r"(?:Short|Long|Short or Long)\s+Rests?\b|\s+(?:per|a)\s+day\b)",
+)]
+TIMES = {"once": 1, "twice": 2, "thrice": 3}
 
 
 def derived_values(ctx) -> dict:
@@ -456,6 +497,14 @@ def v3(ctx, out: GenOutput) -> list:
                                         f"(or {{{{const({n})}}}} if the rules text states it)"))
                     for k in range(a, b):
                         used[k] = True
+        for rx in WORD_CONTEXTS:
+            for m in rx.finditer(s):
+                w = m.group(1).lower()
+                n = TIMES.get(w) or NUMBER_WORDS[w]
+                if n in derived:
+                    msgs.append(Message("V3", loc, f"{m.group(0).strip()!r}",
+                                        f"{n} is the character's {', '.join(derived[n][:3])}: a count of the "
+                                        f"character's own is a template, never a number or a number word"))
         for m in NUM_RE.finditer(s):
             a, b = m.span(1)
             if any(used[a:b]):

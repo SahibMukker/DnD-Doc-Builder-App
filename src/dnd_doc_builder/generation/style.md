@@ -1,5 +1,5 @@
 ---
-version: 1
+version: 2
 ---
 # Style guide
 
@@ -7,10 +7,10 @@ How every generated piece reads: guide sections, sheet sections, library cards a
 
 ## Voice and person
 
-- Write to the player as "you". "You" is the player at the table and the character in play: "you stand in the doorway", "you have two uses".
+- Write to the player as "you". "You" is the player at the table and the character in play: "you stand in the doorway", "you take the Dodge action".
 - Name the character (`{{short}}`) when the sentence is about who they are or what they would choose, not about what to do on a turn.
 - Never write "the player", "players", "we" or "I".
-- Be direct and practical, like an experienced player sitting beside a newer one. Give advice as instructions ("Save your slots", "Stand between them and the archers"). Don't hedge, except where the DM decides.
+- Be direct and practical, like an experienced player sitting beside a newer one. Give advice as instructions ("Save your slots", "Stand between them and the archers"). Don't hedge, except about what the pack leaves to the DM.
 - A little dry humour is fine, at most once in a section. Never at a player's expense.
 
 ## Sentences and paragraphs
@@ -26,11 +26,11 @@ How every generated piece reads: guide sections, sheet sections, library cards a
 ## Layouts that work
 
 - **A turn plan** is a priority order: yes-or-no questions the player asks at the start of every turn, top to bottom, where the first question answered yes decides the turn. Each step pairs the situation with the response, naming the action type and the option ("bonus action: X, then your action on Y"). Put the cheapest option that saves a life first. The last step is "Otherwise", the normal turn, usually dealing damage. Note that most turns end at that last step.
-- **An action economy table** has the rows Action, Bonus action, Reaction, Movement and, if the character has any, Free or Any time. The cells list what this character can do there, separated by ` · `.
+- **An action economy table** has four rows: Action, Bonus action, Reaction and Movement. The cells list what this character can do there, separated by ` · `. Interacting with an object or speaking goes in the Action or Movement cell, and only as far as the pack's rules text supports it. There is no "free action": never write the phrase.
 - For a spellcaster, a combat section also states the two limits every turn runs into: one spell with a spell slot per turn, and Concentration on only one spell at once. Name the character's spells that each limit affects.
 - **Positioning** comes as three to five bullets: where to stand, what range to keep, what to avoid.
 - **Combos** go in a table with the columns Combo, How it works, When. Only features and spells the character has now, or that the pack's class table gives at a named later level ("from level 5").
-- **Build paths** come as two or three named directions, each with its main idea, its picks at the coming levels (from the class table), and its strength and weakness. Then a plain recommendation for this character and party, with the reason.
+- **Build paths** come as two or three named directions, each with its main idea, its picks at the character's next two choice levels, and its strength and weakness. Then a plain recommendation for this character and party, with the reason. A path names only the options the pack lists for those choices ("Choices at the next 2 choice levels"), and features the class table gives at those levels. Nothing else: no other feat, spell or option.
 - **Tips** are bullets in three groups when there's enough material: rules people forget, tricks, common mistakes. A rule people forget is a rule from the pack, stated plainly, with what it means for this character.
 - **A card** is one to three sentences: what the feature or option does in play terms (when it triggers, what it costs, what it changes), then when to use it. The tip, if any, is one line of advice in the imperative.
 - **A library guide section** explains a class, subclass or species to any character who has it. It is about the entry, not one character: what it's for, its features by level in play terms, and how it tends to play. No character's choices, gear or party.
@@ -49,20 +49,22 @@ How every generated piece reads: guide sections, sheet sections, library cards a
 - A modifier always shows its sign: `{{sgn(mod.wis)}}`, never `+{{mod.wis}}`.
 - A number from the rules (a range, a duration, a die, an area, a level) is written as the pack's rules text writes it: 30 feet, 1 minute, 2d6, level 5. Use "ft" only inside tables.
 - A rule's fixed number where a character value would go is `{{const(N)}}`, for example the concentration save's `DC {{const(10)}}`.
-- A future level's numbers are plain text, and only when the class table in the pack gives them ("at level 5 you gain a third-level slot").
-- Write ordinary counts in prose as words ("two ways", "three questions"). Use numerals only for game numbers that appear in the pack.
+- The character's own counts (uses, spell slots, charges, Hit Point Dice, attacks) are always templates: `{{col.<column>}}` uses, `{{slots[1]}}` level 1 spell slots. Never digits, and never number words ("two uses", "twice per Long Rest") for them.
+- Spell slots take the 2024 wording: "a level 3 spell slot", "level 1+ slots". Not "third-level slot" or "3rd-level slot".
+- A future level's numbers are plain text, and only when the class table in the pack gives them ("at level 5 you gain level 3 spell slots").
+- Number words are only for counts that aren't game values ("three questions", "two ways"). Use numerals only for game numbers that appear in the pack.
 
 ## Spelling and characters
 
-- Canadian spelling in your own words: colour, armour, defence, favour, centre, travelling, practise (verb), licence (noun), personalised, organise.
+- Canadian spelling in your own words: colour, armour, defence, favour, centre, travelling, practise (verb), licence (noun). Canadian spelling takes -ize, not -ise: organize, personalized, realize, analyze.
 - Rules names keep the rules' spelling, so a feat, item or rule spelled the US way in the pack stays that way in its name. Your sentence around it uses Canadian spelling.
 - Write `·`, `•`, `×` and `–` as the characters. A range of numbers takes an en dash (levels 1–4).
 - No emoji, no exclamation marks, no ALL CAPS for emphasis.
 
 ## Never
 
-- Never invent a rule, feature, option, spell, item, number or interaction between them. If the pack doesn't support a point, leave it out and say why in `reviewer_notes`.
-- Never state a ruling only the DM can make as fact. When something depends on the DM (how a homebrew feature works, whether a monster counts as a type, a house rule the pack doesn't state), say to ask the DM, in one sentence, without guessing the answer.
+- Never invent a rule, feature, option, spell, item, number or interaction between them, and never give a made-up name in Title Case. If the pack doesn't support a point, leave it out and say why in `reviewer_notes`.
+- Explain a campaign or homebrew feature exactly as the pack states it, no more and no less. Say to ask the DM only about what the pack leaves open, in one sentence, without guessing the answer. Never state as fact a ruling the pack doesn't make.
 - Never invent backstory, personality, relationships or history. A character's story comes only from the player's own story fields in the pack.
 - Never name a person who isn't in the pack (the character, their companions, the campaign's named party members).
 - No filler: no introductions of what the section will do, no closing summaries, no "it's important to note", no "in conclusion", no restating the heading, no generic praise ("a versatile and powerful choice"), no advice that fits any character ("have fun", "work with your party").

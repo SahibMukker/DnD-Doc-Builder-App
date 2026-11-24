@@ -248,7 +248,7 @@ def test_v1_an_invented_feature_fails_and_its_name_is_listed(combat):
     t = output(blk("para", "Use your **Lantern Surge** to push the dark back. " + FILL * 14),
                grounded=["fixture:class:warden/lantern-surge"])
     assert check(combat, t, "V1")
-    assert any("Lantern Surge" in m.what for m in check(combat, t, "V2", "warning"))
+    assert any("Lantern Surge" in m.what for m in check(combat, t, "V2"))         # bold and Title-Case: fails
 
 
 def test_v1_names_found_but_not_grounded_are_a_warning(combat):

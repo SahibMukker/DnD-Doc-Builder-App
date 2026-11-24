@@ -20,6 +20,6 @@ Return one JSON object that matches the schema you are given, and nothing else:
 
 # Numbers
 
-- A number that is one of the character's current values (proficiency bonus, ability modifiers, saves, spell save DC, spell attack, AC, HP, Hit Point Dice, slots, uses) is always a template: `DC {{dc}}`, `{{sgn(atk)}} to hit`, `{{hp}} HP`, `{{slots[1]}} first-level slots`. Never type the value itself.
+- A number that is one of the character's current values (proficiency bonus, ability modifiers, saves, spell save DC, spell attack, AC, HP, Hit Point Dice, slots, uses) is always a template: `DC {{dc}}`, `{{sgn(atk)}} to hit`, `{{hp}} HP`, `{{slots[1]}} level 1 spell slots`, `{{col.<column>}} uses`. Never type the value itself, as digits or as a word ("two uses").
 - A number from the rules (a range, a duration, a die, a rule's DC) is written as the rules text in this pack writes it. A rule's fixed DC is `{{const(N)}}`: `DC {{const(10)}}` for the concentration save.
 - Don't invent numbers. Projections ("at level 5 you get a third slot") are plain text, and only when the class table in the pack says so.
