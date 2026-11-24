@@ -1,0 +1,9 @@
+# SRD 5.2.1 (CC-BY-4.0; attribution in _dataset.yaml). Written by tools/convert_srd from the PDF:
+# don't edit by hand (fix the converter or its overlay, then rerun it).
+id: spell
+kind: rule
+name: Spell
+source: srd-5.2.1
+page: 188
+text:
+- A spell is a magical effect that has the characteristics described in “Spells.”

@@ -4,57 +4,58 @@ rules_id: srd-5.2.1:subclass:draconic-sorcery
 slots: {}
 blocks:
 - section:
-    title: The Draconic Sorcery
+    title: Draconic Sorcery
     sub: for {{short}}
     colour: subclass
+- para: Draconic Sorcery gives a Sorcerer a sturdier body, a fixed set of always-prepared spells and, later, wings and a dragon ally. It suits a caster who wants more Hit Points and Armor Class without wearing armour, and who likes control and damage spells that come with the subclass.
 - table:
-    widths: [0.17, 0.23, 0.6]
-    header: [Sorcerer level, Feature, What it gives you]
+    widths: [0.16, 0.21, 0.63]
+    header: [Sorcerer level, Feature, What it does]
     rows:
-    - ['3', Draconic Resilience, Extra HP; AC of 10 + Dex + Cha without armour]
-    - ['3', Draconic Spells, Four spells always prepared]
-    - ['5', Draconic Spells, 'Fear, Fly always prepared']
-    - ['6', Elemental Affinity, Resistance and Charisma damage bonus for one type]
-    - ['7', Draconic Spells, 'Arcane Eye, Charm Monster always prepared']
-    - ['9', Draconic Spells, 'Legend Lore, Summon Dragon always prepared']
-    - ['14', Dragon Wings, Fly Speed of 60 feet for 1 hour]
-    - ['18', Dragon Companion, 'Free Summon Dragon, no Material component']
-- h3: What it is for
-- para: Draconic Sorcery makes a sturdier, more flexible spellcaster. You get more hit points, a way to defend yourself without armour, and a set of spells you never have to spend a prepared slot on. Your innate magic comes from the gift of a dragon, and the subclass leans on that for resilience, damage and flight.
-- h3: Levels 3–5
-- para: At Sorcerer level 3 you gain Draconic Resilience. Your Hit Point maximum increases by 3, then by 1 for each Sorcerer level you gain after that. While you aren't wearing armour, your base Armor Class is 10 plus your Dexterity and Charisma modifiers.
-- para: Draconic Spells gives you always-prepared spells that don't count against your prepared total. Use them as your core toolkit.
+    - ['3', Draconic Resilience, '+3 HP, +1 per Sorcerer level; unarmored AC 10 + Dex + Cha']
+    - ['3', Draconic Spells, 'Always-prepared spells at levels 3, 5, 7, 9']
+    - ['5', Draconic Spells, 'Fear, Fly']
+    - ['6', Elemental Affinity, Resistance to one dragon damage type; add Cha to damage]
+    - ['7', Draconic Spells, 'Arcane Eye, Charm Monster']
+    - ['9', Draconic Spells, 'Legend Lore, Summon Dragon']
+    - ['14', Dragon Wings, 'Bonus action: Fly Speed of 60 ft. for 1 hour']
+    - ['18', Dragon Companion, Summon Dragon once free; can drop Concentration]
+- h3: 'Levels 3–5: a tougher caster'
+- para: At Sorcerer level 3, Draconic Resilience raises your Hit Point maximum by 3, and by 1 more with every later Sorcerer level. While you aren't wearing armor, your base Armor Class is 10 plus your Dexterity and Charisma modifiers. You choose that calculation instead of the normal one, and you can't combine the two. Your Charisma already powers your spells, so the AC comes at no extra cost.
+- para: Draconic Spells always keeps certain spells prepared, and they don't count against your normal choices. Your level 3 set is below.
 - bullets:
-  - '**Chromatic Orb.** Cast as an action with a level 1+ spell slot: a ranged spell attack for 3d8 damage in a type you choose. Pick the type the target is weak to or doesn''t resist.'
-  - '**Dragon''s Breath.** Cast as a bonus action with a level 2+ spell slot, with Concentration. It lets a willing creature you touch breathe a 15-foot Cone for 3d6 damage. Remember the one-spell-with-a-slot-per-turn limit when you plan the turn.'
-  - '**Command.** Cast as an action with a level 1+ spell slot. One word makes a creature Approach, Drop, Flee, Grovel or Halt if it fails a Wisdom save.'
-  - '**Alter Self.** Cast as an action with a level 2+ spell slot, with Concentration. It grants gills and a Swim Speed, a new appearance, or Natural Weapons that use your spellcasting ability for Unarmed Strikes.'
-  - '**Fear.** Arrives at level 5. Cast as an action with a level 3+ spell slot, with Concentration, it sends creatures in a 30-foot Cone running.'
-  - '**Fly.** Also at level 5. Cast as an action with a level 3+ spell slot, with Concentration, it gives a willing creature touched a Fly Speed of 60 feet.'
-- h3: Elemental Affinity at level 6
-- para: Choose Acid, Cold, Fire, Lightning or Poison. You gain Resistance to that damage type, and when you cast a spell that deals it, you add your Charisma modifier to one damage roll of that spell. Chromatic Orb and Dragon's Breath both let you choose these types, so they pair well with your pick.
-- h3: Levels 7–20
+  - '**Chromatic Orb (action, level 1+ slot).** A ranged spell attack for 3d8 damage in a type you choose. If two or more d8s show the same number, the orb leaps to another target.'
+  - '**Command (action, level 1+ slot).** One word, one creature, a Wisdom save. Halt or Grovel can cost an enemy its turn.'
+  - '**Dragon''s Breath (bonus action, level 2+ slot, Concentration).** A willing creature can exhale a 15-foot Cone of 3d6 damage. Choose the damage type when you cast it.'
+  - '**Alter Self (action, level 2+ slot, Concentration).** Gills and a Swim Speed, a changed appearance, or natural weapons.'
+- para: At Sorcerer level 5, Fear and Fly join your list. Fear is a 30-foot Cone that can send a crowd running, and Fly gives a willing creature a Fly Speed of 60 feet. Both need Concentration, so you can hold only one of them, or Dragon's Breath, at a time.
+- h3: 'Level 6: Elemental Affinity'
+- para: Choose Acid, Cold, Fire, Lightning or Poison. You gain Resistance to that type, and you add your Charisma modifier to one damage roll of any spell you cast that deals that type. Chromatic Orb and Dragon's Breath both let you pick the damage type, so you can match them to your choice and get the bonus.
+- h3: 'Levels 7–20: flight and a dragon'
 - bullets:
-  - '**Level 7 spells.** Arcane Eye and Charm Monster join your always-prepared list. Charm Monster needs a level 4+ slot and no Concentration.'
-  - '**Level 9 spells.** Legend Lore takes 10 minutes to cast. Summon Dragon is a level 5 spell, with Concentration.'
-  - '**Dragon Wings (level 14).** As a bonus action, gain a Fly Speed of 60 feet for 1 hour or until you dismiss them. It recharges on a Long Rest, or you can spend 3 Sorcery Points to restore the use.'
-  - '**Dragon Companion (level 18).** Cast Summon Dragon without a Material component, and once per Long Rest without a spell slot. You can also choose to make it need no Concentration, but its duration then becomes 1 minute.'
+  - '**Level 7 spells.** Arcane Eye is a scouting eye that moves 30 feet as a bonus action. Charm Monster makes one creature Friendly and Charmed until you or your allies damage it.'
+  - '**Level 9 spells.** Legend Lore recalls lore about a famous person, place or object. Summon Dragon calls a Draconic Spirit and needs Concentration.'
+  - '**Dragon Wings (level 14).** As a bonus action, gain a Fly Speed of 60 feet for 1 hour. It recharges on a Long Rest, or you can spend 3 Sorcery Points to restore the use.'
+  - '**Dragon Companion (level 18).** Cast Summon Dragon without a Material component, and once per Long Rest without a spell slot. You can make that casting skip Concentration, which shortens it to 1 minute.'
+- h3: How it plays
+- bullets:
+  - '**Stay at range.** Your extra HP and AC are a cushion, not a reason to wade in. Cast from behind your allies.'
+  - '**Respect Concentration.** Damage forces a Constitution save at DC {{const(10)}} or half the damage, whichever is higher. Your extra HP helps you survive, but doesn''t protect your spell.'
+  - '**Mind the one-slot rule.** You can expend only one spell slot per turn. Dragon''s Breath is a bonus action, so pair it with a cantrip, not a second slotted spell.'
+  - '**Don''t stack armour.** The Charisma-based AC only works while you wear no armor.'
 - callout:
-    text: Dragon Wings can be restored mid-day by spending 3 Sorcery Points, with no action required. Keep that many in reserve at level 14 or later.
-    title: Wings on demand
-- h3: How it tends to play
-- para: You are a front-line-friendly caster. Your hit points and AC let you stand closer to danger than most Sorcerers, but your Concentration spells still break when you take damage, so keep your best one running and avoid stacking them. Rely on your Charisma, since your AC and damage bonus both depend on it.
+    text: Pick your Elemental Affinity type first, then choose damage types for Chromatic Orb and Dragon's Breath to match it. You get both the Resistance and the Charisma bonus on damage.
+    title: Match your damage type
 verified: generated
 generated:
   by: claude-sonnet-5-5
   task: library-guide
   grounded_in:
-  - srd-5.2.1:rule:action
+  - srd-5.2.1:rule:armor-class
   - srd-5.2.1:rule:bonus-action
+  - srd-5.2.1:rule:cantrip
   - srd-5.2.1:rule:concentration
-  - srd-5.2.1:rule:long-rest
   - srd-5.2.1:rule:one-spell-with-a-spell-slot-per-turn
-  - srd-5.2.1:rule:unarmed-strike
   - srd-5.2.1:spell:alter-self
   - srd-5.2.1:spell:arcane-eye
   - srd-5.2.1:spell:charm-monster
@@ -66,6 +67,7 @@ generated:
   - srd-5.2.1:spell:legend-lore
   - srd-5.2.1:spell:summon-dragon
   - srd-5.2.1:subclass:draconic-sorcery
-  inputs_sha256: e41c2a1e451f0078d3380cad797f017d48cad9c6727814ce044f5c6de34ad6d9
-  text_sha256: 2d0b4b1e48f77ed73cc76bbb7d0f8979e565c66cc43de18e646964b3ed94a93a
-  prompt_version: style-2+bf2df4e5ddfa
+  inputs_sha256: 91a1b725dd13d4164111c2fd7b29cd807483c68869f3511c707dbb98a5b2c417
+  text_sha256: 857419f16e13048b7f78cd8e74a2aba094461ae02ef49bcb2a01ae9e377398c6
+  prompt_version: style-2+8fda162dd3c0
+  review_note: Drop 'front-line-friendly'. Keep the point about sturdier AC and HP, but don't suggest melee for a d6 caster.

@@ -7,78 +7,42 @@ blocks:
     title: The Ranger class
     sub: for {{short}}
     colour: class
-- para: The Ranger is a martial caster built around a hunted target. You wear Light or Medium armour, use Simple and Martial weapons, and cast Wisdom-based spells from a short list. Your Hit Point Die is a D10, and you are proficient in Strength and Dexterity saving throws.
-- h3: Features by level
+- para: The Ranger is a weapon fighter with a little nature magic on top. You hit hard with weapons, mark one target at a time, and cover the ground between fights. Your primary abilities are Dexterity and Wisdom, your Hit Point Die is a d10, and your saving throw proficiencies are Strength and Dexterity. You are trained with Simple and Martial weapons, and with Light and Medium armour and Shields. You choose 3 skills from the Ranger list.
 - table:
-    widths: [0.07, 0.5, 0.43]
-    header: [Level, Features, Notes]
+    widths: [0.09, 0.42, 0.49]
+    header: [Level, Features, What it gives you]
     rows:
-    - ['1', Spellcasting · Favored Enemy · Weapon Mastery, 2 prepared spells; level 1 slots]
-    - ['2', Deft Explorer · Fighting Style, 'Expertise, 2 languages, a style']
-    - ['3', Ranger Subclass, Specialization begins]
-    - ['4', Ability Score Improvement, 'Repeats at levels 8, 12, 16']
-    - ['5', Extra Attack, Level 2 slots arrive]
-    - ['6', Roving, '+10 ft Speed, climb and swim speeds']
-    - ['9', Expertise, Two more skills]
-    - ['10', Tireless, Temporary Hit Points; Exhaustion relief]
+    - ['1', 'Spellcasting, Favored Enemy, Weapon Mastery', 'Spells, free Hunter''s Mark, weapon mastery']
+    - ['2', 'Deft Explorer, Fighting Style', 'Expertise, 2 languages, a style']
+    - ['3', Ranger Subclass, Your specialization]
+    - ['4', Ability Score Improvement, A feat or ability increase]
+    - ['5', Extra Attack, Two attacks per Attack action; level 2 slots]
+    - ['6', Roving, '+10 ft Speed, Climb and Swim Speeds']
+    - ['8, 12, 16', Ability Score Improvement, Another feat each time]
+    - ['9', Expertise, Expertise in two more skills]
+    - ['10', Tireless, Temporary Hit Points; Short Rest Exhaustion relief]
     - ['13', Relentless Hunter, Damage can't break Hunter's Mark]
-    - ['14', Nature's Veil, Bonus action Invisible]
-    - ['17', Precise Hunter, Advantage vs. marked target]
-    - ['18', Feral Senses, 'Blindsight, 30 ft']
-    - ['19', Epic Boon, Boon feat]
+    - ['14', Nature's Veil, Invisible as a Bonus Action]
+    - ['17', Precise Hunter, Advantage against your marked target]
+    - ['18', Feral Senses, 'Blindsight, 30 feet']
+    - ['19', Epic Boon, An Epic Boon feat]
     - ['20', Foe Slayer, Hunter's Mark uses a d10]
-- h3: Levels 1–2
+- h3: 'Levels 1–2: the core'
+- para: Spellcasting uses Wisdom, and a Druidic Focus works as your Spellcasting Focus. You prepare level 1+ spells from the Ranger list, and you can swap one after each Long Rest. You have {{slots[1]}} level 1 spell slots and {{prepared}} prepared spells now.
 - bullets:
-  - '**Spellcasting.** Wisdom is your spellcasting ability. You prepare level 1+ spells from the Ranger list and can swap one after each Long Rest. A Druidic Focus works as your Spellcasting Focus. Cure Wounds and Ensnaring Strike are the recommended first picks.'
-  - '**Favored Enemy.** You always have Hunter''s Mark prepared (bonus action, Concentration, up to 1 hour). You can cast it without a spell slot {{col.favored_enemy}} times per Long Rest. It adds extra Force damage on each hit and helps you find the target with Perception or Survival checks.'
-  - '**Weapon Mastery.** You use the mastery properties of two weapon kinds you are proficient with. Change them after any Long Rest.'
-  - '**Deft Explorer.** Choose one skill for Expertise and learn two languages.'
-  - '**Fighting Style.** Take a Fighting Style feat, or Druidic Warrior, which gives you two Druid cantrips that you cast with Wisdom. You can swap one when you gain a Ranger level.'
-- h3: Levels 3–5
-- para: At level 3 you choose a subclass. At level 4 you take Ability Score Improvement or another feat you qualify for. At level 5 Extra Attack lets you attack twice with the Attack action, so each hit can carry Hunter's Mark damage. You also gain level 2 slots at level 5.
-- callout:
-    text: Hunter's Mark and Ensnaring Strike both need Concentration, and a new Concentration spell ends the old one. Taking damage forces a Constitution save at DC {{const(10)}} or half the damage, whichever is higher. You can't hold both at once. Relentless Hunter at level 13 stops damage from breaking Hunter's Mark.
-    title: One Concentration at a time
-- h3: How it plays
-- bullets:
-  - '**Mark early.** Cast Hunter''s Mark as a bonus action, then attack with your action. You regain free casts after a Long Rest.'
-  - '**Respect the slot limit.** You can spend only one spell slot per turn. Free Hunter''s Mark casts don''t use a slot, so they are easier to fit around other spells.'
-  - '**Keep moving the mark.** If the target drops to 0 Hit Points, use a bonus action to move the mark to a new creature you can see within range.'
-  - '**Later survival.** Tireless gives you a pool of Temporary Hit Points as a Magic action, and Nature''s Veil gives you the Invisible condition as a bonus action. Both scale with your Wisdom modifier, with a minimum of once.'
+  - '**Hunter''s Mark is free.** Favored Enemy keeps Hunter''s Mark always prepared. You can cast it {{col.favored_enemy}} times without a slot, regaining the uses on a Long Rest. It is a bonus action, and it needs Concentration.'
+  - '**Mark, then hit.** Hunter''s Mark adds extra 1d6 Force damage whenever you hit the target. If the target drops to 0 Hit Points, a Bonus Action moves the mark to a new creature.'
+  - '**Spend slots on Ensnaring Strike.** Ensnaring Strike (bonus action, Concentration) can leave a target Restrained. It competes with Hunter''s Mark for Concentration, and you can''t cast two spells with slots on one turn.'
+  - '**Pick your weapon masteries.** Weapon Mastery lets you use the mastery properties of two kinds of weapons you''re proficient with. You can change them after a Long Rest.'
+  - '**Deft Explorer.** At level 2 you gain Expertise in one skill you''re proficient in, plus two languages.'
+  - '**Fighting Style.** You take a Fighting Style feat, or the Druidic Warrior option, which gives two Druid cantrips such as Guidance or Starry Wisp.'
 verified: generated
 generated:
   by: claude-sonnet-5-5
   task: library-guide
   grounded_in:
   - srd-5.2.1:class:ranger
-  - srd-5.2.1:class:ranger/ability-score-improvement
-  - srd-5.2.1:class:ranger/deft-explorer
-  - srd-5.2.1:class:ranger/epic-boon
-  - srd-5.2.1:class:ranger/expertise
-  - srd-5.2.1:class:ranger/extra-attack
-  - srd-5.2.1:class:ranger/favored-enemy
-  - srd-5.2.1:class:ranger/feral-senses
-  - srd-5.2.1:class:ranger/fighting-style
-  - srd-5.2.1:class:ranger/foe-slayer
-  - srd-5.2.1:class:ranger/natures-veil
-  - srd-5.2.1:class:ranger/precise-hunter
-  - srd-5.2.1:class:ranger/ranger-subclass
-  - srd-5.2.1:class:ranger/relentless-hunter
-  - srd-5.2.1:class:ranger/roving
-  - srd-5.2.1:class:ranger/spellcasting
-  - srd-5.2.1:class:ranger/tireless
-  - srd-5.2.1:class:ranger/weapon-mastery
-  - srd-5.2.1:condition:invisible
-  - srd-5.2.1:feat:ability-score-improvement
-  - srd-5.2.1:feat:boon-of-dimensional-travel
-  - srd-5.2.1:rule:attack
-  - srd-5.2.1:rule:bonus-action
-  - srd-5.2.1:rule:concentration
-  - srd-5.2.1:rule:magic
-  - srd-5.2.1:rule:one-spell-with-a-spell-slot-per-turn
-  - srd-5.2.1:spell:cure-wounds
-  - srd-5.2.1:spell:ensnaring-strike
-  - srd-5.2.1:spell:hunters-mark
-  inputs_sha256: df462afe47d9997c9a6589a8344356f0451d3ac7077cb850d4ffb8a1f83cbb16
-  text_sha256: e3b68269cff8f4661c425d8a63431eb7ad2c806fd3ad2eed6b979b7d21c9361e
-  prompt_version: style-2+bf2df4e5ddfa
+  inputs_sha256: 445d21a2dc342926ec413606a4183effedbd141ad8d4a2eff67c0e1c9b9ce2f9
+  text_sha256: 42b7361d346f19b6be674034783ab42c645f7076d08eccc1c6aaf93bbe98005c
+  prompt_version: style-2+8fda162dd3c0
+  review_note: Add Shield training to the armour training. Write the Hit Point Die as d10, not D10. Deft Explorer's Expertise is for one skill you're proficient in.

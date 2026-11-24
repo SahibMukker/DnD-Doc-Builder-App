@@ -31,6 +31,12 @@ tasks:
     effort: medium
     thinking: adaptive
     retries: 1
+  claim-check:                   # V6 (D15): the rules claims of a section, against the same pack
+    model: claude-sonnet-5-5
+    max_tokens: 10000
+    effort: medium
+    thinking: adaptive
+    retries: 0
   check:
     model: claude-sonnet-5-5
     max_tokens: 16

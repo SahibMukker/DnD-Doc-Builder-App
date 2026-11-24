@@ -1,0 +1,10 @@
+# SRD 5.2.1 (CC-BY-4.0; attribution in _dataset.yaml). Written by tools/convert_srd from the PDF:
+# don't edit by hand (fix the converter or its overlay, then rerun it).
+id: heroic-inspiration
+kind: rule
+name: Heroic Inspiration
+source: srd-5.2.1
+page: 183
+text:
+- If you (a player character) have Heroic Inspiration, you can expend it to reroll any die immediately after rolling it, and you must use the new roll.
+- If you gain Heroic Inspiration but already have it, it’s lost unless you give it to a player character who lacks it.

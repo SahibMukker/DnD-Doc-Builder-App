@@ -2,11 +2,13 @@
 API or was refused by a cap. It holds counts and identifiers only, never prompt or response text,
 and never the key:
 
-    time phase step command task target model mode attempt outcome request_id
+    time phase step run command task target model mode attempt outcome request_id
     input_tokens cache_creation_input_tokens cache_read_input_tokens output_tokens thinking_tokens cost_usd
 
 outcome: ok | validation_failed | refused_by_cap | refused_by_consent | refusal | max_tokens | error.
-`step` comes from $DND_GEN_STEP (the 3b step being run; default "-").
+`step` comes from $DND_GEN_STEP (the 3b step being run; default "-"). `run` is one command run's id
+(every call of one `claude ...` invocation; the per-command cap is per run). Lines written before
+run ids existed group by command and minute (run_of).
 """
 from __future__ import annotations
 
@@ -19,7 +21,7 @@ from ..paths import REPO_DIR
 
 LEDGER = REPO_DIR / ".cache" / "api-ledger.jsonl"
 OUTCOMES = ("ok", "validation_failed", "refused_by_cap", "refused_by_consent", "refusal", "max_tokens", "error")
-FIELDS = ("time", "phase", "step", "command", "task", "target", "model", "mode", "attempt", "outcome", "request_id",
+FIELDS = ("time", "phase", "step", "run", "command", "task", "target", "model", "mode", "attempt", "outcome", "request_id",
           "input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens", "output_tokens",
           "thinking_tokens", "cost_usd")
 TOKENS = ("input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens", "output_tokens")
@@ -86,6 +88,23 @@ def totals(lines, by: str | None = None) -> list[dict]:
         out.append({"group": name, **g, "cost_usd": round(g["cost_usd"], 6),
                     "cache_hit_rate": round(cached / all_in, 3) if all_in else 0.0})
     return out
+
+
+def run_of(x: dict) -> str:
+    return x.get("run") or f"{x['command']}@{x['time'][:16]}"
+
+
+def largest_run(lines):
+    """(run, command, calls, USD) of the costliest single run, or None."""
+    runs: dict = {}
+    for x in lines:
+        r = runs.setdefault(run_of(x), [x["command"], 0, 0.0])
+        r[1] += 1
+        r[2] += float(x.get("cost_usd") or 0)
+    if not runs:
+        return None
+    k = max(runs, key=lambda k: runs[k][2])
+    return (k, runs[k][0], runs[k][1], round(runs[k][2], 6))
 
 
 def spend_lines(lines, by=None) -> list[str]:

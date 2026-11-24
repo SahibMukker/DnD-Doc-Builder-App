@@ -21,6 +21,7 @@ from __future__ import annotations
 import json
 import math
 import os
+import secrets
 from dataclasses import dataclass, field
 
 from . import ledger as L
@@ -116,6 +117,7 @@ class Client:
         self.consents = consents
         self.ledger_path = ledger_path
         self.spent = 0.0
+        self.run = secrets.token_hex(4)          # this run's id on its ledger lines
 
     # ---- requests
     def request(self, task: str, system, messages, schema: dict | None = None) -> dict:
@@ -216,7 +218,7 @@ class Client:
         return r
 
     def _log(self, meta, model, attempt, outcome, request_id, usage, usd):
-        L.append(L.line(phase=self.cfg.phase, command=self.command, task=meta.task, target=meta.target, model=model,
+        L.append(L.line(phase=self.cfg.phase, run=self.run, command=self.command, task=meta.task, target=meta.target, model=model,
                         mode=self.mode, attempt=attempt, outcome=outcome, request_id=request_id,
                         **{t: usage.get(t) for t in L.TOKENS},
                         thinking_tokens=(usage.get("output_tokens_details") or {}).get("thinking_tokens"),

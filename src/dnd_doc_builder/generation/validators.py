@@ -85,6 +85,7 @@ class Context:
     columns: tuple = ()                # a card's class table columns (col.<x> templates)
     layout: object = None              # characters.layouts.LayoutContext (base-layout characters)
     card_check: object = None          # cards: check-library on the mapped card (cards.card_check)
+    claim_check: object = None         # sections: V6, the claim check (claims.checker); a second call
     _cache: dict = field(default_factory=dict)
 
     @property
@@ -257,8 +258,18 @@ VOCAB = {"Strength", "Dexterity", "Constitution", "Intelligence", "Wisdom", "Cha
          "Proficiency Bonus", "Saving Throw", "Saving Throws", "Spell Save DC", "Advantage", "Disadvantage",
          "Initiative", "Speed", "Heroic Inspiration", "Difficulty Class", "Cantrip", "Cantrips", "DM", "DC", "AC",
          "HP", "PB", "I", "OK", "Level", "Round", "Turn", "Action", "Actions", "Bonus Actions", "Reactions",
-         "Acid", "Bludgeoning", "Cold", "Fire", "Force", "Lightning", "Necrotic", "Piercing", "Poison", "Psychic",
-         "Radiant", "Slashing", "Thunder", *(s for s, _ in SKILLS)}
+         *(s for s, _ in SKILLS)}
+
+
+def damage_types(rules) -> frozenset:
+    """The damage types the rules data lists: the first column of the Damage Types glossary entry's tables."""
+    e = rules.get("rule", "damage-types")
+    out = set()
+    for t in (e.text if e is not None else []):
+        tb = getattr(t, "table", None)
+        if tb is not None:
+            out |= {r[0] for r in tb.rows if r}
+    return frozenset(out)
 CAP_RUN = re.compile(r"(?<![\w’'])[A-Z][\w’'-]*(?:\s+(?:of|the|and|to|in|on)\s+[A-Z][\w’'-]*|\s+[A-Z][\w’'-]*)*")
 
 
@@ -275,6 +286,15 @@ def _lead_in(s: str, emph: list) -> int:
     while k < len(s) and emph[k]:
         k += 1
     return k if k and s[:k].rstrip().endswith(".") else 0
+
+
+def _damage(ctx) -> frozenset:
+    if "damage" not in ctx._cache:
+        ctx._cache["damage"] = damage_types(ctx.rules)
+    return ctx._cache["damage"]
+
+
+DAMAGE_WORD = re.compile(r"(?<![\w'’])([A-Z][a-z]+) damage\b")
 
 
 def inside_phrase(ctx, s: str, m) -> bool:
@@ -305,7 +325,7 @@ def name_hits(ctx, out: GenOutput):
         covered = [False] * len(s)
         for m in pat.finditer(s):
             name = m.group(0)
-            if name in VOCAB or inside_phrase(ctx, s, m):       # "Acid" damage; "Creation" in "Character Creation"
+            if name in VOCAB or name in _damage(ctx) or inside_phrase(ctx, s, m):   # "Acid"; "Character Creation"
                 continue
             single = " " not in name
             initial = single and (heading or _sentence_start(s, m.start()))
@@ -354,7 +374,8 @@ def v1(ctx, out: GenOutput, hits) -> list:
         if rid not in in_pack:
             msgs.append(Message("V1", loc, f"{rid!r} isn't in this pack", "ground only in entries the pack gives you"))
     named = {sorted(r & in_pack)[0] for _, _, r, initial, _ in hits if r & in_pack and not initial}
-    named = {x for x in named if "/" in x or x.split(":")[1] not in ("class", "subclass", "species", "background")}
+    named = {x for x in named if "/" in x or x.split(":")[1] not in ("class", "subclass", "species", "background",
+                                                                       "rule", "condition")}
     grounded = set(out.grounded_in)
     for rid in sorted(named - grounded):
         msgs.append(Message("V1", "grounded_in", f"{rid} is named in the text but not in grounded_in",
@@ -376,6 +397,21 @@ def rules_terms(ctx) -> set:
     return ctx._cache["terms"]
 
 
+def invented_damage(ctx, out) -> list:
+    """V2: "<Word> damage" where Word is no damage type the rules list and no name in the pack."""
+    msgs = []
+    lex = _lex(ctx)[0]
+    for loc, text, _ in fields(out):
+        s = _apos(plain(text)[0])
+        for m in DAMAGE_WORD.finditer(s):
+            w = m.group(1)
+            if w in _damage(ctx) or w in lex or _sentence_start(s, m.start()) or in_rules_text(ctx, w):
+                continue
+            msgs.append(Message("V2", loc, f"{m.group(0)!r}", f"{w} is no damage type in the rules data "
+                                                              f"({', '.join(sorted(_damage(ctx)))})"))
+    return msgs
+
+
 def v2(ctx, hits, unknown) -> list:
     msgs = []
     in_pack = set(ctx.pack.rules_ids)
@@ -390,7 +426,7 @@ def v2(ctx, hits, unknown) -> list:
             continue
         msgs.append(Message("V2", loc, f"{name!r} names {', '.join(sorted(rids))}",
                             "that entry isn't in this pack: name only what the pack gives you", code="pack-gap"))
-    known = {_apos(n) for n in ctx.pack.names} | VOCAB
+    known = {_apos(n) for n in ctx.pack.names} | VOCAB | _damage(ctx)
     known |= {w for n in known for w in n.split()}
     in_pack_names = [n for n, r in _lex(ctx)[0].items() if r & in_pack]          # "the Quickened spell"
     known |= {w for n in in_pack_names for w in n.split() if len(w) > 3}
@@ -762,9 +798,11 @@ def validate(ctx, text: str | None) -> list:
     if out is None:
         return [Message("V4", "reply", "not the schema", why)]
     hits, unknown = name_hits(ctx, out)
-    msgs = v1(ctx, out, hits) + v2(ctx, hits, unknown) + v3(ctx, out) + v4(ctx, out)
+    msgs = v1(ctx, out, hits) + v2(ctx, hits, unknown) + invented_damage(ctx, out) + v3(ctx, out) + v4(ctx, out)
     if not errors(msgs) and ctx.card_check is not None:
         msgs += ctx.card_check(out)
+    if not errors(msgs) and ctx.claim_check is not None:
+        msgs += ctx.claim_check(out)
     if not errors(msgs):
         msgs += v5(ctx, out)
     return msgs

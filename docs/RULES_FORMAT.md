@@ -7,8 +7,9 @@ packs), plus a private layer in the same format for book content and homebrew. P
 added what a character resolver needs: the choices of Ability Score Improvement, Epic Boon,
 Expertise and Weapon Mastery, the SRD feats' plain grants and choices, the 2024 backgrounds'
 ability increase, the language tables, and the format below (`asi` points, the `from_*` choice
-sources, `per_use`, feat `choices`, kind `language`). Phase 3b added kind `rule`: 25 rules of play
-from the Rules Glossary and the Spellcasting chapter, for the generated sections. The JSON Schema:
+sources, `per_use`, feat `choices`, kind `language`). Phase 3b added kind `rule`: 77 rules of play
+from the Rules Glossary and the Spellcasting chapter, for the generated sections (the 24 the first
+packs needed, then every other glossary term the generated texts or their packs use). The JSON Schema:
 [rules.schema.json](rules.schema.json) (`dnd-doc-builder rules schema`; a test keeps it current).
 The models: `src/dnd_doc_builder/rules/models.py`.
 

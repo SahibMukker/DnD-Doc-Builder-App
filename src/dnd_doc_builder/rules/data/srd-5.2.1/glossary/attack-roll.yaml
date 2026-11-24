@@ -1,0 +1,9 @@
+# SRD 5.2.1 (CC-BY-4.0; attribution in _dataset.yaml). Written by tools/convert_srd from the PDF:
+# don't edit by hand (fix the converter or its overlay, then rerun it).
+id: attack-roll
+kind: rule
+name: Attack Roll
+source: srd-5.2.1
+page: 177
+text:
+- An attack roll is a D20 Test that represents making an attack with a weapon, an Unarmed Strike, or a spell. *See also* “Playing the Game” (“D20 Tests”).

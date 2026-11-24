@@ -7,44 +7,60 @@ blocks:
     title: The Human
     sub: for {{short}}
     colour: species
-- para: Human is the open-ended species. Every trait asks you to make a choice or gives you a resource to spend, so the species fits any class. It gives no combat features. Its value is in skills, an Origin feat and one reusable boost each day.
+- para: 'Human is the species with no fixed pattern. Everything it gives you is a choice or a refresh: a skill, a feat and a reroll each day. It adds no senses, no special speed and no damage types, so the rest of the character does the heavy lifting.'
 - table:
-    widths: [0.15, 0.35, 0.5]
+    widths: [0.11, 0.2, 0.69]
     header: [Level, Feature, What it does]
     rows:
     - ['1', Resourceful, Heroic Inspiration after each Long Rest]
-    - ['1', Skillful, Proficiency in one skill you choose]
-    - ['1', Versatile, One Origin feat you choose]
-    - [Later levels, No further species features, Growth comes from your class]
-- h3: Traits at level 1
+    - ['1', Skillful, Proficiency in one skill of your choice]
+    - ['1', Versatile, One Origin feat of your choice]
+    - [2–20, None, No further Human features]
+- h3: Core traits
 - bullets:
-  - '**Resourceful.** You gain Heroic Inspiration whenever you finish a Long Rest. You start every adventuring day with it, so spend it rather than hoarding it.'
-  - '**Skillful.** You gain proficiency in one skill of your choice, from any skill in the game. Pick one your class and background don''t already cover.'
-  - '**Versatile.** You gain an Origin feat of your choice. The rules recommend Skilled. It grants proficiency in any combination of three skills or tools, and you can take it more than once.'
-- h3: Size and speed
-- para: You are a Humanoid with a Speed of {{speed}} feet. You choose Medium or Small when you select the species. Medium characters are about 4–7 feet tall, and Small ones about 2–4 feet tall. The rules give no other size effects here.
+  - '**Type and size.** You are a Humanoid. You choose Medium or Small when you select the species.'
+  - '**Speed.** Your Speed is 30 feet.'
+  - '**Nothing else scales.** All three features arrive at level 1 and do not change as you level.'
+- h3: Resourceful
+- para: You gain Heroic Inspiration whenever you finish a Long Rest. You can expend it to reroll any die immediately after rolling it, and you must use the new roll. That includes attack rolls, saving throws, ability checks and damage dice.
+- bullets:
+  - '**Spend it on a failure that hurts.** Save it for a saving throw or attack roll that matters, not a routine check.'
+  - '**Don''t hoard it.** If you already have Heroic Inspiration when you gain more, it is lost unless you give it to a player character who lacks it. Use it, or hand it over, before your next Long Rest.'
+  - '**Remember it exists.** It is easy to forget a reroll you never have to track as a use.'
+- h3: Skillful
+- para: You gain proficiency in one skill of your choice, from any of the eighteen skills. With proficiency, you add your Proficiency Bonus to ability checks that use that skill.
+- bullets:
+  - '**Fill a gap.** Pick a skill your class and background don''t already cover.'
+  - '**Match your actions.** The Search action uses Wisdom skills such as Insight, Medicine, Perception and Survival. The Study action uses Intelligence skills such as Arcana, History, Investigation, Nature and Religion. A skill you can use on those actions comes up often.'
+- h3: Versatile
+- para: You gain an Origin feat of your choice. The entry recommends **Skilled**, which gives proficiency in any combination of three skills or tools. It is repeatable, so you can take it again later if a feature lets you choose a feat.
+- bullets:
+  - '**Skilled is the safe pick.** It widens what you can do outside combat without changing how you fight.'
+  - '**Other Origin feats are allowed.** Any feat in the Origin category qualifies. Choose one that supports what your class does every turn.'
+  - '**Don''t duplicate.** Skilled lets you choose among skills and tools, so pick ones you don''t already have.'
 - h3: How Human plays
-- para: Human never changes what you do on a turn. It changes how many things you are good at outside combat, and it gives you a head start through the feat. Nothing in the species improves at higher levels, so after level 1 your class does all the growing.
-- bullets:
-  - '**Fill the gaps.** Use Skillful and Skilled on skills your class lacks, so the group has fewer holes in Search and Study checks.'
-  - '**Look at the feat list.** Versatile takes any Origin feat. Choose one that supports your class''s main job, or take Skilled if you can''t decide.'
-  - '**Know when to spend it.** Heroic Inspiration returns after each Long Rest. Use it on a roll that matters, because it won''t come back until you rest.'
+- para: 'Human adds breadth, not a combat trick. Your three choices at level 1 shape how many situations you can handle: one extra skill, three more from Skilled, and a reroll each day. Make them cover what your class leaves weak.'
 - callout:
-    text: Skilled is the one pick the rules recommend for Versatile. It is a safe default if no other Origin feat clearly suits your class.
-    title: Default choice
+    text: Heroic Inspiration returns only after a Long Rest. Spend it during the day; don't carry it into the rest.
+    title: Use the reroll
+- para: 'Default choice: take Skilled with Versatile, pick a Skillful skill that covers a different ability than your best one, and spend Resourceful on the first save or attack that could really cost you.'
 verified: generated
 generated:
   by: claude-sonnet-5-5
   task: library-guide
   grounded_in:
   - srd-5.2.1:feat:skilled
+  - srd-5.2.1:rule:heroic-inspiration
   - srd-5.2.1:rule:long-rest
+  - srd-5.2.1:rule:proficiency
   - srd-5.2.1:rule:search
+  - srd-5.2.1:rule:speed
   - srd-5.2.1:rule:study
   - srd-5.2.1:species:human
   - srd-5.2.1:species:human/resourceful
   - srd-5.2.1:species:human/skillful
   - srd-5.2.1:species:human/versatile
-  inputs_sha256: 86c57b07d967f788f502ce3aff25a70ee65d6cbeb1ba33f527bcaec40cfbd92d
-  text_sha256: 7c7e899e430e313ba182052a510d8a19c3bed5d8ce60944f9646d6e67a68592d
-  prompt_version: style-2+bf2df4e5ddfa
+  inputs_sha256: 12ef37b8a4ddbe302be3318d432e570f9869e39d07e9f7b21e05b92b57206d5f
+  text_sha256: 34d81fb8e95fbb81f1eafb7d0a4bb25c47ba6dfd5f1e68d260b52aba4e2800e7
+  prompt_version: style-2+8fda162dd3c0
+  review_note: 'Search and Study are actions, not checks: don''t write ''Search and Study checks''.'

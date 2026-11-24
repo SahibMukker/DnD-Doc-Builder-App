@@ -1,0 +1,10 @@
+# SRD 5.2.1 (CC-BY-4.0; attribution in _dataset.yaml). Written by tools/convert_srd from the PDF:
+# don't edit by hand (fix the converter or its overlay, then rerun it).
+id: hostile
+kind: rule
+name: Hostile
+source: srd-5.2.1
+tag: Attitude
+page: 183
+text:
+- A Hostile creature views you unfavorably. You have Disadvantage on an ability check to influence a Hostile creature. *See also* “Influence.”

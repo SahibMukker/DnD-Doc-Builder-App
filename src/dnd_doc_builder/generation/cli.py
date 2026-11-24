@@ -57,9 +57,11 @@ def cmd_spend(a):
     cfg = load_config()
     total = L.phase_total(cfg.phase, cfg.caps.phase_start)
     print(f"phase {cfg.phase} (since {cfg.caps.phase_start}): ${total:.4f} of ${cfg.caps.phase_usd:.2f}")
-    worst = max((x for x in L.totals(lines, "command")), key=lambda g: g["cost_usd"], default=None)
-    if worst:
-        print(f"largest command: {worst['group']} ${worst['cost_usd']:.4f} (cap ${cfg.caps.command_usd:.2f})")
+    big = L.largest_run(lines)
+    if big:
+        run, command, calls, usd = big
+        print(f"largest single run: {command} (run {run}, {calls} call(s)) ${usd:.4f} of the per-command cap "
+              f"${cfg.caps.command_usd:.2f}")
     return 0
 
 
@@ -166,9 +168,11 @@ def cmd_library_guide(a):
     from .validators import entry_context
     rules = load_rules(private=_private_rules(a))
     pk = P.entry_pack(rules, a.rules_id, "library-guide").with_note(a.note)
+    from . import claims as V6
     ctx = entry_context(rules, pk)
     ctx.card_check = K.library_section_check(rules, a.rules_id)
     client = Client("claude library-guide", mode=a.mode, cap=a.cap)
+    ctx.claim_check = V6.checker(client, pk, lambda out: M.to_library_section(out, rules, a.rules_id)["blocks"])
     g = generate(client, pk, ctx)
     data = K.stamp(M.to_library_section(g.output, rules, a.rules_id), rules, g.output.grounded_in,
                    g.result.response.get("model") or client.cfg.task("library-guide").model, a.note,
@@ -179,6 +183,40 @@ def cmd_library_guide(a):
     dest.write_bytes(dump(data, head).encode("utf-8"))
     print(dump(data), end="")
     _report(client, pk, g, dest, a.write)
+    return 0
+
+
+def cmd_claims(a):
+    """V6 on a library guide section already in the library (committed, else private)."""
+    from ..content_yaml import load
+    from ..rules.loader import load_rules
+    from . import cards as K
+    from . import claims as V6
+    from . import pack as P
+    from .client import Meta
+    rules = load_rules(private=_private_rules(a))
+    pk = P.entry_pack(rules, a.rules_id, "library-guide")
+    path = K.guide_destination(a.rules_id, pk.shareable, True)
+    blocks = load(path).data["blocks"]
+    client = Client("claude claims", mode=a.mode, cap=a.cap)
+    meta = pk.meta()
+    meta.task = "claim-check"
+    r = client.call(V6.request(client, pk, blocks), meta)
+    rep, why = V6.parse(r.text)
+    if rep is None:
+        print(f"no report: {why or r.outcome}")
+        return 1
+    lines = V6.section_lines(blocks)
+    for c in rep.claims:
+        print(f"{c.verdict:<13} {c.location:<6} {c.claim}" + (f"  <- \"{c.quote}\"" if c.quote else ""))
+    for m in V6.messages(rep, V6.pack_text(pk)):
+        print(f"  {m}")
+    u = r.usage or {}
+    print(f"claims: {len(rep.claims)} ({', '.join(f'{v} {sum(c.verdict == v for c in rep.claims)}' for v in ('supported', 'contradicted', 'unsupported'))}); "
+          f"{len(lines)} lines; tokens: input {u.get('input_tokens')}, cache write {u.get('cache_creation_input_tokens')}, "
+          f"cache read {u.get('cache_read_input_tokens')}, output {u.get('output_tokens')} (thinking {r.thinking_tokens}); "
+          f"${r.cost_usd:.4f}")
+    print(f"reviewer notes: {rep.reviewer_notes or '(none)'}")
     return 0
 
 
@@ -221,6 +259,11 @@ def add_parsers(sub):
     q.add_argument("--note", metavar="TEXT", help="a reviewer's note for this version (section layer; `review_note`)")
     _common(q)
     q.set_defaults(func=lambda a: run(cmd_library_guide, a))
+    q = csub.add_parser("claims", help="V6, the claim check, on a library guide section in the library")
+    q.add_argument("rules_id")
+    q.add_argument("--private", action="append", default=[], metavar="DIR")
+    _common(q)
+    q.set_defaults(func=lambda a: run(cmd_claims, a))
     q = csub.add_parser("spend", help="ledger totals")
     q.add_argument("--since", metavar="YYYY-MM-DD")
     q.add_argument("--by", choices=("task", "command", "step"))

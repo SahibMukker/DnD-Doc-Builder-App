@@ -1,0 +1,9 @@
+# SRD 5.2.1 (CC-BY-4.0; attribution in _dataset.yaml). Written by tools/convert_srd from the PDF:
+# don't edit by hand (fix the converter or its overlay, then rerun it).
+id: stable
+kind: rule
+name: Stable
+source: srd-5.2.1
+page: 188
+text:
+- A creature is Stable if it has 0 Hit Points but isn’t required to make Death Saving Throws. *See also* “Playing the Game” (“Damage and Healing”).

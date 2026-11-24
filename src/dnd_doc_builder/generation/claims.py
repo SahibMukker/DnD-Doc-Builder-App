@@ -1,0 +1,134 @@
+"""V6, the claim check (D15): a second call, on the same pack, that checks the rules claims of a
+generated guide section, v2 section or library guide section (not cards).
+
+The request has the pack's system layers (so it reads the same cache) and one user message: the
+instructions in claims.md and the section as numbered lines. The reply (CLAIM_SCHEMA, flat like D10):
+
+    {"claims": [{"location": "[3]", "claim": str, "verdict": supported | contradicted | unsupported,
+                 "quote": str}], "reviewer_notes": str}
+
+- contradicted, with a quote that is in the pack: an error (V6), sent back on the retry with the quote;
+- contradicted with a quote the pack doesn't hold, or unsupported: a warning for the reviewer;
+- supported with a quote the pack doesn't hold: a warning (the check's own grounding failed).
+A claim-check reply that isn't the schema is a warning too: V6 never fails a section on its own error.
+Ledgered as task `claim-check`.
+"""
+from __future__ import annotations
+
+import json
+import re
+from pathlib import Path
+from typing import Literal
+
+from pydantic import BaseModel, ConfigDict, ValidationError
+
+from .schema import _inline
+
+HERE = Path(__file__).resolve().parent
+TASK = HERE / "claims.md"
+
+
+class Claim(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    location: str
+    claim: str
+    verdict: Literal["supported", "contradicted", "unsupported"]
+    quote: str
+
+
+class ClaimReport(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    claims: list[Claim]
+    reviewer_notes: str
+
+
+CLAIM_SCHEMA = _inline(ClaimReport.model_json_schema())
+
+
+def section_lines(blocks) -> list[str]:
+    """A section's blocks as numbered plain lines: [n] text (bullets as items, tables as rows)."""
+    out = []
+
+    def add(t):
+        out.append(f"[{len(out) + 1}] {t}")
+    for b in blocks:
+        k, v = next(iter(b.items())) if isinstance(b, dict) else (b, None)
+        if k in ("para", "h3", "subhead", "bar"):
+            add(v if isinstance(v, str) else (v.get("text") or v.get("title") or ""))
+        elif k in ("bullets", "numbered", "checklist"):
+            for x in v:
+                add(f"- {x}")
+        elif k == "table":
+            add(" | ".join(v.get("header") or []))
+            for r in v["rows"]:
+                add(" | ".join(r if isinstance(r, list) else r.get("cells", [])))
+        elif k == "callout":
+            add((f"{v['title']}: " if isinstance(v, dict) and v.get("title") else "") +
+                (v["text"] if isinstance(v, dict) else v))
+        elif k == "section":
+            add(f"{v.get('title')} ({v.get('sub', '')})")
+    return out
+
+
+def request(client, pack, blocks) -> dict:
+    text = TASK.read_text(encoding="utf-8").strip() + "\n\n# The section\n" + "\n".join(section_lines(blocks)) + "\n"
+    return client.request("claim-check", pack.system(client.cfg.cache_ttl), [{"role": "user", "content": text}],
+                          CLAIM_SCHEMA)
+
+
+def _norm(s: str) -> str:
+    s = s.replace("’", "'").replace("“", '"').replace("”", '"').replace("*", "")
+    return re.sub(r"\s+", " ", s).strip().lower()
+
+
+def parse(text) -> tuple[ClaimReport | None, str | None]:
+    try:
+        return ClaimReport.model_validate(json.loads(text or "")), None
+    except (ValueError, ValidationError) as e:
+        return None, f"{type(e).__name__}"
+
+
+def messages(report: ClaimReport, pack_text: str) -> list:
+    from .validators import Message
+    hay = _norm(pack_text)
+    out = []
+    for c in report.claims:
+        found = bool(c.quote.strip()) and _norm(c.quote) in hay
+        loc = f"claim {c.location}"
+        if c.verdict == "contradicted":
+            if found:
+                out.append(Message("V6", loc, repr(c.claim), f"the pack says otherwise: \"{c.quote.strip()}\"",
+                                   code="contradicted"))
+            else:
+                out.append(Message("V6", loc, repr(c.claim), "flagged as contradicted, but its quote isn't in the pack: "
+                                                             "check it by hand", "warning", "contradicted-unquoted"))
+        elif c.verdict == "unsupported":
+            out.append(Message("V6", loc, repr(c.claim), "the pack doesn't support this claim", "warning", "unsupported"))
+        elif not found:
+            out.append(Message("V6", loc, repr(c.claim), "marked supported, but the quote isn't in the pack", "warning",
+                               "unquoted"))
+    return out
+
+
+def checker(client, pack, to_blocks):
+    """A validators.Context.claim_check: runs V6 on a reply's mapped blocks (to_blocks(out))."""
+    from .validators import Message, rules_text
+
+    def check(out):
+        blocks = to_blocks(out)
+        meta = pack.meta()
+        meta.task = "claim-check"
+        r = client.call(request(client, pack, blocks), meta,
+                        validate=lambda t: [] if parse(t)[0] else [Message("V6", "reply", "not the claim schema",
+                                                                           "the check failed", "warning")])
+        rep, why = parse(r.text)
+        if rep is None:
+            return [Message("V6", "claim check", "no report", f"the claim check failed ({why or r.outcome}): "
+                                                               "review the section by hand", "warning")]
+        return messages(rep, pack_text(pack))
+    return check
+
+
+def pack_text(pack) -> str:
+    """Everything the pack says (the claim check may quote any layer but the section)."""
+    return "\n".join(l.text for l in pack.layers if l.name != "section")

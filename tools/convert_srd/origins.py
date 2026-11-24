@@ -313,8 +313,9 @@ def conditions():
 
 
 # ---------------------------------------------------------------- rules of play (Phase 3b)
-# The Rules Glossary entries the documents explain (a turn, concentration, resting, healing), by
-# their printed heading, and the one chapter rule they need that isn't a glossary entry.
+# The Rules Glossary entries the documents explain (a turn, concentration, resting, healing, and
+# every term the generated texts use), by their printed heading, and the one chapter rule they need
+# that isn't a glossary entry.
 RULE_HEADINGS = (
     "Action", "Bonus Action", "Reaction",
     "Attack [Action]", "Dash [Action]", "Disengage [Action]", "Dodge [Action]", "Help [Action]", "Hide [Action]",
@@ -322,6 +323,15 @@ RULE_HEADINGS = (
     "Utilize [Action]",
     "Opportunity Attacks", "Unarmed Strike", "Concentration", "Bloodied", "Temporary Hit Points",
     "Death Saving Throw", "Hit Point Dice", "Short Rest", "Long Rest",
+    # the glossary sweep (step 5): every other glossary term the accepted texts or their packs' rules text use
+    "Ability Check", "Advantage", "Armor Class", "Armor Training", "Attack Roll", "Blindsight", "Bright Light",
+    "Burning [Hazard]", "Cantrip", "Climb Speed", "Cone [Area of Effect]", "Cover", "Creature", "Critical Hit",
+    "Cube [Area of Effect]", "D20 Test", "Damage", "Damage Types", "Darkness", "Darkvision", "Dead", "Dim Light",
+    "Disadvantage", "Enemy", "Expertise", "Fly Speed", "Friendly [Attitude]", "Grappling", "Healing",
+    "Heavily Obscured", "Heroic Inspiration", "Hit Points", "Hostile [Attitude]", "Illusions", "Immunity",
+    "Indifferent [Attitude]", "Initiative", "Monster", "Passive Perception", "Proficiency", "Resistance",
+    "Ritual", "Save", "Saving Throw", "Skill", "Speed", "Spell", "Spellcasting Focus", "Stable", "Surprise",
+    "Swim Speed", "Weapon",
 )
 RULE_SECTIONS = (("One Spell with a Spell Slot per Turn", 105),)    # (heading, PDF page): Spellcasting chapter
 
@@ -336,7 +346,7 @@ def rules():
     for head, body in entries(stream.lines(range(176, 192))):
         t = head.text.strip()
         if t in RULE_HEADINGS:
-            m = re.fullmatch(r"(.+) \[(\w+)\]", t)
+            m = re.fullmatch(r"(.+) \[([\w ]+)\]", t)        # "Cone [Area of Effect]"
             got[t] = _rule(head, body, *(m.groups() if m else (t,)))
     missing = [h for h in RULE_HEADINGS if h not in got]
     if missing:

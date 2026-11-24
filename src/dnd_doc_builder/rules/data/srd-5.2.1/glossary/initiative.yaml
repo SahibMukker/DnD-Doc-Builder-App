@@ -1,0 +1,10 @@
+# SRD 5.2.1 (CC-BY-4.0; attribution in _dataset.yaml). Written by tools/convert_srd from the PDF:
+# don't edit by hand (fix the converter or its overlay, then rerun it).
+id: initiative
+kind: rule
+name: Initiative
+source: srd-5.2.1
+page: 184
+text:
+- Initiative determines the order of turns during combat. The combat rules in “Playing the Game” explain how to roll Initiative.
+- Sometimes a GM might have combatants use their Initiative scores instead of rolling Initiative. Your Initiative score equals 10 plus your Dexterity modifier. If you have Advantage on Initiative rolls, increase your Initiative score by 5. If you have Disadvantage on those rolls, decrease that score by 5. *See also* “Playing the Game” (“Combat”).

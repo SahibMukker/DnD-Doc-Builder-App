@@ -5,39 +5,44 @@ features:
 - name: Resourceful
   rules_id: srd-5.2.1:species:human/resourceful
   src: Human
-  text: You gain Heroic Inspiration whenever you finish a Long Rest. It comes back automatically, so you start each adventuring day with it in hand.
-  tip: Spend it when a roll matters most, since the next Long Rest brings it back.
+  text:
+  - Each time you finish a Long Rest, you gain Heroic Inspiration. You can expend it to reroll any die immediately after rolling it, and you must use the new roll.
+  - If you already have Heroic Inspiration when you gain it, it's lost unless you give it to a player character who lacks it.
+  tip: Spend your Heroic Inspiration before the next Long Rest so the new one isn't wasted.
   verified: generated
   generated:
     by: claude-sonnet-5-5
     task: card
     grounded_in:
+    - srd-5.2.1:rule:heroic-inspiration
     - srd-5.2.1:rule:long-rest
     - srd-5.2.1:species:human/resourceful
-    inputs_sha256: f454dd8f6ab7be410b57bcc41d36e1a66e67807074607c890b74626a7add4830
-    text_sha256: efe6491c33c2256a96fddb0ee81b7eb9c2c0fd5966eaa1c4405543df9152e5a2
-    prompt_version: style-2+bf2df4e5ddfa
+    inputs_sha256: c0be8e069567744265dbe47312839c5ca77fd6cfe3451f720ea22f58988a2d2c
+    text_sha256: 0f831c1ee77322bd3be428d6938a7b5f263dff7b2f6d6d2f1a300df43e182264
+    prompt_version: style-2+8fda162dd3c0
 - name: Skillful
   rules_id: srd-5.2.1:species:human/skillful
   src: Human
-  text: You gain proficiency in one skill of your choice, picked from the full skill list. Proficiency means you add your proficiency bonus, {{sgn(pb)}}, to ability checks made with that skill.
-  tip: Pick a skill your class and background don't already give you, so the bonus covers something new.
+  text: You gain proficiency in one skill of your choice, picked from any skill on the list. Proficiency means you add your Proficiency Bonus, {{sgn(pb)}}, to ability checks that use that skill. Pick a skill your other proficiencies don't already cover.
+  tip: Choose a skill you expect to roll often, and don't repeat one you already have.
   verified: generated
   generated:
     by: claude-sonnet-5-5
     task: card
     grounded_in:
+    - srd-5.2.1:rule:proficiency
+    - srd-5.2.1:rule:skill
     - srd-5.2.1:species:human/skillful
-    inputs_sha256: 6d80a994f42e74be06e8e8f04d5ecd6185947b4c97b1353b08df0e59a51336ec
-    text_sha256: 950f7b67031598515bcdae8486bc15709ef65be7ead0ba24662a0a2cbcfd82a7
-    prompt_version: style-2+bf2df4e5ddfa
+    inputs_sha256: c52c276117a9e3b8851a36ec659770496871bd7b963fb5617ba661f3b5e12468
+    text_sha256: 06afa2bd3c6af3c4b385adc464a0d9e12e884dd3e1936c62957bfb3a3000d4dc
+    prompt_version: style-2+8fda162dd3c0
 - name: Versatile
   rules_id: srd-5.2.1:species:human/versatile
   src: Human
   text:
-  - You gain one Origin feat of your choice. Pick it when you take this species, from the Origin feats the rules offer. The rules recommend **Skilled**.
-  - '**Skilled** gives you proficiency in any combination of three skills or tools of your choice. You can take it more than once.'
-  tip: Take Skilled if you have no other plan, since it widens what you are trained in.
+  - You gain an Origin feat of your choice. It is a free pick on top of whatever your background gives you.
+  - '**Skilled** is the recommended choice: it gives you proficiency in any combination of three skills or tools of your choice.'
+  tip: Pick Skilled if you want broad proficiencies and have no other Origin feat in mind.
   verified: generated
   generated:
     by: claude-sonnet-5-5
@@ -46,5 +51,5 @@ features:
     - srd-5.2.1:feat:skilled
     - srd-5.2.1:species:human/versatile
     inputs_sha256: d8ca9340e5d743e06cb88ca72359c10c2ac887f21b0e7c5dd6f7cf96a0de8854
-    text_sha256: ca26a826c9296fc6e18f53f59b02ea16755e33c8a0d0c378d5d41b0f164bca21
-    prompt_version: style-2+bf2df4e5ddfa
+    text_sha256: 5be0446c82918c0c861e5118c7e676db518d3dac3992bfddf847c4466462dee2
+    prompt_version: style-2+8fda162dd3c0

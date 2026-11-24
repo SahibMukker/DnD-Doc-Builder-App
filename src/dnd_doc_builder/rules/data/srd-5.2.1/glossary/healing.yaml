@@ -1,0 +1,9 @@
+# SRD 5.2.1 (CC-BY-4.0; attribution in _dataset.yaml). Written by tools/convert_srd from the PDF:
+# don't edit by hand (fix the converter or its overlay, then rerun it).
+id: healing
+kind: rule
+name: Healing
+source: srd-5.2.1
+page: 182
+text:
+- Healing is how you regain Hit Points. *See also* “Playing the Game” (“Damage and Healing”).

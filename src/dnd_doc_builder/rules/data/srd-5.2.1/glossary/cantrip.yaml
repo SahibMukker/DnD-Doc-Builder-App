@@ -1,0 +1,9 @@
+# SRD 5.2.1 (CC-BY-4.0; attribution in _dataset.yaml). Written by tools/convert_srd from the PDF:
+# don't edit by hand (fix the converter or its overlay, then rerun it).
+id: cantrip
+kind: rule
+name: Cantrip
+source: srd-5.2.1
+page: 178
+text:
+- A cantrip is a level 0 spell, which is cast without a spell slot. *See also* “Spells.”

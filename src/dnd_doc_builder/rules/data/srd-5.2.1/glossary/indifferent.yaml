@@ -1,0 +1,10 @@
+# SRD 5.2.1 (CC-BY-4.0; attribution in _dataset.yaml). Written by tools/convert_srd from the PDF:
+# don't edit by hand (fix the converter or its overlay, then rerun it).
+id: indifferent
+kind: rule
+name: Indifferent
+source: srd-5.2.1
+tag: Attitude
+page: 184
+text:
+- An Indifferent creature has no desire to help or hinder you. Indifferent is the default attitude of a monster. *See also* “Influence.”
