@@ -1,0 +1,46 @@
+# Library cards for SRD 5.2.1 rules entries, written by `dnd-doc-builder claude card` (Phase 3b).
+# The card text is ours, grounded in the SRD 5.2.1 rules data (CC-BY-4.0); see LICENSE-SRD.
+source: Draconic Sorcery
+features:
+- name: Draconic Resilience
+  rules_id: srd-5.2.1:subclass:draconic-sorcery/draconic-resilience
+  src: Draconic Sorcery 3
+  min_level: 3
+  text:
+  - 'Your Hit Point maximum increases by 3 when you take this feature at level 3, and by 1 each time you gain another Sorcerer level. Your scales also set your base Armor Class while you aren''t wearing armor: 10 plus your Dexterity modifier plus your Charisma modifier.'
+  - With your current scores, that comes to {{10 + mod.dex + mod.cha}} AC when unarmoured. Use it whenever you're not wearing armour.
+  tip: Take off the armour, or don't put it on, when the scales give you a better AC.
+  verified: generated
+  generated:
+    by: claude-sonnet-5-5
+    task: card
+    grounded_in:
+    - srd-5.2.1:subclass:draconic-sorcery/draconic-resilience
+    inputs_sha256: b6ef722108bb089a2454a7d330d4292b3e4f5ccb8c2161fd9b67b7f93124dd00
+    text_sha256: 13c5f789b4992d06b519309575ea15c6f2d6b5a17cefd66ef9bf7c8ed741cd56
+    prompt_version: style-2+bf2df4e5ddfa
+- name: Draconic Spells
+  rules_id: srd-5.2.1:subclass:draconic-sorcery/draconic-spells
+  src: Draconic Sorcery 3
+  min_level: 3
+  text: When you reach the Sorcerer level listed for a pair of spells, you always have them prepared. You gain Alter Self, Chromatic Orb, Command and Dragon’s Breath at level 3, Fear and Fly at level 5, Arcane Eye and Charm Monster at level 7, and Legend Lore and Summon Dragon at level 9.
+  tip: Check this list before you pick other prepared spells, so you don't spend a pick on something you already have.
+  verified: generated
+  generated:
+    by: claude-sonnet-5-5
+    task: card
+    grounded_in:
+    - srd-5.2.1:spell:alter-self
+    - srd-5.2.1:spell:arcane-eye
+    - srd-5.2.1:spell:charm-monster
+    - srd-5.2.1:spell:chromatic-orb
+    - srd-5.2.1:spell:command
+    - srd-5.2.1:spell:dragons-breath
+    - srd-5.2.1:spell:fear
+    - srd-5.2.1:spell:fly
+    - srd-5.2.1:spell:legend-lore
+    - srd-5.2.1:spell:summon-dragon
+    - srd-5.2.1:subclass:draconic-sorcery/draconic-spells
+    inputs_sha256: 254c2d17bd0dd393eab887e8acf3f3d431b897ce6126a2b05e6bcba668533c7a
+    text_sha256: 6dd82307fbccbed274c3c73799b2d65998b93ff0b980693eaacc9ddba6c5de36
+    prompt_version: style-2+bf2df4e5ddfa

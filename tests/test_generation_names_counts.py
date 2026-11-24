@@ -87,3 +87,10 @@ def test_build_paths_may_name_a_listed_option_and_nothing_else(wren):
     assert not check(ctx, ok, "V2")
     bad = output(blk("para", "At level 8, take Alert to act first. " + FILL * 12))
     assert any("'Alert'" in m.what for m in check(ctx, bad, "V2"))
+
+
+def test_v2_a_bold_lead_in_starting_with_a_spell_name_is_the_ordinary_word(combat):
+    t = output(blk("bullets", items=["**Command it every turn.** Your bonus action steers it.",
+                                     "**Heal sparingly.** Save the slots."]), blk("para", FILL * 14))
+    assert not check(combat, t, "V2")
+    assert any("'Command'" in m.what for m in check(combat, para("**Command** is the spell to learn."), "V2"))

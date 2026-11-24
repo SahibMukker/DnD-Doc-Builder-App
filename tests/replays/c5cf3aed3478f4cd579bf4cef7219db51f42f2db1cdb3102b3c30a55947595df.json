@@ -1,0 +1,85 @@
+{
+ "date": "2026-11-24",
+ "key": "c5cf3aed3478f4cd579bf4cef7219db51f42f2db1cdb3102b3c30a55947595df",
+ "model": "claude-sonnet-5-5",
+ "response": {
+  "container": null,
+  "content": [
+   {
+    "text": "{\"blocks\":[{\"kind\":\"para\",\"text\":\"Human is the open-ended species. Every trait asks you to make a choice or gives you a resource to spend, so the species fits any class. It gives no combat features. Its value is in skills, an Origin feat and one reusable boost each day.\",\"title\":\"\",\"items\":[],\"header\":[],\"rows\":[]},{\"kind\":\"table\",\"text\":\"\",\"title\":\"\",\"items\":[],\"header\":[\"Level\",\"Feature\",\"What it does\"],\"rows\":[[\"1\",\"Resourceful\",\"Heroic Inspiration after each Long Rest\"],[\"1\",\"Skillful\",\"Proficiency in one skill you choose\"],[\"1\",\"Versatile\",\"One Origin feat you choose\"],[\"Later levels\",\"No further species features\",\"Growth comes from your class\"]]},{\"kind\":\"h3\",\"text\":\"Traits at level 1\",\"title\":\"\",\"items\":[],\"header\":[],\"rows\":[]},{\"kind\":\"bullets\",\"text\":\"\",\"title\":\"\",\"items\":[\"**Resourceful.** You gain Heroic Inspiration whenever you finish a Long Rest. You start every adventuring day with it, so spend it rather than hoarding it.\",\"**Skillful.** You gain proficiency in one skill of your choice, from any skill in the game. Pick one your class and background don't already cover.\",\"**Versatile.** You gain an Origin feat of your choice. The rules recommend Skilled. It grants proficiency in any combination of three skills or tools, and you can take it more than once.\"],\"header\":[],\"rows\":[]},{\"kind\":\"h3\",\"text\":\"Size and speed\",\"title\":\"\",\"items\":[],\"header\":[],\"rows\":[]},{\"kind\":\"para\",\"text\":\"You are a Humanoid with a Speed of {{speed}} feet. You choose Medium or Small when you select the species. Medium characters are about 4–7 feet tall, and Small ones about 2–4 feet tall. The rules give no other size effects here.\",\"title\":\"\",\"items\":[],\"header\":[],\"rows\":[]},{\"kind\":\"h3\",\"text\":\"How Human plays\",\"title\":\"\",\"items\":[],\"header\":[],\"rows\":[]},{\"kind\":\"para\",\"text\":\"Human never changes what you do on a turn. It changes how many things you are good at outside combat, and it gives you a head start through the feat. Nothing in the species improves at higher levels, so after level 1 your class does all the growing.\",\"title\":\"\",\"items\":[],\"header\":[],\"rows\":[]},{\"kind\":\"bullets\",\"text\":\"\",\"title\":\"\",\"items\":[\"**Fill the gaps.** Use Skillful and Skilled on skills your class lacks, so the group has fewer holes in Search and Study checks.\",\"**Look at the feat list.** Versatile takes any Origin feat. Choose one that supports your class's main job, or take Skilled if you can't decide.\",\"**Know when to spend it.** Heroic Inspiration returns after each Long Rest. Use it on a roll that matters, because it won't come back until you rest.\"],\"header\":[],\"rows\":[]},{\"kind\":\"callout\",\"text\":\"Skilled is the one pick the rules recommend for Versatile. It is a safe default if no other Origin feat clearly suits your class.\",\"title\":\"Default choice\",\"items\":[],\"header\":[],\"rows\":[]}],\"grounded_in\":[\"srd-5.2.1:species:human\",\"srd-5.2.1:species:human/resourceful\",\"srd-5.2.1:species:human/skillful\",\"srd-5.2.1:species:human/versatile\",\"srd-5.2.1:feat:skilled\",\"srd-5.2.1:rule:long-rest\",\"srd-5.2.1:rule:search\",\"srd-5.2.1:rule:study\"],\"reviewer_notes\":\"The pack doesn't say how Heroic Inspiration is spent, so the text only says to spend it on a roll that matters. The Origin feat list beyond Skilled isn't in the pack, so no other feats are named.\"}",
+    "type": "text"
+   }
+  ],
+  "diagnostics": null,
+  "id": "msg_011ChNHcQ3pXEKZYxPLPtc7c",
+  "model": "claude-sonnet-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 16537,
+   "inference_geo": "global",
+   "input_tokens": 1614,
+   "output_tokens": 1256,
+   "output_tokens_details": {
+    "thinking_tokens": 0
+   },
+   "service_tier": "standard",
+   "speed": "standard"
+  }
+ },
+ "rules_ids": [
+  "srd-5.2.1:condition:blinded",
+  "srd-5.2.1:condition:charmed",
+  "srd-5.2.1:condition:deafened",
+  "srd-5.2.1:condition:exhaustion",
+  "srd-5.2.1:condition:frightened",
+  "srd-5.2.1:condition:grappled",
+  "srd-5.2.1:condition:incapacitated",
+  "srd-5.2.1:condition:invisible",
+  "srd-5.2.1:condition:paralyzed",
+  "srd-5.2.1:condition:petrified",
+  "srd-5.2.1:condition:poisoned",
+  "srd-5.2.1:condition:prone",
+  "srd-5.2.1:condition:restrained",
+  "srd-5.2.1:condition:stunned",
+  "srd-5.2.1:condition:unconscious",
+  "srd-5.2.1:feat:skilled",
+  "srd-5.2.1:rule:action",
+  "srd-5.2.1:rule:attack",
+  "srd-5.2.1:rule:bloodied",
+  "srd-5.2.1:rule:bonus-action",
+  "srd-5.2.1:rule:concentration",
+  "srd-5.2.1:rule:dash",
+  "srd-5.2.1:rule:death-saving-throw",
+  "srd-5.2.1:rule:disengage",
+  "srd-5.2.1:rule:dodge",
+  "srd-5.2.1:rule:help",
+  "srd-5.2.1:rule:hide",
+  "srd-5.2.1:rule:hit-point-dice",
+  "srd-5.2.1:rule:influence",
+  "srd-5.2.1:rule:long-rest",
+  "srd-5.2.1:rule:magic",
+  "srd-5.2.1:rule:one-spell-with-a-spell-slot-per-turn",
+  "srd-5.2.1:rule:opportunity-attacks",
+  "srd-5.2.1:rule:reaction",
+  "srd-5.2.1:rule:ready",
+  "srd-5.2.1:rule:search",
+  "srd-5.2.1:rule:short-rest",
+  "srd-5.2.1:rule:study",
+  "srd-5.2.1:rule:temporary-hit-points",
+  "srd-5.2.1:rule:unarmed-strike",
+  "srd-5.2.1:rule:utilize",
+  "srd-5.2.1:species:human",
+  "srd-5.2.1:species:human/resourceful",
+  "srd-5.2.1:species:human/skillful",
+  "srd-5.2.1:species:human/versatile"
+ ]
+}

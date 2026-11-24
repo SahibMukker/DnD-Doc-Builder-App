@@ -2,6 +2,25 @@
 # The card text is ours, grounded in the SRD 5.2.1 rules data (CC-BY-4.0); see LICENSE-SRD.
 source: Sorcerer
 features:
+- name: Innate Sorcery
+  rules_id: srd-5.2.1:class:sorcerer/innate-sorcery
+  src: Sorcerer 1
+  uses: 2 per Long Rest
+  text:
+  - As a Bonus Action, you unleash your simmering magic for 1 minute. While it lasts, the spell save DC of your Sorcerer spells increases by {{const(1)}}, and you have Advantage on the attack rolls of Sorcerer spells you cast.
+  - You regain all expended uses when you finish a Long Rest. Activate it at the start of a fight, before you cast your first Sorcerer spell.
+  tip: Use it on the turn you first cast a spell that forces a save or needs an attack roll, not before the fight is certain.
+  verified: generated
+  generated:
+    by: claude-sonnet-5-5
+    task: card
+    grounded_in:
+    - srd-5.2.1:class:sorcerer/innate-sorcery
+    - srd-5.2.1:rule:bonus-action
+    - srd-5.2.1:rule:long-rest
+    inputs_sha256: 7408909378eafb6f3c70a04e30ca680e428e23b25f6c4f4f507284bf4ad80477
+    text_sha256: d343886ed705e5b33b71b6b0fefc91951ad22f8f3d415e52e63d11847aebbff6
+    prompt_version: style-2+bf2df4e5ddfa
 - name: Font of Magic
   rules_id: srd-5.2.1:class:sorcerer/font-of-magic
   src: Sorcerer 2
@@ -27,6 +46,112 @@ features:
     text_sha256: 0980ab7a9981bf693e697f54143cd678d3c0203e12f97b4be59dc83721beb7da
     prompt_version: style-2+bf2df4e5ddfa
     review_note: 'The tip reasons wrongly: Sorcery Points and created slots both reset on a Long Rest. Give a tip about a real trade-off from the pack, such as conversions losing points (a level 2 slot gives 2, creating one costs 3) or creating a slot costing a Bonus Action. Label the minimum Sorcerer level in the cost list'
+- name: Metamagic
+  rules_id: srd-5.2.1:class:sorcerer/metamagic
+  src: Sorcerer 2
+  min_level: 2
+  text:
+  - You gain two Metamagic options of your choice from the Metamagic options list. Each time you cast a spell, you can spend the Sorcery Points an option costs to change that casting. You can use only one option on a spell unless an option says otherwise.
+  - Whenever you gain a Sorcerer level, you can replace one of your Metamagic options with one you don't know. You gain two more options at Sorcerer level 10 and two more at Sorcerer level 17.
+  tip: Pick options for the spells you cast most, and check your Sorcery Points before you cast.
+  verified: generated
+  generated:
+    by: claude-sonnet-5-5
+    task: card
+    grounded_in:
+    - srd-5.2.1:class:sorcerer/metamagic
+    inputs_sha256: 00db16178a09a6c91825e05bf140650fa1147d331215c4b00a5ee9404b8781fc
+    text_sha256: fe725bdbcd1c91f5441230de4c22bed2168f6c469fc71ec3c97d6ae2a2c9c35f
+    prompt_version: style-2+bf2df4e5ddfa
+- name: Careful Spell
+  rules_id: srd-5.2.1:class:sorcerer/metamagic/careful-spell
+  src: Sorcerer 2
+  min_level: 2
+  text:
+  - When you cast a spell that forces other creatures to make a saving throw, you can spend 1 Sorcery Point to protect some of them. Choose up to {{max(mod.cha, 1)}} of those creatures. Each chosen creature automatically succeeds on its save, and it takes no damage if it would normally take half damage on a success.
+  - Use it when your area spell would catch allies alongside enemies.
+  tip: Pick your allies as targets first, so enemies still have to make their saves.
+  verified: generated
+  generated:
+    by: claude-sonnet-5-5
+    task: card
+    grounded_in:
+    - srd-5.2.1:class:sorcerer/metamagic
+    - srd-5.2.1:class:sorcerer/metamagic/careful-spell
+    inputs_sha256: 7721b67cdea295e579b0d5bfb7aba19f8ca59e4c4a71baf62bed89058d9191d2
+    text_sha256: 2b6e477cab3e9985300ffa5a0544827aed8257195258b80f1c35bf57c94349c6
+    prompt_version: style-2+bf2df4e5ddfa
+- name: Distant Spell
+  rules_id: srd-5.2.1:class:sorcerer/metamagic/distant-spell
+  src: Sorcerer 2
+  min_level: 2
+  text: When you cast a spell with a range of at least 5 feet, spend 1 Sorcery Point to double its range. When you cast a spell with a range of Touch, spend 1 Sorcery Point to make its range 30 feet. This is a **Metamagic** option, so you can use only one Metamagic option on a spell unless an option says otherwise.
+  tip: Use it on a Touch spell to cast from safely behind your allies, or to hit a target just out of reach.
+  verified: generated
+  generated:
+    by: claude-sonnet-5-5
+    task: card
+    grounded_in:
+    - srd-5.2.1:class:sorcerer/metamagic
+    - srd-5.2.1:class:sorcerer/metamagic/distant-spell
+    inputs_sha256: 64492065ee926742b287fde5130a93303e2909fc1c22d37b555d83d76969867a
+    text_sha256: 0d798b5266e05e728f0dd212e7aa4c8743e01507bdf6ad6752c619313b4eb316
+    prompt_version: style-2+bf2df4e5ddfa
+- name: Empowered Spell
+  rules_id: srd-5.2.1:class:sorcerer/metamagic/empowered-spell
+  src: Sorcerer 2
+  min_level: 2
+  text:
+  - When you roll damage for a spell, spend 1 Sorcery Point to reroll up to {{max(mod.cha, 1)}} of the damage dice. You must use the new rolls. You can use it even if you've already used a different Metamagic option on the same casting.
+  - Use it after you see the damage roll, when a few dice came up low.
+  tip: Reroll only your lowest dice, since the new rolls replace the old ones.
+  verified: generated
+  generated:
+    by: claude-sonnet-5-5
+    task: card
+    grounded_in:
+    - srd-5.2.1:class:sorcerer/metamagic
+    - srd-5.2.1:class:sorcerer/metamagic/empowered-spell
+    inputs_sha256: 613545679dad261f6f17f13eeb1f10e792e4191b7eb31c95e373c9c659ff7588
+    text_sha256: 129c28e391a84b2477a67fb0a8be9a3a3a5bf247466735255502dc96a4800b5b
+    prompt_version: style-2+bf2df4e5ddfa
+- name: Extended Spell
+  rules_id: srd-5.2.1:class:sorcerer/metamagic/extended-spell
+  src: Sorcerer 2
+  min_level: 2
+  text:
+  - When you cast a spell with a duration of 1 minute or longer, spend 1 Sorcery Point to double its duration, up to a maximum of 24 hours. If the spell requires Concentration, you also have Advantage on any saving throw you make to maintain that Concentration.
+  - Use it on long-lasting spells you want to keep running, especially Concentration spells you expect to be hit while holding.
+  tip: Pick Extended Spell for a Concentration spell, since the Advantage on the save matters most when you take damage.
+  verified: generated
+  generated:
+    by: claude-sonnet-5-5
+    task: card
+    grounded_in:
+    - srd-5.2.1:class:sorcerer/metamagic/extended-spell
+    - srd-5.2.1:rule:concentration
+    inputs_sha256: 6b59c232f9245610224ff30e6f3d24bd1d45cb35ce1e6f80e720be73911760de
+    text_sha256: 3e47e710c144eb1f192bdf42dccaf8920a88de2143e1dc3b545c2028caad5f6a
+    prompt_version: style-2+bf2df4e5ddfa
+- name: Heightened Spell
+  rules_id: srd-5.2.1:class:sorcerer/metamagic/heightened-spell
+  src: Sorcerer 2
+  min_level: 2
+  text:
+  - When you cast a spell that forces a creature to make a saving throw, you can spend 2 Sorcery Points to give one target of the spell Disadvantage on saves against the spell. It costs more than most Metamagic options, and it affects only one target.
+  - Use it on a single big threat whose save you most need to fail, such as the one enemy a Concentration spell or a damaging spell is aimed at. You can use only one Metamagic option on a spell, unless an option says otherwise.
+  tip: Save it for the one target that matters most, since it only affects one creature.
+  verified: generated
+  generated:
+    by: claude-sonnet-5-5
+    task: card
+    grounded_in:
+    - srd-5.2.1:class:sorcerer/metamagic
+    - srd-5.2.1:class:sorcerer/metamagic/heightened-spell
+    - srd-5.2.1:rule:concentration
+    inputs_sha256: d4ac71be144138c941eb5c24dac4dcd994c72384600372fd74815141561f37f8
+    text_sha256: c94852dd2a18730d317836904dd05c4f4a8d0651f0277d9ed68da50baaffeab5
+    prompt_version: style-2+bf2df4e5ddfa
 - name: Quickened Spell
   rules_id: srd-5.2.1:class:sorcerer/metamagic/quickened-spell
   src: Sorcerer 2
@@ -48,3 +173,95 @@ features:
     text_sha256: 4ac0772144d87ea24295d3fa3a5a4994f194baa02287666056b9640a9b246ff9
     prompt_version: style-2+bf2df4e5ddfa
     review_note: Don't repeat the tip in the text.
+- name: Seeking Spell
+  rules_id: srd-5.2.1:class:sorcerer/metamagic/seeking-spell
+  src: Sorcerer 2
+  min_level: 2
+  text:
+  - When you make an attack roll for a spell and miss, you can spend 1 Sorcery Point to reroll the d20. You must use the new roll.
+  - You can use **Seeking Spell** even if you've already used a different Metamagic option on the same casting, so it stacks with your one other option for that spell.
+  tip: Save it for a miss on a spell that matters, such as a high-level slot, rather than a cantrip.
+  verified: generated
+  generated:
+    by: claude-sonnet-5-5
+    task: card
+    grounded_in:
+    - srd-5.2.1:class:sorcerer/metamagic
+    - srd-5.2.1:class:sorcerer/metamagic/seeking-spell
+    inputs_sha256: f9af4b4a6d128b36d5e22b171a2f413c5db2ecc248382ece46a3f5a4784b8981
+    text_sha256: fe3aef71e47a4ab24babc6675ed42e37bcaa3854ae8636723f07f7cfa77077ca
+    prompt_version: style-2+bf2df4e5ddfa
+- name: Subtle Spell
+  rules_id: srd-5.2.1:class:sorcerer/metamagic/subtle-spell
+  src: Sorcerer 2
+  min_level: 2
+  text:
+  - When you cast a spell, you can spend 1 Sorcery Point to cast it without any Verbal, Somatic, or Material components. The exceptions are Material components that the spell consumes or that have a cost listed in the spell.
+  - Use it when you need to cast unseen or unheard, or when you can't speak or move freely. It counts as your one Metamagic option for that casting, so you can't combine it with another unless that option says so.
+  tip: 'Check the spell''s Material components first: a costly or consumed one still has to be supplied.'
+  verified: generated
+  generated:
+    by: claude-sonnet-5-5
+    task: card
+    grounded_in:
+    - srd-5.2.1:class:sorcerer/metamagic
+    - srd-5.2.1:class:sorcerer/metamagic/subtle-spell
+    inputs_sha256: 0b66765e12a209b9d4ab49c322e74cddb2b68ea869552ee29261072725570a7c
+    text_sha256: 2793635ef7f15a7e8cb8281b8c508bed9f8c7c48aad96c2728609bfe96897286
+    prompt_version: style-2+bf2df4e5ddfa
+- name: Transmuted Spell
+  rules_id: srd-5.2.1:class:sorcerer/metamagic/transmuted-spell
+  src: Sorcerer 2
+  min_level: 2
+  text:
+  - When you cast a spell that deals Acid, Cold, Fire, Lightning, Poison or Thunder damage, you can spend 1 Sorcery Point to change that damage to one of the other types on that list. Use it when a target resists or is immune to the spell's original damage type.
+  - It is a Metamagic option, so you can use only one Metamagic option on a spell unless an option says otherwise.
+  tip: Check the target's resistances before you cast, then spend the point only if the swap helps.
+  verified: generated
+  generated:
+    by: claude-sonnet-5-5
+    task: card
+    grounded_in:
+    - srd-5.2.1:class:sorcerer/metamagic
+    - srd-5.2.1:class:sorcerer/metamagic/transmuted-spell
+    inputs_sha256: 793bf3c573136e28bda9a67b960fd05a554d76097812adef39285ad12c77230a
+    text_sha256: 41eab951ac56b5dd6c159f9930407faaee8cb8737c4689b921c5aee520bc0fe3
+    prompt_version: style-2+bf2df4e5ddfa
+- name: Twinned Spell
+  rules_id: srd-5.2.1:class:sorcerer/metamagic/twinned-spell
+  src: Sorcerer 2
+  min_level: 2
+  text:
+  - When you cast a spell, such as **Charm Person**, that can be cast with a higher-level spell slot to target an additional creature, spend 1 Sorcery Point to increase the spell's effective level by 1. You get the extra target without spending a higher slot.
+  - Use it on a spell whose higher-level casting adds a target. Only one Metamagic option can go on a spell unless an option says otherwise.
+  tip: 'Check the spell''s higher-level text first: if it adds no target, Twinned Spell does nothing for it.'
+  verified: generated
+  generated:
+    by: claude-sonnet-5-5
+    task: card
+    grounded_in:
+    - srd-5.2.1:class:sorcerer/metamagic
+    - srd-5.2.1:class:sorcerer/metamagic/twinned-spell
+    - srd-5.2.1:spell:charm-person
+    inputs_sha256: bf86945e697d4e86e057e74ad0f0652cd54389ce14a7c423ed6bb0b415f80c74
+    text_sha256: dd03ebd30acecc7222ddbca61511a540cb3eaaf9f933da684d21541e0a807757
+    prompt_version: style-2+bf2df4e5ddfa
+- name: Sorcerous Restoration
+  rules_id: srd-5.2.1:class:sorcerer/sorcerous-restoration
+  src: Sorcerer 5
+  min_level: 5
+  text:
+  - 'When you finish a Short Rest, you can regain expended Sorcery Points, up to half your Sorcerer level (round down): {{half(sorcerer_level)}} points for you. You can do this once, then not again until you finish a Long Rest.'
+  - Use it at the first Short Rest after you've spent points on Metamagic or on creating spell slots.
+  tip: Spend your Sorcery Points before the Short Rest, since you can only regain points you have expended.
+  verified: generated
+  generated:
+    by: claude-sonnet-5-5
+    task: card
+    grounded_in:
+    - srd-5.2.1:class:sorcerer/sorcerous-restoration
+    - srd-5.2.1:rule:long-rest
+    - srd-5.2.1:rule:short-rest
+    inputs_sha256: beb5e5a8c2e4c311d9c2e3f249b3d1e7cf43d9699d76e87b9a880313d4060a8e
+    text_sha256: 64f83019a228617305276ab28216006984ab119b7f69483e4a9d67001951b924
+    prompt_version: style-2+bf2df4e5ddfa

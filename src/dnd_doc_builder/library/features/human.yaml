@@ -1,0 +1,50 @@
+# Library cards for SRD 5.2.1 rules entries, written by `dnd-doc-builder claude card` (Phase 3b).
+# The card text is ours, grounded in the SRD 5.2.1 rules data (CC-BY-4.0); see LICENSE-SRD.
+source: Human
+features:
+- name: Resourceful
+  rules_id: srd-5.2.1:species:human/resourceful
+  src: Human
+  text: You gain Heroic Inspiration whenever you finish a Long Rest. It comes back automatically, so you start each adventuring day with it in hand.
+  tip: Spend it when a roll matters most, since the next Long Rest brings it back.
+  verified: generated
+  generated:
+    by: claude-sonnet-5-5
+    task: card
+    grounded_in:
+    - srd-5.2.1:rule:long-rest
+    - srd-5.2.1:species:human/resourceful
+    inputs_sha256: f454dd8f6ab7be410b57bcc41d36e1a66e67807074607c890b74626a7add4830
+    text_sha256: efe6491c33c2256a96fddb0ee81b7eb9c2c0fd5966eaa1c4405543df9152e5a2
+    prompt_version: style-2+bf2df4e5ddfa
+- name: Skillful
+  rules_id: srd-5.2.1:species:human/skillful
+  src: Human
+  text: You gain proficiency in one skill of your choice, picked from the full skill list. Proficiency means you add your proficiency bonus, {{sgn(pb)}}, to ability checks made with that skill.
+  tip: Pick a skill your class and background don't already give you, so the bonus covers something new.
+  verified: generated
+  generated:
+    by: claude-sonnet-5-5
+    task: card
+    grounded_in:
+    - srd-5.2.1:species:human/skillful
+    inputs_sha256: 6d80a994f42e74be06e8e8f04d5ecd6185947b4c97b1353b08df0e59a51336ec
+    text_sha256: 950f7b67031598515bcdae8486bc15709ef65be7ead0ba24662a0a2cbcfd82a7
+    prompt_version: style-2+bf2df4e5ddfa
+- name: Versatile
+  rules_id: srd-5.2.1:species:human/versatile
+  src: Human
+  text:
+  - You gain one Origin feat of your choice. Pick it when you take this species, from the Origin feats the rules offer. The rules recommend **Skilled**.
+  - '**Skilled** gives you proficiency in any combination of three skills or tools of your choice. You can take it more than once.'
+  tip: Take Skilled if you have no other plan, since it widens what you are trained in.
+  verified: generated
+  generated:
+    by: claude-sonnet-5-5
+    task: card
+    grounded_in:
+    - srd-5.2.1:feat:skilled
+    - srd-5.2.1:species:human/versatile
+    inputs_sha256: d8ca9340e5d743e06cb88ca72359c10c2ac887f21b0e7c5dd6f7cf96a0de8854
+    text_sha256: ca26a826c9296fc6e18f53f59b02ea16755e33c8a0d0c378d5d41b0f164bca21
+    prompt_version: style-2+bf2df4e5ddfa

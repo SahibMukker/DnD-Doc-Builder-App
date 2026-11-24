@@ -23,3 +23,71 @@ features:
     inputs_sha256: b448274ebb7b9766919d371bd78c28d77d50821ca8ced5a8c8b6565b0cb2ef5a
     text_sha256: be144bb62e32a31d667781036530e3f79ec49ab18bd4a57e494c56d411a62c1e
     prompt_version: style-2+bf2df4e5ddfa
+- name: Weapon Mastery
+  rules_id: srd-5.2.1:class:ranger/weapon-mastery
+  src: Ranger 1
+  text:
+  - Pick two kinds of weapons you have proficiency with, such as Longbows and Shortswords. While you use those kinds, you can use their mastery properties.
+  - Whenever you finish a Long Rest, you can change the kinds you chose. For example, you could switch to Scimitars and Longswords.
+  tip: Choose the two kinds you will actually carry, and swap them after a Long Rest if your gear changes.
+  verified: generated
+  generated:
+    by: claude-sonnet-5-5
+    task: card
+    grounded_in:
+    - srd-5.2.1:class:ranger/weapon-mastery
+    inputs_sha256: 13f8bbd0fa5392e09437befca94933a301931929096d9a4c19711544e969b2aa
+    text_sha256: 03226a39111c076316eec8be10426159b00f3f1f96347acde95119809132ff8c
+    prompt_version: style-2+bf2df4e5ddfa
+- name: Deft Explorer
+  rules_id: srd-5.2.1:class:ranger/deft-explorer
+  src: Ranger 2
+  min_level: 2
+  text: Deft Explorer gives you two benefits when you reach level 2. **Expertise:** pick one skill you are proficient in and lack Expertise in, and you gain Expertise in it. **Languages:** you learn two languages of your choice from the language tables in Character Creation.
+  tip: Put Expertise in a skill you use constantly, such as Perception or Stealth, and pick languages your DM's setting actually uses.
+  verified: generated
+  generated:
+    by: claude-sonnet-5-5
+    task: card
+    grounded_in:
+    - srd-5.2.1:class:ranger/deft-explorer
+    inputs_sha256: 3ca420084ab59aa6e77ff149a507149ce583c4d13fbd52b6e9b5050a22c090ff
+    text_sha256: 4416623e5de8629f65b8ab9ea5bec7bda8a379680e73a4707806bc8b08c835e2
+    prompt_version: style-2+bf2df4e5ddfa
+- name: Fighting Style
+  rules_id: srd-5.2.1:class:ranger/fighting-style
+  src: Ranger 2
+  min_level: 2
+  text:
+  - You gain a Fighting Style feat of your choice. Instead of a feat, you can take the Druidic Warrior option.
+  - '**Druidic Warrior.** You learn two Druid cantrips of your choice. They count as Ranger spells for you, and Wisdom is your spellcasting ability for them. Whenever you gain a Ranger level, you can replace one of these cantrips with another Druid cantrip. Guidance and Starry Wisp are recommended.'
+  tip: Take Druidic Warrior if you want ranged spell attacks or utility, and a Fighting Style feat if you want a combat bonus.
+  verified: generated
+  generated:
+    by: claude-sonnet-5-5
+    task: card
+    grounded_in:
+    - srd-5.2.1:class:ranger/fighting-style
+    - srd-5.2.1:spell:guidance
+    - srd-5.2.1:spell:starry-wisp
+    inputs_sha256: 6ae030f23e3f257a80ef903b91e710dcd131daa5a5ac7e7164257f04a0498cc5
+    text_sha256: 7264f4c4b79f145eb2dd8551ca0b31dfdc1b92926f75c0e55fed2f49c5964b2d
+    prompt_version: style-2+bf2df4e5ddfa
+- name: Extra Attack
+  rules_id: srd-5.2.1:class:ranger/extra-attack
+  src: Ranger 5
+  min_level: 5
+  text:
+  - When you take the Attack action on your turn, you can attack twice instead of once. You can use some or all of your movement to move between those attacks.
+  - 'Use it whenever your action is an attack: both attacks come from the one action, so it costs you nothing extra.'
+  tip: Make your first attack, then step to a better position before the second if the fight calls for it.
+  verified: generated
+  generated:
+    by: claude-sonnet-5-5
+    task: card
+    grounded_in:
+    - srd-5.2.1:class:ranger/extra-attack
+    - srd-5.2.1:rule:attack
+    inputs_sha256: 4990cabc935094b1c6c8202f448600c53a8c1f0b22afa4013a76a39cfc1cc6f8
+    text_sha256: 0f63232ea488c851c8d1fabb3bcf5d1b350fcd426e7aa795b122ecf2cce9f88d
+    prompt_version: style-2+bf2df4e5ddfa

@@ -1,0 +1,86 @@
+# A library guide section for an SRD 5.2.1 rules entry, written by `dnd-doc-builder claude library-guide` (Phase 3b).
+# The text is ours, grounded in the SRD 5.2.1 rules data (CC-BY-4.0); see LICENSE-SRD.
+rules_id: srd-5.2.1:class:sorcerer
+slots: {}
+blocks:
+- section:
+    title: The Sorcerer class
+    sub: for {{short}}
+    colour: class
+- para: The Sorcerer is a Charisma-based caster whose magic is innate. You have few spells but a flexible pool of Sorcery Points, and Metamagic lets you reshape spells as you cast them. Your Hit Point Die is a d6 and you have no armour training, so you stay out of reach and rely on slots and points.
+- table:
+    widths: [0.1, 0.32, 0.58]
+    header: [Level, Features, What it gives you]
+    rows:
+    - ['1', Spellcasting · Innate Sorcery, 'Cantrips, level 1 slots, a spell boost']
+    - ['2', Font of Magic · Metamagic, 'Sorcery Points, two Metamagic options']
+    - ['3', Sorcerer Subclass, A specialization; Draconic Sorcery is detailed]
+    - ['4', Ability Score Improvement, A feat; a fifth cantrip]
+    - ['5', Sorcerous Restoration, Regain points on a Short Rest; level 3 slots]
+    - ['7', Sorcery Incarnate, Innate Sorcery refill; two Metamagic options per spell]
+    - ['8, 12, 16', Ability Score Improvement, Another feat each time]
+    - ['10', Metamagic, Two more options; a sixth cantrip]
+    - ['17', Metamagic, Two more options]
+    - ['19', Epic Boon, An Epic Boon feat]
+    - ['20', Arcane Apotheosis, One free Metamagic option per turn]
+- h3: 'Levels 1–2: the core'
+- bullets:
+  - '**Spellcasting.** You know cantrips and prepare level 1+ spells, using Charisma. You have {{slots[1]}} level 1 slots, and all slots return after a Long Rest. The class description recommends Light, Prestidigitation, Shocking Grasp and Sorcerous Burst as cantrips, and Burning Hands and Detect Magic as level 1 spells.'
+  - '**Innate Sorcery (bonus action).** For 1 minute, your Sorcerer spell save DC rises by 1 and your Sorcerer spell attacks have Advantage. You can use it twice per Long Rest. Activate it before a fight, then cast.'
+  - '**Font of Magic.** From level 2 you have Sorcery Points, which return on a Long Rest. You can convert a slot into points (no action) or spend points on a bonus action to create a slot.'
+  - '**Metamagic.** You pick two options at level 2 and can swap one each time you gain a level. You can use only one option on a spell, and each costs points.'
+- h3: 'Levels 3–5: growth'
+- para: 'At level 3 you choose a subclass and gain level 2 slots. At level 4 you take the Ability Score Improvement feat or another feat you qualify for, and learn a fifth cantrip. At level 5 you gain level 3 slots and Sorcerous Restoration (one use per Long Rest): after a Short Rest you regain expended Sorcery Points, up to half your Sorcerer level, rounded down.'
+- table:
+    widths: [0.27, 0.23, 0.5]
+    header: [Slot created, Point cost, Minimum Sorcerer level]
+    rows:
+    - [Level 1, '2', '2']
+    - [Level 2, '3', '3']
+    - [Level 3, '5', '5']
+    - [Level 4, '6', '7']
+    - [Level 5, '7', '9']
+- h3: Later levels
+- para: Sorcery Incarnate at level 7 lets you start Innate Sorcery for 2 Sorcery Points when no uses remain. While it is active, you can use up to two Metamagic options on each spell. At level 20, Arcane Apotheosis lets you use one Metamagic option per turn free while Innate Sorcery is active. Slots reach level 9 by level 17, and Epic Boon at level 19 recommends Boon of Dimensional Travel.
+- h3: How it plays
+- bullets:
+  - '**Mind the slot limit.** You can expend only one spell slot per turn, so a created slot or a bonus action spell does not give you a second slotted spell in the same turn.'
+  - '**Cantrips carry the day.** Your slots are few. Sorcerous Burst adds extra d8s on an 8, up to your Charisma modifier, and Shocking Grasp stops Opportunity Attacks.'
+  - '**Spend points on purpose.** Points are slots and Metamagic both. Converting a slot to points costs a spell, so do it when you have a slot you will not cast.'
+  - '**Protect Concentration.** Damage forces a Constitution save, DC {{const(10)}} or half the damage, whichever is higher. Your Constitution save proficiency helps.'
+- callout:
+    text: Use Short Rests. Sorcerous Restoration only works after one, once per Long Rest, and it is free points.
+    title: Rest for points
+verified: generated
+generated:
+  by: claude-sonnet-5-5
+  task: library-guide
+  grounded_in:
+  - srd-5.2.1:class:sorcerer
+  - srd-5.2.1:class:sorcerer/ability-score-improvement
+  - srd-5.2.1:class:sorcerer/arcane-apotheosis
+  - srd-5.2.1:class:sorcerer/epic-boon
+  - srd-5.2.1:class:sorcerer/font-of-magic
+  - srd-5.2.1:class:sorcerer/innate-sorcery
+  - srd-5.2.1:class:sorcerer/metamagic
+  - srd-5.2.1:class:sorcerer/sorcerer-subclass
+  - srd-5.2.1:class:sorcerer/sorcerous-restoration
+  - srd-5.2.1:class:sorcerer/sorcery-incarnate
+  - srd-5.2.1:class:sorcerer/spellcasting
+  - srd-5.2.1:feat:ability-score-improvement
+  - srd-5.2.1:feat:boon-of-dimensional-travel
+  - srd-5.2.1:rule:bonus-action
+  - srd-5.2.1:rule:concentration
+  - srd-5.2.1:rule:long-rest
+  - srd-5.2.1:rule:one-spell-with-a-spell-slot-per-turn
+  - srd-5.2.1:rule:opportunity-attacks
+  - srd-5.2.1:rule:short-rest
+  - srd-5.2.1:spell:burning-hands
+  - srd-5.2.1:spell:detect-magic
+  - srd-5.2.1:spell:light
+  - srd-5.2.1:spell:prestidigitation
+  - srd-5.2.1:spell:shocking-grasp
+  - srd-5.2.1:spell:sorcerous-burst
+  inputs_sha256: d3266d759a0288a45617e82acbe98927f88ae79c89daa9696e445c70d506604f
+  text_sha256: f4be23397f9bfedd587cd3f9a21aa60e0890b0fead45a258650b184fb6d2ee5d
+  prompt_version: style-2+bf2df4e5ddfa

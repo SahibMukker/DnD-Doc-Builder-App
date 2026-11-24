@@ -277,6 +277,23 @@ def _lead_in(s: str, emph: list) -> int:
     return k if k and s[:k].rstrip().endswith(".") else 0
 
 
+def inside_phrase(ctx, s: str, m) -> bool:
+    """Whether a lexicon match is part of a longer Title-Case phrase the pack's rules text uses that is
+    no rules name itself ("Creation" in the chapter title "Character Creation")."""
+    for run in CAP_RUN.finditer(s):
+        if run.start() <= m.start() and m.end() <= run.end() and run.group(0) != m.group(0):
+            p = re.sub(r"'s?$", "", run.group(0))
+            return p in rules_terms(ctx) and p not in _lex(ctx)[0]
+    return False
+
+
+def in_rules_text(ctx, name: str) -> bool:
+    """Whether the pack's rules text itself writes this name (whole word, same capitals)."""
+    if "rt" not in ctx._cache:
+        ctx._cache["rt"] = _apos(rules_text(ctx.pack))
+    return re.search(rf"(?<![\w'])({re.escape(name)})(?![\w])", ctx._cache["rt"]) is not None
+
+
 def name_hits(ctx, out: GenOutput):
     """(location, name, rules_ids, sentence-initial single word, emphasised) for every lexicon hit,
     and (location, phrase, fails) for the Title-Case phrases in no lexicon."""
@@ -288,9 +305,21 @@ def name_hits(ctx, out: GenOutput):
         covered = [False] * len(s)
         for m in pat.finditer(s):
             name = m.group(0)
+            if name in VOCAB or inside_phrase(ctx, s, m):       # "Acid" damage; "Creation" in "Character Creation"
+                continue
             single = " " not in name
             initial = single and (heading or _sentence_start(s, m.start()))
-            hits.append((loc, name, lex[name], initial, any(emph[m.start():m.end()])))
+            bold = any(emph[m.start():m.end()])
+            k = m.start()
+            while k > 0 and emph[k - 1]:
+                k -= 1
+            j = m.end()
+            while j < len(s) and emph[j]:
+                j += 1
+            # a bold lead-in that starts with the word ("**Heal sparingly.**") uses it as the ordinary word
+            if initial and bold and s[k:j].rstrip().endswith(".") and len(s[k:j].split()) > 1:
+                bold = False
+            hits.append((loc, name, lex[name], initial, bold))
             for k in range(m.start(), m.end()):
                 covered[k] = True
         if heading:
@@ -352,7 +381,7 @@ def v2(ctx, hits, unknown) -> list:
     in_pack = set(ctx.pack.rules_ids)
     seen_hits = set()
     for loc, name, rids, initial, emph in hits:
-        if rids & in_pack or (loc, name) in seen_hits:
+        if rids & in_pack or (loc, name) in seen_hits or in_rules_text(ctx, name):    # the pack's own words
             continue
         seen_hits.add((loc, name))
         if initial and not emph:
@@ -547,7 +576,9 @@ def v3(ctx, out: GenOutput) -> list:
 # ---------------------------------------------------------------- V4
 BAD_MARKUP = [(re.compile(r"(?m)^\s*#"), "a # heading"), (re.compile(r"\]\("), "a link"),
               (re.compile(r"<\s*/?\s*[A-Za-z]"), "HTML"), (re.compile(r"&[#\w]+;"), "an HTML entity"),
-              (re.compile(r"\*\*\*"), "***")]
+              (re.compile(r"\*\*\*"), "***"), (re.compile(r"`"), "a backtick (it prints as itself)")]
+# the prompt's own words, meaningless to a reader: "the pack recommends", "this pack's entry"
+INTERNAL = re.compile(r"\b(?:the|this|our) pack\b|\bpack(?:'s|’s)? entr", re.IGNORECASE)
 
 
 def card_namespace(columns=()) -> dict:
@@ -630,6 +661,9 @@ def v4(ctx, out: GenOutput) -> list:
                 safe_eval(m.group(1), ns)
             except TemplateError as e:
                 msgs.append(Message("V4", loc, f"{{{{{m.group(1)}}}}}", f"the template doesn't evaluate: {e}"))
+        if INTERNAL.search(text):
+            msgs.append(Message("V4", loc, repr(INTERNAL.search(text).group(0)), "the reader has no pack: say what the "
+                                                                                  "rules say, or leave it out"))
         for m in ITALIC.finditer(text):
             if _apos(m.group(1).strip()) in _lex(ctx)[0]:
                 msgs.append(Message("V4", loc, f"*{m.group(1)}*", "no italics around a rules name: write it plain"))

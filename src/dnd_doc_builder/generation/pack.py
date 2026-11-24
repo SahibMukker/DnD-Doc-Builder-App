@@ -565,6 +565,20 @@ def entry_pack(rules, rules_id: str, slot: str = "card") -> Pack:
         if sp is not None:
             parts.append(f"# Spell {_rid(sp)}\n" + dump(sp.model_dump(by_alias=True, exclude_none=True, mode="json")))
             ids.add(_rid(sp))
+    if f is None:                          # a library guide section: the languages its entry grants
+        for lid in _granted_languages(e):
+            x = rules.get("language", lid)
+            if x is not None and _rid(x) not in ids:
+                parts.append(f"# Granted language {_rid(x)}\n" + dump(x.model_dump(by_alias=True, exclude_none=True,
+                                                                                      mode="json")))
+                ids.add(_rid(x))
+    for rid in referenced(rules, o or f or e, ids):
+        kind, eid = rid.split(":")[1:3]
+        x = rules.get(kind, eid)
+        data = _entry_summary(x) if kind in ("class", "species", "background") else \
+            {"rules_id": rid, **x.model_dump(by_alias=True, exclude_none=True, mode="json")}
+        parts.append(f"# Named in the entry: {rid}\n" + dump(data))
+        ids.add(rid)
     text1, ids1 = static_layer(spec["task"], rules)
     what = f"the {'card' if slot == 'card' else 'library guide section'} for {rules_id}"
     text3 = section_layer(slot, {**spec, "purpose": spec["purpose"] + f": {what}"}, [rules_id], [])
@@ -576,6 +590,50 @@ def entry_pack(rules, rules_id: str, slot: str = "card") -> Pack:
 
 
 ITALIC = re.compile(r"(?<!\*)\*([^*\n]+?)\*(?!\*)")
+REFERENCED_KINDS = ("spell", "feat", "language", "class", "species", "background")
+
+
+def _granted_languages(e) -> list:
+    """Language ids an entry (or its traits / features) grants by name: grants.languages strings."""
+    out = []
+    for obj in [e, *(getattr(e, "features", []) or []), *(getattr(e, "traits", []) or [])]:
+        g = getattr(obj, "grants", None)
+        out += [x for x in (getattr(g, "languages", None) or []) if isinstance(x, str)]
+    return sorted(set(out))
+
+
+def referenced(rules, obj, have) -> list:
+    """rules_ids of the whole entries (spells, feats, languages, classes, species, backgrounds) the
+    entry's text names, by their exact name ("two Druid cantrips", "the Skilled feat", a spell in a
+    table), that the pack doesn't hold yet. A name inside a longer Title-Case phrase ("Character
+    Creation") isn't one; damage types and other rules vocabulary are no entries."""
+    from .validators import CAP_RUN, VOCAB, _apos, _lexicon_re, lexicon
+    lex = lexicon(rules)
+    lex = {n: {r for r in rids if "/" not in r and r.split(":")[1] in REFERENCED_KINDS} for n, rids in lex.items()}
+    lex = {n: r for n, r in lex.items() if r and n not in VOCAB}
+    if not lex:
+        return []
+    pat = _lexicon_re(lex)
+    out = set()
+    d = obj.model_dump(by_alias=True, exclude_none=True, mode="json") if hasattr(obj, "model_dump") else obj
+
+    def walk(v):
+        if isinstance(v, str):
+            s = _apos(v.replace("*", " "))
+            runs = list(CAP_RUN.finditer(s))
+            for m in pat.finditer(s):
+                run = next((r for r in runs if r.start() <= m.start() and m.end() <= r.end()), None)
+                if run is not None and run.group(0) != m.group(0) and run.group(0) not in lex:
+                    continue
+                out.update(lex[m.group(0)])
+        elif isinstance(v, dict):
+            for x in v.values():
+                walk(x)
+        elif isinstance(v, list):
+            for x in v:
+                walk(x)
+    walk(d)
+    return sorted(out - set(have))
 
 
 def _named_spells(rules, obj) -> set:

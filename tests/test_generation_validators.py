@@ -469,3 +469,13 @@ def test_v4_a_card_sentence_that_repeats_the_tip_is_a_warning_sent_back(srd):
     (w,) = [m for m in msgs if m.code == "tip-repeat"]
     assert w.level == "warning" and "repeats the tip" in w.why
     assert "repeats the tip" in feedback(msgs + [V.Message("V3", "x", "y", "z")])
+
+
+@pytest.mark.parametrize("text, fails", [("Your spell save DC is `DC {{dc}}`.", True), ("The pack recommends Skilled.", True),
+                                         ("The pack's entry says nothing more.", True),
+                                         ("Buy an Explorer's Pack before you leave.", False),
+                                         ("Wolves hunt as a pack.", False)])
+def test_v4_backticks_and_the_prompts_own_words(combat, text, fails):
+    msgs = [m for m in check(combat, output(blk("para", text + " " + FILL * 14)), "V4")
+            if "backtick" in m.what or "no pack" in m.why]
+    assert bool(msgs) == fails, text

@@ -105,7 +105,8 @@ def test_replay_writes_the_committed_card(rid, owner, tmp_path, monkeypatch):
 def test_the_committed_library_passes_check_library():
     from dnd_doc_builder.rules.check import check_library
     lines = check_library(K.LIBRARY)
-    assert lines[-1].startswith(f"{len(COMMITTED)} card(s) checked against the rules data, 0 difference(s)")
+    n = sum(len(load(f).data["features"]) for f in (K.LIBRARY / "features").glob("*.yaml"))
+    assert n >= len(COMMITTED) and lines[-1].startswith(f"{n} card(s) checked against the rules data, 0 difference(s)")
     for f in (K.LIBRARY / "features").glob("*.yaml"):
         for c in load(f).data["features"]:
             assert c["verified"] == "generated" and c["generated"]["prompt_version"].startswith("style-")
@@ -142,3 +143,46 @@ def test_a_library_guide_section_loads_as_the_include_expects(monkeypatch, tmp_p
     sec = B.parse_doc(load(out).data, B.LibrarySection, str(out))
     assert sec.rules_id == "srd-5.2.1:class:sorcerer" and sec.verified == "generated"
     assert sec.generated["task"] == "library-guide" and sec.blocks[0]["section"]["title"] == "The Sorcerer class"
+
+
+# ---------------------------------------------------------------- pack gaps: the entries a card's text names
+@pytest.mark.parametrize("rid, named", [
+    ("srd-5.2.1:class:ranger/fighting-style", ["srd-5.2.1:class:druid"]),                 # "two Druid cantrips"
+    ("srd-5.2.1:species:human/versatile", ["srd-5.2.1:feat:skilled"]),
+    ("srd-5.2.1:subclass:draconic-sorcery/draconic-spells", ["srd-5.2.1:spell:alter-self", "srd-5.2.1:spell:fly"]),
+    ("srd-5.2.1:class:ranger/deft-explorer", [])])                 # "Character Creation" names no spell
+def test_a_card_pack_holds_the_entries_its_text_names(rid, named):
+    from dnd_doc_builder.generation import pack as P
+    pk = P.entry_pack(load_rules(), rid)
+    for x in named:
+        assert x in pk.rules_ids and f"# Named in the entry: {x}" in pk.layers[2].text
+    if not named:
+        assert "# Named in the entry" not in pk.layers[2].text and "srd-5.2.1:spell:creation" not in pk.rules_ids
+
+
+def test_v2_takes_the_packs_own_words_and_skips_damage_types_and_chapter_titles():
+    from dnd_doc_builder.generation import pack as P
+    from dnd_doc_builder.generation import validators as V
+    rules = load_rules()
+    for rid, text in [("srd-5.2.1:class:ranger/deft-explorer", "Gain Expertise in one skill, and two languages from "
+                                                             "the tables in Character Creation."),
+                      ("srd-5.2.1:class:sorcerer/metamagic/transmuted-spell", "Change Acid damage to Cold or Fire "
+                                                                              "damage instead.")]:
+        ctx = V.entry_context(rules, P.entry_pack(rules, rid))
+        out = json.dumps({"blocks": [blk("para", text)], "grounded_in": [rid], "reviewer_notes": ""})
+        assert not [m for m in V.validate(ctx, out) if m.validator == "V2" and m.level == "error"], rid
+
+
+@pytest.mark.slow
+def test_replay_writes_every_committed_card_and_guide_section(tmp_path, monkeypatch):
+    monkeypatch.setattr(K, "CACHE", tmp_path / "cards")
+    for f in sorted((K.LIBRARY / "features").glob("*.yaml")):
+        for c in load(f).data["features"]:
+            n = c["generated"].get("review_note")
+            assert main(["claude", "card", c["rules_id"], "--mode", "replay"] + (["--note", n] if n else [])) == 0
+            assert load(K.destination(c["rules_id"], True, None, False)).data["features"][0] == c
+    for f in sorted((K.LIBRARY / "guide").glob("*.yaml")):
+        d = load(f).data
+        n = d["generated"].get("review_note")
+        assert main(["claude", "library-guide", d["rules_id"], "--mode", "replay"] + (["--note", n] if n else [])) == 0
+        assert load(K.guide_destination(d["rules_id"], True, False)).data == d

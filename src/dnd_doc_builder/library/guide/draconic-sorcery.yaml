@@ -1,0 +1,71 @@
+# A library guide section for an SRD 5.2.1 rules entry, written by `dnd-doc-builder claude library-guide` (Phase 3b).
+# The text is ours, grounded in the SRD 5.2.1 rules data (CC-BY-4.0); see LICENSE-SRD.
+rules_id: srd-5.2.1:subclass:draconic-sorcery
+slots: {}
+blocks:
+- section:
+    title: The Draconic Sorcery
+    sub: for {{short}}
+    colour: subclass
+- table:
+    widths: [0.17, 0.23, 0.6]
+    header: [Sorcerer level, Feature, What it gives you]
+    rows:
+    - ['3', Draconic Resilience, Extra HP; AC of 10 + Dex + Cha without armour]
+    - ['3', Draconic Spells, Four spells always prepared]
+    - ['5', Draconic Spells, 'Fear, Fly always prepared']
+    - ['6', Elemental Affinity, Resistance and Charisma damage bonus for one type]
+    - ['7', Draconic Spells, 'Arcane Eye, Charm Monster always prepared']
+    - ['9', Draconic Spells, 'Legend Lore, Summon Dragon always prepared']
+    - ['14', Dragon Wings, Fly Speed of 60 feet for 1 hour]
+    - ['18', Dragon Companion, 'Free Summon Dragon, no Material component']
+- h3: What it is for
+- para: Draconic Sorcery makes a sturdier, more flexible spellcaster. You get more hit points, a way to defend yourself without armour, and a set of spells you never have to spend a prepared slot on. Your innate magic comes from the gift of a dragon, and the subclass leans on that for resilience, damage and flight.
+- h3: Levels 3–5
+- para: At Sorcerer level 3 you gain Draconic Resilience. Your Hit Point maximum increases by 3, then by 1 for each Sorcerer level you gain after that. While you aren't wearing armour, your base Armor Class is 10 plus your Dexterity and Charisma modifiers.
+- para: Draconic Spells gives you always-prepared spells that don't count against your prepared total. Use them as your core toolkit.
+- bullets:
+  - '**Chromatic Orb.** Cast as an action with a level 1+ spell slot: a ranged spell attack for 3d8 damage in a type you choose. Pick the type the target is weak to or doesn''t resist.'
+  - '**Dragon''s Breath.** Cast as a bonus action with a level 2+ spell slot, with Concentration. It lets a willing creature you touch breathe a 15-foot Cone for 3d6 damage. Remember the one-spell-with-a-slot-per-turn limit when you plan the turn.'
+  - '**Command.** Cast as an action with a level 1+ spell slot. One word makes a creature Approach, Drop, Flee, Grovel or Halt if it fails a Wisdom save.'
+  - '**Alter Self.** Cast as an action with a level 2+ spell slot, with Concentration. It grants gills and a Swim Speed, a new appearance, or Natural Weapons that use your spellcasting ability for Unarmed Strikes.'
+  - '**Fear.** Arrives at level 5. Cast as an action with a level 3+ spell slot, with Concentration, it sends creatures in a 30-foot Cone running.'
+  - '**Fly.** Also at level 5. Cast as an action with a level 3+ spell slot, with Concentration, it gives a willing creature touched a Fly Speed of 60 feet.'
+- h3: Elemental Affinity at level 6
+- para: Choose Acid, Cold, Fire, Lightning or Poison. You gain Resistance to that damage type, and when you cast a spell that deals it, you add your Charisma modifier to one damage roll of that spell. Chromatic Orb and Dragon's Breath both let you choose these types, so they pair well with your pick.
+- h3: Levels 7–20
+- bullets:
+  - '**Level 7 spells.** Arcane Eye and Charm Monster join your always-prepared list. Charm Monster needs a level 4+ slot and no Concentration.'
+  - '**Level 9 spells.** Legend Lore takes 10 minutes to cast. Summon Dragon is a level 5 spell, with Concentration.'
+  - '**Dragon Wings (level 14).** As a bonus action, gain a Fly Speed of 60 feet for 1 hour or until you dismiss them. It recharges on a Long Rest, or you can spend 3 Sorcery Points to restore the use.'
+  - '**Dragon Companion (level 18).** Cast Summon Dragon without a Material component, and once per Long Rest without a spell slot. You can also choose to make it need no Concentration, but its duration then becomes 1 minute.'
+- callout:
+    text: Dragon Wings can be restored mid-day by spending 3 Sorcery Points, with no action required. Keep that many in reserve at level 14 or later.
+    title: Wings on demand
+- h3: How it tends to play
+- para: You are a front-line-friendly caster. Your hit points and AC let you stand closer to danger than most Sorcerers, but your Concentration spells still break when you take damage, so keep your best one running and avoid stacking them. Rely on your Charisma, since your AC and damage bonus both depend on it.
+verified: generated
+generated:
+  by: claude-sonnet-5-5
+  task: library-guide
+  grounded_in:
+  - srd-5.2.1:rule:action
+  - srd-5.2.1:rule:bonus-action
+  - srd-5.2.1:rule:concentration
+  - srd-5.2.1:rule:long-rest
+  - srd-5.2.1:rule:one-spell-with-a-spell-slot-per-turn
+  - srd-5.2.1:rule:unarmed-strike
+  - srd-5.2.1:spell:alter-self
+  - srd-5.2.1:spell:arcane-eye
+  - srd-5.2.1:spell:charm-monster
+  - srd-5.2.1:spell:chromatic-orb
+  - srd-5.2.1:spell:command
+  - srd-5.2.1:spell:dragons-breath
+  - srd-5.2.1:spell:fear
+  - srd-5.2.1:spell:fly
+  - srd-5.2.1:spell:legend-lore
+  - srd-5.2.1:spell:summon-dragon
+  - srd-5.2.1:subclass:draconic-sorcery
+  inputs_sha256: e41c2a1e451f0078d3380cad797f017d48cad9c6727814ce044f5c6de34ad6d9
+  text_sha256: 2d0b4b1e48f77ed73cc76bbb7d0f8979e565c66cc43de18e646964b3ed94a93a
+  prompt_version: style-2+bf2df4e5ddfa
