@@ -100,7 +100,11 @@ class TemplateError(ValueError):
     """A {{ }} template that can't be evaluated: unknown name, refused syntax, or over a cap."""
 
 
-TEMPLATE_HELPERS = frozenset({"sgn", "half", "max", "min", "floor", "ceil", "skill", "skill_line", "num"})
+TEMPLATE_HELPERS = frozenset({"sgn", "half", "max", "min", "floor", "ceil", "skill", "skill_line", "num", "const"})
+# const(N): a rule constant ("DC {{const(10)}}" for the concentration save). It takes one whole-number
+# literal and prints it, so the text reads exactly as before; the marker tells the stale-literal
+# check (levelup.literal_checks: templates are left out) and the generation validators that the
+# number is a rule of the game, not one of the character's derived values.
 MAX_EXPRESSION = 200        # characters in one {{ }} expression
 MAX_STRING = 2_000          # characters in a string result (or any intermediate string)
 MAX_NUMBER = 10 ** 6        # |value| of any number met while evaluating
@@ -198,6 +202,11 @@ class _SafeEval:
             raise TemplateError("keyword arguments are not allowed in a template")
         if any(isinstance(a, ast.Starred) for a in n.args):
             raise TemplateError("*arguments are not allowed in a template")
+        if n.func.id == "const":
+            a = n.args[0] if len(n.args) == 1 else None
+            if not (isinstance(a, ast.Constant) and type(a.value) is int and a.value >= 0):
+                raise TemplateError("const() takes one whole-number literal: {{const(10)}}")
+            return self.check(a.value)
         fn = self._lookup(n.func.id)
         args = [self.visit(a) for a in n.args]
         if any(not (_is_number(a) or isinstance(a, str)) for a in args):

@@ -117,3 +117,16 @@ def test_no_eval_in_common():
     from dnd_doc_builder import common
     import re
     assert not re.search(r"(?<![\w.])eval\(", inspect.getsource(common))
+
+
+# ---------------------------------------------------------------- const(): the rule-constant marker (Phase 3b)
+def test_const_prints_its_number_exactly_like_the_literal(ch):
+    assert ch.md("Con save, DC {{const(10)}} or half the damage") == ch.md("Con save, DC 10 or half the damage")
+    assert safe_eval("const(30)", {}) == 30
+
+
+@pytest.mark.parametrize("expr", ["const(pb)", "const(1.5)", "const(10, 2)", "const()", "const(-1)",
+                                  "const('10')", "const(5 + 5)", "const(True)"])
+def test_const_takes_one_whole_number_literal(expr):
+    with pytest.raises(TemplateError, match="const"):
+        safe_eval(expr, {"pb": 2})

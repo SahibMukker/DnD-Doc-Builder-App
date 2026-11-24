@@ -98,13 +98,15 @@ def text_hash(blocks) -> str:
 
 
 def rules_data(rules, rules_id):
-    """A rules entry (or one of its features) as data, for the inputs hash; None if it's gone."""
-    from ..rules.check import resolve_rules_id
+    """A rules entry (or one of its features, or a feature's option) as data, for the inputs hash;
+    None if it's gone."""
+    from ..rules.check import resolve_rules_id, rules_option
     try:
         e, f = resolve_rules_id(rules, rules_id)
+        o = rules_option(rules, rules_id)
     except KeyError:
         return None
-    return (f or e).model_dump(by_alias=True, exclude_none=True, mode="json")
+    return (o or f or e).model_dump(by_alias=True, exclude_none=True, mode="json")
 
 
 def inputs(task, character: dict, resolution, rules, grounded_in) -> dict:

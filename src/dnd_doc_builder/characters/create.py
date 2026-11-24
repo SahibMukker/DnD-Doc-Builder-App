@@ -186,8 +186,8 @@ def _equipment(d, rules, r):
     """The items and gold of the picked starting-equipment options (class, then background)."""
     items, gp = [], 0
     for ch in r.choices:
-        if not ch.creation_only:
-            continue
+        if not ch.creation_only or ch.key.split("/")[-1] not in ("starting-equipment", "equipment"):
+            continue                       # an option's item choices are read with their option
         a = d["choices"].get(ch.key)
         if not a:
             continue
@@ -197,6 +197,7 @@ def _equipment(d, rules, r):
         if opt is None:
             continue
         gp += opt.gp
+        n = 0
         for ref in opt.items:
             if isinstance(ref, str):
                 e = _item(rules, ref)
@@ -206,7 +207,12 @@ def _equipment(d, rules, r):
                 items.append({"id": rid(e) if e else ref.id, **({"count": ref.count} if ref.count else {}),
                               **({"note": ref.note} if ref.note else {})})
             elif isinstance(ref, ItemChoice):
-                items.append({"id": ref.from_[0], "note": f"one of: {', '.join(ref.from_)} (pick when shopping)"})
+                # its own choice key (resolve: item_choices), answered like any other
+                n += 1
+                picked = (d["choices"].get(f"{ch.key}/{opt.id.lower()}-{n}") or {}).get("pick") or []
+                for p in picked:
+                    items.append({"id": p, **({"count": ref.count} if ref.count else {}),
+                                  **({"note": ref.note} if ref.note else {})})
     for it in items:
         e = _item(rules, it["id"].split(":")[-1])
         if e is not None and e.kind == "armour":

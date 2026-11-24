@@ -523,7 +523,8 @@ def feats_blocks(ctx):
 def timeline_blocks(ctx, colour):
     by_level = {}
     for f in ctx.res20.features:
-        if f.origin in ("class", "subclass") and not f.rid.endswith("-subclass"):
+        # a picked option-list option (rules_id <entry>/<feature>/<option>) is shown as its level's choice
+        if f.origin in ("class", "subclass") and not f.rid.endswith("-subclass") and f.rid.count("/") < 2:
             by_level.setdefault(f.level, []).append(f.name)
     choice_levels = {ch.level for ch in ctx.res20.choices if not ch.creation_only and ch.answered_by != "spellcasting"}
     rows = []
