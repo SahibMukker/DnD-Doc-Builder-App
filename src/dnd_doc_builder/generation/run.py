@@ -44,7 +44,7 @@ def request_for(client, pack):
     return client.request(pack.task, pack.system(client.cfg.cache_ttl), pack.messages(), SCHEMA)
 
 
-def generate(client, pack, ctx, failed_dir=FAILED) -> Generated:
+def generate(client, pack, ctx, failed_dir=None) -> Generated:
     req = request_for(client, pack)
     meta = pack.meta()
     retries = client.cfg.task(pack.task).retries
@@ -69,8 +69,8 @@ def generate(client, pack, ctx, failed_dir=FAILED) -> Generated:
     return Generated(out, r, attempts, [m for m in r.messages if m.level == "warning"])
 
 
-def write_failed(pack, attempts, failed_dir=FAILED) -> Path:
-    failed_dir = Path(failed_dir)
+def write_failed(pack, attempts, failed_dir=None) -> Path:
+    failed_dir = Path(failed_dir or FAILED)
     failed_dir.mkdir(parents=True, exist_ok=True)
     stamp = time.strftime("%Y%m%dT%H%M%SZ", time.gmtime())
     p = failed_dir / f"{stamp}-{re.sub(r'[^A-Za-z0-9.@-]+', '_', pack.target)}.json"

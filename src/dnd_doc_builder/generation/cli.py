@@ -2,6 +2,7 @@
 
   claude check                       one tiny live call: the key, the model, a ledger line, the cost arithmetic
   claude spend [--since DATE] [--by task|command|step]   totals from the ledger
+  claude card <rules_id> [--write] [--mode M] [--cap USD]   one library card (T1)
   claude pack <slug | folder | rules_id> [--section NAME] [--out DIR]
                                      the grounding pack as JSON (no API call), with a token estimate per layer
 """
@@ -13,6 +14,7 @@ import sys
 from . import ledger as L
 from .client import CapExceeded, Client, GenerationError, Meta
 from .config import cost, load_config
+from . import mapper as M
 from .consent import ConsentError
 from .replay import ReplayMissing
 from .secrets import NoKeyError, scrub
@@ -86,6 +88,58 @@ def cmd_pack(a):
     return 0
 
 
+def _private_rules(a):
+    from ..paths import resources_dir
+    return a.private or ([resources_dir() / "private" / "rules"]
+                         if (resources_dir() / "private" / "rules").is_dir() else [])
+
+
+def attempt_lines(cfg, task, attempts) -> list[str]:
+    """One line per attempt: effort, tokens (thinking included in output), cache, cost, outcome, messages."""
+    t = cfg.task(task)
+    out = []
+    for i, r in enumerate(attempts, 1):
+        u = r.usage or {}
+        out.append(f"attempt {i}: {r.outcome}  effort {t.effort}, thinking {t.thinking}  request {r.request_id}")
+        out.append(f"  tokens: input {u.get('input_tokens')}, cache write {u.get('cache_creation_input_tokens') or 0}, "
+                   f"cache read {u.get('cache_read_input_tokens') or 0}, output {u.get('output_tokens')} "
+                   f"(of which thinking {r.thinking_tokens})  cost ${r.cost_usd:.6f}")
+        for m in r.messages:
+            out.append(f"  {m}")
+    return out
+
+
+def cmd_card(a):
+    """Write one library card (T1)."""
+    from ..content_yaml import dump
+    from ..rules.loader import load_rules
+    from . import cards as K
+    from . import pack as P
+    from .run import generate
+    from .validators import entry_context
+    priv = _private_rules(a)
+    rules = load_rules(private=priv)
+    pk = P.entry_pack(rules, a.rules_id, "card")
+    ctx = entry_context(rules, pk)
+    ctx.card_check = K.card_check(rules, a.rules_id, priv)
+    client = Client("claude card", mode=a.mode, cap=a.cap)
+    g = generate(client, pk, ctx)
+    card = K.stamp(M.to_card(g.output, rules, a.rules_id), rules, g.output.grounded_in,
+                   g.result.response.get("model") or client.cfg.task("card").model)
+    dest = K.destination(a.rules_id, pk.shareable, rules, a.write)
+    if a.write:
+        source, order = K.owner_order(rules, a.rules_id)
+        K.write_card(dest, card, order, pk.shareable, source)
+    else:
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_bytes(dump({"features": [card]}).encode("utf-8"))
+    print(dump(card), end="")
+    print("\n".join(attempt_lines(client.cfg, pk.task, g.attempts)))
+    print(f"reviewer notes: {g.output.reviewer_notes or '(none)'}")
+    print(f"written to {dest}" + ("" if a.write else " (not the library: pass --write)"))
+    return 0
+
+
 def run(fn, a):
     """Run a command; the layer's errors are one scrubbed line and exit 1 (never a traceback with data)."""
     try:
@@ -96,7 +150,7 @@ def run(fn, a):
 
 
 def add_parsers(sub):
-    p = sub.add_parser("claude", help="the Claude layer: check | spend | pack")
+    p = sub.add_parser("claude", help="the Claude layer: check | spend | pack | card")
     csub = p.add_subparsers(dest="claude_command", required=True)
     q = csub.add_parser("check", help="one tiny live call (key, model, ledger line, cost)")
     _common(q, live_only=True)
@@ -108,6 +162,12 @@ def add_parsers(sub):
     q.add_argument("--characters", action="append", default=[], metavar="DIR")
     q.add_argument("--private", action="append", default=[], metavar="DIR", help="private rules for a rules_id")
     q.set_defaults(func=lambda a: run(cmd_pack, a))
+    q = csub.add_parser("card", help="write one library card from its rules entry (T1)")
+    q.add_argument("rules_id", help="a feature or option: <source>:<kind>:<id>/<feature>[/<option>]")
+    q.add_argument("--write", action="store_true", help="into the library (default: .cache/generation/cards/)")
+    q.add_argument("--private", action="append", default=[], metavar="DIR")
+    _common(q)
+    q.set_defaults(func=lambda a: run(cmd_card, a))
     q = csub.add_parser("spend", help="ledger totals")
     q.add_argument("--since", metavar="YYYY-MM-DD")
     q.add_argument("--by", choices=("task", "command", "step"))

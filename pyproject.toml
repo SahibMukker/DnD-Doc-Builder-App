@@ -39,7 +39,8 @@ where = ["src"]
 
 [tool.setuptools.package-data]
 dnd_doc_builder = ["official_map.json", "assets/fonts/*.ttf", "assets/fonts/LICENSE_*.txt", "layouts/base/*.yaml",
-                   "layouts/base/*/*.yaml", "generation/*.yaml", "generation/*.md", "generation/static/*.md"]
+                   "layouts/base/*/*.yaml", "generation/*.yaml", "generation/*.md", "generation/static/*.md",
+                   "library/features/*.yaml", "library/guide/*.yaml"]
 "dnd_doc_builder.rules" = ["data/*.yaml", "data/*/*.yaml", "data/*/*/*.yaml"]
 
 [tool.pytest.ini_options]

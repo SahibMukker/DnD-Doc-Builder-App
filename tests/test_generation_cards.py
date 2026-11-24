@@ -1,0 +1,86 @@
+"""Phase 3b step 5: `claude card` (T1). Offline: a fake transport answers; nothing is written to the
+library unless --write, and a card check-library rejects is never written."""
+from __future__ import annotations
+
+import json
+
+import pytest
+
+from dnd_doc_builder.cli import main
+from dnd_doc_builder.content_yaml import load
+from dnd_doc_builder.generation import cards as K
+from dnd_doc_builder.generation import client as C
+from dnd_doc_builder.generation import mapper as M
+from dnd_doc_builder.generation import run as R
+from dnd_doc_builder.rules.loader import load_rules
+from test_generation_client import Fake
+
+RID = "srd-5.2.1:class:sorcerer/font-of-magic"
+
+
+def blk(kind, text=""):
+    return {"kind": kind, "text": text, "title": "", "items": [], "header": [], "rows": []}
+
+
+REPLY = json.dumps({"blocks": [blk("para", "Spend Sorcery Points to make spell slots, or turn a spell slot into "
+                                           "Sorcery Points. You have {{col.sorcery_points}} points, regained on a "
+                                           "Long Rest."),
+                               blk("tip", "Keep a few points spare for a tight spot.")],
+                    "grounded_in": [RID, "srd-5.2.1:rule:long-rest"], "reviewer_notes": ""})
+
+
+@pytest.fixture
+def fake(monkeypatch, tmp_path):
+    f = Fake(text=REPLY)
+    monkeypatch.setattr(C.Client, "transport", lambda self: f)
+    monkeypatch.setattr(K, "CACHE", tmp_path / "cards")
+    monkeypatch.setattr(K, "LIBRARY", tmp_path / "library")
+    monkeypatch.setattr(R, "FAILED", tmp_path / "failed")
+    return f
+
+
+def test_a_card_without_write_goes_to_the_cache_only(fake, tmp_path, capsys):
+    assert main(["claude", "card", RID, "--mode", "live"]) == 0
+    (f,) = list((tmp_path / "cards").glob("*.yaml"))
+    card = load(f).data["features"][0]
+    assert not (tmp_path / "library").exists()
+    assert (card["name"], card["src"], card["uses"], card["verified"]) == (
+        "Font of Magic", "Sorcerer 2", "{{col.sorcery_points}} per Long Rest", "generated")
+    g = card["generated"]
+    assert g["task"] == "card" and g["prompt_version"] == K.prompt_version() and RID in g["grounded_in"]
+    assert set(g) == {"by", "task", "grounded_in", "inputs_sha256", "text_sha256", "prompt_version"}
+    out = capsys.readouterr().out
+    assert "effort low" in out and "of which thinking" in out and "cache read" in out
+
+
+def test_write_puts_it_in_the_library_in_level_order(fake, tmp_path):
+    assert main(["claude", "card", RID, "--mode", "live", "--write"]) == 0
+    f = tmp_path / "library" / "features" / "sorcerer.yaml"
+    data = load(f).data
+    assert data["source"] == "Sorcerer" and [c["rules_id"] for c in data["features"]] == [RID]
+    assert f.read_text(encoding="utf-8").startswith("# Library cards for SRD 5.2.1")
+    fake.text = REPLY.replace("Keep a few points", "Keep some points")       # again: replaced, not added
+    assert main(["claude", "card", RID, "--mode", "live", "--write"]) == 0
+    data = load(f).data
+    assert len(data["features"]) == 1 and data["features"][0]["tip"].startswith("Keep some points")
+
+
+def test_a_card_check_library_rejects_is_never_written(fake, tmp_path, monkeypatch, capsys):
+    real = M.card_fields
+    monkeypatch.setattr(M, "card_fields", lambda rules, rid: {**real(rules, rid), "src": "Sorcerer 9"})
+    assert main(["claude", "card", RID, "--mode", "live", "--write"]) == 1
+    assert not (tmp_path / "library").exists() and not (tmp_path / "cards").exists()
+    (failed,) = list((tmp_path / "failed").glob("*.json"))
+    data = json.loads(failed.read_text(encoding="utf-8"))
+    assert [a["outcome"] for a in data["attempts"]] == ["validation_failed", "validation_failed"]
+    assert "check-library" in json.dumps(data) and "level: library 9" in json.dumps(data)
+    assert len(fake.sent) == 2
+
+
+def test_the_stamp_hashes_the_card_without_its_metadata():
+    from dnd_doc_builder.characters.sections import text_hash
+    rules = load_rules()
+    card = {"name": "Font of Magic", "rules_id": RID, "text": "x"}
+    s = K.stamp(card, rules, [RID], "claude-sonnet-5-5")
+    assert s["generated"]["text_sha256"] == text_hash(card)
+    assert K.stamp(s, rules, [RID], "claude-sonnet-5-5") == s                  # stamping again changes nothing

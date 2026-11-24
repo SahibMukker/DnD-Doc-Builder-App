@@ -48,6 +48,7 @@ class Generated(BaseModel):
     grounded_in: list[str] = []
     inputs_sha256: str = Field(pattern=HEX)
     text_sha256: str = Field(pattern=HEX)
+    prompt_version: str | None = None    # 3b: the prompt it was written with (generation.cards.prompt_version)
 
 
 # What each task reads. character: top-level character.yaml fields; resolver: resolver_outputs.

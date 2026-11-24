@@ -78,6 +78,7 @@ class Context:
     subject: object = None             # pack.Subject (V5's build)
     columns: tuple = ()                # a card's class table columns (col.<x> templates)
     layout: object = None              # characters.layouts.LayoutContext (base-layout characters)
+    card_check: object = None          # cards: check-library on the mapped card (cards.card_check)
     _cache: dict = field(default_factory=dict)
 
     @property
@@ -324,6 +325,19 @@ def v1(ctx, out: GenOutput, hits) -> list:
 
 
 # ---------------------------------------------------------------- V2
+def rules_terms(ctx) -> set:
+    """Title-Case phrases the pack's rules text itself uses ("Sorcery Points", "Spell Save DC"),
+    singular and plural: names from the pack, though no entry has them as its name."""
+    if "terms" not in ctx._cache:
+        out = set()
+        for m in CAP_RUN.finditer(_apos(rules_text(ctx.pack))):
+            p = re.sub(r"'s?$", "", m.group(0))
+            if " " in p:
+                out |= {p, p[:-1] if p.endswith("s") else p + "s"}
+        ctx._cache["terms"] = out
+    return ctx._cache["terms"]
+
+
 def v2(ctx, hits, unknown) -> list:
     msgs = []
     in_pack = set(ctx.pack.rules_ids)
@@ -340,10 +354,14 @@ def v2(ctx, hits, unknown) -> list:
                             "that entry isn't in this pack: name only what the pack gives you"))
     known = {_apos(n) for n in ctx.pack.names} | VOCAB
     known |= {w for n in known for w in n.split()}
+    terms = rules_terms(ctx)
     seen = set()
     for loc, phrase, fails in unknown:
         words = [re.sub(r"['’]s?$", "", w) for w in phrase.split() if w not in ("of", "the", "and", "to", "in", "on")]
-        if phrase in known or (loc, phrase) in seen or all(w in known for w in words):
+        rest = " ".join(phrase.split()[1:])            # "Spend Sorcery Points": a capital that starts the sentence
+        if not fails and rest and (rest in known or _apos(rest) in terms or rest in _lex(ctx)[0]):
+            continue
+        if phrase in known or _apos(phrase) in terms or (loc, phrase) in seen or all(w in known for w in words):
             continue
         seen.add((loc, phrase))
         if fails:
@@ -672,6 +690,8 @@ def validate(ctx, text: str | None) -> list:
         return [Message("V4", "reply", "not the schema", why)]
     hits, unknown = name_hits(ctx, out)
     msgs = v1(ctx, out, hits) + v2(ctx, hits, unknown) + v3(ctx, out) + v4(ctx, out)
+    if not errors(msgs) and ctx.card_check is not None:
+        msgs += ctx.card_check(out)
     if not errors(msgs):
         msgs += v5(ctx, out)
     return msgs
