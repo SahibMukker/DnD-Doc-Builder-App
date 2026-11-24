@@ -1,0 +1,82 @@
+{
+ "date": "2026-11-24",
+ "key": "fd14aafe9430b9df9bfb25f7857550a216c01cac2511820ac8ba5ef2f5c3adcc",
+ "model": "claude-sonnet-5-5",
+ "response": {
+  "container": null,
+  "content": [
+   {
+    "text": "{\"blocks\":[{\"kind\":\"para\",\"text\":\"Sorcery Points are your pool of magic: you have {{col.sorcery_points}} now, can never hold more than the table shows for your level, and regain all of them after a Long Rest. They fuel the two options below and other features that use those points.\",\"title\":\"\",\"items\":[],\"header\":[],\"rows\":[]},{\"kind\":\"bullets\",\"text\":\"\",\"title\":\"\",\"items\":[\"**Spell slot to points.** Expend a spell slot to gain Sorcery Points equal to the slot's level (no action required).\",\"**Points to a slot.** As a Bonus Action, spend Sorcery Points to create one spell slot of level 5 or lower: level 1 costs 2 (Sorcerer level 2), level 2 costs 3 (level 3), level 3 costs 5 (level 5), level 4 costs 6 (level 7), level 5 costs 7 (level 9). A created slot vanishes when you finish a Long Rest.\"],\"header\":[],\"rows\":[]},{\"kind\":\"tip\",\"text\":\"Create slots near the end of the day, since they vanish at your next Long Rest.\",\"title\":\"\",\"items\":[],\"header\":[],\"rows\":[]}],\"grounded_in\":[\"srd-5.2.1:class:sorcerer/font-of-magic\",\"srd-5.2.1:rule:bonus-action\",\"srd-5.2.1:rule:long-rest\"],\"reviewer_notes\":\"Removed the Metamagic name since that entry isn't in the pack. The tip is advice, not a rule; slot creation costs and level limits come from the entry's table.\"}",
+    "type": "text"
+   }
+  ],
+  "diagnostics": null,
+  "id": "msg_011ChNEpVJZLmP2pQP5UGMBP",
+  "model": "claude-sonnet-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 19287,
+   "inference_geo": "global",
+   "input_tokens": 719,
+   "output_tokens": 520,
+   "output_tokens_details": {
+    "thinking_tokens": 0
+   },
+   "service_tier": "standard",
+   "speed": "standard"
+  }
+ },
+ "rules_ids": [
+  "srd-5.2.1:class:sorcerer",
+  "srd-5.2.1:class:sorcerer/font-of-magic",
+  "srd-5.2.1:condition:blinded",
+  "srd-5.2.1:condition:charmed",
+  "srd-5.2.1:condition:deafened",
+  "srd-5.2.1:condition:exhaustion",
+  "srd-5.2.1:condition:frightened",
+  "srd-5.2.1:condition:grappled",
+  "srd-5.2.1:condition:incapacitated",
+  "srd-5.2.1:condition:invisible",
+  "srd-5.2.1:condition:paralyzed",
+  "srd-5.2.1:condition:petrified",
+  "srd-5.2.1:condition:poisoned",
+  "srd-5.2.1:condition:prone",
+  "srd-5.2.1:condition:restrained",
+  "srd-5.2.1:condition:stunned",
+  "srd-5.2.1:condition:unconscious",
+  "srd-5.2.1:rule:action",
+  "srd-5.2.1:rule:attack",
+  "srd-5.2.1:rule:bloodied",
+  "srd-5.2.1:rule:bonus-action",
+  "srd-5.2.1:rule:concentration",
+  "srd-5.2.1:rule:dash",
+  "srd-5.2.1:rule:death-saving-throw",
+  "srd-5.2.1:rule:disengage",
+  "srd-5.2.1:rule:dodge",
+  "srd-5.2.1:rule:help",
+  "srd-5.2.1:rule:hide",
+  "srd-5.2.1:rule:hit-point-dice",
+  "srd-5.2.1:rule:influence",
+  "srd-5.2.1:rule:long-rest",
+  "srd-5.2.1:rule:magic",
+  "srd-5.2.1:rule:one-spell-with-a-spell-slot-per-turn",
+  "srd-5.2.1:rule:opportunity-attacks",
+  "srd-5.2.1:rule:reaction",
+  "srd-5.2.1:rule:ready",
+  "srd-5.2.1:rule:search",
+  "srd-5.2.1:rule:short-rest",
+  "srd-5.2.1:rule:study",
+  "srd-5.2.1:rule:temporary-hit-points",
+  "srd-5.2.1:rule:unarmed-strike",
+  "srd-5.2.1:rule:utilize"
+ ]
+}

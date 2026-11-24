@@ -509,6 +509,7 @@ def entry_pack(rules, rules_id: str, slot: str = "card") -> Pack:
         ids.add(_rid(k))
     refs = set()
     _collect_spells(o or f or e, refs)
+    refs |= _named_spells(rules, o or f or e)
     for sid in sorted(refs):
         sp = rules.get("spell", sid)
         if sp is not None:
@@ -522,6 +523,31 @@ def entry_pack(rules, rules_id: str, slot: str = "card") -> Pack:
     return Pack(rules_id, spec["task"], slot,
                 [Layer("static", text1, True), Layer("subject", "\n\n".join(parts) + "\n", True),
                  Layer("section", text3, False)], Holds(), all_ids, [rules_id], shareable, [], 0)
+
+
+ITALIC = re.compile(r"(?<!\*)\*([^*\n]+?)\*(?!\*)")
+
+
+def _named_spells(rules, obj) -> set:
+    """Spell ids the entry's text names in italics, the SRD's way of naming a spell ("You always
+    have the *Hunter’s Mark* spell prepared"): the rules data has no structured grant for them."""
+    out = set()
+    d = obj.model_dump(by_alias=True, exclude_none=True, mode="json") if hasattr(obj, "model_dump") else obj
+
+    def walk(v):
+        if isinstance(v, str):
+            for m in ITALIC.finditer(v):
+                sp = rules.by_name("spell", m.group(1).strip()) or rules.by_name("spell", m.group(1).strip().replace("’", "'"))
+                if sp is not None:
+                    out.add(sp.id)
+        elif isinstance(v, dict):
+            for x in v.values():
+                walk(x)
+        elif isinstance(v, list):
+            for x in v:
+                walk(x)
+    walk(d)
+    return out
 
 
 def _collect_spells(obj, out: set):

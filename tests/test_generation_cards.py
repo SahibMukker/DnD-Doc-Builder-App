@@ -84,3 +84,32 @@ def test_the_stamp_hashes_the_card_without_its_metadata():
     s = K.stamp(card, rules, [RID], "claude-sonnet-5-5")
     assert s["generated"]["text_sha256"] == text_hash(card)
     assert K.stamp(s, rules, [RID], "claude-sonnet-5-5") == s                  # stamping again changes nothing
+
+
+# ---------------------------------------------------------------- the committed library and its replays
+COMMITTED = [("srd-5.2.1:class:ranger/favored-enemy", "ranger"), ("srd-5.2.1:class:sorcerer/font-of-magic", "sorcerer"),
+             ("srd-5.2.1:class:sorcerer/metamagic/quickened-spell", "sorcerer")]
+
+
+@pytest.mark.parametrize("rid, owner", COMMITTED)
+def test_replay_writes_the_committed_card(rid, owner, tmp_path, monkeypatch):
+    monkeypatch.setattr(K, "CACHE", tmp_path / "cards")
+    assert main(["claude", "card", rid, "--mode", "replay"]) == 0
+    (f,) = list((tmp_path / "cards").glob("*.yaml"))
+    lib = load(K.LIBRARY / "features" / f"{owner}.yaml").data["features"]
+    assert load(f).data["features"][0] == next(c for c in lib if c["rules_id"] == rid)
+
+
+def test_the_committed_library_passes_check_library():
+    from dnd_doc_builder.rules.check import check_library
+    lines = check_library(K.LIBRARY)
+    assert lines[-1].startswith(f"{len(COMMITTED)} card(s) checked against the rules data, 0 difference(s)")
+    for f in (K.LIBRARY / "features").glob("*.yaml"):
+        for c in load(f).data["features"]:
+            assert c["verified"] == "generated" and c["generated"]["prompt_version"].startswith("style-")
+
+
+def test_a_card_pack_holds_the_spells_its_text_names():
+    from dnd_doc_builder.generation import pack as P
+    pk = P.entry_pack(load_rules(), "srd-5.2.1:class:ranger/favored-enemy")
+    assert "srd-5.2.1:spell:hunters-mark" in pk.rules_ids and "# Spell srd-5.2.1:spell:hunters-mark" in pk.layers[1].text

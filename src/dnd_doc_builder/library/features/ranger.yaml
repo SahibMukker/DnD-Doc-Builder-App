@@ -1,0 +1,23 @@
+# Library cards for SRD 5.2.1 rules entries, written by `dnd-doc-builder claude card` (Phase 3b).
+# The card text is ours, grounded in the SRD 5.2.1 rules data (CC-BY-4.0); see LICENSE-SRD.
+source: Ranger
+features:
+- name: Favored Enemy
+  rules_id: srd-5.2.1:class:ranger/favored-enemy
+  src: Ranger 1
+  uses: '{{col.favored_enemy}} per Long Rest'
+  text: You always have *Hunter’s Mark* (bonus action, Concentration) prepared. You can cast it without expending a spell slot {{col.favored_enemy}} times, and all expended uses return when you finish a Long Rest. The number of free casts rises at certain Ranger levels, as the Favored Enemy column of the Ranger Features table shows.
+  tip: Cast it with a free use at the start of a fight, and save your spell slots for other spells.
+  verified: generated
+  generated:
+    by: claude-sonnet-5-5
+    task: card
+    grounded_in:
+    - srd-5.2.1:class:ranger/favored-enemy
+    - srd-5.2.1:rule:bonus-action
+    - srd-5.2.1:rule:concentration
+    - srd-5.2.1:rule:long-rest
+    - srd-5.2.1:spell:hunters-mark
+    inputs_sha256: b448274ebb7b9766919d371bd78c28d77d50821ca8ced5a8c8b6565b0cb2ef5a
+    text_sha256: d3fe48852e13e07b9cf3216dbd1dcf4e2551fca1e83098e858d157eaebf8b3c0
+    prompt_version: style-2+bf2df4e5ddfa
