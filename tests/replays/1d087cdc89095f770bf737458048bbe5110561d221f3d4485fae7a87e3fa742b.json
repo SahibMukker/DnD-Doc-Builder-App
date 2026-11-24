@@ -1,0 +1,91 @@
+{
+ "date": "2026-11-24",
+ "key": "1d087cdc89095f770bf737458048bbe5110561d221f3d4485fae7a87e3fa742b",
+ "model": "claude-sonnet-5-5",
+ "response": {
+  "container": null,
+  "content": [
+   {
+    "text": "{\"blocks\":[{\"kind\":\"para\",\"text\":\"You always have Hunter’s Mark prepared (bonus action, Concentration, up to 1 hour). You can cast it without a spell slot {{col.favored_enemy}} times, and all expended uses return when you finish a Long Rest. The number of free casts rises at certain Ranger levels, as the Favored Enemy column of the Ranger Features table shows.\",\"title\":\"\",\"items\":[],\"header\":[],\"rows\":[]},{\"kind\":\"para\",\"text\":\"It marks a creature you can see within 90 feet. You deal an extra 1d6 Force damage whenever you hit it with an attack roll, and you have Advantage on Wisdom (Perception or Survival) checks to find it. If it drops to 0 Hit Points, you can take a Bonus Action to move the mark to a new creature you can see within range.\",\"title\":\"\",\"items\":[],\"header\":[],\"rows\":[]},{\"kind\":\"tip\",\"text\":\"Cast it with a free use at the start of a fight, and keep your spell slots for other spells.\",\"title\":\"\",\"items\":[],\"header\":[],\"rows\":[]}],\"grounded_in\":[\"srd-5.2.1:class:ranger/favored-enemy\",\"srd-5.2.1:spell:hunters-mark\",\"srd-5.2.1:rule:concentration\",\"srd-5.2.1:rule:bonus-action\",\"srd-5.2.1:rule:long-rest\"],\"reviewer_notes\":\"Spell details (90 feet, 1 hour, 1d6 Force) come from the Hunter’s Mark entry. Free-cast count uses the col.favored_enemy template.\"}",
+    "type": "text"
+   }
+  ],
+  "diagnostics": null,
+  "id": "msg_011ChNG4teGU36ASXkudGk8k",
+  "model": "claude-sonnet-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 21077,
+   "inference_geo": "global",
+   "input_tokens": 757,
+   "output_tokens": 536,
+   "output_tokens_details": {
+    "thinking_tokens": 0
+   },
+   "service_tier": "standard",
+   "speed": "standard"
+  }
+ },
+ "rules_ids": [
+  "srd-5.2.1:class:ranger",
+  "srd-5.2.1:class:ranger/ability-score-improvement",
+  "srd-5.2.1:class:ranger/deft-explorer",
+  "srd-5.2.1:class:ranger/extra-attack",
+  "srd-5.2.1:class:ranger/favored-enemy",
+  "srd-5.2.1:class:ranger/fighting-style",
+  "srd-5.2.1:class:ranger/fighting-style/druidic-warrior",
+  "srd-5.2.1:class:ranger/ranger-subclass",
+  "srd-5.2.1:class:ranger/spellcasting",
+  "srd-5.2.1:class:ranger/weapon-mastery",
+  "srd-5.2.1:condition:blinded",
+  "srd-5.2.1:condition:charmed",
+  "srd-5.2.1:condition:deafened",
+  "srd-5.2.1:condition:exhaustion",
+  "srd-5.2.1:condition:frightened",
+  "srd-5.2.1:condition:grappled",
+  "srd-5.2.1:condition:incapacitated",
+  "srd-5.2.1:condition:invisible",
+  "srd-5.2.1:condition:paralyzed",
+  "srd-5.2.1:condition:petrified",
+  "srd-5.2.1:condition:poisoned",
+  "srd-5.2.1:condition:prone",
+  "srd-5.2.1:condition:restrained",
+  "srd-5.2.1:condition:stunned",
+  "srd-5.2.1:condition:unconscious",
+  "srd-5.2.1:rule:action",
+  "srd-5.2.1:rule:attack",
+  "srd-5.2.1:rule:bloodied",
+  "srd-5.2.1:rule:bonus-action",
+  "srd-5.2.1:rule:concentration",
+  "srd-5.2.1:rule:dash",
+  "srd-5.2.1:rule:death-saving-throw",
+  "srd-5.2.1:rule:disengage",
+  "srd-5.2.1:rule:dodge",
+  "srd-5.2.1:rule:help",
+  "srd-5.2.1:rule:hide",
+  "srd-5.2.1:rule:hit-point-dice",
+  "srd-5.2.1:rule:influence",
+  "srd-5.2.1:rule:long-rest",
+  "srd-5.2.1:rule:magic",
+  "srd-5.2.1:rule:one-spell-with-a-spell-slot-per-turn",
+  "srd-5.2.1:rule:opportunity-attacks",
+  "srd-5.2.1:rule:reaction",
+  "srd-5.2.1:rule:ready",
+  "srd-5.2.1:rule:search",
+  "srd-5.2.1:rule:short-rest",
+  "srd-5.2.1:rule:study",
+  "srd-5.2.1:rule:temporary-hit-points",
+  "srd-5.2.1:rule:unarmed-strike",
+  "srd-5.2.1:rule:utilize",
+  "srd-5.2.1:spell:hunters-mark"
+ ]
+}

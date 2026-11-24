@@ -94,10 +94,12 @@ COMMITTED = [("srd-5.2.1:class:ranger/favored-enemy", "ranger"), ("srd-5.2.1:cla
 @pytest.mark.parametrize("rid, owner", COMMITTED)
 def test_replay_writes_the_committed_card(rid, owner, tmp_path, monkeypatch):
     monkeypatch.setattr(K, "CACHE", tmp_path / "cards")
-    assert main(["claude", "card", rid, "--mode", "replay"]) == 0
-    (f,) = list((tmp_path / "cards").glob("*.yaml"))
     lib = load(K.LIBRARY / "features" / f"{owner}.yaml").data["features"]
-    assert load(f).data["features"][0] == next(c for c in lib if c["rules_id"] == rid)
+    card = next(c for c in lib if c["rules_id"] == rid)
+    note = card["generated"].get("review_note")                    # the same request: the same note
+    assert main(["claude", "card", rid, "--mode", "replay"] + (["--note", note] if note else [])) == 0
+    (f,) = list((tmp_path / "cards").glob("*.yaml"))
+    assert load(f).data["features"][0] == card
 
 
 def test_the_committed_library_passes_check_library():
@@ -112,4 +114,31 @@ def test_the_committed_library_passes_check_library():
 def test_a_card_pack_holds_the_spells_its_text_names():
     from dnd_doc_builder.generation import pack as P
     pk = P.entry_pack(load_rules(), "srd-5.2.1:class:ranger/favored-enemy")
-    assert "srd-5.2.1:spell:hunters-mark" in pk.rules_ids and "# Spell srd-5.2.1:spell:hunters-mark" in pk.layers[1].text
+    assert "srd-5.2.1:spell:hunters-mark" in pk.rules_ids and "# Spell srd-5.2.1:spell:hunters-mark" in pk.layers[2].text
+
+
+def test_a_note_goes_in_the_section_and_the_stamp_but_not_the_inputs(fake, tmp_path):
+    assert main(["claude", "card", RID, "--mode", "live", "--note", "Label the minimum level."]) == 0
+    assert "Reviewer's note on the last version (follow it): Label the minimum level." in \
+        fake.sent[0]["messages"][0]["content"]
+    (f,) = list((tmp_path / "cards").glob("*.yaml"))
+    g = load(f).data["features"][0]["generated"]
+    assert g["review_note"] == "Label the minimum level."
+    plain = K.stamp({"name": "Font of Magic", "rules_id": RID, "text": "x"}, load_rules(), [RID], "m")
+    noted = K.stamp({"name": "Font of Magic", "rules_id": RID, "text": "x"}, load_rules(), [RID], "m", "a note")
+    assert plain["generated"]["inputs_sha256"] == noted["generated"]["inputs_sha256"]
+
+
+def test_a_library_guide_section_loads_as_the_include_expects(monkeypatch, tmp_path):
+    from dnd_doc_builder import blocks as B
+    reply = json.dumps({"blocks": [blk("para", "Sorcerers carry magic in the blood. " * 30), blk("h3", "How it plays"),
+                                   blk("para", "Lean on Font of Magic and Metamagic. " * 20)],
+                        "grounded_in": ["srd-5.2.1:class:sorcerer"], "reviewer_notes": ""})
+    f = Fake(text=reply)
+    monkeypatch.setattr(C.Client, "transport", lambda self: f)
+    monkeypatch.setattr(K, "CACHE", tmp_path / "cards")
+    assert main(["claude", "library-guide", "srd-5.2.1:class:sorcerer", "--mode", "live"]) == 0
+    (out,) = list((tmp_path / "guide").glob("*.yaml"))
+    sec = B.parse_doc(load(out).data, B.LibrarySection, str(out))
+    assert sec.rules_id == "srd-5.2.1:class:sorcerer" and sec.verified == "generated"
+    assert sec.generated["task"] == "library-guide" and sec.blocks[0]["section"]["title"] == "The Sorcerer class"

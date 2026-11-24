@@ -16,7 +16,7 @@ tasks:
   library-guide:
     model: claude-sonnet-5-5
     max_tokens: 16000
-    effort: medium
+    effort: low
     thinking: adaptive
     retries: 1
   guide-section:

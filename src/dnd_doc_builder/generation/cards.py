@@ -30,6 +30,9 @@ LIBRARY = Path(__file__).resolve().parents[1] / "library"          # the committ
 CACHE = REPO_DIR / ".cache" / "generation" / "cards"
 HEADER = ("# Library cards for SRD 5.2.1 rules entries, written by `dnd-doc-builder claude card` (Phase 3b).\n"
           "# The card text is ours, grounded in the SRD 5.2.1 rules data (CC-BY-4.0); see LICENSE-SRD.\n")
+GUIDE_HEADER = ("# A library guide section for an SRD 5.2.1 rules entry, written by `dnd-doc-builder claude "
+                "library-guide` (Phase 3b).\n# The text is ours, grounded in the SRD 5.2.1 rules data (CC-BY-4.0); see "
+                "LICENSE-SRD.\n")
 PRIVATE_HEADER = "# Private library cards, written by `dnd-doc-builder claude card` (Phase 3b). Never committed.\n"
 
 
@@ -51,14 +54,42 @@ def owner_file(rules, rules_id: str) -> str:
     return f"{e.id}.yaml"
 
 
-def stamp(card: dict, rules, grounded_in, model: str) -> dict:
+def stamp(card: dict, rules, grounded_in, model: str, note: str | None = None, task: str = "card") -> dict:
+    """A card (or library guide section, task library-guide) with its stamp. The reviewer's note is
+    recorded as review_note, outside inputs_sha256."""
     from ..characters.sections import inputs_hash, text_hash
     body = {k: v for k, v in card.items() if k not in ("generated", "verified")}
     ids = sorted(set(grounded_in) | {card["rules_id"]})
     return {**body, "verified": "generated",
-            "generated": {"by": model, "task": "card", "grounded_in": ids,
-                          "inputs_sha256": inputs_hash("card", {}, None, rules, ids),
-                          "text_sha256": text_hash(body), "prompt_version": prompt_version()}}
+            "generated": {"by": model, "task": task, "grounded_in": ids,
+                          "inputs_sha256": inputs_hash(task, {}, None, rules, ids),
+                          "text_sha256": text_hash(body), "prompt_version": prompt_version(),
+                          **({"review_note": note.strip()} if note else {})}}
+
+
+def library_section_check(rules, rules_id: str):
+    """A validators.Context.card_check for library guide sections: the file loads as the base
+    guide's include expects (blocks.LibrarySection, every block a guide block)."""
+    from .. import blocks as B
+    from ..content_yaml import ContentError
+
+    def check(out):
+        data = M.to_library_section(out, rules, rules_id)
+        try:
+            sec = B.parse_doc(data, B.LibrarySection, "library section")
+            for i, b in enumerate(sec.blocks):
+                B.parse_block(b, B.GUIDE_BLOCKS, f"blocks[{i}]")
+        except ContentError as e:
+            return [Message("V4", "library section", "doesn't load", str(e))]
+        return []
+    return check
+
+
+def guide_destination(rules_id: str, shareable: bool, write: bool) -> Path:
+    name = rules_id.split(":")[2]
+    if not write:
+        return CACHE.parent / "guide" / f"{rules_id.replace(':', '_')}.yaml"
+    return (LIBRARY if shareable else private_library()) / "guide" / f"{name}.yaml"
 
 
 def check_library_card(card: dict, rules_id: str, private=()) -> list[str]:

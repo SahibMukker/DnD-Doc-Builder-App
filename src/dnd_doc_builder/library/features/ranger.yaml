@@ -6,8 +6,10 @@ features:
   rules_id: srd-5.2.1:class:ranger/favored-enemy
   src: Ranger 1
   uses: '{{col.favored_enemy}} per Long Rest'
-  text: You always have *Hunter’s Mark* (bonus action, Concentration) prepared. You can cast it without expending a spell slot {{col.favored_enemy}} times, and all expended uses return when you finish a Long Rest. The number of free casts rises at certain Ranger levels, as the Favored Enemy column of the Ranger Features table shows.
-  tip: Cast it with a free use at the start of a fight, and save your spell slots for other spells.
+  text:
+  - You always have Hunter’s Mark prepared (bonus action, Concentration, up to 1 hour). You can cast it without a spell slot {{col.favored_enemy}} times, and all expended uses return when you finish a Long Rest. The number of free casts rises at certain Ranger levels, as the Favored Enemy column of the Ranger Features table shows.
+  - It marks a creature you can see within 90 feet. You deal an extra 1d6 Force damage whenever you hit it with an attack roll, and you have Advantage on Wisdom (Perception or Survival) checks to find it. If it drops to 0 Hit Points, you can take a Bonus Action to move the mark to a new creature you can see within range.
+  tip: Cast it with a free use at the start of a fight, and keep your spell slots for other spells.
   verified: generated
   generated:
     by: claude-sonnet-5-5
@@ -19,5 +21,5 @@ features:
     - srd-5.2.1:rule:long-rest
     - srd-5.2.1:spell:hunters-mark
     inputs_sha256: b448274ebb7b9766919d371bd78c28d77d50821ca8ced5a8c8b6565b0cb2ef5a
-    text_sha256: d3fe48852e13e07b9cf3216dbd1dcf4e2551fca1e83098e858d157eaebf8b3c0
+    text_sha256: be144bb62e32a31d667781036530e3f79ec49ab18bd4a57e494c56d411a62c1e
     prompt_version: style-2+bf2df4e5ddfa

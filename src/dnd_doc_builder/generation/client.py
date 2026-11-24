@@ -132,16 +132,36 @@ class Client:
         return self._transport
 
     # ---- the call
+    def _guard(self, request: dict, meta: Meta):
+        consent_check(meta.holds, self.consents)
+        hits = scan(request_parts(request, meta.layers), meta.withheld)
+        if hits:
+            where = "; ".join(f"{h.layer} layer, line {h.line}, column {h.column} ({h.name!r})" for h in hits[:5])
+            more = f" and {len(hits) - 5} more" if len(hits) > 5 else ""
+            raise ConsentError(f"consent scan: a name left out for consent is still in the request: {where}{more} "
+                               f"(nothing was sent)")
+
+    def count_layers(self, request: dict, meta: Meta) -> list[tuple[str, int]]:
+        """Real input tokens per layer (the token-counting endpoint, free; no ledger line): the
+        request counted with its first 1, 2, ... system blocks, then whole. Same guards as a call."""
+        self._guard(request, meta)
+        tr = self.transport()
+        system = request["system"]
+        names = list(meta.layers) or [f"system[{i}]" for i in range(len(system))] + ["section"]
+        stub = [{"role": "user", "content": "."}]
+        counts = [tr.count_tokens(dict(request, system=system[:i], messages=stub)) for i in range(1, len(system) + 1)]
+        counts.append(tr.count_tokens(request))
+        base = tr.count_tokens(dict(request, system=[{"type": "text", "text": "."}], messages=stub))
+        out, prev = [], base
+        for name, n in zip(names, counts):
+            out.append((name, n - prev))
+            prev = n
+        return out
+
     def call(self, request: dict, meta: Meta, attempt: int = 1, validate=None) -> Result:
         model = request["model"]
         try:
-            consent_check(meta.holds, self.consents)
-            hits = scan(request_parts(request, meta.layers), meta.withheld)
-            if hits:
-                where = "; ".join(f"{h.layer} layer, line {h.line}, column {h.column} ({h.name!r})" for h in hits[:5])
-                more = f" and {len(hits) - 5} more" if len(hits) > 5 else ""
-                raise ConsentError(f"consent scan: a name left out for consent is still in the request: {where}{more} "
-                                   f"(nothing was sent)")
+            self._guard(request, meta)
         except ConsentError:
             self._log(meta, model, attempt, "refused_by_consent", None, {}, 0.0)
             raise

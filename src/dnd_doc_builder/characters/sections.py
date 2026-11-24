@@ -49,6 +49,7 @@ class Generated(BaseModel):
     inputs_sha256: str = Field(pattern=HEX)
     text_sha256: str = Field(pattern=HEX)
     prompt_version: str | None = None    # 3b: the prompt it was written with (generation.cards.prompt_version)
+    review_note: str | None = None       # 3b: the reviewer's note it was written with (--note); not in inputs_sha256
 
 
 # What each task reads. character: top-level character.yaml fields; resolver: resolver_outputs.
@@ -56,6 +57,7 @@ DEFAULT_TASK = {"character": ["build", "classes", "abilities", "choices", "rulin
                 "resolver": ["level", "features", "choices"]}
 TASKS = {
     "card": {"character": [], "resolver": []},          # a library card: its rules entry only
+    "library-guide": {"character": [], "resolver": []}, # a library guide section: its rules entries only
     "guide.intro": {"character": ["name", "short_name", "build", "classes", "story"], "resolver": ["level", "features"]},
     "guide.glance": {"character": ["build", "classes", "abilities", "ac", "equipment"],
                      "resolver": ["level", "features", "spellcasting"]},

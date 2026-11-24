@@ -41,6 +41,8 @@ STYLE = HERE / "style.md"
 SLOTS = HERE / "slots.yaml"
 PACKS = REPO_DIR / ".cache" / "packs"
 FIXTURES = REPO_DIR / "tests" / "fixtures"
+CHARS_PER_TOKEN = 2.5      # measured on the first live cards: 2.63 for the static layer, 2.05 for a card's entry
+CARD_CLASS_LEVELS = 5      # the class layer of a card pack: the owner's features up to this level
 NO_EXEMPLARS = ("elias-lumeri",)          # D12: Elias's own text is never an exemplar for himself
 TASK_FILES = {"card": "task-card.md", "library-guide": "task-library-guide.md",
               "guide-section": "task-guide-section.md", "v2-section": "task-v2-section.md"}
@@ -55,8 +57,8 @@ class Layer:
 
     @property
     def tokens(self) -> int:
-        """Offline estimate: about 4 characters a token."""
-        return math.ceil(len(self.text) / 4)
+        """Offline estimate: CHARS_PER_TOKEN characters a token (`claude pack --count` asks the API)."""
+        return math.ceil(len(self.text) / CHARS_PER_TOKEN)
 
 
 @dataclass
@@ -73,13 +75,25 @@ class Pack:
     dropped: int = 0                                   # list items / fields left out for consent
     withheld: list = field(default_factory=list)       # names left out for consent (the client's scan)
 
+    def section_text(self) -> str:
+        return next(l.text for l in self.layers if l.name == "section")
+
+    def with_note(self, note: str | None):
+        """The pack with a reviewer's note in its section layer (the section isn't cached)."""
+        if not note:
+            return self
+        layers = [Layer(l.name, l.text + f"Reviewer's note on the last version (follow it): {note.strip()}\n", l.cache)
+                  if l.name == "section" else l for l in self.layers]
+        return Pack(self.target, self.task, self.slot, layers, self.holds, self.rules_ids, self.focus, self.shareable,
+                    self.names, self.dropped, self.withheld)
+
     def system(self, ttl="5m") -> list:
         cc = {"type": "ephemeral", **({"ttl": "1h"} if ttl == "1h" else {})}
         return [{"type": "text", "text": l.text, **({"cache_control": cc} if l.cache else {})}
                 for l in self.layers if l.name != "section"]
 
     def messages(self) -> list:
-        return [{"role": "user", "content": next(l.text for l in self.layers if l.name == "section")}]
+        return [{"role": "user", "content": self.section_text()}]
 
     def meta(self):
         from .client import Meta
@@ -484,27 +498,63 @@ def character_pack(subject: Subject, slot: str, consents=None) -> Pack:
 
 
 # ---------------------------------------------------------------- layer 2: a card or library guide section
+def class_layer(rules, e) -> tuple[str, set]:
+    """A card pack's owner layer, shared (and cached) by every card of one owner: the owner entry, its
+    features up to CARD_CLASS_LEVELS with their option lists (a species' or background's traits, all
+    of them), and the class table."""
+    ids = {_rid(e)}
+    parts = [f"# The owner entry\n" + dump(_entry_summary(e))]
+    feats = list(getattr(e, "features", []) or []) + list(getattr(e, "traits", []) or [])
+    levelled = e.kind in ("class", "subclass")
+    lists = {}
+    for x in feats:
+        if levelled and x.level > CARD_CLASS_LEVELS:
+            continue
+        parts.append(f"# Feature {_rid(e, x.id)}\n" + dump(x.model_dump(by_alias=True, exclude_none=True, mode="json")))
+        ids.add(_rid(e, x.id))
+        for ch in x.choices:
+            ids.update(f"{_rid(e, x.id)}/{op.id}" for op in ch.options)
+            if ch.from_options:
+                lists[ch.from_options] = x.id
+    for op in getattr(e, "options", []) or []:
+        if op.list in lists:
+            rid = f"{_rid(e, lists[op.list])}/{op.id}"
+            parts.append(f"# Option {rid}\n" + dump(op.model_dump(by_alias=True, exclude_none=True, mode="json")))
+            ids.add(rid)
+    k = e if e.kind == "class" else rules.get("class", e.parent) if e.kind == "subclass" else None
+    if k is not None:
+        parts.append(f"# {k.name} class table (levels 1-20)\n" + dump(_class_table(k)))
+        ids.add(_rid(k))
+    head = f"# The {e.name} {e.kind}: its features" + (f" up to level {CARD_CLASS_LEVELS}" if levelled else "")
+    return head + "\n\n" + "\n\n".join(parts) + "\n", ids
+
+
 def entry_pack(rules, rules_id: str, slot: str = "card") -> Pack:
     """A card (a feature or an option) or a library guide section (a class, subclass or species):
-    the entry and what it refers to; no character data."""
+    the entry and what it refers to; no character data. A card's pack has four layers: static, the
+    owner's class layer (class_layer: one cache per owner), the entry, the section."""
     from ..rules.check import resolve_rules_id, rules_option
     spec = slot_specs()[slot]
     e, f = resolve_rules_id(rules, rules_id)
     o = rules_option(rules, rules_id)
     ids = {rules_id, _rid(e)}
-    parts = [f"# The owner entry\n" + dump(_entry_summary(e))]
+    owner = None
     if f is not None:
+        owner, oids = class_layer(rules, e)
+        ids |= oids
+        parts = []
         fd = f.model_dump(by_alias=True, exclude_none=True, mode="json")
-        parts.append(f"# The feature ({_rid(e, f.id)})\n" + dump(fd))
+        parts.append(f"# The card's feature ({_rid(e, f.id)})\n" + dump(fd))
         ids.add(_rid(e, f.id))
         if o is not None:
-            parts.append(f"# The option ({rules_id})\n" + dump(o.model_dump(by_alias=True, exclude_none=True, mode="json")))
+            parts.append(f"# The card's option ({rules_id})\n" + dump(o.model_dump(by_alias=True, exclude_none=True, mode="json")))
     else:
+        parts = [f"# The owner entry\n" + dump(_entry_summary(e))]
         for x in list(getattr(e, "features", []) or []) + list(getattr(e, "traits", []) or []):
             parts.append(f"# Feature {_rid(e, x.id)}\n" + dump(x.model_dump(by_alias=True, exclude_none=True, mode="json")))
             ids.add(_rid(e, x.id))
     k = e if e.kind == "class" else rules.get("class", e.parent) if e.kind == "subclass" else None
-    if k is not None:
+    if k is not None and owner is None:
         parts.append(f"# {k.name} class table (levels 1-20)\n" + dump(_class_table(k)))
         ids.add(_rid(k))
     refs = set()
@@ -520,9 +570,9 @@ def entry_pack(rules, rules_id: str, slot: str = "card") -> Pack:
     text3 = section_layer(slot, {**spec, "purpose": spec["purpose"] + f": {what}"}, [rules_id], [])
     all_ids = sorted(ids | set(ids1))
     shareable = all(_shippable(rules, x) for x in all_ids)
-    return Pack(rules_id, spec["task"], slot,
-                [Layer("static", text1, True), Layer("subject", "\n\n".join(parts) + "\n", True),
-                 Layer("section", text3, False)], Holds(), all_ids, [rules_id], shareable, [], 0)
+    layers = [Layer("static", text1, True)] + ([Layer("class", owner, True)] if owner else []) + [
+        Layer("subject", "\n\n".join(parts) + "\n", True), Layer("section", text3, False)]
+    return Pack(rules_id, spec["task"], slot, layers, Holds(), all_ids, [rules_id], shareable, [], 0)
 
 
 ITALIC = re.compile(r"(?<!\*)\*([^*\n]+?)\*(?!\*)")

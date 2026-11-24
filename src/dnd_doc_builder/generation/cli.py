@@ -2,12 +2,14 @@
 
   claude check                       one tiny live call: the key, the model, a ledger line, the cost arithmetic
   claude spend [--since DATE] [--by task|command|step]   totals from the ledger
-  claude card <rules_id> [--write] [--mode M] [--cap USD]   one library card (T1)
+  claude card <rules_id> [--write] [--note TEXT] [--mode M] [--cap USD]   one library card (T1)
+  claude library-guide <rules_id> [--write] [--note TEXT] [--mode M] [--cap USD]   one library guide section
   claude pack <slug | folder | rules_id> [--section NAME] [--out DIR]
                                      the grounding pack as JSON (no API call), with a token estimate per layer
 """
 from __future__ import annotations
 
+import argparse
 import json
 import sys
 
@@ -79,10 +81,16 @@ def cmd_pack(a):
     else:
         subj = P.locate(a.subject, a.characters)
         packs = [P.character_pack(subj, s) for s in (a.section or T2_SLOTS)]
+    client = Client("claude pack", mode="live", cap=a.cap) if a.count else None
     for pk in packs:
         path = P.write(pk, out)
-        est = ", ".join(f"{l.name} ~{l.tokens}" for l in pk.layers)
-        print(f"{path}: {est} tokens (estimate); {len(pk.rules_ids)} rules entries; "
+        if client is not None:
+            from .run import request_for
+            counted = client.count_layers(request_for(client, pk), pk.meta())
+            est = ", ".join(f"{n} {t}" for n, t in counted) + " tokens (counted by the API)"
+        else:
+            est = ", ".join(f"{l.name} ~{l.tokens}" for l in pk.layers) + " tokens (estimate)"
+        print(f"{path}: {est}; {len(pk.rules_ids)} rules entries; "
               f"{'shareable' if pk.shareable else 'private'}"
               + (f"; {pk.dropped} item(s) left out for consent" if pk.dropped else ""))
     return 0
@@ -109,6 +117,16 @@ def attempt_lines(cfg, task, attempts) -> list[str]:
     return out
 
 
+def _report(client, pk, g, dest, write):
+    from .run import retry_diff
+    print("\n".join(attempt_lines(client.cfg, pk.task, g.attempts)))
+    if len(g.attempts) > 1:
+        print("what the retry changed:")
+        print(retry_diff(g.attempts) or "  (nothing)")
+    print(f"reviewer notes: {g.output.reviewer_notes or '(none)'}")
+    print(f"written to {dest}" + ("" if write else " (not the library: pass --write)"))
+
+
 def cmd_card(a):
     """Write one library card (T1)."""
     from ..content_yaml import dump
@@ -119,13 +137,13 @@ def cmd_card(a):
     from .validators import entry_context
     priv = _private_rules(a)
     rules = load_rules(private=priv)
-    pk = P.entry_pack(rules, a.rules_id, "card")
+    pk = P.entry_pack(rules, a.rules_id, "card").with_note(a.note)
     ctx = entry_context(rules, pk)
     ctx.card_check = K.card_check(rules, a.rules_id, priv)
     client = Client("claude card", mode=a.mode, cap=a.cap)
     g = generate(client, pk, ctx)
     card = K.stamp(M.to_card(g.output, rules, a.rules_id), rules, g.output.grounded_in,
-                   g.result.response.get("model") or client.cfg.task("card").model)
+                   g.result.response.get("model") or client.cfg.task("card").model, a.note)
     dest = K.destination(a.rules_id, pk.shareable, rules, a.write)
     if a.write:
         source, order = K.owner_order(rules, a.rules_id)
@@ -134,9 +152,33 @@ def cmd_card(a):
         dest.parent.mkdir(parents=True, exist_ok=True)
         dest.write_bytes(dump({"features": [card]}).encode("utf-8"))
     print(dump(card), end="")
-    print("\n".join(attempt_lines(client.cfg, pk.task, g.attempts)))
-    print(f"reviewer notes: {g.output.reviewer_notes or '(none)'}")
-    print(f"written to {dest}" + ("" if a.write else " (not the library: pass --write)"))
+    _report(client, pk, g, dest, a.write)
+    return 0
+
+
+def cmd_library_guide(a):
+    """Write one library guide section (T1): a class, subclass, species or background."""
+    from ..content_yaml import dump
+    from ..rules.loader import load_rules
+    from . import cards as K
+    from . import pack as P
+    from .run import generate
+    from .validators import entry_context
+    rules = load_rules(private=_private_rules(a))
+    pk = P.entry_pack(rules, a.rules_id, "library-guide").with_note(a.note)
+    ctx = entry_context(rules, pk)
+    ctx.card_check = K.library_section_check(rules, a.rules_id)
+    client = Client("claude library-guide", mode=a.mode, cap=a.cap)
+    g = generate(client, pk, ctx)
+    data = K.stamp(M.to_library_section(g.output, rules, a.rules_id), rules, g.output.grounded_in,
+                   g.result.response.get("model") or client.cfg.task("library-guide").model, a.note,
+                   task="library-guide")
+    dest = K.guide_destination(a.rules_id, pk.shareable, a.write)
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    head = K.GUIDE_HEADER if pk.shareable else K.PRIVATE_HEADER
+    dest.write_bytes(dump(data, head).encode("utf-8"))
+    print(dump(data), end="")
+    _report(client, pk, g, dest, a.write)
     return 0
 
 
@@ -150,7 +192,7 @@ def run(fn, a):
 
 
 def add_parsers(sub):
-    p = sub.add_parser("claude", help="the Claude layer: check | spend | pack | card")
+    p = sub.add_parser("claude", help="the Claude layer: check | spend | pack | card | library-guide")
     csub = p.add_subparsers(dest="claude_command", required=True)
     q = csub.add_parser("check", help="one tiny live call (key, model, ledger line, cost)")
     _common(q, live_only=True)
@@ -161,13 +203,24 @@ def add_parsers(sub):
     q.add_argument("--out", metavar="DIR", help="default: .cache/packs/")
     q.add_argument("--characters", action="append", default=[], metavar="DIR")
     q.add_argument("--private", action="append", default=[], metavar="DIR", help="private rules for a rules_id")
+    q.add_argument("--count", action="store_true",
+                   help="count each layer's tokens with the API's counting endpoint (free; needs the key)")
+    q.add_argument("--cap", type=float, default=None, help=argparse.SUPPRESS)
     q.set_defaults(func=lambda a: run(cmd_pack, a))
     q = csub.add_parser("card", help="write one library card from its rules entry (T1)")
     q.add_argument("rules_id", help="a feature or option: <source>:<kind>:<id>/<feature>[/<option>]")
     q.add_argument("--write", action="store_true", help="into the library (default: .cache/generation/cards/)")
     q.add_argument("--private", action="append", default=[], metavar="DIR")
+    q.add_argument("--note", metavar="TEXT", help="a reviewer's note for this version (section layer; `review_note`)")
     _common(q)
     q.set_defaults(func=lambda a: run(cmd_card, a))
+    q = csub.add_parser("library-guide", help="write one library guide section (a class, subclass or species)")
+    q.add_argument("rules_id", help="<source>:<kind>:<id>")
+    q.add_argument("--write", action="store_true", help="into the library (default: .cache/generation/guide/)")
+    q.add_argument("--private", action="append", default=[], metavar="DIR")
+    q.add_argument("--note", metavar="TEXT", help="a reviewer's note for this version (section layer; `review_note`)")
+    _common(q)
+    q.set_defaults(func=lambda a: run(cmd_library_guide, a))
     q = csub.add_parser("spend", help="ledger totals")
     q.add_argument("--since", metavar="YYYY-MM-DD")
     q.add_argument("--by", choices=("task", "command", "step"))

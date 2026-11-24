@@ -55,17 +55,23 @@ class Message:
     what: str
     why: str
     level: str = "error"     # error | warning
+    code: str = ""           # pack-gap: a rules name the pack lacks (no retry); tip-repeat: sent back on a retry
 
     def __str__(self):
         return f"{self.validator} {self.level} at {self.location}: {self.what} ({self.why})"
 
     def to_data(self) -> dict:
         return {"validator": self.validator, "location": self.location, "what": self.what, "why": self.why,
-                "level": self.level}
+                "level": self.level, **({"code": self.code} if self.code else {})}
 
 
 def errors(msgs) -> list:
     return [m for m in msgs if m.level == "error"]
+
+
+def pack_gaps(msgs) -> list:
+    """Errors that name a rules entry the pack doesn't hold: a retry can't fix them, the pack must."""
+    return [m for m in msgs if m.level == "error" and m.code == "pack-gap"]
 
 
 # ---------------------------------------------------------------- what the validators are given
@@ -105,6 +111,7 @@ def entry_context(rules, pack) -> Context:
 
 # ---------------------------------------------------------------- the pack's text
 RULES_HEADINGS = ("Rules of play and conditions", "Rules entries", "The owner entry", "The feature", "The option",
+                  "The card's feature", "The card's option", "Option ",
                   "Feature ", "Spell ", "Class and subclass features", "Choices at the next")
 
 
@@ -116,7 +123,7 @@ def rules_text(pack) -> str:
     """The pack's rules text: the static layer's rules of play and conditions, and the subject
     layer's rules entries and class table (not the character's own data, not the campaign text)."""
     out = []
-    for layer in pack.layers[:2]:
+    for layer in [l for l in pack.layers if l.name != "section"]:
         for c in _chunks(layer.text):
             head = c[2:].split("\n", 1)[0]
             if head.startswith(RULES_HEADINGS) or "class table" in head:
@@ -140,7 +147,7 @@ def pack_numbers(ctx) -> tuple[set, set, set]:
     rules text)."""
     if "numbers" not in ctx._cache:
         rt = rules_text(ctx.pack)
-        subject = ctx.pack.layers[1].text
+        subject = "\n".join(l.text for l in ctx.pack.layers if l.name in ("class", "subject"))
         rnums = {_n(x) for x in NUM_RE.findall(rt)}
         allnums = rnums | {_n(x) for x in NUM_RE.findall(subject)}
         dice = {_norm_dice(m) for m in DICE_RE.finditer(rt)}
@@ -250,7 +257,8 @@ VOCAB = {"Strength", "Dexterity", "Constitution", "Intelligence", "Wisdom", "Cha
          "Proficiency Bonus", "Saving Throw", "Saving Throws", "Spell Save DC", "Advantage", "Disadvantage",
          "Initiative", "Speed", "Heroic Inspiration", "Difficulty Class", "Cantrip", "Cantrips", "DM", "DC", "AC",
          "HP", "PB", "I", "OK", "Level", "Round", "Turn", "Action", "Actions", "Bonus Actions", "Reactions",
-         *(s for s, _ in SKILLS)}
+         "Acid", "Bludgeoning", "Cold", "Fire", "Force", "Lightning", "Necrotic", "Piercing", "Poison", "Psychic",
+         "Radiant", "Slashing", "Thunder", *(s for s, _ in SKILLS)}
 CAP_RUN = re.compile(r"(?<![\w’'])[A-Z][\w’'-]*(?:\s+(?:of|the|and|to|in|on)\s+[A-Z][\w’'-]*|\s+[A-Z][\w’'-]*)*")
 
 
@@ -317,6 +325,7 @@ def v1(ctx, out: GenOutput, hits) -> list:
         if rid not in in_pack:
             msgs.append(Message("V1", loc, f"{rid!r} isn't in this pack", "ground only in entries the pack gives you"))
     named = {sorted(r & in_pack)[0] for _, _, r, initial, _ in hits if r & in_pack and not initial}
+    named = {x for x in named if "/" in x or x.split(":")[1] not in ("class", "subclass", "species", "background")}
     grounded = set(out.grounded_in)
     for rid in sorted(named - grounded):
         msgs.append(Message("V1", "grounded_in", f"{rid} is named in the text but not in grounded_in",
@@ -351,9 +360,11 @@ def v2(ctx, hits, unknown) -> list:
                                 f"{name} is a rules name not in this pack; fine if it's the ordinary word", "warning"))
             continue
         msgs.append(Message("V2", loc, f"{name!r} names {', '.join(sorted(rids))}",
-                            "that entry isn't in this pack: name only what the pack gives you"))
+                            "that entry isn't in this pack: name only what the pack gives you", code="pack-gap"))
     known = {_apos(n) for n in ctx.pack.names} | VOCAB
     known |= {w for n in known for w in n.split()}
+    in_pack_names = [n for n, r in _lex(ctx)[0].items() if r & in_pack]          # "the Quickened spell"
+    known |= {w for n in in_pack_names for w in n.split() if len(w) > 3}
     terms = rules_terms(ctx)
     seen = set()
     for loc, phrase, fails in unknown:
@@ -576,6 +587,29 @@ class _Levels(dict):
         return dict.__getitem__(self, k) if dict.__contains__(self, k) else 1
 
 
+ITALIC = re.compile(r"(?<![*\\])\*(?!\*)([^*\n]+?)(?<!\\)\*(?!\*)")
+WORD = re.compile(r"[a-z0-9']+")
+TIP_OVERLAP = 0.6         # share of the tip's words a sentence holds to count as repeating it
+
+
+def _tip_repeats(out: GenOutput) -> list:
+    """A card sentence that mostly repeats the tip: a warning, sent back on a retry."""
+    tip = next((b.text for b in out.blocks if b.kind == "tip"), "")
+    tw = set(WORD.findall(plain(tip, "")[0].lower()))
+    if len(tw) < 4:
+        return []
+    msgs = []
+    for loc, text, _ in fields(out):
+        if loc.startswith(f"blocks[{next(i for i, b in enumerate(out.blocks) if b.kind == 'tip')}]"):
+            continue
+        for sent in re.split(r"(?<=[.!?])\s+", plain(text, "")[0]):
+            sw = set(WORD.findall(sent.lower()))
+            if sw and len(tw & sw) / len(tw) >= TIP_OVERLAP:
+                msgs.append(Message("V4", loc, f"{sent.strip()[:60]!r}", "this sentence repeats the tip: remove it "
+                                                                         "from the text", "warning", "tip-repeat"))
+    return msgs
+
+
 def v4(ctx, out: GenOutput) -> list:
     msgs = [Message("V4", loc, what, why) for loc, what, why in M.form_problems(out, ctx.target)]
     if ctx.ch is not None:
@@ -596,8 +630,13 @@ def v4(ctx, out: GenOutput) -> list:
                 safe_eval(m.group(1), ns)
             except TemplateError as e:
                 msgs.append(Message("V4", loc, f"{{{{{m.group(1)}}}}}", f"the template doesn't evaluate: {e}"))
+        for m in ITALIC.finditer(text):
+            if _apos(m.group(1).strip()) in _lex(ctx)[0]:
+                msgs.append(Message("V4", loc, f"*{m.group(1)}*", "no italics around a rules name: write it plain"))
         s, _, _ = plain(text, "X")
         words += len(s.split())
+    if ctx.target == "card":
+        msgs += _tip_repeats(out)
     lo, hi = ctx.spec["words"]
     if not lo <= words <= hi:
         msgs.append(Message("V4", "blocks", f"{words} words", f"the budget is {lo} to {hi} words"))
@@ -698,8 +737,9 @@ def validate(ctx, text: str | None) -> list:
 
 
 def feedback(msgs) -> str:
-    """The retry's user message."""
-    lines = ["Your output failed these checks. Return the whole corrected JSON object; fix exactly these and change "
-             "nothing else:"]
-    lines += [f"- {m}" for m in errors(msgs)]
+    """The retry's user message: the errors, and the warnings a retry should fix too (tip-repeat)."""
+    lines = ["Your output failed the checks below. Fix only the flagged problems. Keep the rest of the content as it "
+             "is, with the same level of detail: don't shorten, summarize or drop anything that wasn't flagged. "
+             "Return the whole corrected JSON object."]
+    lines += [f"- {m}" for m in errors(msgs) + [m for m in msgs if m.code == "tip-repeat"]]
     return "\n".join(lines)

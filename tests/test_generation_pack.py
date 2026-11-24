@@ -111,10 +111,19 @@ def test_no_pack_reads_a_pdf(wren_pack):
 def test_a_card_pack_has_the_entry_and_no_character():
     rules = load_rules()
     pk = P.entry_pack(rules, "srd-5.2.1:class:sorcerer/metamagic/quickened-spell")
-    subject = pk.layers[1].text
-    assert "# The option (srd-5.2.1:class:sorcerer/metamagic/quickened-spell)" in subject
-    assert "# The feature (srd-5.2.1:class:sorcerer/metamagic)" in subject and "# Sorcerer class table" in subject
+    assert [l.name for l in pk.layers] == ["static", "class", "subject", "section"]
+    assert [b.get("cache_control") for b in pk.system()] == [{"type": "ephemeral"}] * 3
+    owner, subject = pk.layers[1].text, pk.layers[2].text
+    assert owner.startswith("# The Sorcerer class: its features up to level 5")
+    assert "# Feature srd-5.2.1:class:sorcerer/font-of-magic" in owner and "# Sorcerer class table" in owner
+    assert "# Option srd-5.2.1:class:sorcerer/metamagic/twinned-spell" in owner
+    assert "srd-5.2.1:class:sorcerer/sorcery-incarnate" not in pk.rules_ids          # level 7: not yet
+    assert "# The card's option (srd-5.2.1:class:sorcerer/metamagic/quickened-spell)" in subject
+    assert "# The card's feature (srd-5.2.1:class:sorcerer/metamagic)" in subject
     assert "character.yaml" not in subject and pk.holds == Holds() and pk.shareable and pk.task == "card"
+    # every card of one owner shares the static and class layers (one cache)
+    other = P.entry_pack(rules, "srd-5.2.1:class:sorcerer/font-of-magic")
+    assert other.layers[1].text == owner and other.layers[0].text == pk.layers[0].text
     g = P.entry_pack(rules, "srd-5.2.1:subclass:draconic-sorcery", "library-guide")
     assert "# Feature srd-5.2.1:subclass:draconic-sorcery/draconic-resilience" in g.layers[1].text
     assert "# Spell srd-5.2.1:spell:chromatic-orb" in g.layers[1].text            # its always-prepared spells

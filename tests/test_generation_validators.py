@@ -405,7 +405,7 @@ def test_one_retry_sends_the_messages_back(combat, tmp_path):
 
 
 def test_a_second_failure_writes_the_replies_and_nothing_else(combat, tmp_path):
-    bad = output(blk("para", "Cast Fireball. " + FILL * 14))
+    bad = output(blk("para", "Then call on your Lantern Surge. " + FILL * 14))
     c = client(tmp_path / "ledger.jsonl", tmp_path, Seq([bad, bad]))
     with pytest.raises(GenerationFailed) as e:
         generate(c, combat.pack, combat, failed_dir=tmp_path / "failed")
@@ -434,3 +434,38 @@ def test_warnings_dont_fail_a_reply(combat, tmp_path):
 def _no_v5(ctx):
     """The same context without V5's builds (the retry tests are about the policy, not the build)."""
     return V.Context(ctx.pack, ctx.rules, ctx.spec, ctx.ch, None, layout=ctx.layout)
+
+
+def test_a_pack_gap_stops_without_a_retry(combat, tmp_path):
+    bad = output(blk("para", "Then cast Fireball at the crowd. " + FILL * 14))
+    fake = Seq([bad, bad])
+    c = client(tmp_path / "ledger.jsonl", tmp_path, fake)
+    with pytest.raises(GenerationFailed) as e:
+        generate(c, combat.pack, combat, failed_dir=tmp_path / "failed")
+    assert len(fake.sent) == 1 and "pack gap" in str(e.value)
+    assert [m.what for m in e.value.gaps] == ["'Fireball' names srd-5.2.1:spell:fireball"]
+
+
+def test_the_retry_prompt_keeps_the_rest(combat, tmp_path):
+    from dnd_doc_builder.generation.validators import feedback
+    text = feedback(check(combat, output(blk("para", "Strike with +3 to hit. " + FILL * 14)), "V3"))
+    assert "Fix only the flagged problems" in text and "same level of detail" in text
+
+
+@pytest.mark.parametrize("text, fails", [("Cast *Spark* first.", True), ("Keep *calm* and carry the lantern.", False),
+                                         ("Cast **Spark** first.", False)])
+def test_v4_italics_around_a_rules_name_fail(combat, text, fails):
+    msgs = [m for m in check(combat, output(blk("para", text + " " + FILL * 14)), "V4") if "italics" in m.why]
+    assert bool(msgs) == fails
+
+
+def test_v4_a_card_sentence_that_repeats_the_tip_is_a_warning_sent_back(srd):
+    from dnd_doc_builder.generation.validators import feedback
+    ctx = V.entry_context(srd, P.entry_pack(srd, "srd-5.2.1:class:sorcerer/metamagic/quickened-spell"))
+    t = output(blk("para", "Spend Sorcery Points to cast an action spell as a Bonus Action. Quicken the level 1+ "
+                           "spell first, then use your action on a cantrip."),
+               blk("tip", "Quicken the level 1+ spell first, then use your action on a cantrip."))
+    msgs = V.validate(ctx, t)
+    (w,) = [m for m in msgs if m.code == "tip-repeat"]
+    assert w.level == "warning" and "repeats the tip" in w.why
+    assert "repeats the tip" in feedback(msgs + [V.Message("V3", "x", "y", "z")])

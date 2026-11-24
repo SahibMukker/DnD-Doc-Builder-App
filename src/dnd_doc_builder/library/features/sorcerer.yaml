@@ -8,10 +8,13 @@ features:
   min_level: 2
   uses: '{{col.sorcery_points}} per Long Rest'
   text:
-  - 'Sorcery Points are your pool of magic: you have {{col.sorcery_points}} now, can never hold more than the table shows for your level, and regain all of them after a Long Rest. They fuel the two options below and other features that use those points.'
-  - • **Spell slot to points.** Expend a spell slot to gain Sorcery Points equal to the slot's level (no action required).
-  - '• **Points to a slot.** As a Bonus Action, spend Sorcery Points to create one spell slot of level 5 or lower: level 1 costs 2 (Sorcerer level 2), level 2 costs 3 (level 3), level 3 costs 5 (level 5), level 4 costs 6 (level 7), level 5 costs 7 (level 9). A created slot vanishes when you finish a Long Rest.'
-  tip: Create slots near the end of the day, since they vanish at your next Long Rest.
+  - You have {{col.sorcery_points}} Sorcery Points, regained on a Long Rest, and you can't hold more than your level allows. **Converting:** expend a spell slot to gain Sorcery Points equal to its level (no action required). **Creating:** as a Bonus Action, spend Sorcery Points to make one spell slot of level 5 or lower. A created slot vanishes when you finish a Long Rest.
+  - '• Level 1 slot: 2 Sorcery Points, minimum Sorcerer level 2'
+  - '• Level 2 slot: 3 Sorcery Points, minimum Sorcerer level 3'
+  - '• Level 3 slot: 5 Sorcery Points, minimum Sorcerer level 5'
+  - '• Level 4 slot: 6 Sorcery Points, minimum Sorcerer level 7'
+  - '• Level 5 slot: 7 Sorcery Points, minimum Sorcerer level 9'
+  tip: 'Converting loses value: a level 2 slot gives 2 points, but creating a level 2 slot costs 3. Creating also takes your Bonus Action, so do it before your turn.'
   verified: generated
   generated:
     by: claude-sonnet-5-5
@@ -21,24 +24,27 @@ features:
     - srd-5.2.1:rule:bonus-action
     - srd-5.2.1:rule:long-rest
     inputs_sha256: 28c49789f00e85f510a5c82e8c6f2f9a98dc7287ed11e03eb26c7007003ed182
-    text_sha256: cb9c471a621c69f326b2e5dbf2a0f205a6844e393d59580f7dd44f0b43e709af
+    text_sha256: 0980ab7a9981bf693e697f54143cd678d3c0203e12f97b4be59dc83721beb7da
     prompt_version: style-2+bf2df4e5ddfa
+    review_note: 'The tip reasons wrongly: Sorcery Points and created slots both reset on a Long Rest. Give a tip about a real trade-off from the pack, such as conversions losing points (a level 2 slot gives 2, creating one costs 3) or creating a slot costing a Bonus Action. Label the minimum Sorcerer level in the cost list'
 - name: Quickened Spell
   rules_id: srd-5.2.1:class:sorcerer/metamagic/quickened-spell
   src: Sorcerer 2
   min_level: 2
   text:
-  - When you cast a spell that has a casting time of an action, spend 2 Sorcery Points to make it a Bonus Action for this casting. You can't do this if you've already cast a level 1+ spell on the current turn. You also can't cast a level 1+ spell later that turn after using Quickened Spell.
-  - Use it to cast a spell as a Bonus Action, then use your action for something else, such as a cantrip.
-  tip: Quicken the level 1+ spell first, then use your action on a cantrip.
+  - When you cast a spell with a casting time of an action, you can spend 2 Sorcery Points to cast it as a Bonus Action instead. This is one of your Metamagic options, and you can use only one Metamagic option on a spell unless an option says otherwise.
+  - 'It has a limit: you can''t use it if you''ve already cast a level 1+ spell this turn, and you can''t cast a level 1+ spell later that turn once you have.'
+  tip: Use it to cast a cantrip with your action after the Quickened spell, since cantrips aren't level 1+ spells.
   verified: generated
   generated:
     by: claude-sonnet-5-5
     task: card
     grounded_in:
+    - srd-5.2.1:class:sorcerer/metamagic
     - srd-5.2.1:class:sorcerer/metamagic/quickened-spell
     - srd-5.2.1:rule:action
     - srd-5.2.1:rule:bonus-action
-    inputs_sha256: 6735461844c6d47ded926a33ec57cc20c3a9b9c085565bbb52ddb81da3565cd1
-    text_sha256: 6dc272115ef70c18f685c37e2da4cecf770583e47d47a34a0af5a3a2cd41a75e
+    inputs_sha256: 989dae182f067bd93e99bc464f49089a59efffbddd47164d865f6d167999a624
+    text_sha256: 4ac0772144d87ea24295d3fa3a5a4994f194baa02287666056b9640a9b246ff9
     prompt_version: style-2+bf2df4e5ddfa
+    review_note: Don't repeat the tip in the text.

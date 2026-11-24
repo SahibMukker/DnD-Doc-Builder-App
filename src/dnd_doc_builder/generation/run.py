@@ -21,15 +21,16 @@ from pathlib import Path
 from ..paths import REPO_DIR
 from .client import GenerationError
 from .schema import SCHEMA, GenOutput, parse_output
-from .validators import errors, feedback, validate
+from .validators import errors, feedback, pack_gaps, validate
 
 FAILED = REPO_DIR / ".cache" / "generation" / "failed"
 
 
 class GenerationFailed(GenerationError):
-    def __init__(self, msg, path):
+    def __init__(self, msg, path, gaps=()):
         super().__init__(msg)
         self.path = path
+        self.gaps = list(gaps)          # pack gaps: rules names the pack lacks (never retried)
 
 
 @dataclass
@@ -53,7 +54,7 @@ def generate(client, pack, ctx, failed_dir=None) -> Generated:
     r = client.call(req, meta, attempt=1, validate=check)
     attempts.append(r)
     n = 1
-    while r.outcome == "validation_failed" and n <= retries:
+    while r.outcome == "validation_failed" and n <= retries and not pack_gaps(r.messages):
         n += 1
         req = dict(req, messages=list(req["messages"]) + [
             {"role": "assistant", "content": r.text or ""},
@@ -62,11 +63,36 @@ def generate(client, pack, ctx, failed_dir=None) -> Generated:
         attempts.append(r)
     if r.outcome != "ok":
         path = write_failed(pack, attempts, failed_dir)
+        gaps = pack_gaps(r.messages)
+        if gaps:
+            raise GenerationFailed(f"{pack.target}: pack gap, not retried: " + "; ".join(m.what for m in gaps)
+                                   + f". The pack must hold these entries. Nothing was written; the reply is in {path}",
+                                   path, gaps)
         last = "; ".join(str(m) for m in errors(r.messages)[:3]) or r.outcome
         raise GenerationFailed(f"{pack.target}: {r.outcome} after {len(attempts)} attempt(s): {last}. Nothing was "
                                f"written; the replies and messages are in {path}", path)
     out, _ = parse_output(r.text)
     return Generated(out, r, attempts, [m for m in r.messages if m.level == "warning"])
+
+
+def _lines(text) -> list[str]:
+    """An attempt's output as one line per text field (for diffs)."""
+    from .validators import fields
+    out, why = parse_output(text)
+    if out is None:
+        return [f"(no output: {why})"]
+    return [f"{loc}: {t}" for loc, t, _ in fields(out)] + [f"grounded_in: {', '.join(out.grounded_in)}"]
+
+
+def retry_diff(attempts) -> str:
+    """What each retry changed: a unified diff of the text fields, attempt by attempt."""
+    import difflib
+    parts = []
+    for i in range(1, len(attempts)):
+        a, b = _lines(attempts[i - 1].text), _lines(attempts[i].text)
+        d = list(difflib.unified_diff(a, b, f"attempt {i}", f"attempt {i + 1}", lineterm="", n=0))
+        parts += d
+    return "\n".join(parts)
 
 
 def write_failed(pack, attempts, failed_dir=None) -> Path:
