@@ -94,3 +94,7 @@ def test_v2_a_bold_lead_in_starting_with_a_spell_name_is_the_ordinary_word(comba
                                      "**Heal sparingly.** Save the slots."]), blk("para", FILL * 14))
     assert not check(combat, t, "V2")
     assert any("'Command'" in m.what for m in check(combat, para("**Command** is the spell to learn."), "V2"))
+
+
+def test_v2_sizes_and_creature_types_are_no_invented_names(combat):
+    assert not check(combat, para("It is a Medium Humanoid, and its drake is a Small Dragon."), "V2")

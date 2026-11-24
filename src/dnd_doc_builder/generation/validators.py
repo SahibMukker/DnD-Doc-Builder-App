@@ -258,6 +258,10 @@ VOCAB = {"Strength", "Dexterity", "Constitution", "Intelligence", "Wisdom", "Cha
          "Proficiency Bonus", "Saving Throw", "Saving Throws", "Spell Save DC", "Advantage", "Disadvantage",
          "Initiative", "Speed", "Heroic Inspiration", "Difficulty Class", "Cantrip", "Cantrips", "DM", "DC", "AC",
          "HP", "PB", "I", "OK", "Level", "Round", "Turn", "Action", "Actions", "Bonus Actions", "Reactions",
+         "Tiny", "Small", "Medium", "Large", "Huge", "Gargantuan",                      # sizes
+         "Aberration", "Aberrations", "Beast", "Beasts", "Celestial", "Celestials", "Construct", "Constructs", "Dragon",
+         "Dragons", "Elemental", "Elementals", "Fey", "Fiend", "Fiends", "Giant", "Giants", "Humanoid", "Humanoids",
+         "Monstrosity", "Monstrosities", "Ooze", "Oozes", "Plant", "Plants", "Undead",   # creature types
          *(s for s, _ in SKILLS)}
 
 
