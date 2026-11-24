@@ -2,7 +2,6 @@
 Elias's pack reads them by path and skips without them. No API calls."""
 from __future__ import annotations
 
-import re
 import sys
 from pathlib import Path
 
@@ -11,7 +10,7 @@ import pytest
 from dnd_doc_builder.cli import main
 from dnd_doc_builder.content_yaml import dump, load
 from dnd_doc_builder.generation import pack as P
-from dnd_doc_builder.generation.consent import Holds
+from dnd_doc_builder.generation.consent import Holds, name_pattern
 from dnd_doc_builder.paths import resources_dir
 from dnd_doc_builder.rules.loader import load_rules
 
@@ -149,18 +148,14 @@ def test_leave_out_drops_every_item_that_names_an_unconsented_character():
 def test_elias_pack_names_only_consented_characters(content_1b, private_rules):
     pk = watched(P.character_pack, P.locate(ELIAS_SLUG), "v2.concentration")
     # names come from the resources folder at run time: this file holds none of them
-    from dnd_doc_builder.generation.consent import load_register, slug_for
+    from dnd_doc_builder.generation.consent import load_register
     reg = load_register()
     campaign = load(P.locate(ELIAS_SLUG).folder / "character.yaml").data["campaign"]
     assert pk.holds.campaigns == [(campaign, False)]
     assert pk.holds.characters[0] == (ELIAS_SLUG, False)
     others = {s for s, _ in pk.holds.characters[1:]}
     assert others and all("api" in reg.characters[s].scope for s in others) and ELIAS_SLUG not in others
-    party = load(content_1b / "campaigns" / campaign / "campaign.yaml").data.get("party") or []
-    left_out = [p["character"] for p in party
-                if (s := slug_for(p["character"], reg)) is None or "api" not in reg.characters[s].scope]
-    assert pk.dropped >= 1 and left_out
-    assert not any(re.search(rf"\b{re.escape(n)}\b", pk.to_json(), re.I) for n in left_out)
+    assert pk.dropped >= 1 and pk.withheld and name_pattern(pk.withheld).search(pk.to_json()) is None
     assert not pk.shareable and not [p for p in OPENED if p.lower().endswith(".pdf")]
     assert "# Exemplars (approved sections, for style only)\n(none)" in pk.layers[1].text      # D12
     assert "srd-5.2.1:rule:concentration" in pk.focus

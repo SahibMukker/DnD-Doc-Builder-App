@@ -1,0 +1,636 @@
+"""The five validators. Each returns structured messages (validator, location, what, why, level),
+so a retry can send them back. Errors fail the output; warnings are listed for the reviewer.
+
+  V1 grounding  every `grounded_in` id exists in the rules layers and is in the pack. The ids V2
+                finds by name are compared with it: a difference is a warning.
+  V2 names      a lexicon of every name in the rules layers (entries, features, traits, options),
+                matched case-sensitively on whole words, longest first. A name none of whose
+                entries is in the pack fails. No allow-list: every rule of play and condition is in
+                every pack's static layer. A single capitalised word at the start of a sentence,
+                item or cell (Shield, Light, Command as ordinary words) is only a warning when it
+                isn't in the pack, unless it's bold or italic. Title-Case phrases in no lexicon and
+                not a name from the pack (the character, companions, campaign terms) are warnings.
+  V3 numbers    templates out, then:
+                - a dice expression (with its + N) must appear in the pack's rules text;
+                - a number in a derived-value context (after a signed + / -, DC, AC, to hit /
+                  attack, HP / hit points, modifier, proficiency bonus; a count of slots, uses,
+                  charges or Hit Point Dice) that equals one of the character's derived values
+                  fails: it must be a template;
+                - every other number must appear in the pack (rules text or character data);
+                - const(N) passes only when N is in the pack's rules text; a template with no
+                  name in it ({{15}}) fails.
+  V4 form       the schema, the target's kinds and fields (mapper.form_problems), Markdown-lite and
+                the markup allowlist, every template evaluating (for this character; a card against
+                the template names a card may use), the length budget in words.
+  V5 build      a base-layout character: a draft build with the piece in place has no check_math
+                mention the build without it doesn't have, apart from numbers written as const(N).
+                Cards are built in step 5's smoke builds; other characters (no named slots) get a
+                warning that V5 didn't run.
+"""
+from __future__ import annotations
+
+import ast
+import math
+import re
+import shutil
+import tempfile
+from collections import Counter
+from dataclasses import dataclass, field
+from pathlib import Path
+
+from ..common import SKILLS, TEMPLATE_RE, TemplateError, _Attr, _half, num, safe_eval, sgn
+from ..markdown_lite import MarkdownError, MarkupError, md_to_rl, tokens
+from . import mapper as M
+from .schema import GenOutput, parse_output
+
+
+@dataclass(frozen=True)
+class Message:
+    validator: str           # V1 .. V5
+    location: str            # blocks[2].items[1], grounded_in[0], build
+    what: str
+    why: str
+    level: str = "error"     # error | warning
+
+    def __str__(self):
+        return f"{self.validator} {self.level} at {self.location}: {self.what} ({self.why})"
+
+    def to_data(self) -> dict:
+        return {"validator": self.validator, "location": self.location, "what": self.what, "why": self.why,
+                "level": self.level}
+
+
+def errors(msgs) -> list:
+    return [m for m in msgs if m.level == "error"]
+
+
+# ---------------------------------------------------------------- what the validators are given
+@dataclass
+class Context:
+    pack: object                       # pack.Pack
+    rules: object                      # rules.loader.Rules (the pack's rules: private / campaign layers too)
+    spec: dict                         # the slots.yaml spec
+    ch: object = None                  # common.Character (character pieces; base context applied)
+    subject: object = None             # pack.Subject (V5's build)
+    columns: tuple = ()                # a card's class table columns (col.<x> templates)
+    layout: object = None              # characters.layouts.LayoutContext (base-layout characters)
+    _cache: dict = field(default_factory=dict)
+
+    @property
+    def target(self) -> str:
+        return M.target_of(self.spec)
+
+
+def character_context(subject, pack) -> Context:
+    from ..characters.layouts import context_for, uses_base
+    from . import pack as P
+    *_, (d, c, rules, r, ch) = P.character_layer(subject)
+    layout = context_for(ch, rules) if uses_base(subject.folder) else None
+    return Context(pack, rules, P.slot_specs()[pack.slot], ch, subject, layout=layout)
+
+
+def entry_context(rules, pack) -> Context:
+    from ..rules.check import resolve_rules_id
+    from . import pack as P
+    e, _ = resolve_rules_id(rules, pack.target)
+    k = e if e.kind == "class" else rules.get("class", e.parent) if e.kind == "subclass" else None
+    cols = tuple(c.key for c in k.table_columns) if k is not None else ()
+    return Context(pack, rules, P.slot_specs()[pack.slot], columns=cols)
+
+
+# ---------------------------------------------------------------- the pack's text
+RULES_HEADINGS = ("Rules of play and conditions", "Rules entries", "The owner entry", "The feature", "The option",
+                  "Feature ", "Spell ", "Class and subclass features")
+
+
+def _chunks(text):
+    return re.split(r"(?m)^(?=# )", text)
+
+
+def rules_text(pack) -> str:
+    """The pack's rules text: the static layer's rules of play and conditions, and the subject
+    layer's rules entries and class table (not the character's own data, not the campaign text)."""
+    out = []
+    for layer in pack.layers[:2]:
+        for c in _chunks(layer.text):
+            head = c[2:].split("\n", 1)[0]
+            if head.startswith(RULES_HEADINGS) or "class table" in head:
+                out.append(c)
+    return "\n".join(out)
+
+
+NUM_RE = re.compile(r"(?<![\w.])(\d+(?:\.\d+)?)(?![\d])")
+DICE_RE = re.compile(r"(?<![\w])(\d*)d(\d+)(?:\s*([+\-−])\s*(\d+)(?![\d]))?(?![\w])")
+
+
+def _norm_dice(m) -> str:
+    s = f"{m.group(1)}d{m.group(2)}"
+    if m.group(3):
+        s += f"{'-' if m.group(3) in '-−' else '+'}{m.group(4)}"
+    return s
+
+
+def pack_numbers(ctx) -> tuple[set, set, set]:
+    """(numbers in the rules text, numbers anywhere in the rules text or character data, dice in the
+    rules text)."""
+    if "numbers" not in ctx._cache:
+        rt = rules_text(ctx.pack)
+        subject = ctx.pack.layers[1].text
+        rnums = {_n(x) for x in NUM_RE.findall(rt)}
+        allnums = rnums | {_n(x) for x in NUM_RE.findall(subject)}
+        dice = {_norm_dice(m) for m in DICE_RE.finditer(rt)}
+        dice |= {f"d{m.group(2)}" for m in DICE_RE.finditer(rt)}
+        ctx._cache["numbers"] = (rnums, allnums, dice)
+    return ctx._cache["numbers"]
+
+
+def _n(x: str) -> str:
+    return str(int(x)) if "." not in x else x
+
+
+# ---------------------------------------------------------------- walking the output's text
+def fields(out: GenOutput):
+    """(location, text, is a heading) for every filled text field."""
+    for i, b in enumerate(out.blocks):
+        loc = f"blocks[{i}]"
+        if b.text:
+            yield f"{loc}.text", b.text, b.kind in ("h3", "subhead")
+        if b.title:
+            yield f"{loc}.title", b.title, True
+        for j, x in enumerate(b.items):
+            yield f"{loc}.items[{j}]", x, False
+        for j, x in enumerate(b.header):
+            yield f"{loc}.header[{j}]", x, True
+        for r, row in enumerate(b.rows):
+            for c, x in enumerate(row):
+                yield f"{loc}.rows[{r}][{c}]", x, False
+
+
+def plain(text: str, tpl="§") -> tuple[str, list[bool], list[str]]:
+    """(the text without Markdown-lite markers, templates as `tpl`; a per-character flag: inside
+    bold or italic; the template expressions). Bad Markdown-lite: the raw text (V4 reports it)."""
+    try:
+        toks = tokens(text)
+    except MarkdownError:
+        return text, [False] * len(text), [m.group(1) for m in TEMPLATE_RE.finditer(text)]
+    out, flags, exprs, emph = [], [], [], set()
+    for t in toks:
+        if t[0] == "text":
+            out.append(t[1])
+            flags += [bool(emph)] * len(t[1])
+        elif t[0] == "tpl":
+            out.append(tpl)
+            flags += [bool(emph)] * len(tpl)
+            exprs.append(t[1])
+        elif t[0] == "br":
+            out.append("\n")
+            flags.append(False)
+        else:
+            emph ^= {t[0]}
+    return "".join(out), flags, exprs
+
+
+# ---------------------------------------------------------------- V2's lexicon
+def _apos(s: str) -> str:
+    """Curly apostrophes as straight ones (same length: positions don't move)."""
+    return s.replace("’", "'").replace("‘", "'")
+
+
+def lexicon(rules) -> dict:
+    """{name: {rules_id, ...}} for every entry, feature, trait and option in the rules layers."""
+    from .pack import _rid
+    lex: dict = {}
+
+    def add(name, rid):
+        if name:
+            lex.setdefault(_apos(name), set()).add(rid)
+    for e in rules.all():
+        rid = _rid(e)
+        add(e.name, rid)
+        feats = list(getattr(e, "features", []) or []) + list(getattr(e, "traits", []) or [])
+        lists = {}
+        for f in feats:
+            if not hasattr(f, "name"):
+                continue
+            add(f.name, f"{rid}/{f.id}")
+            for ch in getattr(f, "choices", []) or []:
+                for o in ch.options:
+                    add(o.name, f"{rid}/{f.id}/{o.id}")
+                if ch.from_options:
+                    lists.setdefault(ch.from_options, f.id)
+        for o in getattr(e, "options", []) or []:
+            if o.list in lists:
+                add(o.name, f"{rid}/{lists[o.list]}/{o.id}")
+    return lex
+
+
+def _lexicon_re(lex) -> re.Pattern:
+    names = sorted(lex, key=lambda n: (-len(n), n))
+    return re.compile(r"(?<![\w’'])(?:" + "|".join(re.escape(n) for n in names) + r")(?![\w’])")
+
+
+def _lex(ctx):
+    if "lex" not in ctx._cache:
+        lex = lexicon(ctx.rules)
+        ctx._cache["lex"] = (lex, _lexicon_re(lex))
+    return ctx._cache["lex"]
+
+
+SENTENCE_END = set(".!?:;•–—")
+# rules vocabulary that is no entry name: never a "Title-Case phrase to review" (warnings only)
+VOCAB = {"Strength", "Dexterity", "Constitution", "Intelligence", "Wisdom", "Charisma", "Str", "Dex", "Con", "Int",
+         "Wis", "Cha", "Armor Class", "Armour Class", "Hit Points", "Hit Point", "Hit Point Dice", "Hit Dice",
+         "Proficiency Bonus", "Saving Throw", "Saving Throws", "Spell Save DC", "Advantage", "Disadvantage",
+         "Initiative", "Speed", "Heroic Inspiration", "Difficulty Class", "Cantrip", "Cantrips", "DM", "DC", "AC",
+         "HP", "PB", "I", "OK", "Level", "Round", "Turn", "Action", "Actions", "Bonus Actions", "Reactions",
+         *(s for s, _ in SKILLS)}
+CAP_RUN = re.compile(r"(?<![\w’'])[A-Z][\w’'-]*(?:\s+(?:of|the|and|to|in|on)\s+[A-Z][\w’'-]*|\s+[A-Z][\w’'-]*)*")
+
+
+def _sentence_start(s: str, i: int) -> bool:
+    j = i - 1
+    while j >= 0 and s[j] in " \t\n\"“(‘'*":
+        j -= 1
+    return j < 0 or s[j] in SENTENCE_END
+
+
+def name_hits(ctx, out: GenOutput):
+    """(location, name, rules_ids, sentence-initial single word, emphasised) for every lexicon hit,
+    and the Title-Case phrases in no lexicon."""
+    lex, pat = _lex(ctx)
+    hits, unknown = [], []
+    for loc, text, heading in fields(out):
+        s, emph, _ = plain(text)
+        s = _apos(s)
+        covered = [False] * len(s)
+        for m in pat.finditer(s):
+            name = m.group(0)
+            single = " " not in name
+            initial = single and (heading or _sentence_start(s, m.start()))
+            hits.append((loc, name, lex[name], initial, any(emph[m.start():m.end()])))
+            for k in range(m.start(), m.end()):
+                covered[k] = True
+        if heading:
+            continue
+        for m in CAP_RUN.finditer(s):
+            if any(covered[m.start():m.end()]):
+                continue
+            phrase = m.group(0).rstrip("’'s").rstrip("’'")
+            words = phrase.split()
+            if len(words) == 1 and _sentence_start(s, m.start()):
+                continue
+            unknown.append((loc, phrase))
+    return hits, unknown
+
+
+# ---------------------------------------------------------------- V1
+def v1(ctx, out: GenOutput, hits) -> list:
+    from ..rules.check import resolve_rules_id
+    msgs = []
+    in_pack = set(ctx.pack.rules_ids)
+    for i, rid in enumerate(out.grounded_in):
+        loc = f"grounded_in[{i}]"
+        try:
+            resolve_rules_id(ctx.rules, rid)
+        except KeyError as e:
+            msgs.append(Message("V1", loc, f"{rid!r} isn't a rules entry", str(e.args[0])))
+            continue
+        if rid not in in_pack:
+            msgs.append(Message("V1", loc, f"{rid!r} isn't in this pack", "ground only in entries the pack gives you"))
+    named = {sorted(r & in_pack)[0] for _, _, r, initial, _ in hits if r & in_pack and not initial}
+    grounded = set(out.grounded_in)
+    for rid in sorted(named - grounded):
+        msgs.append(Message("V1", "grounded_in", f"{rid} is named in the text but not in grounded_in",
+                            "V2 found it by name", "warning"))
+    return msgs
+
+
+# ---------------------------------------------------------------- V2
+def v2(ctx, hits, unknown) -> list:
+    msgs = []
+    in_pack = set(ctx.pack.rules_ids)
+    seen_hits = set()
+    for loc, name, rids, initial, emph in hits:
+        if rids & in_pack or (loc, name) in seen_hits:
+            continue
+        seen_hits.add((loc, name))
+        if initial and not emph:
+            msgs.append(Message("V2", loc, f"{name!r} at the start of a sentence",
+                                f"{name} is a rules name not in this pack; fine if it's the ordinary word", "warning"))
+            continue
+        msgs.append(Message("V2", loc, f"{name!r} names {', '.join(sorted(rids))}",
+                            "that entry isn't in this pack: name only what the pack gives you"))
+    known = {_apos(n) for n in ctx.pack.names} | VOCAB
+    seen = set()
+    for loc, phrase in unknown:
+        if phrase in known or phrase in seen or all(w in known for w in phrase.split()):
+            continue
+        seen.add(phrase)
+        msgs.append(Message("V2", loc, f"{phrase!r}", "a Title-Case phrase in no rules lexicon and no name from the "
+                                                       "pack: check it isn't invented", "warning"))
+    return msgs
+
+
+# ---------------------------------------------------------------- V3
+SIGNED = r"(?:(?<=\s)|(?<=^)|(?<=\())[+\-−](\d+)(?![\d])"
+CONTEXTS = [
+    SIGNED,
+    r"\bDC\s+(\d+)\b",
+    r"\bAC\s+(\d+)\b", r"\b(\d+)\s+AC\b", r"\bArmou?r Class\s+(?:of\s+)?(\d+)\b",
+    r"\b(\d+)\s+to hit\b", r"\battack(?:\s+(?:bonus|roll)s?)?\s+(?:of\s+|is\s+)?(\d+)\b",
+    r"\b(\d+)\s*(?:HP|hit points?)\b", r"\b(?:HP|hit points?)\s*(?::|of|is)?\s*(\d+)\b",
+    r"\bmodifier\s+(?:of\s+|is\s+)?(\d+)\b", r"\b(\d+)\s+modifier\b",
+    r"\bproficiency bonus\s+(?:of\s+|is\s+)?(\d+)\b",
+    r"\b(\d+)\s+(?:(?:level[- ]\d+|\d+(?:st|nd|rd|th)|first|second|third|fourth|fifth|sixth|seventh|eighth|ninth)"
+    r"(?:[- ]level)?\s+)?(?:spell\s+)?slots?\b",
+    r"\b(\d+)\s+(?:uses?|charges?)\b",
+    r"\b(\d+)\s+(?:Hit Point Dice|Hit Dice)\b",
+]
+CONTEXT_RES = [re.compile(p, re.IGNORECASE) for p in CONTEXTS]
+
+
+def derived_values(ctx) -> dict:
+    """{absolute value: [names]} of the character's derived numbers (none for a card)."""
+    if "derived" in ctx._cache:
+        return ctx._cache["derived"]
+    out: dict = {}
+    ch = ctx.ch
+    if ch is not None:
+        from .templates import values
+        v = values(ch)
+
+        def put(name, x):
+            if isinstance(x, bool) or x is None:
+                return
+            if isinstance(x, str):
+                m = re.fullmatch(r"([+\-−]?)(\d+)", x.strip())
+                if not m:
+                    return
+                x = int(m.group(2))
+            if isinstance(x, (int, float)) and int(x) != 0:
+                out.setdefault(abs(int(x)), []).append(name)
+        for k in ("pb", "dc", "atk", "cast_mod", "prepared", "hp", "ac", "initiative"):
+            put(k, v.get(k))
+        for fam in ("mod", "save"):
+            for a, x in (v.get(fam) or {}).items():
+                put(f"{fam}.{a}", x)
+        for fam in ("slots", "ac_modes", "col"):
+            for a, x in (v.get(fam) or {}).items():
+                put(f"{fam}[{a}]" if fam == "slots" else f"{fam}.{a}", x)
+        hd = re.match(r"(\d+)d", str(v.get("hit_dice") or ""))
+        if hd:
+            put("hit_dice", int(hd.group(1)))
+        prof = set(ch.skill_prof)
+        for s, x in (v.get("skill('Name')") or {}).items():
+            if s.lower() in prof:
+                put(f"skill('{s}')", x)
+        for w in _weapon_numbers(ch, ctx.layout):
+            put(*w)
+        for u in _uses_counts(ctx.layout):
+            put(*u)
+    ctx._cache["derived"] = out
+    return out
+
+
+def _weapon_numbers(ch, layout):
+    """(name, value) of each weapon's attack and damage bonus, as the base layouts print them."""
+    from ..characters.layouts import weapon_rows
+    rows = weapon_rows(layout) if layout is not None else []
+    out = []
+    for r in rows:
+        hit = ch.t(r["to_hit"]) if "{{" in r["to_hit"] else r["to_hit"]
+        out.append((f"{r['name']} to hit", hit))
+        m = re.search(r"\d+d\d+\s*([+\-−]\s*\d+)", ch.t(r["damage"]))
+        if m:
+            out.append((f"{r['name']} damage bonus", m.group(1).replace(" ", "")))
+    return out
+
+
+def _uses_counts(layout):
+    res = getattr(layout, "res", None)
+    return [(f"uses of {u['name']}", u["count"]) for u in (getattr(res, "uses", None) or [])
+            if isinstance(u.get("count"), int)]
+
+
+def _template_names(expr: str) -> set:
+    try:
+        tree = ast.parse(expr.strip(), mode="eval")
+    except SyntaxError:
+        return set()
+    return {n.id for n in ast.walk(tree) if isinstance(n, ast.Name)}
+
+
+def v3(ctx, out: GenOutput) -> list:
+    msgs = []
+    rnums, allnums, dice = pack_numbers(ctx)
+    derived = derived_values(ctx)
+    for loc, text, _ in fields(out):
+        s, _, exprs = plain(text)
+        for e in exprs:
+            m = re.fullmatch(r"\s*const\(\s*(\d+)\s*\)\s*", e)
+            if m:
+                if m.group(1) not in rnums:
+                    msgs.append(Message("V3", loc, f"{{{{{e}}}}}", f"{m.group(1)} isn't a number in this pack's rules "
+                                                                   "text; const() is only for a rule's own number"))
+                continue
+            if not _template_names(e) - {"sgn", "half", "max", "min", "floor", "ceil", "num"} and "skill" not in e:
+                msgs.append(Message("V3", loc, f"{{{{{e}}}}}", "a template must use a character value; a rule's "
+                                                               "number is const(N)"))
+        used = [False] * len(s)
+        for m in DICE_RE.finditer(s):
+            d = _norm_dice(m)
+            if d not in dice:
+                msgs.append(Message("V3", loc, f"{m.group(0).strip()!r}", "this dice expression isn't in the pack's "
+                                                                          "rules text (a modifier is a template)"))
+            for k in range(m.start(), m.end()):
+                used[k] = True
+        for rx in CONTEXT_RES:
+            for m in rx.finditer(s):
+                a, b = m.span(1)
+                if any(used[a:b]):
+                    continue
+                n = int(m.group(1))
+                if n in derived:
+                    msgs.append(Message("V3", loc, f"{m.group(0).strip()!r}",
+                                        f"{n} is the character's {', '.join(derived[n][:3])}: write it as a template "
+                                        f"(or {{{{const({n})}}}} if the rules text states it)"))
+                    for k in range(a, b):
+                        used[k] = True
+        for m in NUM_RE.finditer(s):
+            a, b = m.span(1)
+            if any(used[a:b]):
+                continue
+            if _n(m.group(1)) not in allnums:
+                msgs.append(Message("V3", loc, f"{m.group(1)!r} in {s[max(0, a - 20):b + 20].strip()!r}",
+                                    "this number appears nowhere in the pack (rules text or character data)"))
+    return msgs
+
+
+# ---------------------------------------------------------------- V4
+BAD_MARKUP = [(re.compile(r"(?m)^\s*#"), "a # heading"), (re.compile(r"\]\("), "a link"),
+              (re.compile(r"<\s*/?\s*[A-Za-z]"), "HTML"), (re.compile(r"&[#\w]+;"), "an HTML entity"),
+              (re.compile(r"\*\*\*"), "***")]
+
+
+def card_namespace(columns=()) -> dict:
+    """Every template name a card may use, with stand-in values (cards are printed for many
+    characters: their templates are checked by name, not value)."""
+    from .templates import CATALOGUE
+    ns: dict = {}
+    for name, _, _ in CATALOGUE:
+        root = name.split(".")[0].split("[")[0]
+        if root in ("<class>_level", "story", "ac_modes"):
+            continue
+        if name.endswith(".<ability>"):
+            ns[root] = _Attr({a: 1 for a in ("str", "dex", "con", "int", "wis", "cha")})
+        elif root == "slots":
+            ns["slots"] = {i: 1 for i in range(1, 10)}
+        elif root == "col":
+            ns["col"] = _Attr({c: 1 for c in columns})
+        else:
+            ns[root] = 1
+    skills = {s for s, _ in SKILLS}
+
+    def skill(n):
+        if n not in skills:
+            raise ValueError(f"no skill {n!r}")
+        return 1
+    ns.update(sgn=sgn, half=_half, max=max, min=min, floor=math.floor, ceil=math.ceil, num=num, skill=skill,
+              skill_line=lambda n: (skill(n), "")[1])
+    return ns
+
+
+class _Levels(dict):
+    """<class>_level names for cards: any `<word>_level`."""
+    def __contains__(self, k):
+        return dict.__contains__(self, k) or bool(re.fullmatch(r"[a-z]+_level", str(k)))
+
+    def __getitem__(self, k):
+        return dict.__getitem__(self, k) if dict.__contains__(self, k) else 1
+
+
+def v4(ctx, out: GenOutput) -> list:
+    msgs = [Message("V4", loc, what, why) for loc, what, why in M.form_problems(out, ctx.target)]
+    if ctx.ch is not None:
+        ns = ctx.ch.ns()
+    else:
+        ns = _Levels(card_namespace(ctx.columns))
+    words = 0
+    for loc, text, _ in fields(out):
+        try:
+            md_to_rl(text)
+        except (MarkdownError, MarkupError) as e:
+            msgs.append(Message("V4", loc, "bad Markdown-lite", str(e)))
+        for rx, what in BAD_MARKUP:
+            if rx.search(text):
+                msgs.append(Message("V4", loc, what, "Markdown-lite is **bold** and *italic* only"))
+        for m in TEMPLATE_RE.finditer(text):
+            try:
+                safe_eval(m.group(1), ns)
+            except TemplateError as e:
+                msgs.append(Message("V4", loc, f"{{{{{m.group(1)}}}}}", f"the template doesn't evaluate: {e}"))
+        s, _, _ = plain(text, "X")
+        words += len(s.split())
+    lo, hi = ctx.spec["words"]
+    if not lo <= words <= hi:
+        msgs.append(Message("V4", "blocks", f"{words} words", f"the budget is {lo} to {hi} words"))
+    return msgs
+
+
+# ---------------------------------------------------------------- V5
+def slot_name(slot: str) -> str:
+    return slot.split(".", 1)[1]
+
+
+def place(folder: Path, spec: dict, slot: str, blocks: list):
+    """Put a piece into a character folder: a named slot file, or an own v2 section (with its
+    _doc.yaml `add:` entry)."""
+    from ..content_yaml import dump, load
+    doc = spec["doc"]
+    if spec.get("title"):
+        name = spec["section"]
+        (folder / doc / f"{name}.yaml").write_bytes(dump(blocks).encode("utf-8"))
+        dp = folder / doc / "_doc.yaml"
+        d = load(dp).data
+        adds = [a for a in d.get("add") or [] if a.get("file") != f"{name}.yaml"]
+        d["add"] = adds + [{"file": f"{name}.yaml", "after": spec["after"]}]
+        dp.write_bytes(dump(d).encode("utf-8"))
+    else:
+        p = folder / doc / "slots" / f"{slot_name(slot)}.yaml"
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_bytes(dump(blocks).encode("utf-8"))
+
+
+def _mentions(subject, folder: Path, doc: str) -> Counter:
+    from ..check_math import find_pdfs, mentions_to_review, pdf_text
+    from ..characters.layouts import context_for
+    from ..common import Character
+    from ..render import build_documents
+    from ..rules.loader import load_rules
+    out = folder.parent / f"out-{len(list(folder.parent.glob('out-*')))}"
+    build_documents(folder, out, docs=[doc], library_dirs=subject.library_dirs, campaign_dirs=subject.campaign_dirs,
+                    private_rules=subject.private, draft=True, log=lambda *a: None)
+    ch = Character(folder, library_dirs=subject.library_dirs, campaign_dirs=subject.campaign_dirs)
+    context_for(ch, load_rules(private=subject.private), draft=True)
+    c = Counter()
+    for p in find_pdfs(ch, out):
+        c.update((h.label, h.value) for h in mentions_to_review(ch, pdf_text(p)))
+    return c
+
+
+def v5(ctx, out: GenOutput) -> list:
+    from ..characters.layouts import uses_base
+    from ..content_yaml import ContentError
+    if ctx.target in ("card", "library-guide"):
+        return []
+    if ctx.subject is None or not uses_base(ctx.subject.folder):
+        return [Message("V5", "build", "not run", "the character has no base layouts (no named slots to place the "
+                                                  "piece in)", "warning")]
+    blocks = M.to_section(out, ctx.spec)
+    with tempfile.TemporaryDirectory() as d:
+        folder = Path(d) / ctx.subject.slug
+        shutil.copytree(ctx.subject.folder, folder)
+        try:
+            if "v5_base" not in ctx._cache:
+                ctx._cache["v5_base"] = _mentions(ctx.subject, folder, ctx.spec["doc"])
+            place(folder, ctx.spec, ctx.pack.slot, blocks)
+            now = _mentions(ctx.subject, folder, ctx.spec["doc"])
+        except (ContentError, TemplateError, ValueError) as e:
+            return [Message("V5", "build", "the draft build failed", str(e))]
+    new = now - ctx._cache["v5_base"]
+    consts = Counter()
+    for _, text, _ in fields(out):
+        for m in TEMPLATE_RE.finditer(text):
+            c = re.fullmatch(r"\s*const\(\s*(\d+)\s*\)\s*", m.group(1))
+            if c:
+                consts[c.group(1)] += 1
+    msgs = []
+    for (label, value), n in sorted(new.items()):
+        for _ in range(n):
+            if consts[value] > 0:
+                consts[value] -= 1
+                continue
+            msgs.append(Message("V5", "build", f"{label} {value}", "the draft build shows a number that isn't the "
+                                                                   "character's current one (check_math)"))
+    return msgs
+
+
+# ---------------------------------------------------------------- all of them
+def validate(ctx, text: str | None) -> list:
+    """Every message for one reply. V5 runs only when V1-V4 found no error."""
+    out, why = parse_output(text)
+    if out is None:
+        return [Message("V4", "reply", "not the schema", why)]
+    hits, unknown = name_hits(ctx, out)
+    msgs = v1(ctx, out, hits) + v2(ctx, hits, unknown) + v3(ctx, out) + v4(ctx, out)
+    if not errors(msgs):
+        msgs += v5(ctx, out)
+    return msgs
+
+
+def feedback(msgs) -> str:
+    """The retry's user message."""
+    lines = ["Your output failed these checks. Return the whole corrected JSON object; fix exactly these and change "
+             "nothing else:"]
+    lines += [f"- {m}" for m in errors(msgs)]
+    return "\n".join(lines)

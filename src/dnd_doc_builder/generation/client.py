@@ -1,6 +1,8 @@
 """The Claude API client: every call goes through Client.call(), which in order
 
-1. runs the consent guard (consent.check) on what the pack holds;
+1. runs the consent guard (consent.check) on what the pack holds, then the fail-closed scan
+   (consent.scan): no name withheld for consent anywhere in the request. Either refusal is a
+   `refused_by_consent` ledger line and ConsentError, and nothing is sent;
 2. replay mode: answers from the replay store (no network, no ledger line, a missing replay is an
    error); live / record mode:
 3. checks both caps against the call's worst case (config.worst_case: input tokens from the
@@ -23,7 +25,7 @@ from dataclasses import dataclass, field
 
 from . import ledger as L
 from .config import Config, cost, load_config, worst_case
-from .consent import Holds, check as consent_check
+from .consent import ConsentError, Holds, check as consent_check, request_parts, scan
 from .replay import Store, canonical, request_key
 from .secrets import api_key, scrub
 
@@ -46,6 +48,8 @@ class Meta:
     holds: Holds = field(default_factory=Holds)
     rules_ids: list = field(default_factory=list)
     shareable: bool = False                    # nothing private in the pack: its replay may be committed
+    withheld: list = field(default_factory=list)   # names left out for consent: the scan refuses any hit
+    layers: list = field(default_factory=list)     # the pack's layer names, in request order (for messages)
 
 
 @dataclass
@@ -129,9 +133,19 @@ class Client:
 
     # ---- the call
     def call(self, request: dict, meta: Meta, attempt: int = 1, validate=None) -> Result:
-        consent_check(meta.holds, self.consents)
-        key = request_key(request)
         model = request["model"]
+        try:
+            consent_check(meta.holds, self.consents)
+            hits = scan(request_parts(request, meta.layers), meta.withheld)
+            if hits:
+                where = "; ".join(f"{h.layer} layer, line {h.line}, column {h.column} ({h.name!r})" for h in hits[:5])
+                more = f" and {len(hits) - 5} more" if len(hits) > 5 else ""
+                raise ConsentError(f"consent scan: a name left out for consent is still in the request: {where}{more} "
+                                   f"(nothing was sent)")
+        except ConsentError:
+            self._log(meta, model, attempt, "refused_by_consent", None, {}, 0.0)
+            raise
+        key = request_key(request)
         prices = self.cfg.price(model)
         ttl = self.cfg.cache_ttl
         if self.mode == "replay":
@@ -173,7 +187,7 @@ class Client:
         msgs = []
         if outcome == "ok" and validate is not None:
             msgs = list(validate(text) or [])
-            if msgs:
+            if any(getattr(m, "level", "error") == "error" for m in msgs):     # warnings don't fail
                 outcome = "validation_failed"
         r = Result(text, stop, usage, usd if log else 0.0, request_id, outcome, msgs, response, key)
         if log:

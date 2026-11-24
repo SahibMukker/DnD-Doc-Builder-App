@@ -9,6 +9,10 @@ Scopes: `private` (kept and used locally for testing), `storage` (a campaign's t
 `api` (may be sent to the Claude API in a grounding pack). The client refuses any call whose pack
 holds a character or campaign that isn't listed with `api`, or any such call when the register is
 missing. Committed fixtures (the invented Wren and Tess, the fixture campaign) need no entry.
+
+Fail-closed scan (scan, after the pack is built, before any call): every name and alias of every
+character left out for consent (withheld_names) is searched for in the whole request, whole words,
+case-insensitive, possessives counted ("Bram's", "Bram’s", "Brams'"). One hit refuses the call.
 """
 from __future__ import annotations
 
@@ -84,6 +88,70 @@ def check(holds: Holds, path=None):
                 bad.append(f"{kind} {name!r} is listed without `api` (scope: {', '.join(c.scope)})")
     if bad:
         raise ConsentError("consent guard: " + "; ".join(bad) + " (nothing was sent)")
+
+
+# ---------------------------------------------------------------- names left out, and the scan
+def name_pattern(names) -> re.Pattern | None:
+    """Whole-word, case-insensitive matcher of `names`, possessives included; None for no names."""
+    names = sorted({n.strip() for n in names if n and n.strip()}, key=lambda n: (-len(n), n))
+    if not names:
+        return None
+    alt = "|".join(re.escape(n) for n in names)
+    return re.compile(rf"(?<!\w)(?:{alt})(?:['’]s|s['’])?(?!\w)", re.IGNORECASE)
+
+
+def withheld_names(party_names, reg: Register | None) -> list[str]:
+    """Every name to keep out of a pack for the party members without `api` consent: the name the
+    campaign gives, its first word when it has several (a given name), and the register's other
+    names for that character if it's listed (without `api`)."""
+    out = set()
+    for n in party_names:
+        out.add(n)
+        words = n.split()
+        if len(words) > 1 and len(words[0]) >= 3:
+            out.add(words[0])
+        s = slug_for(n, reg) if reg is not None else None
+        if s is not None:
+            out.update(reg.characters[s].names)
+    return sorted(out)
+
+
+@dataclass
+class Hit:
+    layer: str          # static | subject | section | messages[i]
+    line: int           # 1-based, in that layer's text
+    column: int         # 1-based
+    name: str           # the withheld name it matched
+
+
+def scan(parts, names) -> list[Hit]:
+    """Every place in `parts` ([(layer, text)]) that names one of `names`."""
+    pat = name_pattern(names)
+    hits = []
+    if pat is None:
+        return hits
+    for layer, text in parts:
+        for i, line in enumerate(str(text).splitlines(), 1):
+            for m in pat.finditer(line):
+                hits.append(Hit(layer, i, m.start() + 1, m.group(0)))
+    return hits
+
+
+def request_parts(request: dict, layers=()) -> list[tuple[str, str]]:
+    """A request's text, by layer: system blocks (named by `layers`, in order), then messages."""
+    out = []
+    system = request.get("system") or []
+    if isinstance(system, str):
+        system = [{"text": system}]
+    for i, b in enumerate(system):
+        out.append((layers[i] if i < len(layers) else f"system[{i}]", b.get("text", "")))
+    rest = list(layers[len(system):])
+    for i, m in enumerate(request.get("messages") or []):
+        c = m.get("content")
+        texts = [c] if isinstance(c, str) else [x.get("text", "") for x in c or [] if isinstance(x, dict)]
+        name = rest[0] if i == 0 and rest else f"messages[{i}]"
+        out += [(name, t) for t in texts]
+    return out
 
 
 def slug_for(name: str, reg: Register) -> str | None:

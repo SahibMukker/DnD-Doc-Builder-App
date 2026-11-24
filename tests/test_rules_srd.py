@@ -186,6 +186,7 @@ def test_spell_fields(rules):
 
 
 # ---------------------------------------------------------------- against the PDF
+@pytest.mark.slow          # ~17 s: the whole check_srd run (the quick suite keeps the converter check below)
 def test_every_entry_passes_the_verbatim_check_and_round_trips(srd_pdf):
     sys.path.insert(0, str(REPO))
     from tools.check_srd.run import run

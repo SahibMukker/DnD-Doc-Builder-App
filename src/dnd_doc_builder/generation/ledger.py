@@ -5,7 +5,7 @@ and never the key:
     time phase step command task target model mode attempt outcome request_id
     input_tokens cache_creation_input_tokens cache_read_input_tokens output_tokens thinking_tokens cost_usd
 
-outcome: ok | validation_failed | refused_by_cap | refusal | max_tokens | error.
+outcome: ok | validation_failed | refused_by_cap | refused_by_consent | refusal | max_tokens | error.
 `step` comes from $DND_GEN_STEP (the 3b step being run; default "-").
 """
 from __future__ import annotations
@@ -18,7 +18,7 @@ from pathlib import Path
 from ..paths import REPO_DIR
 
 LEDGER = REPO_DIR / ".cache" / "api-ledger.jsonl"
-OUTCOMES = ("ok", "validation_failed", "refused_by_cap", "refusal", "max_tokens", "error")
+OUTCOMES = ("ok", "validation_failed", "refused_by_cap", "refused_by_consent", "refusal", "max_tokens", "error")
 FIELDS = ("time", "phase", "step", "command", "task", "target", "model", "mode", "attempt", "outcome", "request_id",
           "input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens", "output_tokens",
           "thinking_tokens", "cost_usd")

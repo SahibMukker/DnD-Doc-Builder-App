@@ -158,7 +158,9 @@ def test_the_client_runs_the_guard_before_anything(ledger, tmp_path):
     c = client(ledger, tmp_path, fake, consents=tmp_path / "none.yaml")
     with pytest.raises(ConsentError):
         c.call(req(c), Meta("card", "x", holds=Holds(characters=[("someone", False)])))
-    assert fake.sent == [] and L.read(ledger) == []
+    (line,) = L.read(ledger)                                     # one refusal line, nothing sent, nothing spent
+    assert fake.sent == [] and line["outcome"] == "refused_by_consent" and line["cost_usd"] == 0
+    assert not line["input_tokens"] and line["request_id"] is None
 
 
 # ---------------------------------------------------------------- record / replay

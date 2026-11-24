@@ -1,0 +1,82 @@
+"""One generation, with the retry policy.
+
+  1. the request: the pack's system layers (cached) and section message, the D10 schema as JSON
+     structured output, the task's model / max_tokens / effort / thinking (generation.yaml);
+  2. the call validates the reply (validators.validate); every attempt is a ledger line;
+  3. a validation failure is retried once (the task's `retries`), the error messages sent back
+     after the first reply;
+  4. still failing (or a refusal, or max_tokens): the raw replies and their messages go to
+     `.cache/generation/failed/<UTC time>-<target>.json`, nothing is written, GenerationFailed.
+
+The caller writes the mapped content (cards, slots, own sections) only from a Generated.
+"""
+from __future__ import annotations
+
+import json
+import re
+import time
+from dataclasses import dataclass, field
+from pathlib import Path
+
+from ..paths import REPO_DIR
+from .client import GenerationError
+from .schema import SCHEMA, GenOutput, parse_output
+from .validators import errors, feedback, validate
+
+FAILED = REPO_DIR / ".cache" / "generation" / "failed"
+
+
+class GenerationFailed(GenerationError):
+    def __init__(self, msg, path):
+        super().__init__(msg)
+        self.path = path
+
+
+@dataclass
+class Generated:
+    output: GenOutput
+    result: object                                     # client.Result of the accepted attempt
+    attempts: list = field(default_factory=list)       # every client.Result
+    warnings: list = field(default_factory=list)       # the accepted reply's warnings
+
+
+def request_for(client, pack):
+    return client.request(pack.task, pack.system(client.cfg.cache_ttl), pack.messages(), SCHEMA)
+
+
+def generate(client, pack, ctx, failed_dir=FAILED) -> Generated:
+    req = request_for(client, pack)
+    meta = pack.meta()
+    retries = client.cfg.task(pack.task).retries
+    check = lambda text: validate(ctx, text)        # noqa: E731
+    attempts = []
+    r = client.call(req, meta, attempt=1, validate=check)
+    attempts.append(r)
+    n = 1
+    while r.outcome == "validation_failed" and n <= retries:
+        n += 1
+        req = dict(req, messages=list(req["messages"]) + [
+            {"role": "assistant", "content": r.text or ""},
+            {"role": "user", "content": feedback(r.messages)}])
+        r = client.call(req, meta, attempt=n, validate=check)
+        attempts.append(r)
+    if r.outcome != "ok":
+        path = write_failed(pack, attempts, failed_dir)
+        last = "; ".join(str(m) for m in errors(r.messages)[:3]) or r.outcome
+        raise GenerationFailed(f"{pack.target}: {r.outcome} after {len(attempts)} attempt(s): {last}. Nothing was "
+                               f"written; the replies and messages are in {path}", path)
+    out, _ = parse_output(r.text)
+    return Generated(out, r, attempts, [m for m in r.messages if m.level == "warning"])
+
+
+def write_failed(pack, attempts, failed_dir=FAILED) -> Path:
+    failed_dir = Path(failed_dir)
+    failed_dir.mkdir(parents=True, exist_ok=True)
+    stamp = time.strftime("%Y%m%dT%H%M%SZ", time.gmtime())
+    p = failed_dir / f"{stamp}-{re.sub(r'[^A-Za-z0-9.@-]+', '_', pack.target)}.json"
+    data = {"target": pack.target, "task": pack.task, "slot": pack.slot,
+            "attempts": [{"attempt": i + 1, "outcome": a.outcome, "stop_reason": a.stop_reason,
+                          "request_id": a.request_id, "text": a.text,
+                          "messages": [m.to_data() for m in a.messages]} for i, a in enumerate(attempts)]}
+    p.write_text(json.dumps(data, indent=1, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
+    return p

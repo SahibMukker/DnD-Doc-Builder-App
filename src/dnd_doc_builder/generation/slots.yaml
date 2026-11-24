@@ -1,5 +1,7 @@
 # What each generated piece is for (the pack's section layer, V4's length budget). Words: [min, max].
 # focus: which of the character's rules entries the piece is about (pack.focus_ids).
+# A guide.<x> / v2.<x> piece fills the named slot <x>; one with a title is an own v2 section file
+# (<section>.yaml), added after the base section (or own section) `after`.
 guide.intro:
   doc: guide
   task: guide-section
@@ -68,6 +70,7 @@ v2.combat-modes:
   task: v2-section
   section: combat-modes
   title: Combat Modes
+  after: attacks
   purpose: the character's two ways of fighting (from their gear and features), as a small table - mode, AC (templates only), weapon or spell, when to use it
   words: [50, 170]
   focus: gear
@@ -76,6 +79,7 @@ v2.your-turn:
   task: v2-section
   section: your-turn
   title: Your Turn
+  after: combat-modes
   purpose: every action, bonus action, reaction and free thing this character can do on a turn, as a table by action type, plus the one rule they most often forget
   words: [70, 220]
   focus: features
@@ -84,6 +88,7 @@ v2.concentration:
   task: v2-section
   section: concentration
   title: Concentration
+  after: tracker
   purpose: the concentration rule in short, this character's concentration spells, and their concentration save
   words: [50, 170]
   focus: concentration

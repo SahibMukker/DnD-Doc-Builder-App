@@ -14,7 +14,9 @@
 
 The builder records what the pack holds (consent.Holds) and every rules_id in it (V1, V2).
 Consent (D13): the campaign layer and the character's own text leave out every list item or field
-that names a party member without an `api` consent. Packs are deterministic (same inputs, same
+that names a party member without an `api` consent (whole words, any case, possessives counted,
+mapping keys too); `withheld` keeps those names, so the client's fail-closed scan can refuse a call
+whose request still holds one anywhere. Packs are deterministic (same inputs, same
 bytes: cache hits and stable replay keys). Nothing here opens a PDF.
 """
 from __future__ import annotations
@@ -67,6 +69,7 @@ class Pack:
     shareable: bool = False                            # nothing private: its replay may be committed
     names: list = field(default_factory=list)          # character / companion / place names (V2's warnings)
     dropped: int = 0                                   # list items / fields left out for consent
+    withheld: list = field(default_factory=list)       # names left out for consent (the client's scan)
 
     def system(self, ttl="5m") -> list:
         cc = {"type": "ephemeral", **({"ttl": "1h"} if ttl == "1h" else {})}
@@ -76,6 +79,11 @@ class Pack:
     def messages(self) -> list:
         return [{"role": "user", "content": next(l.text for l in self.layers if l.name == "section")}]
 
+    def meta(self):
+        from .client import Meta
+        return Meta(task=self.task, target=self.target, holds=self.holds, rules_ids=list(self.rules_ids),
+                    shareable=self.shareable, withheld=list(self.withheld), layers=[l.name for l in self.layers])
+
     def to_data(self) -> dict:
         return {"target": self.target, "task": self.task, "slot": self.slot,
                 "layers": [{"name": l.name, "cache": l.cache, "tokens_estimate": l.tokens, "text": l.text}
@@ -83,7 +91,7 @@ class Pack:
                 "holds": {"characters": [list(x) for x in self.holds.characters],
                           "campaigns": [list(x) for x in self.holds.campaigns]},
                 "rules_ids": self.rules_ids, "focus": self.focus, "shareable": self.shareable,
-                "names": self.names, "dropped_for_consent": self.dropped}
+                "names": self.names, "dropped_for_consent": self.dropped, "withheld": len(self.withheld)}
 
     def to_json(self) -> str:
         return json.dumps(self.to_data(), indent=1, ensure_ascii=False, sort_keys=True) + "\n"
@@ -158,38 +166,48 @@ def _entry_summary(e) -> dict:
 
 
 # ---------------------------------------------------------------- consent filtering
-def _mentions(v, names) -> bool:
+def _mentions(v, pat) -> bool:
+    if pat is None:
+        return False
     if isinstance(v, str):
-        return any(re.search(rf"\b{re.escape(n)}\b", v) for n in names)
+        return pat.search(v) is not None
     if isinstance(v, dict):
-        return any(_mentions(x, names) for x in v.values())
+        return any(_mentions(k, pat) or _mentions(x, pat) for k, x in v.items())
     if isinstance(v, list):
-        return any(_mentions(x, names) for x in v)
+        return any(_mentions(x, pat) for x in v)
     return False
 
 
 def leave_out(v, names):
-    """`v` without every list item / mapping field that mentions one of `names`; (data, how many left out)."""
+    """`v` without every list item / mapping field that mentions one of `names` (consent.name_pattern:
+    whole words, any case, possessives; a field's key counts); (data, how many left out)."""
+    return _leave_out(v, C.name_pattern(names))
+
+
+def _leave_out(v, pat):
     n = 0
     if isinstance(v, dict):
         out = {}
         for k, x in v.items():
+            if _mentions(k, pat):
+                n += 1
+                continue
             if isinstance(x, (str, int, float, bool)) or x is None:
-                if _mentions(x, names):
+                if _mentions(x, pat):
                     n += 1
                     continue
                 out[k] = x
             else:
-                out[k], m = leave_out(x, names)
+                out[k], m = _leave_out(x, pat)
                 n += m
         return out, n
     if isinstance(v, list):
         out = []
         for x in v:
-            if _mentions(x, names) and not isinstance(x, list):
+            if _mentions(x, pat) and not isinstance(x, list):
                 n += 1
                 continue
-            y, m = leave_out(x, names)
+            y, m = _leave_out(x, pat)
             n += m
             out.append(y)
         return out, n
@@ -297,12 +315,12 @@ def _spell_ids(c, rules) -> list:
 
 
 def character_layer(subject: Subject, consents=None):
-    """(text, rules_ids, holds, names, dropped) for a character's layer 2."""
+    """(text, rules_ids, holds, names, dropped, withheld, loaded) for a character's layer 2."""
     from ..characters.resolve import to_data
     d, c, rules, r, ch, camp = _load(subject)
     holds = Holds(characters=[(subject.slug, subject.fixture)])
     names = [d.get("name"), d.get("short_name")] + [x.name for x in c.companions]
-    blocked, dropped, camp_data = [], 0, None
+    blocked, dropped, camp_data, reg = [], 0, None, None
     if camp is not None:
         camp_data = load(camp / "campaign.yaml").data or {}
         fixture_camp = FIXTURES.resolve() in camp.resolve().parents
@@ -317,6 +335,7 @@ def character_layer(subject: Subject, consents=None):
                 elif s != subject.slug and (s, False) not in holds.characters:
                     holds.characters.append((s, False))
                     names.append(n)
+        blocked = C.withheld_names(blocked, reg)
         camp_data, dropped = leave_out(camp_data, blocked)
         names += list((camp_data.get("terms") or {}).values()) if isinstance(camp_data.get("terms"), dict) else []
     char_data, n = leave_out(d, blocked)
@@ -367,7 +386,8 @@ def character_layer(subject: Subject, consents=None):
         parts.append(f"# The campaign ({camp.name}; DM's text, consented)\n" + dump(camp_data))
     ex = exemplars(subject)
     parts.append("# Exemplars (approved sections, for style only)\n" + ("\n\n".join(ex) if ex else "(none)"))
-    return "\n\n".join(parts) + "\n", sorted(ids), holds, [x for x in names if x], dropped, (d, c, rules, r, ch)
+    return ("\n\n".join(parts) + "\n", sorted(ids), holds, [x for x in names if x], dropped, blocked,
+            (d, c, rules, r, ch))
 
 
 def _titles(subject: Subject, doc: str, skip: str | None = None) -> list[str]:
@@ -408,7 +428,7 @@ def section_layer(slot: str, spec: dict, focus: list, titles: list) -> str:
 
 def character_pack(subject: Subject, slot: str, consents=None) -> Pack:
     spec = slot_specs()[slot]
-    text2, ids2, holds, names, dropped, (d, c, rules, r, ch) = character_layer(subject, consents)
+    text2, ids2, holds, names, dropped, withheld, (d, c, rules, r, ch) = character_layer(subject, consents)
     text1, ids1 = static_layer(spec["task"], rules)
     focus = focus_ids(spec["focus"], r, c, rules)
     text3 = section_layer(slot, spec, focus, _titles(subject, spec["doc"], spec.get("section")))
@@ -416,7 +436,7 @@ def character_pack(subject: Subject, slot: str, consents=None) -> Pack:
     shareable = not holds.real and all(_shippable(rules, x) for x in ids)
     return Pack(f"{subject.slug}:{slot}", spec["task"], slot,
                 [Layer("static", text1, True), Layer("subject", text2, True), Layer("section", text3, False)],
-                holds, ids, focus, shareable, sorted(set(names)), dropped)
+                holds, ids, focus, shareable, sorted(set(names)), dropped, withheld)
 
 
 # ---------------------------------------------------------------- layer 2: a card or library guide section
