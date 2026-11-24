@@ -71,7 +71,7 @@ def errors(msgs) -> list:
 
 def pack_gaps(msgs) -> list:
     """Errors that name a rules entry the pack doesn't hold: a retry can't fix them, the pack must."""
-    return [m for m in msgs if m.level == "error" and m.code == "pack-gap"]
+    return [m for m in msgs if m.level == "error" and m.code in ("pack-gap", "claims-sparse")]
 
 
 # ---------------------------------------------------------------- what the validators are given
@@ -132,6 +132,7 @@ def rules_text(pack) -> str:
     return "\n".join(out)
 
 
+EDITIONS = {"2014", "2024"}      # the rules editions, named in player text ("under the 2014 rules")
 NUM_RE = re.compile(r"(?<![\w.])(\d+(?:\.\d+)?)(?![\d])")
 DICE_RE = re.compile(r"(?<![\w])(\d*)d(\d+)(?:\s*([+\-−])\s*(\d+)(?![\d]))?(?![\w])")
 
@@ -150,7 +151,7 @@ def pack_numbers(ctx) -> tuple[set, set, set]:
         rt = rules_text(ctx.pack)
         subject = "\n".join(l.text for l in ctx.pack.layers if l.name in ("class", "subject"))
         rnums = {_n(x) for x in NUM_RE.findall(rt)}
-        allnums = rnums | {_n(x) for x in NUM_RE.findall(subject)}
+        allnums = rnums | {_n(x) for x in NUM_RE.findall(subject)} | EDITIONS
         dice = {_norm_dice(m) for m in DICE_RE.finditer(rt)}
         dice |= {f"d{m.group(2)}" for m in DICE_RE.finditer(rt)}
         ctx._cache["numbers"] = (rnums, allnums, dice)
@@ -617,6 +618,36 @@ def v3(ctx, out: GenOutput) -> list:
 BAD_MARKUP = [(re.compile(r"(?m)^\s*#"), "a # heading"), (re.compile(r"\]\("), "a link"),
               (re.compile(r"<\s*/?\s*[A-Za-z]"), "HTML"), (re.compile(r"&[#\w]+;"), "an HTML entity"),
               (re.compile(r"\*\*\*"), "***"), (re.compile(r"`"), "a backtick (it prints as itself)")]
+# the app talking about itself in player text
+SELF = re.compile(r"\b(?:this|the) (?:app|tool|generator)\b", re.IGNORECASE)
+PARTS = {"intro": "an opening paragraph", "features-table": "a table of features by level (first column: Level)",
+         "levels": "a part by level, under a heading with 'Level' in it", "text": "the card text (para or bullets)",
+         "how-it-plays": "a 'How it plays' part, under a heading that starts with 'How'", "tip": "a tip"}
+
+
+def part_text(part: str) -> str:
+    return PARTS.get(part) or " or ".join(f"a {k} block" for k in part.split("|"))
+
+
+def missing_parts(out: GenOutput, parts) -> list:
+    """The required parts (slots.yaml `parts`) the output lacks."""
+    bs = out.blocks
+    have = {
+        "intro": bool(bs) and bs[0].kind == "para",
+        "features-table": any(b.kind == "table" and b.header and "level" in b.header[0].lower() for b in bs),
+        "levels": any(b.kind == "h3" and "level" in b.text.lower() for b in bs),
+        "how-it-plays": any(b.kind == "h3" and b.text.strip().lower().startswith("how ") for b in bs),
+        "text": any(b.kind in ("para", "bullets") for b in bs),
+        "tip": any(b.kind == "tip" for b in bs),
+    }
+    out_ = []
+    for p in parts or []:
+        ok = have[p] if p in have else any(b.kind in p.split("|") for b in bs)
+        if not ok:
+            out_.append(p)
+    return out_
+
+
 # the prompt's own words, meaningless to a reader: "the pack recommends", "this pack's entry"
 INTERNAL = re.compile(r"\b(?:the|this|our) pack\b|\bpack(?:'s|’s)? entr", re.IGNORECASE)
 
@@ -701,6 +732,9 @@ def v4(ctx, out: GenOutput) -> list:
                 safe_eval(m.group(1), ns)
             except TemplateError as e:
                 msgs.append(Message("V4", loc, f"{{{{{m.group(1)}}}}}", f"the template doesn't evaluate: {e}"))
+        if SELF.search(text):
+            msgs.append(Message("V4", loc, repr(SELF.search(text).group(0)), "player text doesn't talk about the app: "
+                                                                            "say what the rules say, or ask the DM"))
         if INTERNAL.search(text):
             msgs.append(Message("V4", loc, repr(INTERNAL.search(text).group(0)), "the reader has no pack: say what the "
                                                                                   "rules say, or leave it out"))
@@ -711,6 +745,8 @@ def v4(ctx, out: GenOutput) -> list:
         words += len(s.split())
     if ctx.target == "card":
         msgs += _tip_repeats(out)
+    for p in missing_parts(out, ctx.spec.get("parts")):
+        msgs.append(Message("V4", "blocks", f"no {p}", f"this piece needs {part_text(p)}"))
     lo, hi = ctx.spec["words"]
     if not lo <= words <= hi:
         msgs.append(Message("V4", "blocks", f"{words} words", f"the budget is {lo} to {hi} words"))

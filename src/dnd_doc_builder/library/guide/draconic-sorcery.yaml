@@ -71,3 +71,4 @@ generated:
   text_sha256: 857419f16e13048b7f78cd8e74a2aba094461ae02ef49bcb2a01ae9e377398c6
   prompt_version: style-2+8fda162dd3c0
   review_note: Drop 'front-line-friendly'. Keep the point about sturdier AC and HP, but don't suggest melee for a d6 caster.
+  request_sha256: 6b2584aa7f30edb00e4234f1e52c2f0562846837158535204f13727674dc1ea1

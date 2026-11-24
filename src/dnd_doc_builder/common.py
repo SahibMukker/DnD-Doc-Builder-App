@@ -90,6 +90,23 @@ class _Attr(dict):
     __getattr__ = dict.get
 
 
+class _Cards(dict):
+    """Character.features(): library cards rendered on lookup (and kept)."""
+    def __init__(self, ch, raw):
+        super().__init__({k: v[0] for k, v in raw.items()})
+        self._ch, self._paths, self._done = ch, {k: v[1] for k, v in raw.items()}, {}
+
+    def __getitem__(self, name):
+        if name not in self._done:
+            card = dict(self._ch._library_entry(dict.__getitem__(self, name), self._paths[name]))
+            card.setdefault("source", dict.__getitem__(self, name).get("source"))
+            self._done[name] = card
+        return self._done[name]
+
+    def get(self, name, default=None):
+        return self[name] if name in self else default
+
+
 def num(x):
     """A number without a trailing .0: 9.5 -> '9.5', 10.0 -> '10' (format 'g')."""
     return format(x, "g")
@@ -508,7 +525,11 @@ class Character:
 
     # ---- library (rules libraries, then campaign library, then the character's own; later wins)
     def library_folders(self):
-        out = list(self.library_dirs)
+        """The built-in SRD library first (base-layout characters only: Phase 3b's cards and guide
+        sections), then the rules libraries given, the campaign's, the character's own; later wins."""
+        from .characters.layouts import uses_base
+        builtin = os.path.join(os.path.dirname(os.path.abspath(__file__)), "library")
+        out = ([builtin] if os.path.isdir(builtin) and uses_base(self.folder) else []) + list(self.library_dirs)
         name = self.d.get("campaign")
         if name:
             for base in self.campaign_dirs:
@@ -528,15 +549,18 @@ class Character:
         return sp
 
     def features(self):
-        ft, heads = {}, {}
+        """{name: card}. A card is rendered when it's looked up (lib[name], lib.get(name)), so a card
+        the character doesn't use (another class's, in the built-in library) never has to evaluate
+        for it; items() gives the cards as written (rules_id, for finding a card)."""
+        raw = {}
         for base in self.library_folders():
             for p in sorted(glob.glob(os.path.join(base, "features", "*.yaml"))):
                 doc = load_yaml(p)
                 for f in doc.get("features", []):
-                    f = dict(self._library_entry(f, p))
+                    f = dict(f)
                     f.setdefault("source", doc.get("source"))
-                    ft[f["name"]] = f
-        return ft
+                    raw[f["name"]] = (f, p)
+        return _Cards(self, raw)
 
     def _library_entry(self, entry, path):
         """In Markdown mode, a library entry with every text field rendered (Markdown-lite and

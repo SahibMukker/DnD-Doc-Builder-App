@@ -129,9 +129,13 @@ def check_official(ch: Character, rep: Report):
 
 # ---------------------------------------------------------------- library
 def check_library(ch: Character, rep: Report):
+    builtin = (Path(__file__).resolve().parent / "library").resolve()
     with ch.markdown_text():
         for base in ch.library_folders():
             base = Path(base)
+            if base.resolve() == builtin:
+                continue        # the built-in SRD library: its own tests check it (check-library, V4); cards
+                                # of other classes needn't evaluate for this character
             files = sorted(base.glob("spells*.yaml")) + sorted((base / "features").glob("*.yaml"))
             for p in files:
                 try:

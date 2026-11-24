@@ -18,6 +18,7 @@ features:
     inputs_sha256: 5f611865224f10824bf9b5d1d534b4a5699d82ae6730b1c2d93f8b7352667cd5
     text_sha256: c91e2ea9490021b060aa351a8a9b31498d4cba04737678c5a859fe6bd5374894
     prompt_version: style-2+8fda162dd3c0
+    request_sha256: 067ce0a40361fce8b9785d49a6f965b59ff71c692995be2d98faf0729b625a42
 - name: Draconic Spells
   rules_id: srd-5.2.1:subclass:draconic-sorcery/draconic-spells
   src: Draconic Sorcery 3
@@ -47,3 +48,4 @@ features:
     inputs_sha256: 254c2d17bd0dd393eab887e8acf3f3d431b897ce6126a2b05e6bcba668533c7a
     text_sha256: 6930a1544fc4cc1a04e5a9db5c4395245336df95a5808a4d81adbeef920b0e06
     prompt_version: style-2+8fda162dd3c0
+    request_sha256: 6f6ed10861928d87a739d5b6ed67abd55869a1626ab49e9d8883ea96e470ebbd

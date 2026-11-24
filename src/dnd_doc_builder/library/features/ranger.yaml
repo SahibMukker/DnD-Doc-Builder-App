@@ -22,6 +22,7 @@ features:
     inputs_sha256: eb364ae2d3d63085d7d9e83359a267ae9957b3a43a78484d1316bad15103e08c
     text_sha256: 9e74562ec0ac6c296ca74139ca9da6ab5eb5d5a628356c60384b38dec3e12a68
     prompt_version: style-2+8fda162dd3c0
+    request_sha256: 6bea2aea3923ab61674e213a6dd2c42eb07257a505841639e541f789e6371d73
 - name: Weapon Mastery
   rules_id: srd-5.2.1:class:ranger/weapon-mastery
   src: Ranger 1
@@ -37,6 +38,7 @@ features:
     inputs_sha256: 553676027ef05c15ea007439034a3dc35376fbaa73a120ecac24051a8be72cfe
     text_sha256: 40033567e5a633428670867b4865a9a20b2a261d13cb315280254a1b3360d9af
     prompt_version: style-2+8fda162dd3c0
+    request_sha256: 3f29dd72169975d33eadc52ff88ca31a145fde4e20d2f094d072ba96cd54b8a2
 - name: Deft Explorer
   rules_id: srd-5.2.1:class:ranger/deft-explorer
   src: Ranger 2
@@ -55,6 +57,7 @@ features:
     inputs_sha256: f14e07613d736634bda22013d018c621dd3110f6df8474fb18f58f2500c46af8
     text_sha256: 9d4760ab770dc6021dd89f15734f45c1ef8b246e38c47e400f5a628283fcccca
     prompt_version: style-2+8fda162dd3c0
+    request_sha256: cf8bfff7b801e7cac654cdbb70440aa27e0fba91350cd6413b8be5c83220b3fc
 - name: Fighting Style
   rules_id: srd-5.2.1:class:ranger/fighting-style
   src: Ranger 2
@@ -74,6 +77,7 @@ features:
     inputs_sha256: 6ae030f23e3f257a80ef903b91e710dcd131daa5a5ac7e7164257f04a0498cc5
     text_sha256: 19dd2786ae285275b9eeac42a6350663bcb64c7dff2c7f99168d348b542637a6
     prompt_version: style-2+8fda162dd3c0
+    request_sha256: 205304a8c19eb9a9f093f4199404e8ffc3d64ef035400d87f6734316d102d120
 - name: Extra Attack
   rules_id: srd-5.2.1:class:ranger/extra-attack
   src: Ranger 5
@@ -90,3 +94,4 @@ features:
     inputs_sha256: 4990cabc935094b1c6c8202f448600c53a8c1f0b22afa4013a76a39cfc1cc6f8
     text_sha256: 61e471f912b354344ed606851de097bda0603251217a7c15acedd67e3fa2752b
     prompt_version: style-2+8fda162dd3c0
+    request_sha256: 65c4d50a89651b116433ef6c1322c0d0a637b5d650016ab3cde99346fe8354f0

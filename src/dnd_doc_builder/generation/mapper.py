@@ -162,6 +162,6 @@ def to_library_section(out: GenOutput, rules, rules_id: str) -> dict:
     e, f = resolve_rules_id(rules, rules_id)
     if f is not None or e.kind not in COLOURS:
         raise ValueError(f"{rules_id}: a library guide section is for a class, subclass, species or background")
-    title = f"The {e.name} class" if e.kind == "class" else e.name if e.kind == "subclass" else f"The {e.name}"
+    title = f"The {e.name} class" if e.kind == "class" else e.name            # "Draconic Sorcery", "Variant Human"
     bar = {"section": {"title": title, "sub": "for {{short}}", "colour": COLOURS[e.kind]}}
     return {"rules_id": rules_id, "slots": {}, "blocks": [bar] + to_blocks(out, "library-guide")}

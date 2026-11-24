@@ -145,7 +145,8 @@ def cmd_card(a):
     client = Client("claude card", mode=a.mode, cap=a.cap)
     g = generate(client, pk, ctx)
     card = K.stamp(M.to_card(g.output, rules, a.rules_id), rules, g.output.grounded_in,
-                   g.result.response.get("model") or client.cfg.task("card").model, a.note)
+                   g.result.response.get("model") or client.cfg.task("card").model, a.note,
+                   request_sha256=g.result.key)
     dest = K.destination(a.rules_id, pk.shareable, rules, a.write)
     if a.write:
         source, order = K.owner_order(rules, a.rules_id)
@@ -176,7 +177,7 @@ def cmd_library_guide(a):
     g = generate(client, pk, ctx)
     data = K.stamp(M.to_library_section(g.output, rules, a.rules_id), rules, g.output.grounded_in,
                    g.result.response.get("model") or client.cfg.task("library-guide").model, a.note,
-                   task="library-guide")
+                   task="library-guide", request_sha256=g.result.key)
     dest = K.guide_destination(a.rules_id, pk.shareable, a.write)
     dest.parent.mkdir(parents=True, exist_ok=True)
     head = K.GUIDE_HEADER if pk.shareable else K.PRIVATE_HEADER
@@ -195,29 +196,70 @@ def cmd_claims(a):
     from . import pack as P
     from .client import Meta
     rules = load_rules(private=_private_rules(a))
-    pk = P.entry_pack(rules, a.rules_id, "library-guide")
-    path = K.guide_destination(a.rules_id, pk.shareable, True)
-    blocks = load(path).data["blocks"]
+    if "/" in a.rules_id:                                   # a card: its text lines and its tip (report-only)
+        pk = P.entry_pack(rules, a.rules_id, "card")
+        card = next(c for c in load(K.destination(a.rules_id, pk.shareable, rules, True)).data["features"]
+                    if c["rules_id"] == a.rules_id)
+        text = card["text"] if isinstance(card["text"], list) else [card["text"]]
+        blocks = [{"para": t} for t in text] + ([{"para": f"Tip: {card['tip']}"}] if card.get("tip") else [])
+    else:
+        pk = P.entry_pack(rules, a.rules_id, "library-guide")
+        blocks = load(K.guide_destination(a.rules_id, pk.shareable, True)).data["blocks"]
     client = Client("claude claims", mode=a.mode, cap=a.cap)
-    meta = pk.meta()
-    meta.task = "claim-check"
-    r = client.call(V6.request(client, pk, blocks), meta)
-    rep, why = V6.parse(r.text)
+    rep, why, _ = V6.run_check(client, pk, blocks)
     if rep is None:
-        print(f"no report: {why or r.outcome}")
+        print(f"no report: {why}")
         return 1
+    if why == "sparse":
+        print(f"the claim check didn't read the section: {len(rep.claims)} claims, twice")
     lines = V6.section_lines(blocks)
     for c in rep.claims:
         print(f"{c.verdict:<13} {c.location:<6} {c.claim}" + (f"  <- \"{c.quote}\"" if c.quote else ""))
     for m in V6.messages(rep, V6.pack_text(pk)):
         print(f"  {m}")
-    u = r.usage or {}
     print(f"claims: {len(rep.claims)} ({', '.join(f'{v} {sum(c.verdict == v for c in rep.claims)}' for v in ('supported', 'contradicted', 'unsupported'))}); "
-          f"{len(lines)} lines; tokens: input {u.get('input_tokens')}, cache write {u.get('cache_creation_input_tokens')}, "
-          f"cache read {u.get('cache_read_input_tokens')}, output {u.get('output_tokens')} (thinking {r.thinking_tokens}); "
-          f"${r.cost_usd:.4f}")
+          f"{len(lines)} lines, {V6.content_words(blocks)} words; ${client.spent:.4f}")
     print(f"reviewer notes: {rep.reviewer_notes or '(none)'}")
     return 0
+
+
+def cmd_status(a):
+    """The library's texts: current / locked (edited by hand), and prompt drift (information only)."""
+    from ..characters.sections import text_hash
+    from ..content_yaml import load
+    from . import cards as K
+    now = K.prompt_version()
+    rows = []
+    for base, where in ((K.LIBRARY, "library"), (K.private_library(), "private")):
+        for f in sorted((base / "features").glob("*.yaml")):
+            rows += [(where, c) for c in load(f).data.get("features") or []]
+        for f in sorted((base / "guide").glob("*.yaml")):
+            rows.append((where, load(f).data))
+    drift = 0
+    for where, t in rows:
+        g = t.get("generated") or {}
+        body = {k: v for k, v in t.items() if k not in ("generated", "verified")}
+        state = "hand-written" if not g else "locked" if text_hash(body) != g.get("text_sha256") else "generated-current"
+        d = bool(g) and g.get("prompt_version") != now
+        drift += d
+        print(f"{where:<8} {t.get('rules_id')}: {state}" + (f"  prompt drift ({g.get('prompt_version')})" if d else ""))
+    print(f"{len(rows)} text(s); {drift} with prompt drift (today: {now}); nothing is regenerated unless asked")
+    return 0
+
+
+def cmd_contract(a):
+    """The request contract (contract.py): compare today's request with the recorded one; --record re-records it."""
+    from . import contract as T
+    from .replay import Store, request_key
+    if a.record:
+        d = T.record(Client("claude contract", mode="record", cap=a.cap))
+        print(f"recorded {d['slot']}: request {d['request_sha256']} ({d['prompt_version']}), outcome {d['outcome']}")
+        return 0
+    _, req = T.build(Client("claude contract", mode="replay"))
+    key, want = request_key(req), T.stored()["request_sha256"]
+    print(f"today's request {key}; recorded {want}: " + ("the same" if key == want else "DIFFERENT (prompts changed: "
+          "re-record on purpose with --record)") + ("; replay present" if Store().find(want) else "; replay MISSING"))
+    return 0 if key == want else 1
 
 
 def run(fn, a):
@@ -264,6 +306,12 @@ def add_parsers(sub):
     q.add_argument("--private", action="append", default=[], metavar="DIR")
     _common(q)
     q.set_defaults(func=lambda a: run(cmd_claims, a))
+    q = csub.add_parser("status", help="the library's texts: current / locked, and prompt drift")
+    q.set_defaults(func=lambda a: run(cmd_status, a))
+    q = csub.add_parser("contract", help="today's request for Wren's guide.intro against the recorded one")
+    q.add_argument("--record", action="store_true", help="re-record it (one live call; only on purpose)")
+    q.add_argument("--cap", type=float, default=None, metavar="USD")
+    q.set_defaults(func=lambda a: run(cmd_contract, a))
     q = csub.add_parser("spend", help="ledger totals")
     q.add_argument("--since", metavar="YYYY-MM-DD")
     q.add_argument("--by", choices=("task", "command", "step"))

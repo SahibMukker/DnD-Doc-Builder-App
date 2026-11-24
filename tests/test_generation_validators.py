@@ -72,8 +72,11 @@ def combat_v5(wren):
 
 @pytest.fixture(scope="module")
 def combat(combat_v5):
-    """V1-V4 only: V5's draft builds are tested on their own (combat_v5)."""
-    return _no_v5(combat_v5)
+    """V1-V4 only: V5's draft builds are tested on their own (combat_v5); required parts too
+    (test_generation_parts)."""
+    c = _no_v5(combat_v5)
+    c.spec = {k: v for k, v in c.spec.items() if k != "parts"}
+    return c
 
 
 @pytest.fixture(scope="module")
@@ -479,3 +482,8 @@ def test_v4_backticks_and_the_prompts_own_words(combat, text, fails):
     msgs = [m for m in check(combat, output(blk("para", text + " " + FILL * 14)), "V4")
             if "backtick" in m.what or "no pack" in m.why]
     assert bool(msgs) == fails, text
+
+
+def test_v3_the_edition_years_are_fine(combat):
+    assert not check(combat, output(blk("para", "Under the 2014 rules it differs; in this 2024 game ask the DM. "
+                                                + FILL * 14)), "V3")

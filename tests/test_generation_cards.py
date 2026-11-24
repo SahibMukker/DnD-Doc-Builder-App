@@ -48,7 +48,8 @@ def test_a_card_without_write_goes_to_the_cache_only(fake, tmp_path, capsys):
         "Font of Magic", "Sorcerer 2", "{{col.sorcery_points}} per Long Rest", "generated")
     g = card["generated"]
     assert g["task"] == "card" and g["prompt_version"] == K.prompt_version() and RID in g["grounded_in"]
-    assert set(g) == {"by", "task", "grounded_in", "inputs_sha256", "text_sha256", "prompt_version"}
+    assert set(g) == {"by", "task", "grounded_in", "inputs_sha256", "text_sha256", "prompt_version", "request_sha256"}
+    assert len(g["request_sha256"]) == 64
     out = capsys.readouterr().out
     assert "effort low" in out and "of which thinking" in out and "cache read" in out
 
@@ -91,15 +92,37 @@ COMMITTED = [("srd-5.2.1:class:ranger/favored-enemy", "ranger"), ("srd-5.2.1:cla
              ("srd-5.2.1:class:sorcerer/metamagic/quickened-spell", "sorcerer")]
 
 
-@pytest.mark.parametrize("rid, owner", COMMITTED)
-def test_replay_writes_the_committed_card(rid, owner, tmp_path, monkeypatch):
-    monkeypatch.setattr(K, "CACHE", tmp_path / "cards")
-    lib = load(K.LIBRARY / "features" / f"{owner}.yaml").data["features"]
-    card = next(c for c in lib if c["rules_id"] == rid)
-    note = card["generated"].get("review_note")                    # the same request: the same note
-    assert main(["claude", "card", rid, "--mode", "replay"] + (["--note", note] if note else [])) == 0
-    (f,) = list((tmp_path / "cards").glob("*.yaml"))
-    assert load(f).data["features"][0] == card
+def _committed_texts():
+    """(kind, text) for every card and library guide section in the committed library."""
+    for f in sorted((K.LIBRARY / "features").glob("*.yaml")):
+        for c in load(f).data["features"]:
+            yield "card", c
+    for f in sorted((K.LIBRARY / "guide").glob("*.yaml")):
+        yield "library-guide", load(f).data
+
+
+def test_every_committed_text_is_its_stored_replay_through_the_mapper():
+    """Replays are keyed on the request each text records (generated.request_sha256), not on a request
+    rebuilt from today's prompts: a prompt change fails nothing here and regenerates nothing."""
+    from dnd_doc_builder.characters.sections import text_hash
+    from dnd_doc_builder.generation.client import text_of
+    from dnd_doc_builder.generation.replay import COMMITTED as REPLAYS
+    from dnd_doc_builder.generation.replay import Store
+    from dnd_doc_builder.generation.schema import parse_output
+    rules = load_rules()
+    store = Store(REPLAYS, REPLAYS)                   # the committed store only
+    n = 0
+    for kind, t in _committed_texts():
+        g = t["generated"]
+        out, why = parse_output(text_of(store.load(g["request_sha256"])["response"]))
+        assert out is not None, (t["rules_id"], why)
+        mapped = M.to_card(out, rules, t["rules_id"]) if kind == "card" else \
+            M.to_library_section(out, rules, t["rules_id"])
+        body = {k: v for k, v in t.items() if k not in ("generated", "verified")}
+        assert mapped == body, t["rules_id"]
+        assert text_hash(body) == g["text_sha256"] and g["task"] == kind
+        n += 1
+    assert n >= 28
 
 
 def test_the_committed_library_passes_check_library():
@@ -132,12 +155,21 @@ def test_a_note_goes_in_the_section_and_the_stamp_but_not_the_inputs(fake, tmp_p
 
 def test_a_library_guide_section_loads_as_the_include_expects(monkeypatch, tmp_path):
     from dnd_doc_builder import blocks as B
-    reply = json.dumps({"blocks": [blk("para", "Sorcerers carry magic in the blood. " * 30), blk("h3", "How it plays"),
+    from dnd_doc_builder.generation import claims as V6
+    reply = json.dumps({"blocks": [blk("para", "Sorcerers carry magic in the blood. " * 30),
+                                   {"kind": "table", "text": "", "title": "", "items": [], "header": ["Level", "Feature"],
+                                    "rows": [["1", "Spellcasting"]]},
+                                   blk("h3", "Levels 1–2"), blk("para", "You gain cantrips and points. " * 5),
+                                   blk("h3", "How it plays"),
                                    blk("para", "Lean on Font of Magic and Metamagic. " * 20)],
                         "grounded_in": ["srd-5.2.1:class:sorcerer"], "reviewer_notes": ""})
-    f = Fake(text=reply)
+    claims = json.dumps({"claims": [{"location": f"[{i}]", "claim": "x", "verdict": "unsupported", "quote": ""}
+                                    for i in range(30)], "reviewer_notes": ""})
+    from test_generation_validators import Seq
+    f = Seq([reply, claims])
     monkeypatch.setattr(C.Client, "transport", lambda self: f)
     monkeypatch.setattr(K, "CACHE", tmp_path / "cards")
+    monkeypatch.setattr(R, "FAILED", tmp_path / "failed")
     assert main(["claude", "library-guide", "srd-5.2.1:class:sorcerer", "--mode", "live"]) == 0
     (out,) = list((tmp_path / "guide").glob("*.yaml"))
     sec = B.parse_doc(load(out).data, B.LibrarySection, str(out))
@@ -173,16 +205,72 @@ def test_v2_takes_the_packs_own_words_and_skips_damage_types_and_chapter_titles(
         assert not [m for m in V.validate(ctx, out) if m.validator == "V2" and m.level == "error"], rid
 
 
-@pytest.mark.slow
-def test_replay_writes_every_committed_card_and_guide_section(tmp_path, monkeypatch):
-    monkeypatch.setattr(K, "CACHE", tmp_path / "cards")
-    for f in sorted((K.LIBRARY / "features").glob("*.yaml")):
-        for c in load(f).data["features"]:
-            n = c["generated"].get("review_note")
-            assert main(["claude", "card", c["rules_id"], "--mode", "replay"] + (["--note", n] if n else [])) == 0
-            assert load(K.destination(c["rules_id"], True, None, False)).data["features"][0] == c
-    for f in sorted((K.LIBRARY / "guide").glob("*.yaml")):
-        d = load(f).data
-        n = d["generated"].get("review_note")
-        assert main(["claude", "library-guide", d["rules_id"], "--mode", "replay"] + (["--note", n] if n else [])) == 0
-        assert load(K.guide_destination(d["rules_id"], True, False)).data == d
+
+# ---------------------------------------------------------------- required parts; the app's own name
+@pytest.mark.parametrize("blocks, missing", [
+    ([blk("para", "x")], ["tip"]),
+    ([blk("tip", "Keep a few.")], ["text"]),
+    ([blk("para", "x"), blk("tip", "y")], [])])
+def test_a_card_needs_text_and_tip(blocks, missing):
+    from dnd_doc_builder.generation.schema import GenOutput
+    from dnd_doc_builder.generation.validators import missing_parts
+    out = GenOutput.model_validate({"blocks": blocks, "grounded_in": [], "reviewer_notes": ""})
+    assert missing_parts(out, ["text", "tip"]) == missing
+
+
+def test_a_library_section_needs_its_four_parts():
+    from dnd_doc_builder.generation.schema import GenOutput
+    from dnd_doc_builder.generation.validators import missing_parts
+    parts = ["intro", "features-table", "levels", "how-it-plays"]
+    table = {"kind": "table", "text": "", "title": "", "items": [], "header": ["Level", "Feature"], "rows": [["1", "x"]]}
+    full = [blk("para", "x"), table, blk("h3", "Levels 1–2"), blk("para", "y"), blk("h3", "How it plays"), blk("para", "z")]
+    out = lambda bs: GenOutput.model_validate({"blocks": bs, "grounded_in": [], "reviewer_notes": ""})
+    assert missing_parts(out(full), parts) == []
+    assert missing_parts(out(full[1:]), parts) == ["intro"]
+    assert missing_parts(out(full[:4]), parts) == ["how-it-plays"]
+    assert missing_parts(out([blk("para", "x"), blk("h3", "Notes")]), parts) == ["features-table", "levels", "how-it-plays"]
+
+
+def test_the_section_layer_names_the_required_parts():
+    from dnd_doc_builder.generation import pack as P
+    pk = P.entry_pack(load_rules(), "srd-5.2.1:class:ranger", "library-guide")
+    assert "Required parts: an opening paragraph; a table of features by level" in pk.section_text()
+    assert "a 'How it plays' part" in pk.section_text()
+
+
+@pytest.mark.parametrize("text, fails", [("Under the 2014 rules this app offers any feat.", True),
+                                         ("The tool lists every option.", True), ("The generator assumes it.", True),
+                                         ("Ask the DM whether non-Origin feats are allowed.", False),
+                                         ("A tool proficiency helps here.", False)])
+def test_v4_player_text_never_talks_about_the_app(text, fails):
+    from dnd_doc_builder.generation import pack as P
+    from dnd_doc_builder.generation import validators as V
+    rules = load_rules()
+    ctx = V.entry_context(rules, P.entry_pack(rules, RID))
+    out = json.dumps({"blocks": [blk("para", text + " Spend Sorcery Points."), blk("tip", "Keep a few.")],
+                      "grounded_in": [], "reviewer_notes": ""})
+    msgs = [m for m in V.validate(ctx, out) if "about the app" in m.why]
+    assert bool(msgs) == fails
+
+
+def test_status_reports_prompt_drift_and_regenerates_nothing(tmp_path, capsys):
+    from dnd_doc_builder.characters.sections import current_prompt_version, state_of, stamp
+    from dnd_doc_builder.content_yaml import dump as d
+    from test_generation_pack import make_wren
+    from dnd_doc_builder.characters.resolve import resolve
+    from dnd_doc_builder.characters.models import CharacterFile
+    s = make_wren(tmp_path)
+    rules = load_rules(private=s.private)
+    data = load(s.folder / "character.yaml").data
+    r = resolve(CharacterFile.model_validate(data), rules, check_fields=False)
+    blocks = [{"para": "Keep the lantern lit."}]
+    sec = stamp(blocks, "test", "guide.intro", [], data, r, rules)
+    path = s.folder / "guide" / "slots" / "intro.yaml"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    for pv, drift in ((current_prompt_version(), False), ("style-1+000000000000", True)):
+        sec["generated"]["prompt_version"] = pv
+        path.write_bytes(d(sec).encode("utf-8"))
+        st = state_of(path, data, r, rules)
+        assert (st.state, st.prompt_drift) == ("generated-current", drift)
+    assert main(["claude", "status"]) == 0
+    assert "nothing is regenerated unless asked" in capsys.readouterr().out

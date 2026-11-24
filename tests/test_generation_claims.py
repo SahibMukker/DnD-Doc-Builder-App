@@ -81,12 +81,21 @@ def test_section_lines_number_every_line():
 
 
 # ---------------------------------------------------------------- in a generation: a contradiction is retried
-GEN = output(blk("para", "Sorcerers carry their magic in the blood. " * 50))
+GEN = output(blk("para", "Sorcerers carry their magic in the blood. " * 20),
+             blk("table", header=["Level", "Feature"], rows=[["1", "Spellcasting"], ["2", "Font of Magic"]]),
+             blk("h3", "Levels 1–2"), blk("para", "You learn cantrips and gain Sorcery Points. " * 10),
+             blk("h3", "How it plays"), blk("para", "Stay at range and spend points with care. " * 10))
+
+
+def many(*first, n=12):
+    """A report with enough claims to have read the section: the given ones, then supported filler."""
+    q = "Sorcery Points"
+    return report(*first, *[(f"[{i}]", f"claim {i}", "supported", q) for i in range(len(first) + 1, n + 1)])
 
 
 def test_a_contradicted_claim_is_retried_with_the_quote_and_then_passes(rules, pk, tmp_path):
     q = a_pack_quote(pk, "Sorcery Points")
-    fake = Seq([GEN, report(("[2]", "wrong", "contradicted", q)), GEN, report(("[2]", "right", "supported", q))])
+    fake = Seq([GEN, many(("[2]", "wrong", "contradicted", q)), GEN, many(("[2]", "right", "supported", q))])
     c = client(tmp_path / "ledger.jsonl", tmp_path, fake)
     ctx = V.entry_context(rules, pk)
     ctx.claim_check = V6.checker(c, pk, lambda out: M.to_library_section(out, rules, RID)["blocks"])
@@ -105,7 +114,7 @@ def test_a_contradicted_claim_is_retried_with_the_quote_and_then_passes(rules, p
 
 
 def test_unsupported_claims_never_fail(rules, pk, tmp_path):
-    fake = Seq([GEN, report(("[2]", "dragons", "unsupported", ""))])
+    fake = Seq([GEN, many(("[2]", "dragons", "unsupported", ""))])
     c = client(tmp_path / "ledger.jsonl", tmp_path, fake)
     ctx = V.entry_context(rules, pk)
     ctx.claim_check = V6.checker(c, pk, lambda out: M.to_library_section(out, rules, RID)["blocks"])
@@ -125,11 +134,14 @@ def test_cards_get_no_claim_check(rules, tmp_path, monkeypatch):
     from dnd_doc_builder.cli import main
     from dnd_doc_builder.generation import cards as K
     from dnd_doc_builder.generation import client as C
+    from dnd_doc_builder.generation import run as R
     reply = json.dumps({"blocks": [blk("para", "Spend Sorcery Points to make spell slots, or turn a spell slot into "
-                                               "Sorcery Points.")], "grounded_in": [], "reviewer_notes": ""})
+                                               "Sorcery Points."), blk("tip", "Keep a few points spare for later.")],
+                        "grounded_in": [], "reviewer_notes": ""})
     f = Fake(text=reply)
     monkeypatch.setattr(C.Client, "transport", lambda self: f)
     monkeypatch.setattr(K, "CACHE", tmp_path / "cards")
+    monkeypatch.setattr(R, "FAILED", tmp_path / "failed")
     assert main(["claude", "card", "srd-5.2.1:class:sorcerer/font-of-magic", "--mode", "live"]) == 0
     assert len(f.sent) == 1
 
@@ -164,3 +176,35 @@ def test_the_largest_single_run(tmp_path):
              L.line(phase="3b", run="b", command="claude library-guide", outcome="ok", cost_usd=0.02),
              L.line(phase="3b", run="c", command="claude card", outcome="ok", cost_usd=0.03)]
     assert L.largest_run(lines) == ("b", "claude library-guide", 2, 0.07)
+
+
+
+# ---------------------------------------------------------------- density: a check that didn't read the section
+def test_a_sparse_claim_check_is_run_again_line_by_line(rules, pk, tmp_path):
+    q = a_pack_quote(pk, "Sorcery Points")
+    fake = Seq([GEN, report(("[2]", "one claim", "supported", q)), many()])
+    c = client(tmp_path / "ledger.jsonl", tmp_path, fake)
+    ctx = V.entry_context(rules, pk)
+    ctx.claim_check = V6.checker(c, pk, lambda out: M.to_library_section(out, rules, RID)["blocks"])
+    g = generate(c, pk, ctx, failed_dir=tmp_path / "failed")
+    assert g.result.outcome == "ok" and len(fake.sent) == 3
+    nudge = fake.sent[2]["messages"][-1]["content"]
+    assert "too few" in nudge and "line by line" in nudge
+
+
+def test_a_check_sparse_twice_counts_as_not_run_and_fails_without_a_retry(rules, pk, tmp_path):
+    q = a_pack_quote(pk, "Sorcery Points")
+    one = report(("[2]", "one claim", "supported", q))
+    fake = Seq([GEN, one, one, GEN, many()])
+    c = client(tmp_path / "ledger.jsonl", tmp_path, fake)
+    ctx = V.entry_context(rules, pk)
+    ctx.claim_check = V6.checker(c, pk, lambda out: M.to_library_section(out, rules, RID)["blocks"])
+    with pytest.raises(GenerationFailed, match="didn't run"):
+        generate(c, pk, ctx, failed_dir=tmp_path / "failed")
+    assert len(fake.sent) == 3                                # no regeneration for a checker's failure
+
+
+def test_content_words_leave_out_headings():
+    blocks = [{"section": {"title": "T", "sub": "s"}}, {"h3": "Levels one two"}, {"para": "a b c d"},
+              {"bullets": ["e f", "g"]}]
+    assert V6.content_words(blocks) == 7

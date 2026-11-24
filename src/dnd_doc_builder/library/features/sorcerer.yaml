@@ -19,6 +19,7 @@ features:
     inputs_sha256: 9151c80a7bd34ca17f6f1f0238c28fff8977ba23502eae013c863b8a91a15889
     text_sha256: a226601a6a0eefcfc403440cd74fab6ec177cab6fff3422df74745b109262edf
     prompt_version: style-2+8fda162dd3c0
+    request_sha256: 25dc9cb62290053007fb7f690cdd6f1f70a24410b9ec84c50b913b017943836c
 - name: Font of Magic
   rules_id: srd-5.2.1:class:sorcerer/font-of-magic
   src: Sorcerer 2
@@ -42,6 +43,7 @@ features:
     text_sha256: fb4d1cca1f129387d21c4938a14b13012ab1c3d09e7c57a26824ee470528d7ff
     prompt_version: style-2+8fda162dd3c0
     review_note: 'Keep the first half of the tip: converting loses value (a level 2 slot gives 2 points, but creating a level 2 slot costs 3). Replace ''so do it before your turn'': a Bonus Action can only be taken on your own turn. Say instead something the pack supports, such as that creating a slot uses your Bonus Action for that turn.'
+    request_sha256: 6f20117c4df46541b1ccae1de5401e05aeda60d327b1765ea61e11a8e2f11936
 - name: Metamagic
   rules_id: srd-5.2.1:class:sorcerer/metamagic
   src: Sorcerer 2
@@ -59,6 +61,7 @@ features:
     inputs_sha256: 00db16178a09a6c91825e05bf140650fa1147d331215c4b00a5ee9404b8781fc
     text_sha256: 161045fb38fc000b8101ca8ce54e4c2bf17f4f8a5f4d6d68e11f452b2ead5df2
     prompt_version: style-2+8fda162dd3c0
+    request_sha256: a5bdcd2837c80be70717c0dfb29d2d976b0c484eff7b4592d56b106ea58b947f
 - name: Careful Spell
   rules_id: srd-5.2.1:class:sorcerer/metamagic/careful-spell
   src: Sorcerer 2
@@ -77,6 +80,7 @@ features:
     inputs_sha256: 7721b67cdea295e579b0d5bfb7aba19f8ca59e4c4a71baf62bed89058d9191d2
     text_sha256: badcbab46db5bee16d45e03579737e90c554f4a2a7b0647c7a64d8cffffbf81f
     prompt_version: style-2+8fda162dd3c0
+    request_sha256: 319c021d0e352cf8f9a5f0a7c0de0285c19d74cc94be6f60f6ac9392f0475ffd
 - name: Distant Spell
   rules_id: srd-5.2.1:class:sorcerer/metamagic/distant-spell
   src: Sorcerer 2
@@ -95,6 +99,7 @@ features:
     inputs_sha256: 64492065ee926742b287fde5130a93303e2909fc1c22d37b555d83d76969867a
     text_sha256: c088e21033fcf6bc618739c10fd6931f1f2405a23e0314b1c71f5d3c22060b06
     prompt_version: style-2+8fda162dd3c0
+    request_sha256: 1b3ad232ad761a745d3351a132fd65ad0871aa59648af44bd8975ee71c445b0f
 - name: Empowered Spell
   rules_id: srd-5.2.1:class:sorcerer/metamagic/empowered-spell
   src: Sorcerer 2
@@ -113,6 +118,7 @@ features:
     inputs_sha256: 613545679dad261f6f17f13eeb1f10e792e4191b7eb31c95e373c9c659ff7588
     text_sha256: c83d54b887625d4324a6ece66247ef3f2eee6fcaa2f15c27f7960a5996fadb0b
     prompt_version: style-2+8fda162dd3c0
+    request_sha256: 88aff61a792f5237f125aa91779f105b381bbf236ba2cdf5d391de040446b5d9
 - name: Extended Spell
   rules_id: srd-5.2.1:class:sorcerer/metamagic/extended-spell
   src: Sorcerer 2
@@ -132,6 +138,7 @@ features:
     inputs_sha256: e661bd6fae2a7f69cbe8b9bcc03356bb355b570c02def0b6b2f3eb5866ba952f
     text_sha256: 41ec7b6bc016779f8add5f0d90e3278c58eb7bf35c6c4db7fcbed0562f126335
     prompt_version: style-2+8fda162dd3c0
+    request_sha256: b427c04ea5febcb41162957a682623bdde12de78a602d08f85823c0327316251
 - name: Heightened Spell
   rules_id: srd-5.2.1:class:sorcerer/metamagic/heightened-spell
   src: Sorcerer 2
@@ -150,6 +157,7 @@ features:
     inputs_sha256: 61c3e7f73c9b9f4e7ae65772bf35c0838f02a2c6b67e524dfe8ad226aee7f379
     text_sha256: 0c75468dfb0040103e2c264e8448028c79a7c274ca544fca2d901fb39ac8a539
     prompt_version: style-2+8fda162dd3c0
+    request_sha256: 805dd6d4fc10f05fd00664f559a13a0c6878537ac3e0a2dc944f1fb12bdd13d2
 - name: Quickened Spell
   rules_id: srd-5.2.1:class:sorcerer/metamagic/quickened-spell
   src: Sorcerer 2
@@ -169,6 +177,7 @@ features:
     text_sha256: 34c974340eaa96b2ef4fd4a485490010efa223754ab01ab5b75afeac449d59c9
     prompt_version: style-2+8fda162dd3c0
     review_note: Don't repeat the tip in the text.
+    request_sha256: 239ee6adb83938e653cfd0044dd8fc0d1890a10f2320c9bd618e05c9a242451f
 - name: Seeking Spell
   rules_id: srd-5.2.1:class:sorcerer/metamagic/seeking-spell
   src: Sorcerer 2
@@ -186,6 +195,7 @@ features:
     inputs_sha256: 473831ee2a45a360908da80d497a734db37afd896bb224744fcdc04baa77f828
     text_sha256: c51a965a5807ef27cb7fa577a257859a58df26a911dda5923f8cacc0960efe7b
     prompt_version: style-2+8fda162dd3c0
+    request_sha256: ee9d7476d8beb0cb170701469380859529ebc57e8d12a2f6a3bd645abc775091
 - name: Subtle Spell
   rules_id: srd-5.2.1:class:sorcerer/metamagic/subtle-spell
   src: Sorcerer 2
@@ -204,6 +214,7 @@ features:
     inputs_sha256: 0b66765e12a209b9d4ab49c322e74cddb2b68ea869552ee29261072725570a7c
     text_sha256: b66cbe4434a84b061981a89210ebee530b5fcee2b6da784a91931b4e86dae8ec
     prompt_version: style-2+8fda162dd3c0
+    request_sha256: 4a2680df9ba2b7afaa10331132c2608431b2ea4ebe0e3a93dd8ba8ad578085ce
 - name: Transmuted Spell
   rules_id: srd-5.2.1:class:sorcerer/metamagic/transmuted-spell
   src: Sorcerer 2
@@ -225,6 +236,7 @@ features:
     inputs_sha256: efa477e68a5946088981a9de304c5fdc27732b63e6db5f7a33aa9f2ac0e135bb
     text_sha256: 7c8f8f40fa75a54de2244fd67dad8675d43a4587cb8fde83772dbf5b7c1a6914
     prompt_version: style-2+8fda162dd3c0
+    request_sha256: 425c0d69881d20b418a8977203e4787f9896b9612596d703cbe3f4bd3fdb10c2
 - name: Twinned Spell
   rules_id: srd-5.2.1:class:sorcerer/metamagic/twinned-spell
   src: Sorcerer 2
@@ -242,6 +254,7 @@ features:
     inputs_sha256: bf86945e697d4e86e057e74ad0f0652cd54389ce14a7c423ed6bb0b415f80c74
     text_sha256: 563bf544197b7d02cf3bbd434281586bed67d4e54b4c8bb986e4ad40f9bc097b
     prompt_version: style-2+8fda162dd3c0
+    request_sha256: 2f5853ee11f3279e2b17100fcdfada6d93ed75f233ffea5bf95694fbebf24d7e
 - name: Sorcerous Restoration
   rules_id: srd-5.2.1:class:sorcerer/sorcerous-restoration
   src: Sorcerer 5
@@ -261,3 +274,4 @@ features:
     inputs_sha256: beb5e5a8c2e4c311d9c2e3f249b3d1e7cf43d9699d76e87b9a880313d4060a8e
     text_sha256: 476ab94249ed0f85a167467fa42ac45d783a6be0a44d93407c2b971112bfd847
     prompt_version: style-2+8fda162dd3c0
+    request_sha256: 402eb19a6bcaa2ece5d53bf2e56526fd0efba1aa278da7cdf2880f88878e5d79

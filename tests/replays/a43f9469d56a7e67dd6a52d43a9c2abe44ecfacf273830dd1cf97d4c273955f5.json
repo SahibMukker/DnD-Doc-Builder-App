@@ -1,17 +1,17 @@
 {
  "date": "2026-11-24",
- "key": "ede4c14a89b42d36da5fe6bc28a9df3ca2a371def5aa7b6bc7c7b7daaae05058",
+ "key": "a43f9469d56a7e67dd6a52d43a9c2abe44ecfacf273830dd1cf97d4c273955f5",
  "model": "claude-sonnet-5-5",
  "response": {
   "container": null,
   "content": [
    {
-    "text": "{\"blocks\":[{\"kind\":\"para\",\"text\":\"When you cast a spell that can target an additional creature with a higher-level spell slot, such as *Charm Person*, spend 1 Sorcery Point to raise its effective level by 1. You get the extra target without using a higher slot. It counts as your one Metamagic option on that spell.\",\"title\":\"\",\"items\":[],\"header\":[],\"rows\":[]},{\"kind\":\"tip\",\"text\":\"Twin a level 1 spell like **Charm Person** when one more target matters but your slots are running low.\",\"title\":\"\",\"items\":[],\"header\":[],\"rows\":[]}],\"grounded_in\":[\"srd-5.2.1:class:sorcerer/metamagic/twinned-spell\",\"srd-5.2.1:class:sorcerer/metamagic\",\"srd-5.2.1:spell:charm-person\"],\"reviewer_notes\":\"Extra target per level comes from Charm Person's higher-level text; the Twinned Spell entry itself only says it raises the effective level by 1.\"}",
+    "text": "{\"blocks\":[{\"kind\":\"para\",\"text\":\"{{short}} is a Fenling Warden of the Lantern Path, a Wanderer who carries the light ahead. Before the road, {{short}} was a Ferryhand, raised on a river ferry and still bound to it. Every crossing ends on the far bank, and {{short}} can't leave a lantern unlit. That is the drive behind every choice below: get people across, and keep the light burning while they go.\",\"title\":\"\",\"items\":[],\"header\":[],\"rows\":[]},{\"kind\":\"para\",\"text\":\"Read this guide in the order it is laid out. Start with \\\"Playing in combat\\\" for turn priorities, then \\\"Playing outside combat\\\" for what the lantern and the river give you away from a fight. \\\"Gear\\\" and \\\"Stats and feats\\\" cover what you carry and how your numbers are built. \\\"Build paths\\\" looks ahead to your next choices, and the level-by-level checklist tracks what arrives when. Finish with the tips, and keep the quick-glance summary beside you at the table.\",\"title\":\"\",\"items\":[],\"header\":[],\"rows\":[]}],\"grounded_in\":[\"fixture:class:warden\",\"fixture:subclass:lantern-path\",\"fixture:species:fenling\",\"fixture:background:ferryhand\"],\"reviewer_notes\":\"Backstory limited to the story fields (ferry upbringing, lantern flaw, ideal). Section names referenced by title only; no numbers or spells cited.  Word count is about 130.\"}",
     "type": "text"
    }
   ],
   "diagnostics": null,
-  "id": "msg_011ChNKbZ1mVUWB2vubhJn4N",
+  "id": "msg_011ChNRu3o4PiFuZDZZpQJr2",
   "model": "claude-sonnet-5-5",
   "role": "assistant",
   "stop_details": null,
@@ -21,13 +21,13 @@
   "usage": {
    "cache_creation": {
     "ephemeral_1h_input_tokens": 0,
-    "ephemeral_5m_input_tokens": 797
+    "ephemeral_5m_input_tokens": 34681
    },
-   "cache_creation_input_tokens": 797,
-   "cache_read_input_tokens": 30662,
+   "cache_creation_input_tokens": 34681,
+   "cache_read_input_tokens": 0,
    "inference_geo": "global",
-   "input_tokens": 112,
-   "output_tokens": 331,
+   "input_tokens": 223,
+   "output_tokens": 489,
    "output_tokens_details": {
     "thinking_tokens": 0
    },
@@ -36,24 +36,31 @@
   }
  },
  "rules_ids": [
-  "srd-5.2.1:class:sorcerer",
-  "srd-5.2.1:class:sorcerer/ability-score-improvement",
-  "srd-5.2.1:class:sorcerer/font-of-magic",
-  "srd-5.2.1:class:sorcerer/innate-sorcery",
-  "srd-5.2.1:class:sorcerer/metamagic",
-  "srd-5.2.1:class:sorcerer/metamagic/careful-spell",
-  "srd-5.2.1:class:sorcerer/metamagic/distant-spell",
-  "srd-5.2.1:class:sorcerer/metamagic/empowered-spell",
-  "srd-5.2.1:class:sorcerer/metamagic/extended-spell",
-  "srd-5.2.1:class:sorcerer/metamagic/heightened-spell",
-  "srd-5.2.1:class:sorcerer/metamagic/quickened-spell",
-  "srd-5.2.1:class:sorcerer/metamagic/seeking-spell",
-  "srd-5.2.1:class:sorcerer/metamagic/subtle-spell",
-  "srd-5.2.1:class:sorcerer/metamagic/transmuted-spell",
-  "srd-5.2.1:class:sorcerer/metamagic/twinned-spell",
-  "srd-5.2.1:class:sorcerer/sorcerer-subclass",
-  "srd-5.2.1:class:sorcerer/sorcerous-restoration",
-  "srd-5.2.1:class:sorcerer/spellcasting",
+  "fixture:background:ferryhand",
+  "fixture:class:warden",
+  "fixture:class:warden/ability-score-improvement",
+  "fixture:class:warden/kindle",
+  "fixture:class:warden/lantern-bearer",
+  "fixture:class:warden/ward-techniques",
+  "fixture:class:warden/ward-techniques/bright-ward",
+  "fixture:class:warden/ward-techniques/steady-ward",
+  "fixture:class:warden/warden-subclass",
+  "fixture:feat:river-sense",
+  "fixture:gear:healers-kit",
+  "fixture:species:fenling",
+  "fixture:species:fenling/fen-light",
+  "fixture:species:fenling/riverborn",
+  "fixture:spell:glimmer",
+  "fixture:spell:lantern-ward",
+  "fixture:spell:mend",
+  "fixture:spell:river-call",
+  "fixture:spell:spark",
+  "fixture:spell:steady-light",
+  "fixture:subclass:lantern-path",
+  "fixture:subclass:lantern-path/keepers-watch",
+  "fixture:subclass:lantern-path/lantern-path-spells",
+  "srd-5.2.1:armour:leather-armor",
+  "srd-5.2.1:armour:shield",
   "srd-5.2.1:condition:blinded",
   "srd-5.2.1:condition:charmed",
   "srd-5.2.1:condition:deafened",
@@ -69,6 +76,8 @@
   "srd-5.2.1:condition:restrained",
   "srd-5.2.1:condition:stunned",
   "srd-5.2.1:condition:unconscious",
+  "srd-5.2.1:feat:ability-score-improvement",
+  "srd-5.2.1:feat:grappler",
   "srd-5.2.1:rule:ability-check",
   "srd-5.2.1:rule:action",
   "srd-5.2.1:rule:advantage",
@@ -146,6 +155,7 @@
   "srd-5.2.1:rule:unarmed-strike",
   "srd-5.2.1:rule:utilize",
   "srd-5.2.1:rule:weapon",
-  "srd-5.2.1:spell:charm-person"
+  "srd-5.2.1:tool:herbalism-kit",
+  "srd-5.2.1:weapon:dagger"
  ]
 }

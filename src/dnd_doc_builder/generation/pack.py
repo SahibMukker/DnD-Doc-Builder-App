@@ -479,6 +479,9 @@ def section_layer(slot: str, spec: dict, focus: list, titles: list) -> str:
              (f", section {spec.get('title') or spec.get('section')}" if spec.get("section") else "") + ".",
              f"Length: {lo} to {hi} words.",
              "Focus on these rules entries: " + (", ".join(focus) if focus else "(the whole pack)") + "."]
+    if spec.get("parts"):
+        from .validators import part_text
+        lines.append("Required parts: " + "; ".join(part_text(x) for x in spec["parts"]) + ".")
     if titles:
         lines.append("The document's other sections (don't repeat what they show): " + "; ".join(titles) + ".")
     return "\n".join(lines) + "\n"

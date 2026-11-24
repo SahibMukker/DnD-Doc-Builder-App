@@ -146,7 +146,7 @@ def cmd_content(a):
     width = max([len(str(x.path.relative_to(folder))) for x in rows] + [10])
     for x in rows:
         print(f"{str(x.path.relative_to(folder)).replace(chr(92), '/'):<{width}}  {x.state}"
-              + (f"  ({x.task})" if x.task else ""))
+              + (f"  ({x.task})" if x.task else "") + ("  prompt drift" if x.prompt_drift else ""))
     counts = {}
     for x in rows:
         counts[x.state] = counts.get(x.state, 0) + 1

@@ -566,7 +566,12 @@ def timeline_blocks(ctx, colour):
         if picks.get(lv):
             row["lines"] = ["Picked: " + ", ".join(picks[lv])]
         rows.append(row)
-    return [{"level_timeline": {"colour": colour, "rows": rows}}]
+    # a diagram doesn't split across pages: one of at most TIMELINE_ROWS rows each (20 rows overflow a page)
+    return [{"level_timeline": {"colour": colour, "rows": rows[i:i + TIMELINE_ROWS]}}
+            for i in range(0, len(rows), TIMELINE_ROWS)] or [{"level_timeline": {"colour": colour, "rows": []}}]
+
+
+TIMELINE_ROWS = 10
 
 
 GUIDE_EXPAND = {

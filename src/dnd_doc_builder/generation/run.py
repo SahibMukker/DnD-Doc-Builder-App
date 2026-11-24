@@ -65,6 +65,9 @@ def generate(client, pack, ctx, failed_dir=None) -> Generated:
         path = write_failed(pack, attempts, failed_dir)
         gaps = pack_gaps(r.messages)
         if gaps:
+            if any(m.code == "claims-sparse" for m in gaps):
+                raise GenerationFailed(f"{pack.target}: the claim check didn't run (too few claims, twice), not "
+                                       f"retried. Nothing was written; the reply is in {path}", path, gaps)
             raise GenerationFailed(f"{pack.target}: pack gap, not retried: " + "; ".join(m.what for m in gaps)
                                    + f". The pack must hold these entries. Nothing was written; the reply is in {path}",
                                    path, gaps)

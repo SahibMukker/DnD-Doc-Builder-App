@@ -81,3 +81,4 @@ generated:
   text_sha256: 8fc7f96a79afffe415fe224f22ce6ecf81d74d597371d559057e09ce9f7ed857
   prompt_version: style-2+8fda162dd3c0
   review_note: 'Sorcery Points and spell slots are separate resources: Font of Magic converts one into the other. Don''t call them one pool. Write spell names plain, without italics.'
+  request_sha256: 5a334c6ca0e87c527552022482b2d78ad8b0a2814db8e018b7f5e88ad00eaf2a

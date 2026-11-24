@@ -20,6 +20,7 @@ features:
     inputs_sha256: c0be8e069567744265dbe47312839c5ca77fd6cfe3451f720ea22f58988a2d2c
     text_sha256: 0f831c1ee77322bd3be428d6938a7b5f263dff7b2f6d6d2f1a300df43e182264
     prompt_version: style-2+8fda162dd3c0
+    request_sha256: 4d1418ee5c60dd1d87cacd872f6389860804861463a9f77a72bc1e10f8ad743f
 - name: Skillful
   rules_id: srd-5.2.1:species:human/skillful
   src: Human
@@ -36,6 +37,7 @@ features:
     inputs_sha256: c52c276117a9e3b8851a36ec659770496871bd7b963fb5617ba661f3b5e12468
     text_sha256: 06afa2bd3c6af3c4b385adc464a0d9e12e884dd3e1936c62957bfb3a3000d4dc
     prompt_version: style-2+8fda162dd3c0
+    request_sha256: b3146dd65112e92c20d63d999345ff61dd45c4c806f12b3ae8b31a0fdd968934
 - name: Versatile
   rules_id: srd-5.2.1:species:human/versatile
   src: Human
@@ -53,3 +55,4 @@ features:
     inputs_sha256: d8ca9340e5d743e06cb88ca72359c10c2ac887f21b0e7c5dd6f7cf96a0de8854
     text_sha256: 5be0446c82918c0c861e5118c7e676db518d3dac3992bfddf847c4466462dee2
     prompt_version: style-2+8fda162dd3c0
+    request_sha256: 71144699e197a8fb6c293ca8f0f26b7557d4fe8696fc2af78fe22339d7ce920c

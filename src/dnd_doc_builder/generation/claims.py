@@ -110,21 +110,62 @@ def messages(report: ClaimReport, pack_text: str) -> list:
     return out
 
 
+WORDS_PER_CLAIM = 40     # fewer claims than one per this many words of rules content: the check didn't run
+
+
+def content_words(blocks) -> int:
+    """Words of rules content: the section's lines without its bar and headings."""
+    n = 0
+    for b in blocks:
+        k, v = next(iter(b.items())) if isinstance(b, dict) else (b, None)
+        if k in ("section", "bar", "h3", "subhead"):
+            continue
+        n += sum(len(re.sub(r"^\[\d+\] (- )?", "", l).split()) for l in section_lines([b]))
+    return n
+
+
+def sparse(rep, blocks) -> bool:
+    return len(rep.claims) < content_words(blocks) / WORDS_PER_CLAIM
+
+
+def run_check(client, pack, blocks):
+    """(report or None, why, how many calls): the claim check, re-run once with the line-by-line
+    instruction when it returns too few claims to have read the section."""
+    from .validators import Message
+    meta = pack.meta()
+    meta.task = "claim-check"
+    ok = lambda t: [] if parse(t)[0] else [Message("V6", "reply", "not the claim schema", "the check failed", "warning")]
+    req = request(client, pack, blocks)
+    r = client.call(req, meta, validate=ok)
+    rep, why = parse(r.text)
+    if rep is not None and sparse(rep, blocks):
+        words = content_words(blocks)
+        nudge = (f"You returned {len(rep.claims)} claims for {words} words of rules content: too few, so the section "
+                 f"wasn't checked. Go through it line by line; every line that states a rule gives at least one claim. "
+                 f"Return the whole report again.")
+        req2 = dict(req, messages=list(req["messages"]) + [{"role": "assistant", "content": r.text},
+                                                            {"role": "user", "content": nudge}])
+        r = client.call(req2, meta, attempt=2, validate=ok)
+        rep, why = parse(r.text)
+        if rep is not None and sparse(rep, blocks):
+            return rep, "sparse", 2
+    return rep, why or r.outcome, 1 if r.request_id is None else 1
+
+
 def checker(client, pack, to_blocks):
     """A validators.Context.claim_check: runs V6 on a reply's mapped blocks (to_blocks(out))."""
-    from .validators import Message, rules_text
+    from .validators import Message
 
     def check(out):
         blocks = to_blocks(out)
-        meta = pack.meta()
-        meta.task = "claim-check"
-        r = client.call(request(client, pack, blocks), meta,
-                        validate=lambda t: [] if parse(t)[0] else [Message("V6", "reply", "not the claim schema",
-                                                                           "the check failed", "warning")])
-        rep, why = parse(r.text)
+        rep, why, _ = run_check(client, pack, blocks)
         if rep is None:
-            return [Message("V6", "claim check", "no report", f"the claim check failed ({why or r.outcome}): "
+            return [Message("V6", "claim check", "no report", f"the claim check failed ({why}): "
                                                                "review the section by hand", "warning")]
+        if why == "sparse":
+            return [Message("V6", "claim check", f"{len(rep.claims)} claims for {content_words(blocks)} words",
+                            "the claim check didn't read the section (too few claims, twice): it counts as not run",
+                            code="claims-sparse")]
         return messages(rep, pack_text(pack))
     return check
 

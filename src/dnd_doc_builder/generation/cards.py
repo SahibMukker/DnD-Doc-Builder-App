@@ -54,7 +54,8 @@ def owner_file(rules, rules_id: str) -> str:
     return f"{e.id}.yaml"
 
 
-def stamp(card: dict, rules, grounded_in, model: str, note: str | None = None, task: str = "card") -> dict:
+def stamp(card: dict, rules, grounded_in, model: str, note: str | None = None, task: str = "card",
+          request_sha256: str | None = None) -> dict:
     """A card (or library guide section, task library-guide) with its stamp. The reviewer's note is
     recorded as review_note, outside inputs_sha256."""
     from ..characters.sections import inputs_hash, text_hash
@@ -64,7 +65,8 @@ def stamp(card: dict, rules, grounded_in, model: str, note: str | None = None, t
             "generated": {"by": model, "task": task, "grounded_in": ids,
                           "inputs_sha256": inputs_hash(task, {}, None, rules, ids),
                           "text_sha256": text_hash(body), "prompt_version": prompt_version(),
-                          **({"review_note": note.strip()} if note else {})}}
+                          **({"review_note": note.strip()} if note else {}),
+                          **({"request_sha256": request_sha256} if request_sha256 else {})}}
 
 
 def library_section_check(rules, rules_id: str):

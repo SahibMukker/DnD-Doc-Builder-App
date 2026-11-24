@@ -50,6 +50,7 @@ class Generated(BaseModel):
     text_sha256: str = Field(pattern=HEX)
     prompt_version: str | None = None    # 3b: the prompt it was written with (generation.cards.prompt_version)
     review_note: str | None = None       # 3b: the reviewer's note it was written with (--note); not in inputs_sha256
+    request_sha256: str | None = Field(default=None, pattern=HEX)   # 3b: the accepted call's request (its replay key)
 
 
 # What each task reads. character: top-level character.yaml fields; resolver: resolver_outputs.
@@ -149,17 +150,24 @@ class SectionState:
     path: Path
     state: str               # hand-written | generated-current | stale | locked
     task: str | None = None
+    prompt_drift: bool = False   # written with another prompt_version than today's (information; never regenerates)
 
 
 def state_of(path, character: dict, resolution, rules) -> SectionState:
     blocks, meta = split(load(path).data, str(path))
     if meta is None:
         return SectionState(Path(path), "hand-written")
+    drift = meta.prompt_version is not None and meta.prompt_version != current_prompt_version()
     if text_hash(blocks) != meta.text_sha256:
-        return SectionState(Path(path), "locked", meta.task)
+        return SectionState(Path(path), "locked", meta.task, drift)
     if inputs_hash(meta.task, character, resolution, rules, meta.grounded_in) != meta.inputs_sha256:
-        return SectionState(Path(path), "stale", meta.task)
-    return SectionState(Path(path), "generated-current", meta.task)
+        return SectionState(Path(path), "stale", meta.task, drift)
+    return SectionState(Path(path), "generated-current", meta.task, drift)
+
+
+def current_prompt_version() -> str:
+    from ..generation.cards import prompt_version
+    return prompt_version()
 
 
 def section_paths(folder) -> list[Path]:

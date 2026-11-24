@@ -868,7 +868,7 @@ class _Resolver:
             self.conflict("always-prepared", f"{n_}: listed with domain: true, but nothing makes it always prepared")
         top = max(s["slots"]) if s["slots"] else 0
         for x in list(sc.cantrips) + list(sc.spells):
-            if x.source:
+            if x.source or getattr(x, "domain", False):      # always prepared (a subclass's spells): any list
                 continue
             sp = self.rules.by_name("spell", x.name)
             if sp is None:
