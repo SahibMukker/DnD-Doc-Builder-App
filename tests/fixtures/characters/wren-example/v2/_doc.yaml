@@ -1,0 +1,8 @@
+extends: base
+add:
+- file: combat-modes.yaml
+  after: attacks
+- file: concentration.yaml
+  after: tracker
+- file: your-turn.yaml
+  after: combat-modes

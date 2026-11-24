@@ -1,0 +1,53 @@
+generated:
+  by: claude-sonnet-5-5
+  task: guide.tips
+  grounded_in:
+  - fixture:class:warden/kindle
+  - fixture:class:warden/lantern-bearer
+  - fixture:class:warden/ward-techniques
+  - fixture:class:warden/ward-techniques/bright-ward
+  - fixture:class:warden/ward-techniques/steady-ward
+  - fixture:feat:river-sense
+  - fixture:species:fenling/fen-light
+  - fixture:species:fenling/riverborn
+  - fixture:spell:glimmer
+  - fixture:spell:lantern-ward
+  - fixture:spell:mend
+  - fixture:spell:spark
+  - fixture:spell:steady-light
+  - fixture:subclass:lantern-path/keepers-watch
+  - fixture:subclass:lantern-path/lantern-path-spells
+  - srd-5.2.1:feat:ability-score-improvement
+  - srd-5.2.1:rule:bonus-action
+  - srd-5.2.1:rule:bright-light
+  - srd-5.2.1:rule:cantrip
+  - srd-5.2.1:rule:concentration
+  - srd-5.2.1:rule:long-rest
+  - srd-5.2.1:rule:one-spell-with-a-spell-slot-per-turn
+  - srd-5.2.1:rule:ritual
+  inputs_sha256: a474334fdfe5571adc7dbb8746d6578593d6e6459f263eda384fde42ed703f13
+  text_sha256: 122f041ec14bc5aad097d5e600888715fec6f5e265ee495e54ccf8e855e2e1d0
+  prompt_version: style-2+5a4a507e7adc
+  review_note: 'Never write ''the pack'': say what the rules say.'
+  request_sha256: 16c98acbcfcef831a65916df90bfdfb27b5883977a03cd4c21d01b71ea0d61b5
+blocks:
+- h3: Rules people forget
+- bullets:
+  - '**Slot limit per turn.** You can spend a spell slot on only a single spell each turn. Steady Light (bonus action, level 1+ slot) and Mend (action, level 1+ slot) can''t both be cast with slots on the same turn. Spark is a cantrip and costs no slot, so it still fits beside either.'
+  - '**Concentration is fragile.** Steady Light needs Concentration for up to 1 minute. Any damage forces a Constitution save, and the DC is {{const(10)}} or half the damage, whichever is higher. Your save is {{sgn(save.con)}}. Starting another Concentration spell ends it.'
+  - '**Kindle is a bonus action.** You have {{col.kindle}} uses, and a Long Rest restores them. Spend one when a Short Rest is too far off, not at full HP.'
+  - '**Ritual casting costs time, not slots.** Lantern Ward is a ritual spell. Cast it as a Ritual and it takes 10 minutes longer but expends no slot. Do that whenever you aren''t in a fight.'
+  - '**Mend is always prepared.** Lantern Path Spells keeps it ready, so it doesn''t use one of your {{prepared}} prepared spells.'
+  - '**Your lantern is bright light.** Lantern Bearer sheds bright light for 20 feet. Keep allies inside that radius when you hold a dark corridor.'
+- h3: Small tricks
+- bullets:
+  - '**Pair your Ward Techniques.** You know Bright Ward and Steady Ward. Steady Ward is the repeatable one, so you can pick it again at a later choice if the rules offer it.'
+  - '**Use Keeper''s Watch early.** When an ally near you is hit, you can steady them. Stay close to the front line so that ally is always near you.'
+  - '**Glimmer is a free light source.** It is a cantrip you know from Fen Light, and it needs only a verbal component. Use it when your hands are full.'
+  - '**Riverborn helps on water.** You can hold your breath for a long time, so swimming scouting is yours to take.'
+  - '**Check River Sense before water checks.** Tell the DM which water you chose, river or lake, before you roll.'
+- h3: Common mistakes
+- bullets:
+  - Casting Steady Light while already concentrating on something else.
+  - Burning slots on Mend when Kindle would do the job.
+  - Forgetting that Ability Score Improvement can raise two scores by 1, or one by 2, and never above 20.

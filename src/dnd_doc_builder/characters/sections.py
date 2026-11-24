@@ -74,6 +74,12 @@ TASKS = {
     "guide.summary": {"character": ["build", "classes", "abilities", "choices", "spellcasting", "equipment"],
                       "resolver": ["level", "features", "spellcasting", "uses"]},
     "v2.roleplay": {"character": ["name", "short_name", "story", "build"], "resolver": []},
+    "v2.combat-modes": {"character": ["build", "classes", "abilities", "ac", "equipment"],
+                        "resolver": ["level", "features"]},
+    "v2.your-turn": {"character": ["build", "classes", "abilities", "choices", "spellcasting", "equipment"],
+                     "resolver": ["level", "features", "spellcasting", "uses"]},
+    "v2.concentration": {"character": ["build", "classes", "abilities", "spellcasting"],
+                         "resolver": ["level", "spellcasting"]},
 }
 
 

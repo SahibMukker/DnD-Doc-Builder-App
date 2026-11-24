@@ -1,0 +1,3 @@
+# Uses the base layout (dnd_doc_builder/layouts/base/). Add, replace or remove sections by name:
+# docs/DATA_FORMAT.md, "Base layouts". Named slots: <doc>/slots/<name>.yaml.
+extends: base

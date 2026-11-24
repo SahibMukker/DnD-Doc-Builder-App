@@ -6,12 +6,12 @@
   "container": null,
   "content": [
    {
-    "text": "{\"blocks\":[{\"kind\":\"para\",\"text\":\"{{short}} is a Fenling Warden of the Lantern Path, a Wanderer who carries the light ahead. Before the road, {{short}} was a Ferryhand, raised on a river ferry and still bound to it. Every crossing ends on the far bank, and {{short}} can't leave a lantern unlit. That is the drive behind every choice below: get people across, and keep the light burning while they go.\",\"title\":\"\",\"items\":[],\"header\":[],\"rows\":[]},{\"kind\":\"para\",\"text\":\"Read this guide in the order it is laid out. Start with \\\"Playing in combat\\\" for turn priorities, then \\\"Playing outside combat\\\" for what the lantern and the river give you away from a fight. \\\"Gear\\\" and \\\"Stats and feats\\\" cover what you carry and how your numbers are built. \\\"Build paths\\\" looks ahead to your next choices, and the level-by-level checklist tracks what arrives when. Finish with the tips, and keep the quick-glance summary beside you at the table.\",\"title\":\"\",\"items\":[],\"header\":[],\"rows\":[]}],\"grounded_in\":[\"fixture:class:warden\",\"fixture:subclass:lantern-path\",\"fixture:species:fenling\",\"fixture:background:ferryhand\"],\"reviewer_notes\":\"Backstory limited to the story fields (ferry upbringing, lantern flaw, ideal). Section names referenced by title only; no numbers or spells cited.  Word count is about 130.\"}",
+    "text": "{\"blocks\":[{\"kind\":\"para\",\"text\":\"{{short}} is a Fenling Warden of the Lantern Path, a Small river folk who carries light for others. {{short}} grew up on a river ferry and worked as a Ferryhand, and the story you wrote gives her a drive: \\\"Every crossing ends on the far bank.\\\" She can't leave a lantern unlit, and she carries the light for travellers. Play her as the one who gets people across.\",\"title\":\"\",\"items\":[],\"header\":[],\"rows\":[]},{\"kind\":\"para\",\"text\":\"Wisdom is your spellcasting ability, so your spells land at DC {{dc}} and {{sgn(atk)}} to hit. You have {{hp}} HP and AC {{ac}}. That makes you a sturdy caster who stays close to allies, heals them and steadies them, rather than a front-line fighter.\",\"title\":\"\",\"items\":[],\"header\":[],\"rows\":[]},{\"kind\":\"para\",\"text\":\"Read the sections in this order. Start with the combat and outside-combat sections for how you play a turn and a scene. Then use the gear and stats sections as reference. Come back to the build paths when you reach level 8 and need to choose a feat. Keep the tips and the quick-glance summary open at the table.\",\"title\":\"\",\"items\":[],\"header\":[],\"rows\":[]}],\"grounded_in\":[\"fixture:class:warden\",\"fixture:subclass:lantern-path\",\"fixture:species:fenling\",\"fixture:background:ferryhand\"],\"reviewer_notes\":\"Quoted the player's ideals and bonds fields for the drive. Described the role (heals and steadies allies) from Kindle, Mend and Keeper's Watch, but did not name them to avoid repeating other sections. Word count is about 130.\"}",
     "type": "text"
    }
   ],
   "diagnostics": null,
-  "id": "msg_011ChNRu3o4PiFuZDZZpQJr2",
+  "id": "msg_011ChNd5KHnmTNwaYduPrLRJ",
   "model": "claude-sonnet-5-5",
   "role": "assistant",
   "stop_details": null,
@@ -27,7 +27,7 @@
    "cache_read_input_tokens": 0,
    "inference_geo": "global",
    "input_tokens": 223,
-   "output_tokens": 489,
+   "output_tokens": 577,
    "output_tokens_details": {
     "thinking_tokens": 0
    },

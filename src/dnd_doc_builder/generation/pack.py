@@ -416,6 +416,11 @@ def character_layer(subject: Subject, consents=None):
         if e is not None and it.id not in ids:
             entries.append({"rules_id": it.id, **e.model_dump(by_alias=True, exclude_none=True, mode="json")})
             ids.add(it.id)
+    for lid in sorted(r.languages):                           # the languages the character knows
+        e = rules.get("language", lid)
+        if e is not None and _rid(e) not in ids:
+            entries.append({"rules_id": _rid(e), **e.model_dump(by_alias=True, exclude_none=True, mode="json")})
+            ids.add(_rid(e))
     if camp is not None:
         for e in sorted((x.entry for x in rules.entries.values() if x.layer.name == "campaign"), key=_rid):
             if _rid(e) not in ids:

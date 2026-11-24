@@ -1,0 +1,23 @@
+generated:
+  by: claude-sonnet-5-5
+  task: v2.combat-modes
+  grounded_in:
+  - fixture:spell:spark
+  - srd-5.2.1:armour:leather-armor
+  - srd-5.2.1:armour:shield
+  - srd-5.2.1:rule:utilize
+  - srd-5.2.1:weapon:dagger
+  inputs_sha256: d7e6f376c77d22d11e8d8531302844a5473e1922624cb7af2f176f3b19430291
+  text_sha256: cbb14c953b841eee1cce376c6409326d76e276c44f7f9cb85099a50dbf9f9510
+  prompt_version: style-2+5a4a507e7adc
+  request_sha256: fb67974b2aa26c9bc40d9506993efe33dcb3af542e3ee3b9952db07eee93b837
+blocks:
+- bar: Combat Modes
+- table:
+    widths: [0.1, 0.17, 0.34, 0.39]
+    header: [Mode, AC, Weapon or spell, When]
+    rows:
+    - [Shield up, '{{ac}}', '**Spark** (action, 60 ft) · dagger, Finesse', 'Default: front line, or any fight you can''t avoid']
+    - [Shield stowed, '{{ac_modes.no_shield}}', Dagger in each hand · **Spark**, 'Hands needed for the lantern, rope or kit']
+- callout: Your shield takes the Utilize action to Don or Doff. Stow it only when you have a turn to spare.
+- para: Throw a dagger (range 20/60 ft) when an enemy is out of reach, at {{sgn(mod.dex)}} plus {{sgn(pb)}} if proficient.

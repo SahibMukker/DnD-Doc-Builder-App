@@ -560,12 +560,50 @@ def _template_names(expr: str) -> set:
     return {n.id for n in ast.walk(tree) if isinstance(n, ast.Name)}
 
 
-def v3(ctx, out: GenOutput) -> list:
+# the contexts check_math scans in a built PDF (check_math.mentions_to_review), and "+N to hit": a number
+# there is always a template or {{const(N)}}, whatever its value, so the build never shows a mention
+CHECK_MATH = [re.compile(p) for p in (
+    r"\bDC (\d+)", r"[Ss]pell attack ([+-]\d+)", r"(?<![+\d])\b(?:AC|Armou?r Class|ARMOU?R CLASS) (\d+)\b",
+    r"(?<![+\-\d])\b(\d+) AC\b", r"\b(?:[Hh]it [Pp]oints|HIT POINTS|HP):? (\d+)\b", r"\b(\d+) HP (?:max|maximum)\b",
+    r"\b(\d+d\d+(?: \+ \d+d\d+)*) Hit Dice\b", r"\bHit Dice:? (\d+d\d+(?: \+ \d+d\d+)*)",
+    r"\bHit Dice \((d\d+)\) (\d+)\b", r"(?<![\w])([+\-−]\d+) to hit\b")]
+
+
+def check_math_numbers(s: str) -> list:
+    """(match text, span) of every number in a check_math context of `s` (templates already out)."""
+    return [(m.group(0), m.span()) for rx in CHECK_MATH for m in rx.finditer(s)]
+
+
+LABEL_END = re.compile(r"\b(?:AC|DC|HP|Hit Points|Armou?r Class|[Ss]pell attack|Hit Dice)$")
+
+
+def cell_joins(out: GenOutput) -> list:
+    """V3: a table cell ending in a check_math label (AC, DC, HP...) whose next cell, in reading order,
+    starts with a number: the PDF's text joins them ("unarmoured AC" + "3" reads "AC 3")."""
     msgs = []
+    for i, b in enumerate(out.blocks):
+        if b.kind != "table":
+            continue
+        cells = [(f"blocks[{i}].header[{j}]", c) for j, c in enumerate(b.header)]
+        cells += [(f"blocks[{i}].rows[{r}][{j}]", c) for r, row in enumerate(b.rows) for j, c in enumerate(row)]
+        for (loc, a), (_, nxt) in zip(cells, cells[1:]):
+            pa, pn = plain(a)[0].rstrip(" .;:"), plain(nxt)[0].lstrip()
+            if LABEL_END.search(pa) and re.match(r"[+\-−]?\d", pn):
+                msgs.append(Message("V3", loc, f"{pa[-20:]!r} then {pn[:10]!r}", "the PDF reads this cell and the next "
+                                                                                  "as one number for check_math: don't "
+                                                                                  "end a cell with AC, DC or HP"))
+    return msgs
+
+
+def v3(ctx, out: GenOutput) -> list:
+    msgs = cell_joins(out)
     rnums, allnums, dice = pack_numbers(ctx)
     derived = derived_values(ctx)
     for loc, text, _ in fields(out):
         s, _, exprs = plain(text)
+        for what, _ in check_math_numbers(s):
+            msgs.append(Message("V3", loc, repr(what), "check_math scans this in the built PDF: write the number as a "
+                                                       "template, or as {{const(N)}} if the rules text states it"))
         for e in exprs:
             m = re.fullmatch(r"\s*const\(\s*(\d+)\s*\)\s*", e)
             if m:
@@ -789,8 +827,9 @@ def _mentions(subject, folder: Path, doc: str) -> Counter:
     ch = Character(folder, library_dirs=subject.library_dirs, campaign_dirs=subject.campaign_dirs)
     context_for(ch, load_rules(private=subject.private), draft=True)
     c = Counter()
+    from ..check_math import skip_consts
     for p in find_pdfs(ch, out):
-        c.update((h.label, h.value) for h in mentions_to_review(ch, pdf_text(p)))
+        c.update((h.label, h.value) for h in skip_consts(mentions_to_review(ch, pdf_text(p)), p))
     return c
 
 
@@ -814,18 +853,9 @@ def v5(ctx, out: GenOutput) -> list:
         except (ContentError, TemplateError, ValueError) as e:
             return [Message("V5", "build", "the draft build failed", str(e))]
     new = now - ctx._cache["v5_base"]
-    consts = Counter()
-    for _, text, _ in fields(out):
-        for m in TEMPLATE_RE.finditer(text):
-            c = re.fullmatch(r"\s*const\(\s*(\d+)\s*\)\s*", m.group(1))
-            if c:
-                consts[c.group(1)] += 1
     msgs = []
     for (label, value), n in sorted(new.items()):
         for _ in range(n):
-            if consts[value] > 0:
-                consts[value] -= 1
-                continue
             msgs.append(Message("V5", "build", f"{label} {value}", "the draft build shows a number that isn't the "
                                                                    "character's current one (check_math)"))
     return msgs

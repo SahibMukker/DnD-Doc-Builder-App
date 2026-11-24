@@ -1,0 +1,16 @@
+generated:
+  by: claude-sonnet-5-5
+  task: guide.intro
+  grounded_in:
+  - fixture:background:ferryhand
+  - fixture:class:warden
+  - fixture:species:fenling
+  - fixture:subclass:lantern-path
+  inputs_sha256: 7e7ae7e3f76cacd3cd8fe70734c313eeeac16c686635cc10b3ad13d683405ea6
+  text_sha256: c1f2f8fb64c08cdd26800a30851ea9f9700fe159ada445dce4e79583c875fb5a
+  prompt_version: style-2+5a4a507e7adc
+  request_sha256: a43f9469d56a7e67dd6a52d43a9c2abe44ecfacf273830dd1cf97d4c273955f5
+blocks:
+- para: '{{short}} is a Fenling Warden of the Lantern Path, a Small river folk who carries light for others. {{short}} grew up on a river ferry and worked as a Ferryhand, and the story you wrote gives her a drive: "Every crossing ends on the far bank." She can''t leave a lantern unlit, and she carries the light for travellers. Play her as the one who gets people across.'
+- para: Wisdom is your spellcasting ability, so your spells land at DC {{dc}} and {{sgn(atk)}} to hit. You have {{hp}} HP and AC {{ac}}. That makes you a sturdy caster who stays close to allies, heals them and steadies them, rather than a front-line fighter.
+- para: Read the sections in this order. Start with the combat and outside-combat sections for how you play a turn and a scene. Then use the gear and stats sections as reference. Come back to the build paths when you reach level 8 and need to choose a feat. Keep the tips and the quick-glance summary open at the table.

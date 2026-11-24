@@ -40,6 +40,7 @@ class Mention:
     label: str      # "DC" or "spell attack"
     value: str      # the number as printed, e.g. "13" or "+5"
     context: str    # surrounding text
+    before: str = ""    # the text just before the number (to match a const() the renderer logged)
 
 
 def derived_numbers(ch):
@@ -268,13 +269,41 @@ def mentions_to_review(ch, text):
                 good = ok(value)
             if not good:
                 s = max(0, m.start() - CONTEXT_BEFORE)
-                hits.append(Mention(label, value, text[s:m.end() + CONTEXT_AFTER]))
+                b = m.start(1) if m.lastindex else m.start()
+                hits.append(Mention(label, value, text[s:m.end() + CONTEXT_AFTER], text[max(0, b - 40):b]))
     return hits
 
 
+def _squash(s: str) -> str:
+    return re.sub(r"\s+", "", s.replace("’", "'"))
+
+
+def skip_consts(hits, pdf):
+    """The mentions without the ones the renderer printed from {{const(N)}} (the PDF's sidecar,
+    render.consts_sidecar): a mention is skipped when its number and the text just before it match a
+    logged const, each logged const once. A plain number elsewhere stays a mention."""
+    import json
+    side = str(pdf) + ".consts.json"
+    if not os.path.isfile(side):
+        return hits
+    pool = [dict(x, key=_squash(x["before"])[-12:]) for x in json.load(open(side, encoding="utf-8"))["consts"]]
+    out = []
+    for h in hits:
+        b = _squash(h.before)
+        k = next((i for i, x in enumerate(pool) if x["value"] == h.value.lstrip("+") and x["key"] and b.endswith(x["key"])),
+                 None)
+        if k is None:
+            out.append(h)
+        else:
+            pool.pop(k)
+    return out
+
+
 def check_math(ch, pdf_dir):
-    """Returns (derived-number lines, {pdf filename: [Mention, ...]})."""
-    return derived_numbers(ch), {os.path.basename(p): mentions_to_review(ch, pdf_text(p)) for p in find_pdfs(ch, pdf_dir)}
+    """Returns (derived-number lines, {pdf filename: [Mention, ...]}); numbers written as {{const(N)}}
+    aren't mentions (skip_consts)."""
+    return derived_numbers(ch), {os.path.basename(p): skip_consts(mentions_to_review(ch, pdf_text(p)), p)
+                                 for p in find_pdfs(ch, pdf_dir)}
 
 
 def report(ch, pdf_dir):

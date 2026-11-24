@@ -1,0 +1,28 @@
+generated:
+  by: claude-sonnet-5-5
+  task: v2.roleplay
+  grounded_in:
+  - fixture:background:ferryhand
+  - fixture:class:warden
+  - fixture:species:fenling
+  - fixture:subclass:lantern-path
+  inputs_sha256: 70ccc8a7a64b0e573af01685796b457cc090e33c1d3d7718e20197f1f6708488
+  text_sha256: 54bcccb5cfb5572bf5524e3b80061e4569be567d445895edf209f0f66f5175d0
+  prompt_version: style-2+5a4a507e7adc
+  review_note: Write about Wren herself, from her story fields; don't describe the fields or count them.
+  request_sha256: 4654e3a1bb499a6238f510a8c0f1531383a006aaf25aeaeead1c7bcebf897505
+blocks:
+- table:
+    widths: [0.37, 0.63]
+    header: [Story thread, How to play it at the table]
+    rows:
+    - ['Quiet on the water, loud on land', 'Stay calm and sparing with words when crossing water. On solid ground, let Wren be bold and noisy.']
+    - [Every crossing ends on the far bank, Push the party to finish what it starts. Wren doesn't leave a crossing half done.]
+    - [The ferry she grew up on, 'Offer ferry talk when a river, boat or crossing comes up. Wren measures places against it.']
+    - [Can't leave a lantern unlit, 'Light the lantern first, before anything else. Wren reaches for it when the light goes out.']
+    - [The Ferry Guild, Wren wears the guild badge. Treat guild folk as people she can ask for help.]
+- bullets:
+  - '**Carry the light.** Wren carries the light for travellers. Speak up for the slowest member of the group and wait for them at the bank.'
+  - '**Use the Ferryhand habit.** Wren is a Fenling who worked the ferries. Offer to take the first watch on a crossing or a river road.'
+  - '**Keep the brass whistle.** Wren owns a brass whistle. Bring it out when you want to call the party together.'
+- callout: When the lantern goes dark, Wren notices first. Make that your first reaction, in or out of combat.

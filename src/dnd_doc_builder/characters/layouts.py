@@ -132,8 +132,10 @@ def doc_paths(folder: Path, d, doc: str) -> list[Path]:
             order.insert(0, name)
         elif a.after in order:
             order.insert(order.index(a.after) + 1, name)
+        elif f"own:{a.after}" in order:                  # after one of the character's own sections, added above
+            order.insert(order.index(f"own:{a.after}") + 1, name)
         else:
-            raise ContentError(f"{where}: add {a.file}: no base section {a.after!r} to put it after")
+            raise ContentError(f"{where}: add {a.file}: no base section {a.after!r} (nor an own section added above) to put it after")
         paths[name] = folder / a.file
         used.append(a.file)
     present = {p.name for p in folder.glob("*.yaml") if p.name != DOC_FILE}

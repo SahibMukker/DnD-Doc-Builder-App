@@ -1,0 +1,31 @@
+generated:
+  by: claude-sonnet-5-5
+  task: guide.build-paths
+  grounded_in:
+  - fixture:class:warden
+  - fixture:class:warden/ability-score-improvement
+  - fixture:spell:lantern-ward
+  - fixture:spell:mend
+  - fixture:spell:steady-light
+  - fixture:subclass:lantern-path
+  - srd-5.2.1:feat:ability-score-improvement
+  - srd-5.2.1:feat:grappler
+  - srd-5.2.1:rule:advantage
+  - srd-5.2.1:rule:concentration
+  - srd-5.2.1:rule:grappling
+  - srd-5.2.1:rule:ritual
+  - srd-5.2.1:rule:unarmed-strike
+  inputs_sha256: 4709ab88b481a7c8b40da5c5743d13d9200b5ebd8c87b95fccfe47a432365ec6
+  text_sha256: 926b95451ec0d31af256815753b19c8c294da04153da1b2f2ae5a79a3e0630d7
+  prompt_version: style-2+5a4a507e7adc
+  request_sha256: 700625729cf4a08d98f2b81b803d398da0a0ae2bbd56d5fee65e280f05b4dd10
+blocks:
+- para: '{{short}} has two choice levels coming: level 8 and level 12. Each offers the same two feats, Ability Score Improvement or Grappler. Level 6 brings Deep Lantern from Lantern Path, and the class table gives the Warden nothing else new until level 7, when you gain level 3 spell slots.'
+- h3: Three directions
+- bullets:
+  - '**Caster first.** Put Ability Score Improvement into Wisdom at levels 8 and 12. Your Wisdom is {{score.wis}} now, and the feat can''t raise a score above 20. Strength: higher DC {{dc}} and {{sgn(atk)}} to hit improve with it. Weakness: you stop growing once Wisdom hits 20, so the level 12 pick is weaker.'
+  - '**Sturdy healer.** Take Ability Score Improvement at level 8 and spend it on Constitution, which is {{score.con}}. Strength: more Hit Points ({{hp}} now) and better Concentration saves for Steady Light. Weakness: your spell DC and attack bonus stay where they are.'
+  - '**Wrestler.** Take Grappler at level 8 and again, if you like, nothing at 12 (it isn''t repeatable), so level 12 goes to Ability Score Improvement. Grappler raises Strength or Dexterity by 1 and gives Advantage on attack rolls against a creature Grappled by you. Strength: it lets you pin a foe for your allies. Weakness: it needs Strength or Dexterity 13+ and an Unarmed Strike, and {{short}}''s Strength modifier is only {{sgn(mod.str)}}.'
+- h3: Spells to prepare
+- para: The class table raises your prepared spells at level 9, and your cantrips at level 10. You will gain level 3 spell slots at level 7, so plan what you swap in then. Mend stays prepared in every path. Lantern Ward can be cast as a Ritual, which costs no slot, so keep it if you want a spare slot for Mend.
+- para: '**Recommendation:** take the caster-first path. {{short}} is a Wisdom caster with a lantern, not a fighter, and every point of Wisdom feeds your {{sgn(atk)}} spell attack, your DC {{dc}} and your Perception. Choose Grappler only if the DM''s table rewards close-quarters play.'

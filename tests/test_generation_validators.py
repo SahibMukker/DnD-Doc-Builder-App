@@ -487,3 +487,22 @@ def test_v4_backticks_and_the_prompts_own_words(combat, text, fails):
 def test_v3_the_edition_years_are_fine(combat):
     assert not check(combat, output(blk("para", "Under the 2014 rules it differs; in this 2024 game ask the DM. "
                                                 + FILL * 14)), "V3")
+
+
+@pytest.mark.parametrize("text, fails", [
+    ("Unarmored, your AC 10 + Dex + Cha.", True), ("Unarmored, your AC {{const(10)}} + Dex + Cha.", False),
+    ("Beat a DC 13 save.", True),                                  # 13 is no value of Wren's: still a mention
+    ("Roll with +6 to hit.", True), ("Roll with {{sgn(atk)}} to hit.", False),
+    ("You have Hit Points 40 now.", True), ("You have {{hp}} Hit Points.", False)])
+def test_v3_check_math_contexts_take_only_templates_or_const(combat, text, fails):
+    msgs = [m for m in check(combat, output(blk("para", text + " " + FILL * 14)), "V3") if "check_math" in m.why]
+    assert bool(msgs) == fails, text
+
+
+def test_v3_a_cell_ending_in_a_label_before_a_number_fails(combat):
+    t = output(blk("table", header=["Level", "Gain"], rows=[["3", "Charisma added to unarmoured AC"], ["3", "Spells"]]),
+               blk("para", FILL * 14))
+    assert any("one number for check_math" in m.why for m in check(combat, t, "V3"))
+    ok = output(blk("table", header=["Level", "Gain"], rows=[["3", "Charisma added to your unarmoured AC too"],
+                                                             ["3", "Spells"]]), blk("para", FILL * 14))
+    assert not [m for m in check(combat, ok, "V3") if "one number" in m.why]

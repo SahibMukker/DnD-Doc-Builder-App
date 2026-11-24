@@ -1,0 +1,22 @@
+generated:
+  by: claude-sonnet-5-5
+  task: guide.glance
+  grounded_in:
+  - fixture:class:warden
+  - fixture:class:warden/kindle
+  - fixture:spell:mend
+  - fixture:spell:steady-light
+  - fixture:subclass:lantern-path
+  - srd-5.2.1:rule:concentration
+  - srd-5.2.1:rule:passive-perception
+  - srd-5.2.1:rule:spellcasting-focus
+  inputs_sha256: f7a3fac6b6f256103cfba9889f782b71f95cd9be56bd7490bd875be54c7703d9
+  text_sha256: fc35f7b498105d0f10ba4b69a8edd2038718eb5244f8d455fec2b1634c086202
+  prompt_version: style-2+5a4a507e7adc
+  request_sha256: 6a05e992431b00f62e71ba82df99d79fa85fb07174970950403de8455f94741e
+blocks:
+- bullets:
+  - '**Wisdom caster.** Your spell save DC is {{dc}} and your spell attack is {{sgn(atk)}}. You have {{slots[1]}} level 1 and {{slots[2]}} level 2 spell slots, and {{prepared}} prepared spells.'
+  - '**Healer on call.** Kindle (bonus action, {{col.kindle}} uses per Long Rest) restores a little health. Mend is always prepared as a Lantern Path spell.'
+  - '**Sturdy and watchful.** You have AC {{ac}}, {{hp}} HP and passive Perception {{10 + skill(''Perception'')}}. Your Medicine is {{sgn(skill(''Medicine''))}}.'
+  - '**Light bearer.** Your lantern is your Spellcasting Focus. Steady Light needs Concentration, so it competes with any other Concentration spell you cast.'

@@ -353,6 +353,7 @@ class Character:
     def __init__(self, folder, library_dirs=(), campaign_dirs=()):
         self.folder = os.path.abspath(folder)
         self.library_dirs = [os.path.abspath(p) for p in library_dirs]
+        self.const_log = {}      # {(where, text, offset): {value, before}}: every {{const(N)}} filled (check_math)
         self.campaign_dirs = [os.path.abspath(p) for p in campaign_dirs]
         # True while building from YAML content: library text is Markdown-lite (rendered when
         # loaded), and t() / tt() pass already-rendered text through unchanged. See markdown_text().
@@ -582,9 +583,22 @@ class Character:
                     for k, v in obj.items()}
         return obj
 
+    def log_consts(self, text, where=None):
+        """Record each {{const(N)}} in `text` with the text just before it, so check_math can skip exactly
+        that occurrence of N in the PDF (render writes the log next to each PDF: consts_sidecar)."""
+        if not isinstance(text, str) or "const(" not in text:
+            return
+        for m in TEMPLATE_RE.finditer(text):
+            c = re.fullmatch(r"\s*const\(\s*(\d+)\s*\)\s*", m.group(1))
+            if c:
+                before = TEMPLATE_RE.sub(" ", text[:m.start()]).replace("*", "").replace("\\", "")
+                self.const_log[(where, text, m.start())] = {"value": c.group(1), "before": before[-40:],
+                                                            "where": where or ""}
+
     def md(self, text, where=None):
         """Markdown-lite paragraph text -> ReportLab markup, templates filled (results escaped)."""
         from .markdown_lite import MarkdownError, MarkupError, md_to_rl
+        self.log_consts(text, where)
         ns = self.ns()
         try:
             return md_to_rl(text, fill=lambda e: self.eval_template(e, where, ns))
@@ -594,6 +608,7 @@ class Character:
     def plain(self, text, where=None):
         """A plain-text field (drawn as is): templates filled, no markup allowed."""
         from .markdown_lite import MarkdownError, plain
+        self.log_consts(text, where)
         ns = self.ns()
         try:
             return plain(text, fill=lambda e: self.eval_template(e, where, ns))
@@ -640,6 +655,7 @@ class Character:
         """Fill {{ expression }} placeholders, e.g. 'DC {{8 + pb + mod.cha}}' -> 'DC 9'."""
         if self.markdown or not isinstance(text, str) or "{{" not in text:
             return text
+        self.log_consts(text, where)
         ns = self.ns()
         return TEMPLATE_RE.sub(lambda m: str(self.eval_template(m.group(1), where, ns)), text)
 

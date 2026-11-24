@@ -1,0 +1,33 @@
+generated:
+  by: claude-sonnet-5-5
+  task: guide.spells
+  grounded_in:
+  - fixture:class:warden/kindle
+  - fixture:spell:glimmer
+  - fixture:spell:lantern-ward
+  - fixture:spell:mend
+  - fixture:spell:river-call
+  - fixture:spell:spark
+  - fixture:spell:steady-light
+  - srd-5.2.1:rule:cantrip
+  - srd-5.2.1:rule:concentration
+  - srd-5.2.1:rule:one-spell-with-a-spell-slot-per-turn
+  - srd-5.2.1:rule:ritual
+  inputs_sha256: 6ae0b4848364b9824da1fba7b8769dd4a44900ae0dd9203b3abb0fd6c47e5d57
+  text_sha256: 18c8d3addd7e044a3a9d2f6b50c28361807807577115bc27606e77d17edca291
+  prompt_version: style-2+5a4a507e7adc
+  request_sha256: 67632f27e338268ec95655e540c18bab2b64bc8d77f96667794a3d55e2ccf5b1
+blocks:
+- para: '{{short}} has {{slots[1]}} level 1 spell slots and {{slots[2]}} level 2 spell slots, and prepares {{prepared}} spells. Save slots for Mend and Lantern Ward. Let the cantrips do the routine work.'
+- h3: Which spells to lean on
+- bullets:
+  - '**Spark first.** Spark (action, cantrip) hits a creature from 60 feet and costs no slot. Your spell attack is {{sgn(atk)}} to hit, so most turns end here.'
+  - '**Mend for emergencies.** Mend (action, level 1+ slot) is always prepared and heals a creature you touch. Cast it when an ally is down or near it, and use a higher slot only if a level 1 slot won''t do.'
+  - '**Lantern Ward before trouble.** Lantern Ward (action, level 2 slot) wraps one ally in light from 30 feet. It carries the Ritual tag, so cast it as a Ritual outside combat and keep the slot.'
+  - '**Steady Light with care.** Steady Light (bonus action, level 1 slot) needs Concentration for up to 1 minute. You cannot cast another spell with a slot that turn, so Mend and Steady Light never share a turn.'
+  - '**River Call and Glimmer for travel.** River Call (action, level 1 slot) tells you which way the river runs. Glimmer (action, cantrip) makes a touched object glow. Neither costs much, but neither wins a fight.'
+- h3: Slots to save
+- para: Keep a level 1 slot for Mend at all times. Level 2 slots are for Mend at a higher level, since its healing grows with slot level. You also have Kindle ({{col.kindle}} uses per Long Rest, bonus action), so use that before spending a slot on minor healing.
+- callout:
+    text: If you take damage while concentrating on Steady Light, you make a Constitution save at DC {{const(10)}} or half the damage, whichever is higher. Your save is {{sgn(save.con)}}. Drop the spell rather than risk losing it mid-fight.
+    title: Protect your Concentration

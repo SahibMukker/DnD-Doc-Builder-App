@@ -1,0 +1,24 @@
+generated:
+  by: claude-sonnet-5-5
+  task: guide.summary
+  grounded_in:
+  - fixture:class:warden/kindle
+  - fixture:class:warden/lantern-bearer
+  - fixture:spell:mend
+  - fixture:spell:steady-light
+  - fixture:subclass:lantern-path/keepers-watch
+  - srd-5.2.1:feat:ability-score-improvement
+  - srd-5.2.1:rule:action
+  - srd-5.2.1:rule:bonus-action
+  - srd-5.2.1:rule:concentration
+  inputs_sha256: 4a2b570cc304e4968cacd852391e3111742fb0ed9524902027a294549bbbdd2b
+  text_sha256: 108a4e375e775c30869c6a98fb67a259e12ae1ea58303c31b8b03d00547bfb15
+  prompt_version: style-2+5a4a507e7adc
+  request_sha256: 4375bf7cecb464bdd63b27efa483ff8a7c3aff4d01e9d418effd5342b8426fa0
+blocks:
+- para: '{{short}} is a Wisdom caster who keeps the party standing: you carry the light, heal in small doses and watch allies from the back of the line. You never need to be the loudest voice in the fight, only the steadiest.'
+- bullets:
+  - '**Spend Kindle early.** Kindle (bonus action, {{col.kindle}} uses per Long Rest) restores a little health and leaves your action free. Use it when an ally drops low, then act as normal.'
+  - '**Use Keeper’s Watch on a hit.** When an ally near you is hit, you can steady them. Stay within reach of the ally taking the most hits so the feature is always available.'
+  - '**Hold slots for Mend.** You have {{slots[1]}} level 1 slots and {{slots[2]}} level 2 slots. Mend (action, always prepared) is your reliable heal, so don''t burn every slot on Steady Light, which needs Concentration.'
+- para: At level 8 your next Ability Score Improvement lets you raise Wisdom again or take a feat from the list. Whatever you choose, keep your spell save DC at {{dc}} or higher and keep your lantern lit.

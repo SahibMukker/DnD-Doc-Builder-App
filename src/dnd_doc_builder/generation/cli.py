@@ -187,6 +187,68 @@ def cmd_library_guide(a):
     return 0
 
 
+def cmd_guide(a):
+    """T2: a character's guide slots and v2 sections (generation/guide.py)."""
+    from ..characters.layouts import uses_base
+    from ..characters.models import CharacterFile
+    from ..characters.resolve import resolve
+    from ..characters.sections import LockedError
+    from . import claims as V6
+    from . import guide as GD
+    from . import pack as P
+    from .run import generate
+    from .validators import character_context
+    subj = P.locate(a.slug, a.characters)
+    if not uses_base(subj.folder):
+        raise GenerationError(f"{subj.slug}: no base layouts (extends: base); `claude guide` fills named slots")
+    *_, (d, c, rules, r, ch) = P.character_layer(subj)
+    res = resolve(c, rules, check_fields=False)
+    slots = a.section or GD.slots_for(subj, ch)
+    specs = P.slot_specs()
+    for slot in slots:
+        if slot not in specs:
+            raise GenerationError(f"unknown section {slot!r}: one of {', '.join(GD.GUIDE_SLOTS + ('v2.roleplay',) + GD.V2_SECTIONS)}")
+    for slot in slots:
+        spec = specs[slot]
+        target = GD.path_of(subj.folder, slot, spec)
+        st = GD.state(target, d, res, rules)
+        if a.write and st == "hand-written":
+            print(f"{slot}: {target.name} is hand-written: never replaced (D7); skipped")
+            continue
+        if a.write and st == "locked":
+            if not a.force:
+                print(f"{slot}: {target.name} is locked (edited by hand): pass --force to replace it; skipped")
+                continue
+            if input(f"{slot}: replace the hand-edited {target.name}? [y/N] ").strip().lower() != "y":
+                print(f"{slot}: kept")
+                continue
+        pk = P.character_pack(subj, slot).with_note(a.note)
+        ctx = character_context(subj, pk)
+        client = Client("claude guide", mode=a.mode, cap=a.cap)
+        ctx.claim_check = V6.checker(client, pk, lambda out, spec=spec: M.to_section(out, spec))
+        g = generate(client, pk, ctx)
+        data, dd, rr, rules_ = GD.stamped(g.output, spec, slot, subj, g, a.note,
+                                          g.result.response.get("model") or client.cfg.task(pk.task).model)
+        if a.write:
+            prev = GD.write(subj.folder, slot, spec, data, dd, rr, rules_, a.force)
+            dest = target
+        else:
+            dest = GD.CACHE / subj.slug / target.relative_to(subj.folder)
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            dest.write_bytes(dump_yaml(data).encode("utf-8"))
+            prev = st
+        print(f"== {slot} ({prev} -> generated)")
+        print(dump_yaml(data["blocks"]), end="")
+        _report(client, pk, g, dest, a.write)
+        print(f"run cost: ${client.spent:.4f}")
+    return 0
+
+
+def dump_yaml(v):
+    from ..content_yaml import dump
+    return dump(v)
+
+
 def cmd_claims(a):
     """V6 on a library guide section already in the library (committed, else private)."""
     from ..content_yaml import load
@@ -264,9 +326,10 @@ def cmd_contract(a):
 
 def run(fn, a):
     """Run a command; the layer's errors are one scrubbed line and exit 1 (never a traceback with data)."""
+    from ..characters.sections import LockedError
     try:
         return fn(a)
-    except (CapExceeded, ConsentError, ReplayMissing, NoKeyError, GenerationError) as e:
+    except (CapExceeded, ConsentError, ReplayMissing, NoKeyError, GenerationError, LockedError) as e:
         print(f"error: {scrub(e)}", file=sys.stderr)
         return 1
 
@@ -301,6 +364,15 @@ def add_parsers(sub):
     q.add_argument("--note", metavar="TEXT", help="a reviewer's note for this version (section layer; `review_note`)")
     _common(q)
     q.set_defaults(func=lambda a: run(cmd_library_guide, a))
+    q = csub.add_parser("guide", help="write a character's guide slots and v2 sections (T2)")
+    q.add_argument("slug", help="a character folder or slug")
+    q.add_argument("--section", action="append", metavar="SLOT", help="guide.<x> or v2.<x> (repeatable); default: all")
+    q.add_argument("--write", action="store_true", help="into the character folder (default: .cache/generation/<slug>/)")
+    q.add_argument("--force", action="store_true", help="also replace a locked (hand-edited) section; asks y/N")
+    q.add_argument("--note", metavar="TEXT", help="a reviewer's note for this version (section layer; `review_note`)")
+    q.add_argument("--characters", action="append", default=[], metavar="DIR")
+    _common(q)
+    q.set_defaults(func=lambda a: run(cmd_guide, a))
     q = csub.add_parser("claims", help="V6, the claim check, on a library guide section in the library")
     q.add_argument("rules_id")
     q.add_argument("--private", action="append", default=[], metavar="DIR")

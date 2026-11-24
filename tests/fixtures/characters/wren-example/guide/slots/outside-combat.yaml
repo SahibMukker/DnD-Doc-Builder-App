@@ -1,0 +1,47 @@
+generated:
+  by: claude-sonnet-5-5
+  task: guide.outside-combat
+  grounded_in:
+  - fixture:feat:river-sense
+  - fixture:gear:healers-kit
+  - fixture:species:fenling/fen-light
+  - fixture:species:fenling/riverborn
+  - fixture:spell:glimmer
+  - fixture:spell:lantern-ward
+  - fixture:spell:river-call
+  - srd-5.2.1:rule:influence
+  - srd-5.2.1:rule:long-rest
+  - srd-5.2.1:rule:passive-perception
+  - srd-5.2.1:rule:ritual
+  - srd-5.2.1:rule:search
+  - srd-5.2.1:rule:study
+  - srd-5.2.1:tool:herbalism-kit
+  inputs_sha256: 037b92d3eb5200cbeeed7dd9911fdbbc5dc7cd751a507c4f24777a5c19c29665
+  text_sha256: 63f375398c4fcffc577e2e8abf18b1c8541c31e2e34bb741ad545e41476b5ac6
+  prompt_version: style-2+5a4a507e7adc
+  request_sha256: e7dcde979db4bcfbad17d1202ffe5e1aff131805a99b3d50a9058d64b02eefd6
+blocks:
+- h3: Skills and senses
+- para: '{{short}} is the party''s eyes. Wisdom is your best ability, so Wisdom checks are where you shine: Perception is {{sgn(skill(''Perception''))}} (passive {{10 + skill(''Perception'')}}), Medicine {{sgn(skill(''Medicine''))}}, Insight {{sgn(skill(''Insight''))}}. Nature is {{sgn(skill(''Nature''))}} and Survival {{sgn(skill(''Survival''))}}.'
+- table:
+    widths: [0.35, 0.17, 0.48]
+    header: [Situation, Action to take, Best skill]
+    rows:
+    - [Something is hidden or off, Search action, 'Perception {{sgn(skill(''Perception''))}}']
+    - [Reading a person's mood, Search action, 'Insight {{sgn(skill(''Insight''))}}']
+    - [Tracks or food, Search action, 'Survival {{sgn(skill(''Survival''))}}']
+    - [Ailment or cause of death, Search action, 'Medicine {{sgn(skill(''Medicine''))}}']
+    - [Recalling terrain or weather, Study action, 'Nature {{sgn(skill(''Nature''))}}']
+- h3: Features that help between fights
+- bullets:
+  - '**Read the water.** River Sense is your origin feat, and you chose river. Use it when the party crosses, follows or camps by a river. Ask the DM what it tells you in a given scene, since its text only says you read that water well.'
+  - '**Light the way.** Fen Light gives you the Glimmer cantrip (action, no slot). Touch an object and it glows softly for 1 hour, so a scout, a door or a rope can carry light without spending your slots.'
+  - '**Hold your breath.** Riverborn lets you hold your breath for a long time. Offer to swim a flooded passage or check a submerged lock.'
+  - '**Cast the ritual.** Lantern Ward is a level 2 ritual. Cast it as a Ritual and it takes 10 minutes longer but spends no slot, so use it at camp or before a quiet approach.'
+  - '**Find the river.** River Call (action, level 1 slot) lets you hear the river and know which way it runs. It lasts 10 minutes and needs no Concentration, so lost travellers get a heading cheaply.'
+  - '**Treat the wounded.** You carry a Healer''s Kit and an Herbalism Kit. Use the kits and Medicine {{sgn(skill(''Medicine''))}} to deal with injuries and plants when time allows, and keep your Mend slots for fights.'
+- h3: Talking to people
+- para: You speak Common, Elvish, Halfling and Riverspeak, so you can often talk directly to river folk and others who know those tongues. Your Charisma is weak at {{sgn(mod.cha)}}, so avoid leading the Influence action. It only applies to monsters, and a hesitant one needs an ability check against a DC of 15 or its Intelligence score, whichever is higher. Let a better talker try first. If you must, lean on Insight {{sgn(skill('Insight'))}} first to learn what the monster wants, since urging it toward something it already wants needs no check at all.
+- callout:
+    text: Lead scouting with the Search action using Perception, and keep Glimmer lit on whatever you hand to the party.
+    title: Scout first

@@ -1,17 +1,17 @@
 {
  "date": "2026-11-24",
- "key": "067ce0a40361fce8b9785d49a6f965b59ff71c692995be2d98faf0729b625a42",
+ "key": "4375bf7cecb464bdd63b27efa483ff8a7c3aff4d01e9d418effd5342b8426fa0",
  "model": "claude-sonnet-5-5",
  "response": {
   "container": null,
   "content": [
    {
-    "text": "{\"blocks\":[{\"kind\":\"para\",\"text\":\"Your Hit Point maximum increases by 3 when you take this feature at level 3, and by 1 each time you gain another Sorcerer level. While you aren't wearing armour, your base Armor Class is 10 plus your Dexterity and Charisma modifiers.\",\"title\":\"\",\"items\":[],\"header\":[],\"rows\":[]},{\"kind\":\"tip\",\"text\":\"Leave the armour off and keep Dexterity and Charisma high; this base AC replaces the usual 10 plus Dexterity.\",\"title\":\"\",\"items\":[],\"header\":[],\"rows\":[]}],\"grounded_in\":[\"srd-5.2.1:subclass:draconic-sorcery/draconic-resilience\",\"srd-5.2.1:rule:armor-class\"],\"reviewer_notes\":\"Removed the ac_modes template, which does not evaluate for this character. I used Canadian 'armour' in my own words and kept the rules name Armor Class.\"}",
+    "text": "{\"blocks\":[{\"kind\":\"para\",\"text\":\"{{short}} is a Wisdom caster who keeps the party standing: you carry the light, heal in small doses and watch allies from the back of the line. You never need to be the loudest voice in the fight, only the steadiest.\",\"title\":\"\",\"items\":[],\"header\":[],\"rows\":[]},{\"kind\":\"bullets\",\"text\":\"\",\"title\":\"\",\"items\":[\"**Spend Kindle early.** Kindle (bonus action, {{col.kindle}} uses per Long Rest) restores a little health and leaves your action free. Use it when an ally drops low, then act as normal.\",\"**Use Keeper’s Watch on a hit.** When an ally near you is hit, you can steady them. Stay within reach of the ally taking the most hits so the feature is always available.\",\"**Hold slots for Mend.** You have {{slots[1]}} level 1 slots and {{slots[2]}} level 2 slots. Mend (action, always prepared) is your reliable heal, so don't burn every slot on Steady Light, which needs Concentration.\"],\"header\":[],\"rows\":[]},{\"kind\":\"para\",\"text\":\"At level 8 your next Ability Score Improvement lets you raise Wisdom again or take a feat from the list. Whatever you choose, keep your spell save DC at {{dc}} or higher and keep your lantern lit.\",\"title\":\"\",\"items\":[],\"header\":[],\"rows\":[]}],\"grounded_in\":[\"fixture:class:warden/kindle\",\"fixture:subclass:lantern-path/keepers-watch\",\"fixture:spell:mend\",\"fixture:spell:steady-light\",\"fixture:class:warden/lantern-bearer\",\"srd-5.2.1:feat:ability-score-improvement\",\"srd-5.2.1:rule:concentration\",\"srd-5.2.1:rule:bonus-action\",\"srd-5.2.1:rule:action\"],\"reviewer_notes\":\"Pack gives only thin text for Keeper's Watch and Kindle, so I avoided stating dice, ranges or exact healing amounts. Did not mention Ward Techniques effects because their text is vague.\"}",
     "type": "text"
    }
   ],
   "diagnostics": null,
-  "id": "msg_011ChNKhSpNrSdKYigs7s1VL",
+  "id": "msg_011ChNdLTFC2a6Q5pAs3Jhix",
   "model": "claude-sonnet-5-5",
   "role": "assistant",
   "stop_details": null,
@@ -24,10 +24,10 @@
     "ephemeral_5m_input_tokens": 0
    },
    "cache_creation_input_tokens": 0,
-   "cache_read_input_tokens": 26342,
+   "cache_read_input_tokens": 34681,
    "inference_geo": "global",
-   "input_tokens": 615,
-   "output_tokens": 321,
+   "input_tokens": 367,
+   "output_tokens": 696,
    "output_tokens_details": {
     "thinking_tokens": 0
    },
@@ -36,7 +36,31 @@
   }
  },
  "rules_ids": [
-  "srd-5.2.1:class:sorcerer",
+  "fixture:background:ferryhand",
+  "fixture:class:warden",
+  "fixture:class:warden/ability-score-improvement",
+  "fixture:class:warden/kindle",
+  "fixture:class:warden/lantern-bearer",
+  "fixture:class:warden/ward-techniques",
+  "fixture:class:warden/ward-techniques/bright-ward",
+  "fixture:class:warden/ward-techniques/steady-ward",
+  "fixture:class:warden/warden-subclass",
+  "fixture:feat:river-sense",
+  "fixture:gear:healers-kit",
+  "fixture:species:fenling",
+  "fixture:species:fenling/fen-light",
+  "fixture:species:fenling/riverborn",
+  "fixture:spell:glimmer",
+  "fixture:spell:lantern-ward",
+  "fixture:spell:mend",
+  "fixture:spell:river-call",
+  "fixture:spell:spark",
+  "fixture:spell:steady-light",
+  "fixture:subclass:lantern-path",
+  "fixture:subclass:lantern-path/keepers-watch",
+  "fixture:subclass:lantern-path/lantern-path-spells",
+  "srd-5.2.1:armour:leather-armor",
+  "srd-5.2.1:armour:shield",
   "srd-5.2.1:condition:blinded",
   "srd-5.2.1:condition:charmed",
   "srd-5.2.1:condition:deafened",
@@ -52,6 +76,8 @@
   "srd-5.2.1:condition:restrained",
   "srd-5.2.1:condition:stunned",
   "srd-5.2.1:condition:unconscious",
+  "srd-5.2.1:feat:ability-score-improvement",
+  "srd-5.2.1:feat:grappler",
   "srd-5.2.1:rule:ability-check",
   "srd-5.2.1:rule:action",
   "srd-5.2.1:rule:advantage",
@@ -129,8 +155,7 @@
   "srd-5.2.1:rule:unarmed-strike",
   "srd-5.2.1:rule:utilize",
   "srd-5.2.1:rule:weapon",
-  "srd-5.2.1:subclass:draconic-sorcery",
-  "srd-5.2.1:subclass:draconic-sorcery/draconic-resilience",
-  "srd-5.2.1:subclass:draconic-sorcery/draconic-spells"
+  "srd-5.2.1:tool:herbalism-kit",
+  "srd-5.2.1:weapon:dagger"
  ]
 }
