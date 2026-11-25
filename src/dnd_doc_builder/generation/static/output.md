@@ -7,7 +7,7 @@ Return one JSON object that matches the schema you are given, and nothing else:
   - `h3` (guide) / `subhead` (sheet): `text` is a short heading.
   - `bullets`, `numbered`, `checklist`: `items` is the list, one string per item.
   - `table`: `header` is the column labels, `rows` the rows (each as long as the header). Keep cells short.
-  - `callout`: `text` is the boxed note; `title` is an optional short title.
+  - `callout`: `text` is the boxed note; `title` is an optional short title in the guide. On the v2 sheet a callout takes no title: leave `title` as `""`.
   - `tip` (cards only): `text` is one line of advice for the player.
 - `grounded_in`: the rules_id of every rules entry your text explains or names (features, options, spells, feats, items, rules of play). Only ids that appear in this pack.
 - `reviewer_notes`: one or two sentences for the human reviewer: anything you were unsure of, or a rule the pack didn't cover. Never printed.

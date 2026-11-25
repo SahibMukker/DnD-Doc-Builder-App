@@ -1,17 +1,17 @@
 {
  "date": "2026-11-24",
- "key": "8629822c11478fca548a5db9506609178053c7c0eba29fbd44e1a60dc47a64f8",
+ "key": "bb6d890a56654aabcfda21e32835d9ea19035938ada31f2fd4fa0687ad57b697",
  "model": "claude-sonnet-5-5",
  "response": {
   "container": null,
   "content": [
    {
-    "text": "{\"blocks\":[{\"kind\":\"para\",\"text\":\"{{short}} is a {{species}} {{class_title}} who worked the river ferries as a Ferryhand. {{short}} carries the light for travellers: the lantern is a Spellcasting Focus, and the Lantern Path subclass turns it into a ward for allies. The story fields give the drive in the player's own words: every crossing ends on the far bank, and a lantern never stays unlit.\",\"title\":\"\",\"items\":[],\"header\":[],\"rows\":[]},{\"kind\":\"para\",\"text\":\"This guide is built around that role. Read \\\"Playing in combat\\\" before your first fight, and keep \\\"Quick-glance summary\\\" open at the table. \\\"Playing outside combat\\\" covers travel and talking, and \\\"Gear\\\" and \\\"Stats and feats\\\" cover what is on your sheet. \\\"Build paths\\\" and the level-by-level checklist look ahead to your next choices, and the tips section collects the rules people forget. Start with your lantern, your {{col.kindle}} uses of Kindle, and the spells you have prepared.\",\"title\":\"\",\"items\":[],\"header\":[],\"rows\":[]}],\"grounded_in\":[\"fixture:class:warden\",\"fixture:subclass:lantern-path\",\"fixture:species:fenling\",\"fixture:background:ferryhand\",\"fixture:class:warden/kindle\",\"fixture:class:warden/lantern-bearer\"],\"reviewer_notes\":\"The story fields are used for the drive (ideals and flaws). No playbook was given, so the intro makes no combat decisions. Section titles are named in plain text without extra rules.\"}",
+    "text": "{\"blocks\":[{\"kind\":\"para\",\"text\":\"{{short}} is a {{species}} {{class_title}} who grew up working a river ferry, and the Ferryhand background shows in how she plays. She carries the light for travellers, and she can't leave a lantern unlit. Every crossing, in her view, ends on the far bank, so her job is to get the party there on their feet.\",\"title\":\"\",\"items\":[],\"header\":[],\"rows\":[]},{\"kind\":\"para\",\"text\":\"In play, you are the party's healer and protector. You stand behind the frontline ally, keep them standing with Kindle, Mend and Keeper’s Watch, and fill spare turns with Spark. The lantern is both your light and your Spellcasting Focus, so it stays in your hand.\",\"title\":\"\",\"items\":[],\"header\":[],\"rows\":[]},{\"kind\":\"para\",\"text\":\"Read this guide in order. \\\"Playing in combat\\\" gives your turn plan and positioning. \\\"Playing outside combat\\\" covers exploration and rests. \\\"Gear\\\" and \\\"Stats and feats\\\" explain what you carry and why your numbers look as they do. \\\"Build paths\\\" and the level-by-level checklist cover what to pick next. Start with the combat section, since that's where most of the decisions are made.\",\"title\":\"\",\"items\":[],\"header\":[],\"rows\":[]}],\"grounded_in\":[\"fixture:class:warden\",\"fixture:subclass:lantern-path\",\"fixture:species:fenling\",\"fixture:background:ferryhand\",\"fixture:class:warden/kindle\",\"fixture:spell:mend\",\"fixture:spell:spark\",\"fixture:subclass:lantern-path/keepers-watch\",\"fixture:class:warden/lantern-bearer\"],\"reviewer_notes\":\"Drive is taken from the story fields (traits, ideals, flaws, backstory) and described directly in third person, not as something the player wrote. Section names refer to the other guide sections listed in the task. The healer-protector role comes from the playbook.\"}",
     "type": "text"
    }
   ],
   "diagnostics": null,
-  "id": "msg_011ChNmrxhFhXBxQCNp36229",
+  "id": "msg_011ChP1tVkCYW14hN97RU73R",
   "model": "claude-sonnet-5-5",
   "role": "assistant",
   "stop_details": null,
@@ -21,13 +21,13 @@
   "usage": {
    "cache_creation": {
     "ephemeral_1h_input_tokens": 0,
-    "ephemeral_5m_input_tokens": 37752
+    "ephemeral_5m_input_tokens": 0
    },
-   "cache_creation_input_tokens": 37752,
-   "cache_read_input_tokens": 0,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 39788,
    "inference_geo": "global",
-   "input_tokens": 223,
-   "output_tokens": 524,
+   "input_tokens": 271,
+   "output_tokens": 646,
    "output_tokens_details": {
     "thinking_tokens": 0
    },

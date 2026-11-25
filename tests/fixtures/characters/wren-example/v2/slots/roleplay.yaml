@@ -7,15 +7,21 @@ generated:
   - fixture:species:fenling
   - fixture:subclass:lantern-path
   inputs_sha256: 3f4cf9d43290f0c844cc10ad61fd438b82fb20b9fd045e46f1b497f69933c811
-  text_sha256: 143fcfbce15bba733eeb5e222b2f911a808c7719d4ea50f9e8a2c77ce7ad1f2c
-  prompt_version: style-4+9a81b364b9fa
-  request_sha256: f39d65bad391b93554eb7b1109ce22abe3fb25ded58d7d95d18af9d93b9b2941
+  text_sha256: d506c39347bd9ff4cab92d388738d6034254670f877712a32cffe4b52f7cc971
+  prompt_version: style-4+d18a8ca77b3a
+  review_note: 'No meta callouts (''use the flaw''). Stay exactly within the stated flaw: she can''t leave a lantern unlit.'
+  request_sha256: 58260c66bf48bbcb6ff67b4fe88c51fbd215d877767982aec5205f17f2b94b38
 blocks:
-- subhead: Playing Wren
+- subhead: Voice at the table
 - bullets:
-  - '**Quiet on the water, loud on land.** Keep your voice low on boats, bridges and riverbanks. On solid ground, let Wren be the one who calls out to the party.'
-  - '**Every crossing ends on the far bank.** Push the party to finish what they start. When a plan stalls, ask what gets everyone across.'
-  - '**Carry the light.** Your lantern is your Spellcasting Focus as a Warden of the Lantern Path. Make a show of lighting it, since Wren can''t leave a lantern unlit.'
-  - '**The ferry she grew up on.** Let it colour how you talk about home and travellers. Your Ferryhand background and your Fenling river folk fit that upbringing.'
-  - '**The Ferry Guild.** Wren wears the guild badge on her coat. Treat the Guild as the allies she mentions and trusts first.'
-- callout: Use the flaw. Your flaw gives you a hook. When the lantern is dark, Wren is uneasy until someone lights it, and that is the moment to play it out loud.
+  - '**Quiet on the water, loud on land.** On a boat or a riverbank, {{short}} speaks softly and watches. Once boots are on solid ground, she gets louder.'
+  - '**Finish the crossing.** Your ideal is that every crossing ends on the far bank. When the party argues about turning back, {{short}} pushes to get everyone across.'
+  - '**Carry the light.** You light the lantern before anyone asks. {{short}} can''t leave a lantern unlit, so a dark lantern in her hand is a problem she fixes first.'
+  - '**Think of the ferry.** The ferry she grew up on is her bond. Let it colour how she talks about boats, ropes and river travel.'
+  - '**Speak for the guild.** The Ferry Guild is her ally. Her guild badge is on her coat, so strangers can see where she comes from.'
+- subhead: Small moments
+- bullets:
+  - Light the lantern when the party stops or sets out.
+  - Keep your voice low near water, and let it rise on land.
+  - Name the far bank as the goal when the party hesitates.
+  - Touch the brass whistle when the mood needs a pause.

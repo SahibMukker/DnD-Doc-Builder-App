@@ -10,30 +10,33 @@ generated:
   - fixture:spell:glimmer
   - fixture:spell:lantern-ward
   - fixture:spell:river-call
-  - srd-5.2.1:rule:bonus-action
   - srd-5.2.1:rule:influence
+  - srd-5.2.1:rule:passive-perception
   - srd-5.2.1:rule:ritual
   - srd-5.2.1:rule:search
   - srd-5.2.1:rule:study
-  inputs_sha256: 0c2e166c1e56ef963b04592d3b1f6066a4588c49e28766bda43243f5c884dbea
-  text_sha256: 6325b2fd791f866259dbe79b0b69cc0f9ca408fda94961925f6b5477bc0c8763
-  prompt_version: style-4+9a81b364b9fa
-  review_note: 'Glimmer never frees the lantern hand: the lantern stays in your hand (your Spellcasting Focus, and Steady Light ends without it). Say instead that Glimmer gives a second light you don''t have to carry.'
-  request_sha256: 22400a0da4c04de59de4ba52519aee4ba5fa3b2a40d4557f633f953c46ad3d4a
+  inputs_sha256: 44eb11fd96722097bfc4a1d560b16096a6e2b9c5524b49c44c9b5664cd8eb0f4
+  text_sha256: c0daacc9e1ccb7e8c5b7c3c0be49db8a4b5abbc65ba3017e5747f552f0d36ec5
+  prompt_version: style-4+d18a8ca77b3a
+  review_note: 'River Sense gives plain Advantage, so don''t tell the player to ask the DM. Drop ''ritual-free scout''. Influence: a creature is willing when the request matches what it wants; speaking its language doesn''t make it willing.'
+  request_sha256: 3c264b21bfdfffbed81ddd829d337583ca2c3c7c6e1a07a27e564c3ca5b5ef9d
 blocks:
-- h3: Water and rivers
-- para: Water is your home ground. **Riverborn** lets you hold your breath for up to 30 minutes and gives you Advantage on Strength (Athletics) checks made to swim. Use it for river crossings, flooded passages and anything that needs a swimmer who won't tire of being under.
-- para: '**River Sense** gives you Advantage on a Wisdom (Survival) or Intelligence (Nature) check about water of the kind you chose, covering its currents, its depth and what lives in it. Ask the DM to let you use it before anyone wades in. Your Nature bonus is {{sgn(skill(''Nature''))}} and your Survival bonus is {{sgn(skill(''Survival''))}}.'
-- h3: Finding your way
+- h3: Water and wilderness
 - bullets:
-  - '**Keep the lantern lit.** While it is lit, Wanderer gives you Advantage on Wisdom (Survival) checks to find a path or follow tracks. Lighting it takes a Bonus Action, so do it before you set out.'
-  - '**Use River Call as a ritual-free scout.** River Call (action, level 1 spell slot) tells you the direction of the nearest river or stream within 5 miles and whether water you can see within 30 feet is safe to drink. It costs a slot, so cast it only when you would otherwise lose the slot before the next Long Rest.'
-  - '**Light the dark.** Glimmer (action, cantrip) makes an object shed Dim Light in a 10-foot radius for 1 hour, with no slot. It gives you a second light you don''t have to carry. Your lantern stays in your hand as your Spellcasting Focus.'
-- h3: Noticing and knowing
-- para: 'Your passive Perception is {{10 + skill(''Perception'')}}, and you are proficient in Perception. On the Search action, you lead the party: Perception finds concealed creatures or objects, Survival finds tracks or food, and Insight reads a creature''s state of mind at {{sgn(skill(''Insight''))}}. Your Medicine bonus is {{sgn(skill(''Medicine''))}}, so the Search action with Medicine tells you a creature''s ailment or cause of death.'
-- para: With the Study action, you make an Intelligence check to recall information. Nature at {{sgn(skill('Nature'))}} covers terrain, flora, weather and Beasts. Your Intelligence is average, so leave Arcana, History and Religion to someone else.
-- h3: Talking to people
-- para: Social checks are your weak spot. Your Charisma skills sit at {{sgn(skill('Persuasion'))}}, so let someone else take the Influence action when a check is needed. You do speak Common, Elvish, Halfling and Riverspeak, which can make a request land as willing and spare everyone a check.
+  - '**Read the water.** River Sense gives you Advantage on Wisdom (Survival) or Intelligence (Nature) checks about the water you chose: its currents, its depth, what lives in it. Your Survival is {{sgn(skill(''Survival''))}} and your Nature is {{sgn(skill(''Nature''))}}, so use it before the party wades or crosses.'
+  - '**Swim without worry.** Riverborn gives you Advantage on Strength (Athletics) checks made to swim. It also lets you hold your breath for up to 30 minutes, which helps in flooded passages.'
+  - '**Find the way.** With your lantern lit, the Wanderer order gives you Advantage on Wisdom (Survival) checks to find a path or follow tracks. Light it first. Lighting it takes a Bonus Action.'
+  - '**Notice things.** Your Perception is {{sgn(skill(''Perception''))}}, so your passive Perception is {{10 + skill(''Perception'')}}. Take the Search action with Perception when the party needs a hidden creature or object found.'
+- h3: Spells between fights
+- bullets:
+  - '**Cast River Call for free water checks.** River Call (action) tells you where the nearest river or stream is within 5 miles, and whether water you can see within 30 feet is safe to drink. Use it only with a level 1 slot that would otherwise go unused before your next Long Rest.'
+  - '**Ward the front line for free.** Lantern Ward (action, Ritual) takes 10 minutes longer to cast and uses no slot. With Steady Ward it lasts 1 hour, so cast it on your frontline ally before a fight you know is coming.'
+  - '**Light the dark.** Glimmer (action) makes an object shed Dim Light in a 10-foot radius for 1 hour, in a colour you choose. Your Fenling low light sight reaches 30 ft.'
+- h3: Knowledge and people
+- bullets:
+  - '**Study what you can.** The Study action is an Intelligence check, and you have no Arcana or History proficiency. Use it for Nature questions at {{sgn(skill(''Nature''))}} and let someone else take the rest.'
+  - '**Search for a mind or a wound.** Search with Insight ({{sgn(skill(''Insight''))}}) reads a creature''s state of mind. Search with Medicine ({{sgn(skill(''Medicine''))}}) reads an ailment or cause of death.'
+  - '**Influence with a fair offer.** A creature is willing when your request matches what it wants, so no check is needed. Speaking its language doesn''t make it willing. Only a hesitant creature calls for a check, and your Charisma skills are weak, so build the offer first. You speak Common, Elvish, Halfling and Riverspeak.'
 - callout:
-    text: 'Cast Lantern Ward only as a Ritual: it takes 10 minutes longer and costs no slot. With Steady Ward it lasts 1 hour, so cast it on your frontline ally before a fight you can see coming.'
-    title: Ritual before the fight
+    text: Lead with the water. Your best out-of-combat tool is River Sense, a plain Advantage with no cost and no use limit.
+    title: Your best tool

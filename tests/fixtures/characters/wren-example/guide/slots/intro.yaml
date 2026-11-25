@@ -5,17 +5,18 @@ generated:
   - fixture:background:ferryhand
   - fixture:class:warden
   - fixture:class:warden/kindle
+  - fixture:class:warden/lantern-bearer
   - fixture:species:fenling
   - fixture:spell:mend
   - fixture:spell:spark
   - fixture:subclass:lantern-path
   - fixture:subclass:lantern-path/keepers-watch
-  - srd-5.2.1:armour:shield
-  inputs_sha256: f3974ac825bb8f1d69806050293ed8cc6c817a89caaa3f7dc78d5c6d53b2dd19
-  text_sha256: e253a573ac755e33cdcbe4db213a967bbdd5720e7b09603a3af70ae90762d0a2
-  prompt_version: style-4+9a81b364b9fa
-  request_sha256: b0b69c4ec954c364827aa50b7e6e4a418d9f846f36332e522faf857ae5a4acc0
+  inputs_sha256: 24a69521710d35e2cad46b6d5480a5e76ab259cf6cbafdddd82f8048fe4fe4d6
+  text_sha256: f256c2b2520ce833f9d10d2f575949f39321021a65d99d0f20e0e8aa57b13a62
+  prompt_version: style-4+d18a8ca77b3a
+  review_note: Don't address the player as the author ('the story you wrote'). Describe Wren's drive directly.
+  request_sha256: bb6d890a56654aabcfda21e32835d9ea19035938ada31f2fd4fa0687ad57b697
 blocks:
-- para: '{{short}} is a {{species}} {{class_title}} who learned the river as a Ferryhand. The story you wrote gives the drive: the ferry {{short}} grew up on, a promise that every crossing ends on the far bank, and a lantern that is never left unlit. {{short}} carries the light for travellers, and that lantern is also the Spellcasting Focus for every Warden spell.'
-- para: At the table, the plan is simple. You keep the front line standing with Kindle, Mend and Keeper’s Watch, and you add Spark damage on the turns nobody needs you. You stand directly behind the ally who draws the most attacks, and you fight with the lantern in one hand and a Shield on the other arm.
-- para: 'Read the guide in order. The at-a-glance section gives your core numbers, the two play sections cover combat and everything else, and the gear and stats sections explain what you carry and how it was built. Build paths and the level-by-level checklist look ahead, and the tips section collects the rules people forget. Start with combat: the turn plan there answers most of what happens in a fight.'
+- para: '{{short}} is a {{species}} {{class_title}} who grew up working a river ferry, and the Ferryhand background shows in how she plays. She carries the light for travellers, and she can''t leave a lantern unlit. Every crossing, in her view, ends on the far bank, so her job is to get the party there on their feet.'
+- para: In play, you are the party's healer and protector. You stand behind the frontline ally, keep them standing with Kindle, Mend and Keeper’s Watch, and fill spare turns with Spark. The lantern is both your light and your Spellcasting Focus, so it stays in your hand.
+- para: Read this guide in order. "Playing in combat" gives your turn plan and positioning. "Playing outside combat" covers exploration and rests. "Gear" and "Stats and feats" explain what you carry and why your numbers look as they do. "Build paths" and the level-by-level checklist cover what to pick next. Start with the combat section, since that's where most of the decisions are made.
