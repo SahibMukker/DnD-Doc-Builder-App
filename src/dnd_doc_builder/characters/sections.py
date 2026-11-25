@@ -17,7 +17,9 @@ file doesn't change it but any edit to the text does.
     {"task": task,
      "character": {field: value} for the task's character.yaml fields (TASKS), as the file holds them,
      "resolver": {name: value} for the task's resolver outputs (resolver_outputs),
-     "rules": {rules_id: the entry (or feature) as data} for every grounded_in rules_id}
+     "rules": {rules_id: the entry (or feature) as data} for every grounded_in rules_id,
+     "playbook": the character's playbook decisions (characters/playbook.py), for a guide.* / v2.* task
+                 when the folder has a playbook (D16: editing it marks those sections stale)}
 A task not in TASKS uses DEFAULT_TASK.
 
 State (`dnd-doc-builder content status <slug>`):
@@ -80,7 +82,14 @@ TASKS = {
                      "resolver": ["level", "features", "spellcasting", "uses"]},
     "v2.concentration": {"character": ["build", "classes", "abilities", "spellcasting"],
                          "resolver": ["level", "spellcasting"]},
+    "playbook": {"character": ["build", "classes", "abilities", "choices", "ac", "equipment", "spellcasting"],
+                 "resolver": ["level", "features", "choices", "spellcasting", "uses"]},
 }
+
+
+def uses_playbook(task: str) -> bool:
+    """D16: the guide and v2 sections are written from the playbook (cards and library texts aren't)."""
+    return task.startswith(("guide.", "v2."))
 
 
 def resolver_outputs(r) -> dict:
@@ -119,17 +128,36 @@ def rules_data(rules, rules_id):
     return (o or f or e).model_dump(by_alias=True, exclude_none=True, mode="json")
 
 
-def inputs(task, character: dict, resolution, rules, grounded_in) -> dict:
+def inputs(task, character: dict, resolution, rules, grounded_in, playbook=None) -> dict:
     spec = TASKS.get(task, DEFAULT_TASK)
     out_r = resolver_outputs(resolution) if resolution is not None else {}
-    return {"task": task,
-            "character": {k: character.get(k) for k in spec["character"]},
-            "resolver": {k: out_r.get(k) for k in spec["resolver"]},
-            "rules": {rid: rules_data(rules, rid) for rid in sorted(grounded_in)}}
+    out = {"task": task,
+           "character": {k: character.get(k) for k in spec["character"]},
+           "resolver": {k: out_r.get(k) for k in spec["resolver"]},
+           "rules": {rid: rules_data(rules, rid) for rid in sorted(grounded_in)}}
+    if playbook is not None and uses_playbook(task):        # absent without one: 3a's hashes are unchanged
+        out["playbook"] = playbook
+    return out
 
 
-def inputs_hash(task, character, resolution, rules, grounded_in) -> str:
-    return hashlib.sha256(_canonical_json(inputs(task, character, resolution, rules, grounded_in)).encode("utf-8")).hexdigest()
+def inputs_hash(task, character, resolution, rules, grounded_in, playbook=None) -> str:
+    return hashlib.sha256(_canonical_json(inputs(task, character, resolution, rules, grounded_in, playbook))
+                          .encode("utf-8")).hexdigest()
+
+
+def character_folder(path) -> Path | None:
+    """The character folder a section file is in (the nearest parent with a character.yaml)."""
+    for p in Path(path).resolve().parents:
+        if (p / "character.yaml").exists():
+            return p
+    return None
+
+
+def playbook_for(path):
+    """The playbook decisions of the character a section file belongs to, or None."""
+    from .playbook import body_of
+    folder = character_folder(path)
+    return body_of(folder) if folder is not None else None
 
 
 # ---------------------------------------------------------------- reading a section file
@@ -166,7 +194,8 @@ def state_of(path, character: dict, resolution, rules) -> SectionState:
     drift = meta.prompt_version is not None and meta.prompt_version != current_prompt_version()
     if text_hash(blocks) != meta.text_sha256:
         return SectionState(Path(path), "locked", meta.task, drift)
-    if inputs_hash(meta.task, character, resolution, rules, meta.grounded_in) != meta.inputs_sha256:
+    pb = playbook_for(path) if uses_playbook(meta.task) else None
+    if inputs_hash(meta.task, character, resolution, rules, meta.grounded_in, pb) != meta.inputs_sha256:
         return SectionState(Path(path), "stale", meta.task, drift)
     return SectionState(Path(path), "generated-current", meta.task, drift)
 
@@ -188,7 +217,11 @@ def section_paths(folder) -> list[Path]:
 
 
 def status(folder, character: dict, resolution, rules) -> list[SectionState]:
-    return [state_of(p, character, resolution, rules) for p in section_paths(folder)]
+    """Every section's state, and the playbook's (D16) first if the folder has one."""
+    from .playbook import path_of, state_of as playbook_state
+    pb = path_of(folder)
+    head = [playbook_state(pb, character, resolution, rules)] if pb.exists() else []
+    return head + [state_of(p, character, resolution, rules) for p in section_paths(folder)]
 
 
 # ---------------------------------------------------------------- writing
@@ -196,10 +229,11 @@ class LockedError(ContentError):
     """A section that a person wrote or edited: not overwritten without force."""
 
 
-def stamp(blocks, by, task, grounded_in, character, resolution, rules) -> dict:
-    """A section file's data with its `generated` metadata (3b's writer; the tests' helper)."""
+def stamp(blocks, by, task, grounded_in, character, resolution, rules, playbook=None) -> dict:
+    """A section file's data with its `generated` metadata (3b's writer; the tests' helper).
+    `playbook`: the decisions it was written from (D16), for a guide.* / v2.* task."""
     return {"generated": {"by": by, "task": task, "grounded_in": sorted(grounded_in),
-                          "inputs_sha256": inputs_hash(task, character, resolution, rules, grounded_in),
+                          "inputs_sha256": inputs_hash(task, character, resolution, rules, grounded_in, playbook),
                           "text_sha256": text_hash(blocks)},
             "blocks": blocks}
 

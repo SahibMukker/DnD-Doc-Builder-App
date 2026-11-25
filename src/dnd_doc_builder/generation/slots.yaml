@@ -101,6 +101,12 @@ v2.concentration:
   words: [50, 170]
   focus: concentration
   parts: ['para|callout']
+playbook:
+  doc: playbook
+  task: playbook
+  purpose: the character's tactical decisions, which every guide and v2 section then follows - role, default position, healing order (or main resource order), what each spell slot level is for, the concentration plan, the default combat mode and when to switch, reaction use off your turn, and the pick at each of the next choice levels; every decision with a one-line reason
+  words: [200, 900]
+  focus: features
 card:
   doc: card
   task: card

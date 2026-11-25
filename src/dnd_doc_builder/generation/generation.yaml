@@ -31,6 +31,12 @@ tasks:
     effort: medium
     thinking: adaptive
     retries: 1
+  playbook:                      # D16: the character's decisions, written before its sections
+    model: claude-sonnet-5-5
+    max_tokens: 16000
+    effort: high
+    thinking: adaptive
+    retries: 1
   claim-check:                   # V6 (D15): the rules claims of a section, against the same pack
     model: claude-sonnet-5-5
     max_tokens: 10000
@@ -49,6 +55,9 @@ tasks:
     effort: low
     thinking: between_tools      # thinking off (Sonnet 5.5 refuses `disabled`)
     retries: 1
+# A slot written at another effort than its task's (`claude guide --effort` still overrides it for a run).
+slot_effort:
+  guide.build-paths: high
 # USD per million tokens.
 prices:
   claude-sonnet-5-5:

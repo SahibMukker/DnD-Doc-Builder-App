@@ -6,6 +6,10 @@
   claude library-guide <rules_id> [--write] [--note TEXT] [--mode M] [--cap USD]   one library guide section
   claude pack <slug | folder | rules_id> [--section NAME] [--out DIR]
                                      the grounding pack as JSON (no API call), with a token estimate per layer
+  claude playbook <slug> [--write] [--force] [--note TEXT] [--effort E] [--mode M] [--cap USD]
+                                     a character's playbook (D16): the decisions its sections follow
+  claude guide <slug> [--section SLOT] [--write] [--force] [--note TEXT] [--effort E] [--consistency]
+               [--playbook FILE | --no-playbook]   the guide slots and v2 sections (T2), from the playbook
 """
 from __future__ import annotations
 
@@ -120,12 +124,15 @@ def attempt_lines(cfg, task, attempts, effort=None) -> list[str]:
     return out
 
 
-def _report(client, pk, g, dest, write):
+def _report(client, pk, g, dest, write, claims=None):
     from .run import retry_diff
     print("\n".join(attempt_lines(client.cfg, pk.task, g.attempts, client.effort.get(pk.task))))
     if len(g.attempts) > 1:
         print("what the retry changed:")
-        print(retry_diff(g.attempts) or "  (nothing)")
+        print(retry_diff(g.attempts, g.kind) or "  (nothing)")
+    if claims is not None:
+        from .claims import summary
+        print(summary(claims))
     print(f"reviewer notes: {g.output.reviewer_notes or '(none)'}")
     print(f"written to {dest}" + ("" if write else " (not the library: pass --write)"))
 
@@ -184,12 +191,80 @@ def cmd_library_guide(a):
     head = K.GUIDE_HEADER if pk.shareable else K.PRIVATE_HEADER
     dest.write_bytes(dump(data, head).encode("utf-8"))
     print(dump(data), end="")
-    _report(client, pk, g, dest, a.write)
+    _report(client, pk, g, dest, a.write, ctx.claim_check)
     return 0
 
 
+def _confirm_replace(name, target, st, force) -> bool:
+    """D7 before writing: never a hand-written file; a locked one only with --force and a yes."""
+    if st == "hand-written":
+        print(f"{name}: {target.name} is hand-written: never replaced (D7); skipped")
+        return False
+    if st == "locked":
+        if not force:
+            print(f"{name}: {target.name} is locked (edited by hand): pass --force to replace it; skipped")
+            return False
+        if input(f"{name}: replace the hand-edited {target.name}? [y/N] ").strip().lower() != "y":
+            print(f"{name}: kept")
+            return False
+    return True
+
+
+def cmd_playbook(a):
+    """D16: a character's playbook, the decisions its guide and v2 sections follow (generation/playbook.py)."""
+    from ..characters import playbook as PBF
+    from . import claims as V6
+    from . import guide as GD
+    from . import pack as P
+    from . import playbook as GP
+    from .run import generate
+    from .validators import character_context
+    subj = P.locate(a.slug, a.characters)
+    *_, (d, c, rules, r, ch) = P.character_layer(subj, with_playbook=False)
+    target = PBF.path_of(subj.folder)
+    st = PBF.state_of(target, d, r, rules).state if target.exists() else "new"
+    if a.write and not _confirm_replace("playbook", target, st, a.force):
+        return 0
+    pk = P.character_pack(subj, "playbook").with_note(a.note)
+    ctx = character_context(subj, pk)
+    client = Client("claude playbook", mode=a.mode, cap=a.cap)
+    if a.effort:
+        client.effort[pk.task] = a.effort
+    ctx.claim_check = V6.checker(client, pk, GP.claim_blocks)
+    g = generate(client, pk, ctx)
+    data, (dd, rr, rules_) = GP.stamped(g.output, subj, g.result.response.get("model") or client.cfg.task(pk.task).model,
+                                        a.note, g.result.key)
+    if a.write:
+        PBF.write(target, data, dd, rr, rules_, force=a.force)
+        dest = target
+    else:
+        dest = GD.CACHE / subj.slug / PBF.FILE
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_bytes(dump_yaml(data).encode("utf-8"))
+    print(f"== playbook ({st} -> generated)")
+    print(dump_yaml(data["playbook"]), end="")
+    _report(client, pk, g, dest, a.write, ctx.claim_check)
+    print(f"run cost: ${client.spent:.4f}")
+    return 0
+
+
+def _use_playbook(subj, a, d, res, rules):
+    """D16: the sections are written from a current playbook; refuse without one (--no-playbook: tests)."""
+    from ..characters import playbook as PBF
+    if a.no_playbook:
+        subj.no_playbook = True
+        return
+    if a.playbook:
+        subj.playbook_file = a.playbook
+    path = subj.playbook_path()
+    ok, st = PBF.current(path, d, res, rules)
+    if not ok:
+        raise GenerationError(f"{subj.slug}: no current playbook ({path.name} is {st}): write it first with "
+                              f"`claude playbook {subj.slug} --write`, or pass --playbook FILE")
+
+
 def cmd_guide(a):
-    """T2: a character's guide slots and v2 sections (generation/guide.py)."""
+    """T2: a character's guide slots and v2 sections (generation/guide.py), from its playbook (D16)."""
     from ..characters.layouts import uses_base
     from ..characters.models import CharacterFile
     from ..characters.resolve import resolve
@@ -202,10 +277,15 @@ def cmd_guide(a):
     subj = P.locate(a.slug, a.characters)
     if not uses_base(subj.folder):
         raise GenerationError(f"{subj.slug}: no base layouts (extends: base); `claude guide` fills named slots")
-    if a.consistency:
-        return _consistency(subj, a)
-    *_, (d, c, rules, r, ch) = P.character_layer(subj)
+    *_, (d, c, rules, r, ch) = P.character_layer(subj, with_playbook=False)
     res = resolve(c, rules, check_fields=False)
+    if a.consistency:
+        if a.no_playbook:
+            subj.no_playbook = True
+        elif a.playbook:
+            subj.playbook_file = a.playbook
+        return _consistency(subj, a)
+    _use_playbook(subj, a, d, res, rules)
     slots = a.section or GD.slots_for(subj, ch)
     specs = P.slot_specs()
     for slot in slots:
@@ -215,21 +295,14 @@ def cmd_guide(a):
         spec = specs[slot]
         target = GD.path_of(subj.folder, slot, spec)
         st = GD.state(target, d, res, rules)
-        if a.write and st == "hand-written":
-            print(f"{slot}: {target.name} is hand-written: never replaced (D7); skipped")
+        if a.write and not _confirm_replace(slot, target, st, a.force):
             continue
-        if a.write and st == "locked":
-            if not a.force:
-                print(f"{slot}: {target.name} is locked (edited by hand): pass --force to replace it; skipped")
-                continue
-            if input(f"{slot}: replace the hand-edited {target.name}? [y/N] ").strip().lower() != "y":
-                print(f"{slot}: kept")
-                continue
         pk = P.character_pack(subj, slot).with_note(a.note)
         ctx = character_context(subj, pk)
         client = Client("claude guide", mode=a.mode, cap=a.cap)
-        if a.effort:
-            client.effort[pk.task] = a.effort                   # the section's call only, not V6
+        eff = a.effort or client.cfg.slot_effort.get(slot)
+        if eff:
+            client.effort[pk.task] = eff                        # the section's call only, not V6
         ctx.claim_check = V6.checker(client, pk, lambda out, spec=spec: M.to_section(out, spec))
         g = generate(client, pk, ctx)
         data, dd, rr, rules_ = GD.stamped(g.output, spec, slot, subj, g, a.note,
@@ -244,7 +317,7 @@ def cmd_guide(a):
             prev = st
         print(f"== {slot} ({prev} -> generated)")
         print(dump_yaml(data["blocks"]), end="")
-        _report(client, pk, g, dest, a.write)
+        _report(client, pk, g, dest, a.write, ctx.claim_check)
         print(f"run cost: ${client.spent:.4f}")
     if not a.section and a.write:                      # a full run: V7 on the sections as they now are
         _consistency(subj, a)
@@ -384,6 +457,15 @@ def add_parsers(sub):
     q.add_argument("--note", metavar="TEXT", help="a reviewer's note for this version (section layer; `review_note`)")
     _common(q)
     q.set_defaults(func=lambda a: run(cmd_library_guide, a))
+    q = csub.add_parser("playbook", help="write a character's playbook (D16): the decisions its sections follow")
+    q.add_argument("slug", help="a character folder or slug")
+    q.add_argument("--write", action="store_true", help="into the character folder (default: .cache/generation/<slug>/)")
+    q.add_argument("--force", action="store_true", help="also replace a locked (hand-edited) playbook; asks y/N")
+    q.add_argument("--effort", choices=("low", "medium", "high"), help="this run's effort (default: generation.yaml)")
+    q.add_argument("--note", metavar="TEXT", help="a reviewer's note for this version (section layer; `review_note`)")
+    q.add_argument("--characters", action="append", default=[], metavar="DIR")
+    _common(q)
+    q.set_defaults(func=lambda a: run(cmd_playbook, a))
     q = csub.add_parser("guide", help="write a character's guide slots and v2 sections (T2)")
     q.add_argument("slug", help="a character folder or slug")
     q.add_argument("--section", action="append", metavar="SLOT", help="guide.<x> or v2.<x> (repeatable); default: all")
@@ -391,6 +473,9 @@ def add_parsers(sub):
     q.add_argument("--force", action="store_true", help="also replace a locked (hand-edited) section; asks y/N")
     q.add_argument("--effort", choices=("low", "medium", "high"), help="the sections' effort for this run (not V6's)")
     q.add_argument("--consistency", action="store_true", help="only V7, the consistency check of every section")
+    g = q.add_mutually_exclusive_group()
+    g.add_argument("--playbook", metavar="FILE", help="write from this playbook instead of the folder's (a dry run's)")
+    g.add_argument("--no-playbook", action="store_true", help="write without a playbook (tests only)")
     q.add_argument("--note", metavar="TEXT", help="a reviewer's note for this version (section layer; `review_note`)")
     q.add_argument("--characters", action="append", default=[], metavar="DIR")
     _common(q)

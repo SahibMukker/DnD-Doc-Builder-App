@@ -45,3 +45,23 @@ V1 grounding, V2 names, V3 numbers, V4 form (Markdown-lite, templates, length, r
 `slots.yaml`, no "the pack" or "this app" in player text), V5 build (base-layout characters), V6
 claims (a second call on the same pack, for sections; fewer than one claim per 40 words of rules
 content counts as not run). `generation/validators.py` and `generation/claims.py` document each.
+
+## The playbook (D16)
+
+A character's tactical decisions, written before its guide and v2 sections, in `playbook.yaml` in the
+character folder (`characters/playbook.py`; `dnd-doc-builder claude playbook <slug> [--write] [--note]`,
+task `playbook`, effort high). Fields, each with a one-line `reason`: `role`, `position`,
+`healing_order` (or the main resource order), `slot_plan` (one entry per spell slot level the character
+has), `concentration_plan`, `combat_mode` (`default`, `switch_when`), `off_turn` (the reaction), and
+`next_choices` (each choice at the next two choice levels, with `picks` from its options).
+
+- **Checks:** V1-V4 on every decision and reason (the same template rules as sections; messages name the
+  field, such as `position.reason`), a form check (every slot level once, every next choice once with
+  exactly `choose` picks from its options, a healing order), and V6. No V5: it's never printed.
+- **An input of the sections:** its decisions are in layer 2 of every guide and v2 section's pack (not of
+  cards or library texts, and not of its own pack) and in those sections' `inputs_sha256`, so editing it
+  marks them stale. The claim check never counts a quote from the playbook as support.
+- **Locks:** like a section (D7). A hand-edited (locked) or hand-written playbook is the player's decision
+  and counts as current; `claude guide` refuses to run when the playbook is missing or stale (`--playbook
+  FILE` for another one, `--no-playbook` for tests only).
+- **V7** also reports any section sentence that contradicts the playbook, naming the field.

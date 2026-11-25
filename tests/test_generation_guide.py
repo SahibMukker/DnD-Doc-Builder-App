@@ -26,18 +26,48 @@ CLAIMS = json.dumps({"claims": [{"location": "[1]", "claim": f"c{i}", "verdict":
                                 for i in range(8)], "reviewer_notes": ""})
 
 
+REASON = "it keeps the lantern near the ally who needs it and costs nothing you need later in the fight."
+PLAYBOOK_BODY = {
+    "role": {"decision": "You keep the party standing and the lantern lit.", "reason": REASON},
+    "position": {"decision": "Stand in the second rank, within 5 feet of the ally at the front.", "reason": REASON},
+    "healing_order": [{"step": "Kindle first, as a bonus action.", "reason": REASON},
+                      {"step": "Then Mend with a level 1 spell slot.", "reason": REASON}],
+    "slot_plan": [{"slot_level": 1, "use": "Mend and Steady Light.", "reason": REASON},
+                  {"slot_level": 2, "use": "Lantern Ward, and Mend when the hit was big.", "reason": REASON}],
+    "concentration_plan": {"decision": "Steady Light at the start of a hard fight.", "reason": REASON},
+    "combat_mode": {"default": "Shield on one arm, lantern in the other hand, Spark at range.",
+                    "switch_when": "Stow the shield only when you need a free hand.", "reason": REASON},
+    "off_turn": {"decision": "Keep your reaction for Keeper's Watch.", "reason": REASON},
+    "next_choices": [{"level": 8, "choice": "fixture:class:warden/ability-score-improvement/feat@8",
+                      "picks": ["srd-5.2.1:feat:ability-score-improvement"], "reason": REASON},
+                     {"level": 12, "choice": "fixture:class:warden/ability-score-improvement/feat@12",
+                      "picks": ["srd-5.2.1:feat:ability-score-improvement"], "reason": REASON}],
+}
+
+
+def put_playbook(subj, body=None):
+    """A current (stamped) playbook in the subject's folder, so `claude guide` runs (D16)."""
+    from dnd_doc_builder.characters import playbook as PBF
+    *_, (d, c, rules, r, ch) = P.character_layer(subj, with_playbook=False)
+    data = PBF.stamp(body or PLAYBOOK_BODY, "test", [], d, r, rules)
+    PBF.path_of(subj.folder).write_bytes(dump(data).encode("utf-8"))
+    return PBF.path_of(subj.folder)
+
+
 @pytest.fixture
 def wren(tmp_path, monkeypatch):
-    """A copy of the committed Wren (without her generated files), located as the fixture."""
+    """A copy of the committed Wren (without her generated files; with a crafted current playbook),
+    located as the fixture."""
     folder = tmp_path / "wren-example"
     shutil.copytree(WREN, folder, ignore=shutil.ignore_patterns("slots", "combat-modes.yaml", "your-turn.yaml",
-                                                                "concentration.yaml"))
+                                                                "concentration.yaml", "playbook.yaml"))
     d = load(folder / "v2" / "_doc.yaml").data
     d.pop("add", None)
     (folder / "v2" / "_doc.yaml").write_bytes(dump(d).encode("utf-8"))
     subj = P.Subject("wren-example", folder, True, [FIX / "library"], [FIX / "campaigns"], [FIX / "rules"])
     monkeypatch.setattr(P, "locate", lambda s, c=(): subj)
     monkeypatch.setattr(R, "FAILED", tmp_path / "failed")
+    put_playbook(subj)
     return folder
 
 
@@ -126,11 +156,13 @@ def test_wrens_sections_are_their_stored_replays_through_the_mapper():
     assert n == 12
 
 
-def test_wrens_content_status_is_all_generated_current(capsys):
+def test_wrens_content_status(capsys):
+    """Step 10: her playbook is current, and the 12 sections written before it are stale (D16: the
+    playbook is in their inputs). Step 12 regenerates them from it."""
     assert main(["content", "status", str(WREN), "--private", str(FIX / "rules"),
                  "--campaigns", str(FIX / "campaigns")]) == 0
     out = capsys.readouterr().out
-    assert "12 generated-current" in out and "stale" not in out and "locked" not in out
+    assert "1 generated-current, 12 stale" in out and "playbook.yaml" in out and "locked" not in out
 
 
 @pytest.mark.slow

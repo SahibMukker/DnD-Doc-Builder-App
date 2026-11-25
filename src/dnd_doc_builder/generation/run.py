@@ -9,6 +9,7 @@
      `.cache/generation/failed/<UTC time>-<target>.json`, nothing is written, GenerationFailed.
 
 The caller writes the mapped content (cards, slots, own sections) only from a Generated.
+A Kind says what the reply is: SECTION (the D10 schema, validators.validate) or PLAYBOOK (D16).
 """
 from __future__ import annotations
 
@@ -33,23 +34,50 @@ class GenerationFailed(GenerationError):
         self.gaps = list(gaps)          # pack gaps: rules names the pack lacks (never retried)
 
 
+@dataclass(frozen=True)
+class Kind:
+    schema: dict
+    parse: object          # text -> (output, None) | (None, why)
+    validate: object       # (ctx, text) -> messages
+    fields: object         # output -> [(location, text)], for the retry diff
+
+
+def _section_fields(out):
+    from .validators import fields
+    return [(loc, t) for loc, t, _ in fields(out)] + [("grounded_in", ", ".join(out.grounded_in))]
+
+
+SECTION = Kind(SCHEMA, parse_output, validate, _section_fields)
+
+
+def _playbook_kind() -> Kind:
+    from . import playbook as PB
+    return Kind(PB.SCHEMA, PB.parse, PB.validate, PB.fields_of)
+
+
 @dataclass
 class Generated:
-    output: GenOutput
+    output: object                                     # GenOutput, or playbook.PlaybookOut
     result: object                                     # client.Result of the accepted attempt
     attempts: list = field(default_factory=list)       # every client.Result
     warnings: list = field(default_factory=list)       # the accepted reply's warnings
+    kind: Kind = SECTION
+
+
+def kind_for(pack) -> Kind:
+    return _playbook_kind() if pack.task == "playbook" else SECTION
 
 
 def request_for(client, pack):
-    return client.request(pack.task, pack.system(client.cfg.cache_ttl), pack.messages(), SCHEMA)
+    return client.request(pack.task, pack.system(client.cfg.cache_ttl), pack.messages(), kind_for(pack).schema)
 
 
 def generate(client, pack, ctx, failed_dir=None) -> Generated:
+    kind = kind_for(pack)
     req = request_for(client, pack)
     meta = pack.meta()
     retries = client.cfg.task(pack.task).retries
-    check = lambda text: validate(ctx, text)        # noqa: E731
+    check = lambda text: kind.validate(ctx, text)        # noqa: E731
     attempts = []
     r = client.call(req, meta, attempt=1, validate=check)
     attempts.append(r)
@@ -74,25 +102,24 @@ def generate(client, pack, ctx, failed_dir=None) -> Generated:
         last = "; ".join(str(m) for m in errors(r.messages)[:3]) or r.outcome
         raise GenerationFailed(f"{pack.target}: {r.outcome} after {len(attempts)} attempt(s): {last}. Nothing was "
                                f"written; the replies and messages are in {path}", path)
-    out, _ = parse_output(r.text)
-    return Generated(out, r, attempts, [m for m in r.messages if m.level == "warning"])
+    out, _ = kind.parse(r.text)
+    return Generated(out, r, attempts, [m for m in r.messages if m.level == "warning"], kind)
 
 
-def _lines(text) -> list[str]:
+def _lines(text, kind: Kind = SECTION) -> list[str]:
     """An attempt's output as one line per text field (for diffs)."""
-    from .validators import fields
-    out, why = parse_output(text)
+    out, why = kind.parse(text)
     if out is None:
         return [f"(no output: {why})"]
-    return [f"{loc}: {t}" for loc, t, _ in fields(out)] + [f"grounded_in: {', '.join(out.grounded_in)}"]
+    return [f"{loc}: {t}" for loc, t in kind.fields(out)]
 
 
-def retry_diff(attempts) -> str:
+def retry_diff(attempts, kind: Kind = SECTION) -> str:
     """What each retry changed: a unified diff of the text fields, attempt by attempt."""
     import difflib
     parts = []
     for i in range(1, len(attempts)):
-        a, b = _lines(attempts[i - 1].text), _lines(attempts[i].text)
+        a, b = _lines(attempts[i - 1].text, kind), _lines(attempts[i].text, kind)
         d = list(difflib.unified_diff(a, b, f"attempt {i}", f"attempt {i + 1}", lineterm="", n=0))
         parts += d
     return "\n".join(parts)

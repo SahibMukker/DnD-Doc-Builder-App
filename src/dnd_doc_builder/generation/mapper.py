@@ -22,6 +22,7 @@ TARGETS = {
     "card": {"para": {"text"}, "bullets": {"items"}, "tip": {"text"}},
 }
 TARGETS["library-guide"] = TARGETS["guide"]
+TARGETS["playbook"] = {"para": {"text"}}             # D16: each field as a para (generation/playbook.as_output)
 REQUIRED = {"h3": {"text"}, "para": {"text"}, "subhead": {"text"}, "bullets": {"items"}, "numbered": {"items"},
             "checklist": {"items"}, "table": {"header", "rows"}, "callout": {"text"}, "tip": {"text"}}
 

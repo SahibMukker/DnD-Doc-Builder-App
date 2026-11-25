@@ -1,9 +1,17 @@
 ---
-version: 3
+version: 4
 ---
 # Style guide
 
 How every generated piece reads: guide sections, sheet sections, library cards and library guide sections. These are rules, not examples to copy.
+
+## The playbook
+
+- When the character layer holds a playbook, every section follows its decisions: the role, the position, the healing order, what each spell slot level is for, the Concentration plan, the combat mode and what the hands hold, the Reaction, and the picks at the next choice levels.
+- State a playbook decision as the plan, in the section's own words. Never restate it as one option among others, never offer another choice in its place ("or you could stand at the front"), and never contradict it in a tip, a table cell or a callout.
+- Build paths still show two or three directions, but the recommendation at the end is the playbook's pick, with its reason.
+- When the section needs a decision the playbook doesn't make, make the one that fits the playbook, and say so in `reviewer_notes`.
+- The playbook holds decisions, not rules: a rule you state still comes from the rules entries.
 
 ## Voice and person
 

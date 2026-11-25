@@ -313,6 +313,14 @@ def stale_sections(folder, d0, d1, report, rules):
     pattern = re.compile(LEVEL_RE.format(old=old))
     pb0, pb1 = 2 + (old - 1) // 4, 2 + (report["to"] - 1) // 4
     out = []
+    from .playbook import path_of as playbook_path, state_of as playbook_state
+    pbp = playbook_path(folder)
+    if pbp.exists():                                      # D16: the playbook goes stale like a section
+        s0, s1 = playbook_state(pbp, d0, r0, rules).state, playbook_state(pbp, d1, r1, rules).state
+        if s1 == "stale" and s0 != "stale":
+            out.append((pbp.name, "generated (playbook): its inputs change; 3b rewrites it, then the sections"))
+        elif s1 == "locked":
+            out.append((pbp.name, "generated, then edited by hand (locked): update it by hand"))
     files = section_paths(folder) + ([folder / "official.yaml"] if (folder / "official.yaml").exists() else [])
     for p in files:
         rel = str(p.relative_to(folder)).replace("\\", "/")

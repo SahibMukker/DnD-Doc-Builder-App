@@ -1,0 +1,75 @@
+generated:
+  by: claude-sonnet-5-5
+  task: playbook
+  grounded_in:
+  - fixture:class:warden/kindle
+  - fixture:class:warden/lantern-bearer
+  - fixture:class:warden/ward-techniques
+  - fixture:class:warden/ward-techniques/bright-ward
+  - fixture:class:warden/ward-techniques/steady-ward
+  - fixture:spell:glimmer
+  - fixture:spell:lantern-ward
+  - fixture:spell:mend
+  - fixture:spell:spark
+  - fixture:spell:steady-light
+  - fixture:subclass:lantern-path/keepers-watch
+  - fixture:subclass:lantern-path/lantern-path-spells
+  - srd-5.2.1:armour:shield
+  - srd-5.2.1:feat:ability-score-improvement
+  - srd-5.2.1:feat:grappler
+  - srd-5.2.1:rule:cantrip
+  - srd-5.2.1:rule:concentration
+  - srd-5.2.1:rule:dodge
+  - srd-5.2.1:rule:hit-point-dice
+  - srd-5.2.1:rule:one-spell-with-a-spell-slot-per-turn
+  - srd-5.2.1:rule:ritual
+  - srd-5.2.1:rule:short-rest
+  - srd-5.2.1:rule:spellcasting-focus
+  inputs_sha256: 99e9ef6feb91c58f71d1598821aa063afa48433c84c549a3b75c23f3d496af5c
+  text_sha256: 5b591a3d59c2a19e705e1db5a112a4542a793bd12f1fb4477b901c0b6ebe033b
+  prompt_version: style-4+088ac5a59003
+  request_sha256: 96e6e66bcf174d687f78bb98c73a159141b15c69b0299f2a8140a585620df4c7
+playbook:
+  role:
+    decision: 'You are the party''s healer and ward-keeper: you keep the front line standing with Kindle and Mend, and you hold Steady Light up for the whole fight.'
+    reason: Your Wisdom spellcasting (DC {{dc}}), a bonus action heal and Mend always prepared through Lantern Path Spells all point at keeping allies up rather than at dealing damage.
+  position:
+    decision: Stand in the second rank, within 5 feet of the ally who takes the most hits, and 60 feet or less from the enemy you target with Spark.
+    reason: Mend and Glimmer are touch spells and Keeper’s Watch works for an ally near you, while Spark reaches 60 feet, so you can stay out of melee and still use all of them.
+  healing_order:
+  - step: Kindle (bonus action, {{col.kindle}} uses per Long Rest), then your action on Spark or Mend.
+    reason: It costs no spell slot and no action, so it is the cheapest heal you have.
+  - step: Mend (action, touch) with a level 1 spell slot on an ally who is hurt but still standing.
+    reason: You have {{slots[1]}} level 1 slots, and Mend is always prepared.
+  - step: Mend with a level 2 spell slot on an ally at 0 Hit Points, or on anyone whose wounds a level 1 Mend won't cover.
+    reason: Mend heals more for each slot level above 1, so the bigger slot goes where the bigger heal matters.
+  - step: After the fight, take a Short Rest and spend Hit Point Dice (you have {{hit_dice}}) instead of casting.
+    reason: Resting heals for free and keeps your slots for the next fight.
+  slot_plan:
+  - slot_level: 1
+    use: Steady Light on the first turn of a fight, then Mend whenever Kindle is spent or the ally needs more than Kindle gives.
+    reason: Both spells need a level 1 slot, and you have {{slots[1]}} of them, so the Concentration spell goes first and the heals take what is left.
+  - slot_level: 2
+    use: Mend cast at level 2 for an ally at 0 Hit Points, and Lantern Ward (action, 30 feet) on the front-line ally if you did not have time to cast it as a Ritual before the fight.
+    reason: You have {{slots[2]}} level 2 slots, which are shared between the two spells, and Lantern Ward costs no slot when cast as a Ritual (10 minutes longer) before the fight.
+  concentration_plan:
+    decision: Concentrate on Steady Light (bonus action, level 1 slot) on turn one, and keep it going all fight. Mend and Lantern Ward don't need Concentration, so you never drop it to heal or ward.
+    reason: Steady Light is your only Concentration spell, and damage only forces a Constitution save (DC {{const(10)}} or half the damage, whichever is higher) that you make with {{sgn(save.con)}}.
+  combat_mode:
+    default: Shield on one arm (AC {{ac}}) and your lantern, which is your Spellcasting Focus, in the other hand. Each turn you cast Spark (action, cantrip) at the most dangerous enemy within 60 feet, and Steady Light, Kindle and Mend as needed.
+    switch_when: 'Two or more enemies reach you and no ally is down: take the Dodge action instead of Spark.'
+    reason: A cantrip costs no slot, and Dodge gives enemy attacks Disadvantage while your slots and Concentration stay safe for the heals.
+  off_turn:
+    decision: Use Keeper’s Watch whenever an ally near you is hit.
+    reason: Standing within 5 feet of your front-line ally means that ally's hits happen near you, so you can steady them without spending a slot.
+  next_choices:
+  - level: 8
+    choice: fixture:class:warden/ability-score-improvement/feat@8
+    picks:
+    - srd-5.2.1:feat:ability-score-improvement
+    reason: Raise Wisdom by 2 to reach the 20 cap, which lifts your spell save DC and spell attack for every spell you cast.
+  - level: 12
+    choice: fixture:class:warden/ability-score-improvement/feat@12
+    picks:
+    - srd-5.2.1:feat:ability-score-improvement
+    reason: Wisdom is capped by then, so put the points into Constitution, which makes your Concentration saves and Hit Point total better.

@@ -159,6 +159,7 @@ def checker(client, pack, to_blocks):
     def check(out):
         blocks = to_blocks(out)
         rep, why, _ = run_check(client, pack, blocks)
+        check.reports.append((rep, blocks))
         if rep is None:
             return [Message("V6", "claim check", "no report", f"the claim check failed ({why}): "
                                                                "review the section by hand", "warning")]
@@ -167,9 +168,26 @@ def checker(client, pack, to_blocks):
                             "the claim check didn't read the section (too few claims, twice): it counts as not run",
                             code="claims-sparse")]
         return messages(rep, pack_text(pack))
+    check.reports = []                     # (report or None, blocks) per call: the commands print the counts
     return check
 
 
+def summary(check) -> str:
+    """The last claim check's counts, for the commands' output."""
+    if not getattr(check, "reports", None):
+        return "V6: not run (an earlier check failed)"
+    rep, blocks = check.reports[-1]
+    if rep is None:
+        return "V6: no report"
+    n = {v: sum(c.verdict == v for c in rep.claims) for v in ("supported", "contradicted", "unsupported")}
+    return (f"V6: {len(rep.claims)} claims for {content_words(blocks)} words (supported {n['supported']}, "
+            f"contradicted {n['contradicted']}, unsupported {n['unsupported']})")
+
+
 def pack_text(pack) -> str:
-    """Everything the pack says (the claim check may quote any layer but the section)."""
-    return "\n".join(l.text for l in pack.layers if l.name != "section")
+    """Everything the pack says (the claim check may quote any layer but the section), but the
+    playbook: it holds decisions, not rules, so a quote from it supports nothing."""
+    from .pack import PLAYBOOK_HEAD
+    from .validators import _chunks
+    return "\n".join(c for l in pack.layers if l.name != "section" for c in _chunks(l.text)
+                     if not c.startswith(PLAYBOOK_HEAD))

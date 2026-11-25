@@ -89,7 +89,7 @@ def base_sections(doc: str) -> list[str]:
 
 def stamped(out, spec, slot, subject, g, note, model):
     """The section file's data: its blocks with `generated` (3a's stamp plus prompt_version,
-    review_note and request_sha256)."""
+    review_note and request_sha256); inputs_sha256 covers the playbook it was written from (D16)."""
     from ..characters.resolve import resolve
     from ..characters.models import CharacterFile
     from ..characters.sections import TASKS, stamp
@@ -98,7 +98,8 @@ def stamped(out, spec, slot, subject, g, note, model):
     *_, (d, c, rules, r, ch) = P.character_layer(subject)
     blocks = M.to_section(out, spec)
     task = slot if slot in TASKS else slot
-    data = stamp(blocks, model, task, out.grounded_in, d, resolve(c, rules, check_fields=False), rules)
+    data = stamp(blocks, model, task, out.grounded_in, d, resolve(c, rules, check_fields=False), rules,
+                 playbook=P.playbook_body(subject))
     data["generated"]["prompt_version"] = prompt_version()
     if note:
         data["generated"]["review_note"] = note.strip()

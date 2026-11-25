@@ -8,8 +8,9 @@
        values, every rules entry of its resolved features, options, feats, spells and items (SRD
        verbatim; private stubs as written), the class table, the choices at the character's next
        two choice levels with every allowed option's entry (`characters choices --level`: build
-       paths name only these), the campaign layer if it has one, and exemplars (D12: none for
-       Elias or the fixtures);
+       paths name only these), the campaign layer if it has one, the character's playbook (D16:
+       its decisions, for every guide and v2 section; not in the playbook's own pack), and
+       exemplars (D12: none for Elias or the fixtures);
      - a card or library guide section: the rules entry and the entries it refers to; no character;
   3. section (the user message, never cached): the slot, its purpose and length budget, the rules_ids
      it focuses on, and the titles of the document's other sections.
@@ -45,7 +46,10 @@ CHARS_PER_TOKEN = 2.5      # measured on the first live cards: 2.63 for the stat
 CARD_CLASS_LEVELS = 5      # the class layer of a card pack: the owner's features up to this level
 NO_EXEMPLARS = ("elias-lumeri",)          # D12: Elias's own text is never an exemplar for himself
 TASK_FILES = {"card": "task-card.md", "library-guide": "task-library-guide.md",
-              "guide-section": "task-guide-section.md", "v2-section": "task-v2-section.md"}
+              "guide-section": "task-guide-section.md", "v2-section": "task-v2-section.md",
+              "playbook": "task-playbook.md"}
+OUTPUT_FILES = {"playbook": "output-playbook.md"}          # else output.md (the D10 blocks)
+PLAYBOOK_HEAD = "# The playbook"
 
 
 # ---------------------------------------------------------------- the pack
@@ -140,7 +144,8 @@ def _rules_of_play(rules) -> tuple[str, list]:
 
 def static_layer(task: str, rules) -> tuple[str, list]:
     parts = [(STATIC / TASK_FILES[task]).read_text(encoding="utf-8"), STYLE.read_text(encoding="utf-8"),
-             (STATIC / "output.md").read_text(encoding="utf-8"), (STATIC / "validators.md").read_text(encoding="utf-8"),
+             (STATIC / OUTPUT_FILES.get(task, "output.md")).read_text(encoding="utf-8"),
+             (STATIC / "validators.md").read_text(encoding="utf-8"),
              catalogue_text()]
     rop, ids = _rules_of_play(rules)
     parts.append("# Rules of play and conditions (SRD 5.2.1, verbatim)\n" + rop)
@@ -240,6 +245,15 @@ class Subject:
     campaign_dirs: list
     private: list
     exemplar_sources: list = field(default_factory=list)   # D12: approved sections other characters may see
+    playbook_file: Path | None = None                       # D16: another playbook (a dry run's), not the folder's
+    no_playbook: bool = False                               # `claude guide --no-playbook` (tests only)
+
+    def playbook_path(self) -> Path | None:
+        """The playbook the sections are written from: --playbook FILE, else <folder>/playbook.yaml."""
+        if self.no_playbook:
+            return None
+        from ..characters.playbook import path_of
+        return Path(self.playbook_file) if self.playbook_file else path_of(self.folder)
 
 
 def locate(slug_or_folder, characters=()) -> Subject:
@@ -365,8 +379,15 @@ def _spell_ids(c, rules) -> list:
     return sorted(set(out))
 
 
-def character_layer(subject: Subject, consents=None):
-    """(text, rules_ids, holds, names, dropped, withheld, loaded) for a character's layer 2."""
+def playbook_body(subject: Subject) -> dict | None:
+    from ..characters.playbook import read
+    p = subject.playbook_path()
+    return read(p)[0] if p is not None and p.exists() else None
+
+
+def character_layer(subject: Subject, consents=None, with_playbook: bool = True):
+    """(text, rules_ids, holds, names, dropped, withheld, loaded) for a character's layer 2; with its
+    playbook (D16) unless with_playbook is False (the playbook's own pack)."""
     from ..characters.resolve import to_data
     d, c, rules, r, ch, camp = _load(subject)
     holds = Holds(characters=[(subject.slug, subject.fixture)])
@@ -447,6 +468,12 @@ def character_layer(subject: Subject, consents=None):
     ]
     if camp_data is not None:
         parts.append(f"# The campaign ({camp.name}; DM's text, consented)\n" + dump(camp_data))
+    pb = playbook_body(subject) if with_playbook else None
+    if pb is not None:
+        pb, n = leave_out(pb, blocked)
+        dropped += n
+        parts.append(f"{PLAYBOOK_HEAD} (this character's tactical decisions: every section follows them and never "
+                     "offers another choice in their place; decisions, not rules)\n" + dump(pb))
     ex = exemplars(subject)
     parts.append("# Exemplars (approved sections, for style only)\n" + ("\n\n".join(ex) if ex else "(none)"))
     return ("\n\n".join(parts) + "\n", sorted(ids), holds, [x for x in names if x], dropped, blocked,
@@ -494,10 +521,12 @@ def section_layer(slot: str, spec: dict, focus: list, titles: list) -> str:
 
 def character_pack(subject: Subject, slot: str, consents=None) -> Pack:
     spec = slot_specs()[slot]
-    text2, ids2, holds, names, dropped, withheld, (d, c, rules, r, ch) = character_layer(subject, consents)
+    own = spec["task"] == "playbook"
+    text2, ids2, holds, names, dropped, withheld, (d, c, rules, r, ch) = character_layer(subject, consents,
+                                                                                       with_playbook=not own)
     text1, ids1 = static_layer(spec["task"], rules)
     focus = focus_ids(spec["focus"], r, c, rules)
-    text3 = section_layer(slot, spec, focus, _titles(subject, spec["doc"], spec.get("section")))
+    text3 = section_layer(slot, spec, focus, [] if own else _titles(subject, spec["doc"], spec.get("section")))
     ids = sorted(set(ids1) | set(ids2))
     shareable = not holds.real and all(_shippable(rules, x) for x in ids)
     return Pack(f"{subject.slug}:{slot}", spec["task"], slot,

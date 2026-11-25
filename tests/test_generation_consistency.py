@@ -25,7 +25,7 @@ def section(folder, slot, text):
 
 
 def report(*findings):
-    return json.dumps({"findings": [dict(topic=t, section_a=a, sentence_a=sa, section_b=b, sentence_b=sb, why=w)
+    return json.dumps({"findings": [dict(topic=t, section_a=a, sentence_a=sa, section_b=b, sentence_b=sb, playbook_field="", why=w)
                                     for t, a, sa, b, sb, w in findings], "reviewer_notes": ""})
 
 

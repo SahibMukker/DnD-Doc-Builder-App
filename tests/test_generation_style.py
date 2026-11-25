@@ -21,7 +21,7 @@ def _words(t: str) -> list[str]:
 
 
 def test_the_style_guide_has_a_version_and_is_in_every_static_layer():
-    assert STYLE.startswith("---\nversion: 3\n---\n") and P.style_version() == 3
+    assert STYLE.startswith("---\nversion: 4\n---\n") and P.style_version() == 4
     rules = load_rules()
     for task in P.TASK_FILES:
         assert "# Style guide" in P.static_layer(task, rules)[0]
@@ -78,4 +78,11 @@ def test_version_3s_rules():
                   'never "if proficient"', "any creature the DM controls, NPCs included",
                   "Never advise dropping Concentration", "Never reserve a slot level for one spell",
                   '("keep your DC at X or higher")'):
+        assert point in STYLE, point
+
+
+def test_version_4s_rules():
+    """D16: sections follow the playbook and never restate its decisions as alternatives."""
+    for point in ("every section follows its decisions", "Never restate it as one option among others",
+                  "the recommendation at the end is the playbook's pick", "The playbook holds decisions, not rules"):
         assert point in STYLE, point

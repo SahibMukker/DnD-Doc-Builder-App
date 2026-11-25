@@ -18,7 +18,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from ..content_yaml import load
 
 CONFIG_PATH = Path(__file__).resolve().parent / "generation.yaml"
-TASKS = ("card", "library-guide", "guide-section", "v2-section", "check")
+TASKS = ("card", "library-guide", "guide-section", "v2-section", "playbook", "check")
 
 
 class _M(BaseModel):
@@ -54,6 +54,7 @@ class Config(_M):
     caps: Caps
     cache_ttl: Literal["5m", "1h"] = "5m"
     tasks: dict[str, TaskConfig]
+    slot_effort: dict[str, Literal["low", "medium", "high", "xhigh", "max"]] = {}   # a slot's own effort
     prices: dict[str, Prices]
 
     def task(self, name) -> TaskConfig:

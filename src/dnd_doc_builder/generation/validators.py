@@ -843,7 +843,7 @@ def _mentions(subject, folder: Path, doc: str) -> Counter:
 def v5(ctx, out: GenOutput) -> list:
     from ..characters.layouts import uses_base
     from ..content_yaml import ContentError
-    if ctx.target in ("card", "library-guide"):
+    if ctx.target in ("card", "library-guide", "playbook"):     # never placed in a document
         return []
     if ctx.subject is None or not uses_base(ctx.subject.folder):
         return [Message("V5", "build", "not run", "the character has no base layouts (no named slots to place the "
