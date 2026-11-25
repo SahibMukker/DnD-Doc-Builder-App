@@ -208,8 +208,9 @@ def test_v7_reports_a_sentence_that_contradicts_the_playbook(wren, monkeypatch, 
         {"topic": "positioning", "section_a": "guide.combat", "sentence_a": front, "section_b": "playbook",
          "sentence_b": pos, "playbook_field": "role.decision", "why": "Names the wrong field."}],
         "reviewer_notes": ""}
-    f = fake(monkeypatch, [json.dumps(rep)])
-    assert main(["claude", "guide", "wren-example", "--consistency", "--mode", "live"]) == 0
+    bad = json.dumps({"blocks": [], "grounded_in": [], "reviewer_notes": ""})
+    f = fake(monkeypatch, [json.dumps(rep), bad, bad])        # the first finding triggers a regeneration (12d)
+    assert main(["claude", "guide", "wren-example", "--consistency", "--mode", "live"]) == 1
     out = capsys.readouterr().out
     first, second = out.split("2. ")[0], out.split("2. ")[1]
     assert f'playbook position.decision: "{pos}"' in first and "check by hand" not in first

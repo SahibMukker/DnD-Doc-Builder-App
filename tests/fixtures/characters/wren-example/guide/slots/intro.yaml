@@ -14,7 +14,9 @@ generated:
   inputs_sha256: 24a69521710d35e2cad46b6d5480a5e76ab259cf6cbafdddd82f8048fe4fe4d6
   text_sha256: f256c2b2520ce833f9d10d2f575949f39321021a65d99d0f20e0e8aa57b13a62
   prompt_version: style-4+d18a8ca77b3a
-  review_note: Don't address the player as the author ('the story you wrote'). Describe Wren's drive directly.
+  review_notes:
+  - date: '2026-11-24'
+    text: Don't address the player as the author ('the story you wrote'). Describe Wren's drive directly.
   request_sha256: bb6d890a56654aabcfda21e32835d9ea19035938ada31f2fd4fa0687ad57b697
 blocks:
 - para: '{{short}} is a {{species}} {{class_title}} who grew up working a river ferry, and the Ferryhand background shows in how she plays. She carries the light for travellers, and she can''t leave a lantern unlit. Every crossing, in her view, ends on the far bank, so her job is to get the party there on their feet.'

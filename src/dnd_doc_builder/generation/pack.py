@@ -87,12 +87,13 @@ class Pack:
     def section_text(self) -> str:
         return next(l.text for l in self.layers if l.name == "section")
 
-    def with_note(self, note: str | None):
-        """The pack with a reviewer's note in its section layer (the section isn't cached)."""
-        if not note:
+    def with_notes(self, notes):
+        """The pack with the reviewer's notes, oldest first, in its section layer (never cached)."""
+        from .notes import section_text
+        text = section_text(notes)
+        if not text:
             return self
-        layers = [Layer(l.name, l.text + f"Reviewer's note on the last version (follow it): {note.strip()}\n", l.cache)
-                  if l.name == "section" else l for l in self.layers]
+        layers = [Layer(l.name, l.text + text, l.cache) if l.name == "section" else l for l in self.layers]
         return Pack(self.target, self.task, self.slot, layers, self.holds, self.rules_ids, self.focus, self.shareable,
                     self.names, self.dropped, self.withheld)
 
@@ -263,6 +264,7 @@ class Subject:
     exemplar_sources: list = field(default_factory=list)   # D12: approved sections other characters may see
     playbook_file: Path | None = None                       # D16: another playbook (a dry run's), not the folder's
     no_playbook: bool = False                               # `claude guide --no-playbook` (tests only)
+    swaps: dict = field(default_factory=dict)               # {slot: <doc>/<file>.yaml}: a non-base character's dry run
 
     def playbook_path(self) -> Path | None:
         """The playbook the sections are written from: --playbook FILE, else <folder>/playbook.yaml."""
@@ -556,7 +558,8 @@ def character_pack(subject: Subject, slot: str, consents=None) -> Pack:
                                                                                        with_playbook=not own)
     text1, ids1 = static_layer(rules)
     focus = focus_ids(spec["focus"], r, c, rules)
-    text3 = section_layer(slot, spec, focus, [] if own else _titles(subject, spec["doc"], spec.get("section")))
+    skip = Path(subject.swaps[slot]).stem if slot in subject.swaps else spec.get("section")
+    text3 = section_layer(slot, spec, focus, [] if own else _titles(subject, spec["doc"], skip))
     ids = sorted(set(ids1) | set(ids2))
     shareable = not holds.real and all(_shippable(rules, x) for x in ids)
     return Pack(f"{subject.slug}:{slot}", spec["task"], slot,

@@ -148,13 +148,16 @@ def cmd_card(a):
     from .validators import entry_context
     priv = _private_rules(a)
     rules = load_rules(private=priv)
-    pk = P.entry_pack(rules, a.rules_id, "card").with_note(a.note)
+    from . import notes as N
+    notes = N.update(N.of_file(K.destination(a.rules_id, P.entry_pack(rules, a.rules_id, "card").shareable, rules, True),
+                               a.rules_id), **N.args(a))
+    pk = P.entry_pack(rules, a.rules_id, "card").with_notes(notes)
     ctx = entry_context(rules, pk)
     ctx.card_check = K.card_check(rules, a.rules_id, priv)
     client = Client("claude card", mode=a.mode, cap=a.cap)
     g = generate(client, pk, ctx)
     card = K.stamp(M.to_card(g.output, rules, a.rules_id), rules, g.output.grounded_in,
-                   g.result.response.get("model") or client.cfg.task("card").model, a.note,
+                   g.result.response.get("model") or client.cfg.task("card").model, notes,
                    request_sha256=g.result.key)
     dest = K.destination(a.rules_id, pk.shareable, rules, a.write)
     if a.write:
@@ -177,7 +180,10 @@ def cmd_library_guide(a):
     from .run import generate
     from .validators import entry_context
     rules = load_rules(private=_private_rules(a))
-    pk = P.entry_pack(rules, a.rules_id, "library-guide").with_note(a.note)
+    from . import notes as N
+    shareable = P.entry_pack(rules, a.rules_id, "library-guide").shareable
+    notes = N.update(N.of_file(K.guide_destination(a.rules_id, shareable, True)), **N.args(a))
+    pk = P.entry_pack(rules, a.rules_id, "library-guide").with_notes(notes)
     from . import claims as V6
     ctx = entry_context(rules, pk)
     ctx.card_check = K.library_section_check(rules, a.rules_id)
@@ -185,7 +191,7 @@ def cmd_library_guide(a):
     ctx.claim_check = V6.checker(client, pk, lambda out: M.to_library_section(out, rules, a.rules_id)["blocks"])
     g = generate(client, pk, ctx)
     data = K.stamp(M.to_library_section(g.output, rules, a.rules_id), rules, g.output.grounded_in,
-                   g.result.response.get("model") or client.cfg.task("library-guide").model, a.note,
+                   g.result.response.get("model") or client.cfg.task("library-guide").model, notes,
                    task="library-guide", request_sha256=g.result.key)
     dest = K.guide_destination(a.rules_id, pk.shareable, a.write)
     dest.parent.mkdir(parents=True, exist_ok=True)
@@ -226,7 +232,10 @@ def cmd_playbook(a):
     st = PBF.state_of(target, d, r, rules).state if target.exists() else "new"
     if a.write and not _confirm_replace("playbook", target, st, a.force):
         return 0
-    pk = P.character_pack(subj, "playbook").with_note(a.note)
+    from . import notes as N
+    cache = GD.CACHE / subj.slug / PBF.FILE
+    notes = N.update(N.of_file(target) or ([] if a.write else N.of_file(cache)), **N.args(a))
+    pk = P.character_pack(subj, "playbook").with_notes(notes)
     _thin(pk, subj.slug)
     ctx = character_context(subj, pk)
     client = Client("claude playbook", mode=a.mode, cap=a.cap)
@@ -235,12 +244,12 @@ def cmd_playbook(a):
     ctx.claim_check = V6.checker(client, pk, GP.claim_blocks)
     g = generate(client, pk, ctx)
     data, (dd, rr, rules_) = GP.stamped(g.output, subj, g.result.response.get("model") or client.cfg.task(pk.task).model,
-                                        a.note, g.result.key)
+                                        notes, g.result.key)
     if a.write:
         PBF.write(target, data, dd, rr, rules_, force=a.force)
         dest = target
     else:
-        dest = GD.CACHE / subj.slug / PBF.FILE
+        dest = cache
         dest.parent.mkdir(parents=True, exist_ok=True)
         dest.write_bytes(dump_yaml(data).encode("utf-8"))
     print(f"== playbook ({st} -> generated)")
@@ -286,78 +295,138 @@ def _use_playbook(subj, a, d, res, rules):
 
 
 def cmd_guide(a):
-    """T2: a character's guide slots and v2 sections (generation/guide.py), from its playbook (D16)."""
+    """T2: a character's guide slots and v2 sections (generation/guide.py), from its playbook (D16).
+
+    Without --write it is a dry run into --out (default .cache/generation/<slug>/). A character without
+    base layouts (Elias) only takes a dry run: `--swap SLOT=FILE` names the approved file a slot stands
+    for, so the pack leaves that file out of "the other sections" and V5 builds a scratch copy with the
+    generated blocks in its place."""
     from ..characters.layouts import uses_base
-    from ..characters.models import CharacterFile
-    from ..characters.resolve import resolve
-    from ..characters.sections import LockedError
-    from . import claims as V6
     from . import guide as GD
     from . import pack as P
-    from .run import generate
-    from .validators import character_context
     subj = P.locate(a.slug, a.characters)
-    if not uses_base(subj.folder):
-        raise GenerationError(f"{subj.slug}: no base layouts (extends: base); `claude guide` fills named slots")
+    base = uses_base(subj.folder)
+    if not base and a.write:
+        raise GenerationError(f"{subj.slug}: no base layouts (extends: base): --write needs named slots; a dry run "
+                              f"(no --write) goes to --out")
+    subj.swaps = _swaps(a)
     *_, (d, c, rules, r, ch) = P.character_layer(subj, with_playbook=False)
+    from ..characters.resolve import resolve
     res = resolve(c, rules, check_fields=False)
     if a.consistency:
         if a.no_playbook:
             subj.no_playbook = True
         elif a.playbook:
             subj.playbook_file = a.playbook
-        return _consistency(subj, a)
+        return _consistency(subj, a, d, res, rules)
     _use_playbook(subj, a, d, res, rules)
     slots = a.section or GD.slots_for(subj, ch)
-    _thin(P.character_pack(subj, slots[0]), subj.slug)              # one report: every section's pack holds them
     specs = P.slot_specs()
     for slot in slots:
         if slot not in specs:
             raise GenerationError(f"unknown section {slot!r}: one of {', '.join(GD.GUIDE_SLOTS + ('v2.roleplay',) + GD.V2_SECTIONS)}")
+        if not base and slot not in subj.swaps:
+            raise GenerationError(f"{slot}: {subj.slug} has no base layouts: say which approved file it stands for "
+                                  f"with --swap {slot}=<doc>/<file>.yaml")
+    _thin(P.character_pack(subj, slots[0]), subj.slug)              # one report: every section's pack holds them
     for slot in slots:
-        spec = specs[slot]
-        target = GD.path_of(subj.folder, slot, spec)
-        st = GD.state(target, d, res, rules)
-        if a.write and not _confirm_replace(slot, target, st, a.force):
-            continue
-        pk = P.character_pack(subj, slot).with_note(a.note)
-        ctx = character_context(subj, pk)
-        client = Client("claude guide", mode=a.mode, cap=a.cap)
-        eff = a.effort or client.cfg.slot_effort.get(slot)
-        if eff:
-            client.effort[pk.task] = eff                        # the section's call only, not V6
-        ctx.claim_check = V6.checker(client, pk, lambda out, spec=spec: M.to_section(out, spec))
-        g = generate(client, pk, ctx)
-        data, dd, rr, rules_ = GD.stamped(g.output, spec, slot, subj, g, a.note,
-                                          g.result.response.get("model") or client.cfg.task(pk.task).model)
-        if a.write:
-            prev = GD.write(subj.folder, slot, spec, data, dd, rr, rules_, a.force)
-            dest = target
-        else:
-            dest = GD.CACHE / subj.slug / target.relative_to(subj.folder)
-            dest.parent.mkdir(parents=True, exist_ok=True)
-            dest.write_bytes(dump_yaml(data).encode("utf-8"))
-            prev = st
-        print(f"== {slot} ({prev} -> generated)")
-        print(dump_yaml(data["blocks"]), end="")
-        _report(client, pk, g, dest, a.write, ctx.claim_check)
-        print(f"run cost: ${client.spent:.4f}")
+        _write_slot(subj, slot, a, d, res, rules)
     if not a.section and a.write:                      # a full run: V7 on the sections as they now are
-        _consistency(subj, a)
+        _consistency(subj, a, d, res, rules)
     return 0
 
 
-def _consistency(subj, a):
+def _swaps(a) -> dict:
+    out = {}
+    for x in a.swap or []:
+        slot, _, rel = x.partition("=")
+        if not rel:
+            raise GenerationError(f"--swap {x!r}: SLOT=<doc>/<file>.yaml")
+        out[slot.strip()] = rel.strip().replace("\\", "/")
+    return out
+
+
+def _out_dir(subj, a):
+    from pathlib import Path
+    from . import guide as GD
+    return Path(a.out) if a.out else GD.CACHE / subj.slug
+
+
+def _write_slot(subj, slot, a, d, res, rules, extra_notes=(), cli_notes=True):
+    """Generate one slot (D7 before writing; the notes build up) and write it: into the folder with
+    --write, else into the dry-run folder. Returns the destination, or None if skipped."""
+    from . import claims as V6
+    from . import guide as GD
+    from . import notes as N
+    from . import pack as P
+    from .run import generate
+    from .validators import character_context
+    spec = P.slot_specs()[slot]
+    target = GD.path_of(subj.folder, slot, spec)
+    st = GD.state(target, d, res, rules)
+    if a.write and not _confirm_replace(slot, target, st, a.force):
+        return None
+    dest = target if a.write else _out_dir(subj, a) / target.relative_to(subj.folder)
+    prev = N.of_file(target) or ([] if a.write else N.of_file(dest))
+    kw = N.args(a) if cli_notes else {"add": [], "clear": False, "drop": []}
+    kw["add"] = list(kw["add"]) + list(extra_notes)
+    notes = N.update(prev, **kw)
+    pk = P.character_pack(subj, slot).with_notes(notes)
+    ctx = character_context(subj, pk)
+    client = Client("claude guide", mode=a.mode, cap=a.cap)
+    eff = a.effort or client.cfg.slot_effort.get(slot)
+    if eff:
+        client.effort[pk.task] = eff                        # the section's call only, not V6
+    ctx.claim_check = V6.checker(client, pk, lambda out, spec=spec: M.to_section(out, spec))
+    g = generate(client, pk, ctx)
+    data, dd, rr, rules_ = GD.stamped(g.output, spec, slot, subj, g, notes,
+                                      g.result.response.get("model") or client.cfg.task(pk.task).model)
+    if a.write:
+        prev_state = GD.write(subj.folder, slot, spec, data, dd, rr, rules_, a.force)
+    else:
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_bytes(dump_yaml(data).encode("utf-8"))
+        prev_state = st
+    print(f"== {slot} ({prev_state} -> generated)" + (f"; stands for {subj.swaps[slot]}" if slot in subj.swaps else ""))
+    print(dump_yaml(data["blocks"]), end="")
+    if notes:
+        print("review notes sent:\n" + "\n".join(f"  {i}. [{n['date']}] {n['text']}" for i, n in enumerate(notes, 1)))
+    _report(client, pk, g, dest, a.write, ctx.claim_check)
+    print(f"run cost: ${client.spent:.4f}")
+    return dest
+
+
+def _consistency(subj, a, d, res, rules):
+    """V7 on the sections in the folder (or in --out, a dry run's). A section sentence that contradicts a
+    playbook field (quotes checked) regenerates that section once, with a note quoting the field;
+    contradictions between two sections stay report-only."""
     from . import consistency as V7
+    from . import pack as P
+    folder = subj.folder if _in_folder(subj, a) else _out_dir(subj, a)
     client = Client("claude guide --consistency", mode=a.mode, cap=a.cap)
-    checked, rep, why = V7.check(client, subj)
-    print("== V7, consistency")
+    checked, rep, why = V7.check(client, subj, folder=folder)
+    print(f"== V7, consistency ({folder})")
     if rep is None:
         print(f"not run: {why}")
         return 0
     print("\n".join(V7.lines(checked, rep)))
     print(f"run cost: ${client.spent:.4f}")
+    pb = P.playbook_body(subj)
+    triggered = V7.triggers(checked, pb, P.slot_specs())
+    for slot, note in triggered:
+        print(f"== V7 triggered: {slot} contradicts the playbook; regenerated once with the note: {note}")
+        _write_slot(subj, slot, a, d, res, rules, extra_notes=[note], cli_notes=False)
+    if triggered:
+        print(f"V7 triggered {len(triggered)} regeneration(s): {', '.join(s for s, _ in triggered)} "
+              f"(run --consistency again to check them)")
     return 0
+
+
+def _in_folder(subj, a) -> bool:
+    """--consistency reads the character's own folder, unless --out names a dry run's or the character
+    has no base layouts (its generated sections are only ever in a dry run's folder)."""
+    from ..characters.layouts import uses_base
+    return not a.out and uses_base(subj.folder)
 
 
 def dump_yaml(v):
@@ -470,14 +539,16 @@ def add_parsers(sub):
     q.add_argument("rules_id", help="a feature or option: <source>:<kind>:<id>/<feature>[/<option>]")
     q.add_argument("--write", action="store_true", help="into the library (default: .cache/generation/cards/)")
     q.add_argument("--private", action="append", default=[], metavar="DIR")
-    q.add_argument("--note", metavar="TEXT", help="a reviewer's note for this version (section layer; `review_note`)")
+    from . import notes as _N
+    _N.add_arguments(q)
     _common(q)
     q.set_defaults(func=lambda a: run(cmd_card, a))
     q = csub.add_parser("library-guide", help="write one library guide section (a class, subclass or species)")
     q.add_argument("rules_id", help="<source>:<kind>:<id>")
     q.add_argument("--write", action="store_true", help="into the library (default: .cache/generation/guide/)")
     q.add_argument("--private", action="append", default=[], metavar="DIR")
-    q.add_argument("--note", metavar="TEXT", help="a reviewer's note for this version (section layer; `review_note`)")
+    from . import notes as _N
+    _N.add_arguments(q)
     _common(q)
     q.set_defaults(func=lambda a: run(cmd_library_guide, a))
     q = csub.add_parser("playbook", help="write a character's playbook (D16): the decisions its sections follow")
@@ -485,7 +556,8 @@ def add_parsers(sub):
     q.add_argument("--write", action="store_true", help="into the character folder (default: .cache/generation/<slug>/)")
     q.add_argument("--force", action="store_true", help="also replace a locked (hand-edited) playbook; asks y/N")
     q.add_argument("--effort", choices=("low", "medium", "high"), help="this run's effort (default: generation.yaml)")
-    q.add_argument("--note", metavar="TEXT", help="a reviewer's note for this version (section layer; `review_note`)")
+    from . import notes as _N
+    _N.add_arguments(q)
     q.add_argument("--characters", action="append", default=[], metavar="DIR")
     _common(q)
     q.set_defaults(func=lambda a: run(cmd_playbook, a))
@@ -499,7 +571,12 @@ def add_parsers(sub):
     g = q.add_mutually_exclusive_group()
     g.add_argument("--playbook", metavar="FILE", help="write from this playbook instead of the folder's (a dry run's)")
     g.add_argument("--no-playbook", action="store_true", help="write without a playbook (tests only)")
-    q.add_argument("--note", metavar="TEXT", help="a reviewer's note for this version (section layer; `review_note`)")
+    q.add_argument("--out", metavar="DIR", help="a dry run's folder (default: .cache/generation/<slug>/); "
+                                                "--consistency reads it")
+    q.add_argument("--swap", action="append", metavar="SLOT=FILE",
+                   help="a character without base layouts: the approved file a slot stands for (V5 swaps it out)")
+    from . import notes as _N
+    _N.add_arguments(q)
     q.add_argument("--characters", action="append", default=[], metavar="DIR")
     _common(q)
     q.set_defaults(func=lambda a: run(cmd_guide, a))

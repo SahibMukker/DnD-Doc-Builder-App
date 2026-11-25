@@ -79,5 +79,7 @@ generated:
   inputs_sha256: 066b3ad571704dd2bb68a89fb2d5cd9eeb3afd1927ea3857d43bbca3a55ede94
   text_sha256: 3765cf42eeef0d8df91dfeee3652aed90a624b0b7df9bedbea08c0c34ee2e964
   prompt_version: style-2+5a4a507e7adc
-  review_note: 'Restore the How it plays part: concentration, the slot limit, moving the mark, the later survival features.'
+  review_notes:
+  - date: '2026-11-24'
+    text: 'Restore the How it plays part: concentration, the slot limit, moving the mark, the later survival features.'
   request_sha256: e46a09f8566b790e3f9f3922542a7fbbf1569d3a12dc426b82d939600e9beda2

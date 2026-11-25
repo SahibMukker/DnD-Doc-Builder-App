@@ -143,13 +143,15 @@ def test_a_card_pack_holds_the_spells_its_text_names():
 
 def test_a_note_goes_in_the_section_and_the_stamp_but_not_the_inputs(fake, tmp_path):
     assert main(["claude", "card", RID, "--mode", "live", "--note", "Label the minimum level."]) == 0
-    assert "Reviewer's note on the last version (follow it): Label the minimum level." in \
-        fake.sent[0]["messages"][0]["content"]
+    sent = fake.sent[0]["messages"][0]["content"]
+    assert "Reviewer's notes on earlier versions, oldest first. Every one still holds" in sent
+    assert "1. Label the minimum level." in sent
     (f,) = list((tmp_path / "cards").glob("*.yaml"))
     g = load(f).data["features"][0]["generated"]
-    assert g["review_note"] == "Label the minimum level."
+    assert [n["text"] for n in g["review_notes"]] == ["Label the minimum level."] and g["review_notes"][0]["date"]
     plain = K.stamp({"name": "Font of Magic", "rules_id": RID, "text": "x"}, load_rules(), [RID], "m")
-    noted = K.stamp({"name": "Font of Magic", "rules_id": RID, "text": "x"}, load_rules(), [RID], "m", "a note")
+    noted = K.stamp({"name": "Font of Magic", "rules_id": RID, "text": "x"}, load_rules(), [RID], "m",
+                    [{"date": "2026-11-24", "text": "a note"}])
     assert plain["generated"]["inputs_sha256"] == noted["generated"]["inputs_sha256"]
 
 

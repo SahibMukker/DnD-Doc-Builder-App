@@ -86,6 +86,7 @@ class Context:
     layout: object = None              # characters.layouts.LayoutContext (base-layout characters)
     card_check: object = None          # cards: check-library on the mapped card (cards.card_check)
     claim_check: object = None         # sections: V6, the claim check (claims.checker); a second call
+    swap: str | None = None            # a non-base character's dry run: the approved file the piece stands for
     _cache: dict = field(default_factory=dict)
 
     @property
@@ -98,7 +99,8 @@ def character_context(subject, pack) -> Context:
     from . import pack as P
     *_, (d, c, rules, r, ch) = P.character_layer(subject)
     layout = context_for(ch, rules) if uses_base(subject.folder) else None
-    return Context(pack, rules, P.slot_specs()[pack.slot], ch, subject, layout=layout)
+    return Context(pack, rules, P.slot_specs()[pack.slot], ch, subject, layout=layout,
+                   swap=(subject.swaps or {}).get(pack.slot))
 
 
 def entry_context(rules, pack) -> Context:
@@ -903,17 +905,38 @@ def place(folder: Path, spec: dict, slot: str, blocks: list):
         p.write_bytes(dump(blocks).encode("utf-8"))
 
 
+def swap_into(folder: Path, rel: str, blocks: list):
+    """A non-base character's approved file with a generated piece in its place: the file's opening
+    blocks up to and including its section bar stay (its own title and number), the generated blocks
+    (without a bar of their own) follow."""
+    from ..content_yaml import dump, load
+    p = folder / rel
+    data = load(p).data
+    old = data.get("blocks") if isinstance(data, dict) else data
+    head = []
+    for b in old or []:
+        head.append(b)
+        if isinstance(b, dict) and ("section" in b or "bar" in b):
+            break
+    else:
+        head = []
+    body = [b for b in blocks if not (isinstance(b, dict) and "bar" in b)]
+    p.write_bytes(dump(head + body).encode("utf-8"))
+
+
 def _mentions(subject, folder: Path, doc: str) -> Counter:
     from ..check_math import find_pdfs, mentions_to_review, pdf_text
-    from ..characters.layouts import context_for
+    from ..characters.layouts import context_for, uses_base
     from ..common import Character
     from ..render import build_documents
     from ..rules.loader import load_rules
+    base = uses_base(folder)
     out = folder.parent / f"out-{len(list(folder.parent.glob('out-*')))}"
     build_documents(folder, out, docs=[doc], library_dirs=subject.library_dirs, campaign_dirs=subject.campaign_dirs,
-                    private_rules=subject.private, draft=True, log=lambda *a: None)
+                    private_rules=subject.private, draft=base, log=lambda *a: None)
     ch = Character(folder, library_dirs=subject.library_dirs, campaign_dirs=subject.campaign_dirs)
-    context_for(ch, load_rules(private=subject.private), draft=True)
+    if base:
+        context_for(ch, load_rules(private=subject.private), draft=True)
     c = Counter()
     from ..check_math import skip_consts
     for p in find_pdfs(ch, out):
@@ -926,9 +949,9 @@ def v5(ctx, out: GenOutput) -> list:
     from ..content_yaml import ContentError
     if ctx.target in ("card", "library-guide", "playbook"):     # never placed in a document
         return []
-    if ctx.subject is None or not uses_base(ctx.subject.folder):
+    if ctx.subject is None or (not uses_base(ctx.subject.folder) and not ctx.swap):
         return [Message("V5", "build", "not run", "the character has no base layouts (no named slots to place the "
-                                                  "piece in)", "warning")]
+                                                  "piece in) and no --swap file", "warning")]
     blocks = M.to_section(out, ctx.spec)
     with tempfile.TemporaryDirectory() as d:
         folder = Path(d) / ctx.subject.slug
@@ -936,7 +959,10 @@ def v5(ctx, out: GenOutput) -> list:
         try:
             if "v5_base" not in ctx._cache:
                 ctx._cache["v5_base"] = _mentions(ctx.subject, folder, ctx.spec["doc"])
-            place(folder, ctx.spec, ctx.pack.slot, blocks)
+            if ctx.swap:
+                swap_into(folder, ctx.swap, blocks)              # the scratch copy only: never the real folder
+            else:
+                place(folder, ctx.spec, ctx.pack.slot, blocks)
             now = _mentions(ctx.subject, folder, ctx.spec["doc"])
         except (ContentError, TemplateError, ValueError) as e:
             return [Message("V5", "build", "the draft build failed", str(e))]

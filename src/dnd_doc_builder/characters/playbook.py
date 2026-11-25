@@ -3,7 +3,7 @@ generated guide and v2 section follows. Written first (`claude playbook <slug>`)
 sections: its text is in their packs and in their inputs_sha256, so an edit marks them stale.
 
     generated:                 # as a section's (characters/sections.py): by, task: playbook, grounded_in,
-      ...                      # inputs_sha256, text_sha256, prompt_version, review_note, request_sha256
+      ...                      # inputs_sha256, text_sha256, prompt_version, review_notes, request_sha256
     playbook:
       role: {decision, reason}
       position: {decision, reason}                      # the default place in a fight
@@ -115,11 +115,12 @@ def state_of(path, character: dict, resolution, rules):
     if meta is None:
         return SectionState(Path(path), "hand-written")
     drift = meta.prompt_version is not None and meta.prompt_version != current_prompt_version()
+    notes = [n.model_dump() for n in meta.review_notes]
     if text_hash(body) != meta.text_sha256:
-        return SectionState(Path(path), "locked", meta.task, drift)
+        return SectionState(Path(path), "locked", meta.task, drift, notes)
     if inputs_hash(meta.task, character, resolution, rules, meta.grounded_in) != meta.inputs_sha256:
-        return SectionState(Path(path), "stale", meta.task, drift)
-    return SectionState(Path(path), "generated-current", meta.task, drift)
+        return SectionState(Path(path), "stale", meta.task, drift, notes)
+    return SectionState(Path(path), "generated-current", meta.task, drift, notes)
 
 
 def current(path, character: dict, resolution, rules) -> tuple[bool, str]:

@@ -42,7 +42,9 @@ features:
     inputs_sha256: 792c5e034655fd24d94370cee9436a845cf782fb7da01cf6fae9a34436f6fb84
     text_sha256: fb4d1cca1f129387d21c4938a14b13012ab1c3d09e7c57a26824ee470528d7ff
     prompt_version: style-2+8fda162dd3c0
-    review_note: 'Keep the first half of the tip: converting loses value (a level 2 slot gives 2 points, but creating a level 2 slot costs 3). Replace ''so do it before your turn'': a Bonus Action can only be taken on your own turn. Say instead something the pack supports, such as that creating a slot uses your Bonus Action for that turn.'
+    review_notes:
+    - date: '2026-11-24'
+      text: 'Keep the first half of the tip: converting loses value (a level 2 slot gives 2 points, but creating a level 2 slot costs 3). Replace ''so do it before your turn'': a Bonus Action can only be taken on your own turn. Say instead something the pack supports, such as that creating a slot uses your Bonus Action for that turn.'
     request_sha256: 6f20117c4df46541b1ccae1de5401e05aeda60d327b1765ea61e11a8e2f11936
 - name: Metamagic
   rules_id: srd-5.2.1:class:sorcerer/metamagic
@@ -176,7 +178,9 @@ features:
     inputs_sha256: 7d2f01057ff0b1045a008acfda82d90fa7fb7e58e1eba6494005c0649c3bb48b
     text_sha256: 34c974340eaa96b2ef4fd4a485490010efa223754ab01ab5b75afeac449d59c9
     prompt_version: style-2+8fda162dd3c0
-    review_note: Don't repeat the tip in the text.
+    review_notes:
+    - date: '2026-11-24'
+      text: Don't repeat the tip in the text.
     request_sha256: 239ee6adb83938e653cfd0044dd8fc0d1890a10f2320c9bd618e05c9a242451f
 - name: Seeking Spell
   rules_id: srd-5.2.1:class:sorcerer/metamagic/seeking-spell

@@ -101,7 +101,7 @@ def stamped(out, spec, slot, subject, g, note, model):
     data = stamp(blocks, model, task, out.grounded_in, d, resolve(c, rules, check_fields=False), rules,
                  playbook=P.playbook_body(subject))
     data["generated"]["prompt_version"] = prompt_version()
-    if note:
-        data["generated"]["review_note"] = note.strip()
+    if note:                                    # the reviewer's notes, oldest first (notes.py)
+        data["generated"]["review_notes"] = list(note)
     data["generated"]["request_sha256"] = g.result.key
     return data, d, resolve(c, rules, check_fields=False), rules

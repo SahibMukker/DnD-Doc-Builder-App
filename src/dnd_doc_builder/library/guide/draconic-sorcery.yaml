@@ -61,5 +61,7 @@ generated:
   inputs_sha256: 8bc6ac97f585b8d622ef67cae6495c5d9b9bed0818c34275029a8f951eb904db
   text_sha256: 481f7994812008e5624d348b29c3cf992929e72efc789cda0ce92a7e47885a71
   prompt_version: style-2+5a4a507e7adc
-  review_note: Write the formula's 10 as {{const(10)}}.
+  review_notes:
+  - date: '2026-11-24'
+    text: Write the formula's 10 as {{const(10)}}.
   request_sha256: d5da459d5c184969f1d783ae450193fd7e8fe31cd47e87d1855ffb9902d1f1fb

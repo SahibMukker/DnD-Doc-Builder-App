@@ -19,7 +19,9 @@ generated:
   inputs_sha256: 30f9bad1a24acc2a115381bd04ee1e56c45753e3533ad624c6018bc313614561
   text_sha256: 499bf400ea03a3db1aecd1b0cb0b30a94b61b400dfc18f377f63228d92a41628
   prompt_version: style-4+d18a8ca77b3a
-  review_note: 'Action row: only what can be done in one action during a turn. Ritual casting and out-of-combat spells don''t go in the turn table.'
+  review_notes:
+  - date: '2026-11-24'
+    text: 'Action row: only what can be done in one action during a turn. Ritual casting and out-of-combat spells don''t go in the turn table.'
   request_sha256: 6619a1aea80a9f1c94b1ae7e2dace1215e5077152a9844df3394d61036bf4849
 blocks:
 - bar: Your Turn

@@ -43,6 +43,12 @@ from ..content_yaml import ContentError, dump, load
 HEX = r"^[0-9a-f]{64}$"
 
 
+class ReviewNote(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    date: str = Field(pattern=r"^\d{4}-\d{2}-\d{2}$")
+    text: str = Field(min_length=1)
+
+
 class Generated(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
     by: str = Field(min_length=1)
@@ -51,7 +57,7 @@ class Generated(BaseModel):
     inputs_sha256: str = Field(pattern=HEX)
     text_sha256: str = Field(pattern=HEX)
     prompt_version: str | None = None    # 3b: the prompt it was written with (generation.cards.prompt_version)
-    review_note: str | None = None       # 3b: the reviewer's note it was written with (--note); not in inputs_sha256
+    review_notes: list[ReviewNote] = []  # 3b: the reviewer's notes, oldest first (generation/notes.py); not in inputs_sha256
     request_sha256: str | None = Field(default=None, pattern=HEX)   # 3b: the accepted call's request (its replay key)
 
 
@@ -185,6 +191,7 @@ class SectionState:
     state: str               # hand-written | generated-current | stale | locked
     task: str | None = None
     prompt_drift: bool = False   # written with another prompt_version than today's (information; never regenerates)
+    notes: list = None           # the reviewer's notes it was written with ({date, text}, oldest first)
 
 
 def state_of(path, character: dict, resolution, rules) -> SectionState:
@@ -192,12 +199,13 @@ def state_of(path, character: dict, resolution, rules) -> SectionState:
     if meta is None:
         return SectionState(Path(path), "hand-written")
     drift = meta.prompt_version is not None and meta.prompt_version != current_prompt_version()
+    notes = [n.model_dump() for n in meta.review_notes]
     if text_hash(blocks) != meta.text_sha256:
-        return SectionState(Path(path), "locked", meta.task, drift)
+        return SectionState(Path(path), "locked", meta.task, drift, notes)
     pb = playbook_for(path) if uses_playbook(meta.task) else None
     if inputs_hash(meta.task, character, resolution, rules, meta.grounded_in, pb) != meta.inputs_sha256:
-        return SectionState(Path(path), "stale", meta.task, drift)
-    return SectionState(Path(path), "generated-current", meta.task, drift)
+        return SectionState(Path(path), "stale", meta.task, drift, notes)
+    return SectionState(Path(path), "generated-current", meta.task, drift, notes)
 
 
 def current_prompt_version() -> str:

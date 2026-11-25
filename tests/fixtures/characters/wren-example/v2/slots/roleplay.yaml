@@ -9,7 +9,9 @@ generated:
   inputs_sha256: 3f4cf9d43290f0c844cc10ad61fd438b82fb20b9fd045e46f1b497f69933c811
   text_sha256: d506c39347bd9ff4cab92d388738d6034254670f877712a32cffe4b52f7cc971
   prompt_version: style-4+d18a8ca77b3a
-  review_note: 'No meta callouts (''use the flaw''). Stay exactly within the stated flaw: she can''t leave a lantern unlit.'
+  review_notes:
+  - date: '2026-11-24'
+    text: 'No meta callouts (''use the flaw''). Stay exactly within the stated flaw: she can''t leave a lantern unlit.'
   request_sha256: 58260c66bf48bbcb6ff67b4fe88c51fbd215d877767982aec5205f17f2b94b38
 blocks:
 - subhead: Voice at the table

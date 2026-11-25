@@ -27,7 +27,9 @@ generated:
   inputs_sha256: 233406832c590f9efe86dde3beb23412c52d7486fed63423ccb64488b937137f
   text_sha256: 1d90e6688c39aeb2f64f7a3b6f1f08b490f9855a6409d330459166b30a4aeed2
   prompt_version: style-4+9a81b364b9fa
-  review_note: 'Glimmer never frees the lantern hand: the lantern stays in your hand (your Spellcasting Focus, and Steady Light ends without it). Say instead that Glimmer gives a second light you don''t have to carry.'
+  review_notes:
+  - date: '2026-11-24'
+    text: 'Glimmer never frees the lantern hand: the lantern stays in your hand (your Spellcasting Focus, and Steady Light ends without it). Say instead that Glimmer gives a second light you don''t have to carry.'
   request_sha256: 4fd61eb0e3d2a8fd829aeaed618311517fc9091cc0f4f0bffd964b6a84bb100f
 blocks:
 - h3: Rules people forget

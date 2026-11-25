@@ -19,7 +19,9 @@ features:
     inputs_sha256: 7dc92fc42938a939751e9a66d543f8615d3c438d08a70568a163708b93ae1620
     text_sha256: 39d6c93ccea13eb66747c8d6da74c6c91ba40e4309743a6a4dc05006ac41ba5e
     prompt_version: style-2+5a4a507e7adc
-    review_note: Write the formula's 10 as {{const(10)}}.
+    review_notes:
+    - date: '2026-11-24'
+      text: Write the formula's 10 as {{const(10)}}.
     request_sha256: 4ad553f12eb89282f1bbdef57270f4e21dc428f96d299d14b4e9952dda4d3e05
 - name: Draconic Spells
   rules_id: srd-5.2.1:subclass:draconic-sorcery/draconic-spells

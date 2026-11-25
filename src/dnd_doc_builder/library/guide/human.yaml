@@ -63,5 +63,7 @@ generated:
   inputs_sha256: 12ef37b8a4ddbe302be3318d432e570f9869e39d07e9f7b21e05b92b57206d5f
   text_sha256: 21be7026dac9b591f1671c0308ac63d8d78a576aae7e5081609f7f4070d3e468
   prompt_version: style-2+8fda162dd3c0
-  review_note: 'Search and Study are actions, not checks: don''t write ''Search and Study checks''.'
+  review_notes:
+  - date: '2026-11-24'
+    text: 'Search and Study are actions, not checks: don''t write ''Search and Study checks''.'
   request_sha256: 97c349ca5fde0141e1bbbc2a1026581efe70b2abc765e23340a352ad61a8a27b

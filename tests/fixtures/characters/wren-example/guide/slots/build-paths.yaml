@@ -17,7 +17,9 @@ generated:
   inputs_sha256: 23cb2ce09de9decaf444834dd88e363b010bf44d964ebe1f2c319088d23e49ee
   text_sha256: 8521d49f2ea69bc72a42694f0bff05d4ab830c8277f6a7a4c85627208fe5a649
   prompt_version: style-4+9a81b364b9fa
-  review_note: 'A future level''s numbers are plain text from the class table, never a template: at level 6 Kindle has 3 uses per Long Rest (the class table''s Kindle column), so don''t write {{col.kindle}} there, which prints today''s count.'
+  review_notes:
+  - date: '2026-11-24'
+    text: 'A future level''s numbers are plain text from the class table, never a template: at level 6 Kindle has 3 uses per Long Rest (the class table''s Kindle column), so don''t write {{col.kindle}} there, which prints today''s count.'
   request_sha256: ccd2b4a65ded53a7864ceaacea4692616f52441213c087d222efdfc9100582da
 blocks:
 - h3: What the coming levels give

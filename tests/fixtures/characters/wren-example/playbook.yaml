@@ -37,7 +37,9 @@ generated:
   inputs_sha256: 361caeb811f8ba3a27f45bddf146849f72b5e5b4e8c76911b079a1f1b45d90bb
   text_sha256: f20743f2ca8d5955e58a50a02192bdb0aa7acff0add589e21e51914b19a80a11
   prompt_version: style-4+088ac5a59003
-  review_note: 'Ground every decision in the entries'' effects. Steady Light only if its effect justifies a slot and a bonus action. Lantern Ward as a Ritual only when a fight is known to be within its duration. A downed ally gets Kindle; level 2 Mend is for big wounds. Respect the Components rules for hands: shield, lantern and casting.'
+  review_notes:
+  - date: '2026-11-24'
+    text: 'Ground every decision in the entries'' effects. Steady Light only if its effect justifies a slot and a bonus action. Lantern Ward as a Ritual only when a fight is known to be within its duration. A downed ally gets Kindle; level 2 Mend is for big wounds. Respect the Components rules for hands: shield, lantern and casting.'
   request_sha256: 1170e32c28370d31177f291b0468e969eddc948cb99963a440cc9dea75b6349f
 playbook:
   role:

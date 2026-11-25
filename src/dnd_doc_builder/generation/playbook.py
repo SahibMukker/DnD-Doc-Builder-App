@@ -164,8 +164,8 @@ def stamped(out: PlaybookOut, subject, model: str, note: str | None, request_sha
     *_, (d, c, rules, r, ch) = P.character_layer(subject, with_playbook=False)
     data = stamp(body(out), model, out.grounded_in, d, r, rules)
     data["generated"]["prompt_version"] = prompt_version()
-    if note:
-        data["generated"]["review_note"] = note.strip()
+    if note:                                    # the reviewer's notes, oldest first (notes.py)
+        data["generated"]["review_notes"] = list(note)
     data["generated"]["request_sha256"] = request_sha256
     return data, (d, r, rules)
 

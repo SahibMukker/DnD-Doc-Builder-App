@@ -18,7 +18,11 @@ generated:
   inputs_sha256: 44eb11fd96722097bfc4a1d560b16096a6e2b9c5524b49c44c9b5664cd8eb0f4
   text_sha256: c0daacc9e1ccb7e8c5b7c3c0be49db8a4b5abbc65ba3017e5747f552f0d36ec5
   prompt_version: style-4+d18a8ca77b3a
-  review_note: 'River Sense gives plain Advantage, so don''t tell the player to ask the DM. Drop ''ritual-free scout''. Influence: a creature is willing when the request matches what it wants; speaking its language doesn''t make it willing.'
+  review_notes:
+  - date: '2026-11-24'
+    text: 'Glimmer never frees the lantern hand: the lantern stays in your hand (your Spellcasting Focus, and Steady Light ends without it). Say instead that Glimmer gives a second light you don''t have to carry.'
+  - date: '2026-11-24'
+    text: 'River Sense gives plain Advantage, so don''t tell the player to ask the DM. Drop ''ritual-free scout''. Influence: a creature is willing when the request matches what it wants; speaking its language doesn''t make it willing.'
   request_sha256: 3c264b21bfdfffbed81ddd829d337583ca2c3c7c6e1a07a27e564c3ca5b5ef9d
 blocks:
 - h3: Water and wilderness

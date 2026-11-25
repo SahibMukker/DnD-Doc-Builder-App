@@ -98,15 +98,26 @@ class Checked:
     verified: bool              # both sentences are in the sections they name
 
 
+def canonical(name: str, slots) -> str:
+    """A section name as the report gave it, or the one slot whose own name it ends with
+    ("guide.your-turn" for v2.your-turn): the model sometimes gets the document wrong."""
+    if name in slots or name == PLAYBOOK:
+        return name
+    tail = name.split(".")[-1]
+    hits = [s for s in slots if s.split(".")[-1] == tail]
+    return hits[0] if len(hits) == 1 else name
+
+
 def verify(rep: ConsistencyReport, secs, playbook=None) -> list[Checked]:
     """Each finding, with whether its quotes are where it says (a playbook finding: its sentence is the
-    named field's text)."""
+    named field's text). A section name with the wrong document is read as its one matching section."""
     from ..characters.playbook import lines
     text = {slot: _norm(" ".join(section_lines(blocks))) for slot, blocks in secs}
     fields = {f: _norm(t) for f, t in lines(playbook)} if playbook else {}
     text[PLAYBOOK] = " ".join(fields.values())
     out = []
     for f in rep.findings:
+        f = f.model_copy(update={"section_a": canonical(f.section_a, text), "section_b": canonical(f.section_b, text)})
         ok = all(_norm(s)[:80] in text.get(sec, "") for sec, s in ((f.section_a, f.sentence_a),
                                                                    (f.section_b, f.sentence_b)))
         if f.section_b == PLAYBOOK or f.playbook_field:
@@ -115,10 +126,29 @@ def verify(rep: ConsistencyReport, secs, playbook=None) -> list[Checked]:
     return out
 
 
-def check(client, subject, slot="guide.summary"):
-    """(checked findings, report or None, why): V7 for a character's sections as they are in its folder."""
+def triggers(checked, playbook, specs) -> list[tuple[str, str]]:
+    """(slot, note) for each section that contradicts a playbook field (a checked finding), once per
+    section: V7 regenerates it with the note. Contradictions between two sections aren't here."""
+    from ..characters.playbook import lines
+    fields = dict(lines(playbook)) if playbook else {}
+    out, seen = [], set()
+    for c in checked:
+        f = c.finding
+        if not c.verified or f.section_b != PLAYBOOK or f.playbook_field not in fields:
+            continue
+        if f.section_a not in specs or f.section_a in seen:
+            continue
+        seen.add(f.section_a)
+        out.append((f.section_a, f"Playbook `{f.playbook_field}`: {fields[f.playbook_field]} Follow it: the last "
+                                 f"version said \"{f.sentence_a}\", which contradicts it."))
+    return out
+
+
+def check(client, subject, slot="guide.summary", folder=None):
+    """(checked findings, report or None, why): V7 for a character's sections as they are in its folder
+    (or in `folder`: a dry run's)."""
     from . import pack as P
-    secs = sections(subject.folder)
+    secs = sections(folder or subject.folder)
     if len(secs) < 2:
         return [], None, "fewer than two generated sections"
     pk = P.character_pack(subject, slot)
