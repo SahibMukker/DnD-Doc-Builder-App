@@ -292,8 +292,8 @@ def test_v2_names_from_the_pack_raise_no_warning(combat):
 
 
 # ================================================================ V3 numbers
-@pytest.mark.parametrize("text", ["Strike with +3 to hit.", "Kindle heals 7 HP.", "Add your +3 to the roll.",
-                                  "You have 3 uses left.", "Your spell save DC 15 holds.", "Stand behind AC 15.",
+@pytest.mark.parametrize("text", ["Strike with +3 to hit.", "You have 38 HP.", "Add your +3 to the roll.",
+                                  "You have 2 uses left.", "Your spell save DC 15 holds.", "Stand behind AC 15.",
                                   "You have 4 first-level slots."])
 def test_v3_a_derived_value_must_be_a_template(combat, text):
     assert check(combat, output(blk("para", text + " " + FILL * 14)), "V3"), text

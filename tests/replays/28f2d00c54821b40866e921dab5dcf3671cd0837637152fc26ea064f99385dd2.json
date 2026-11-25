@@ -1,17 +1,17 @@
 {
- "date": "2026-11-24",
- "key": "d18a5b08dea7040da9b54c4d0454dde41e032c9451aaba075e01aa45420fdbf7",
+ "date": "2026-11-25",
+ "key": "28f2d00c54821b40866e921dab5dcf3671cd0837637152fc26ea064f99385dd2",
  "model": "claude-sonnet-5-5",
  "response": {
   "container": null,
   "content": [
    {
-    "text": "{\"blocks\":[{\"kind\":\"para\",\"text\":\"{{short}} is a Fenling Warden of the Lantern Path, a former Ferryhand who carries the light for travellers. Quiet on the water and loud on land, {{short}} can't leave a lantern unlit, and every crossing should end on the far bank. That drive shapes the whole build: you keep people alive, you keep the way lit, and you get everyone across.\",\"title\":\"\",\"items\":[],\"header\":[],\"rows\":[]},{\"kind\":\"para\",\"text\":\"Use this guide in the order it comes. Start with the at-a-glance section for your numbers, then read the combat and outside-combat sections for how to spend your turns and your slots. Gear and Stats and feats explain what you carry and why your scores look the way they do. Build paths cover the choices ahead, and the level-by-level checklist tells you what to do each time you level up.\",\"title\":\"\",\"items\":[],\"header\":[],\"rows\":[]},{\"kind\":\"para\",\"text\":\"Keep the Tips section and the quick-glance summary open at the table. They hold the rules people forget and the one-line reminders you will want mid-turn.\",\"title\":\"\",\"items\":[],\"header\":[],\"rows\":[]}],\"grounded_in\":[\"fixture:class:warden\",\"fixture:subclass:lantern-path\",\"fixture:species:fenling\",\"fixture:background:ferryhand\"],\"reviewer_notes\":\"No playbook was present, so I kept the intro to identity and guide navigation. Character drive comes only from the player's story fields (flaws, ideals, backstory).\"}",
+    "text": "{\"blocks\":[{\"kind\":\"para\",\"text\":\"Font of Magic gives you Sorcery Points, which fuel Metamagic and the options below. You gain more as you level, up to the Sorcery Points column of the class table, and you regain all of them after a Long Rest.\",\"title\":\"\",\"items\":[],\"header\":[],\"rows\":[]},{\"kind\":\"bullets\",\"text\":\"\",\"title\":\"\",\"items\":[\"**Convert a slot to points.** Expend a spell slot to gain Sorcery Points equal to its level (no action required).\",\"**Create a slot.** As a Bonus Action, spend Sorcery Points on one spell slot, no higher than level 5. Cost (minimum Sorcerer level): level 1 is 2 (2), level 2 is 3 (3), level 3 is 5 (5), level 4 is 6 (7), level 5 is 7 (9).\",\"**Created slots fade.** A created slot vanishes when you finish a Long Rest.\"],\"header\":[],\"rows\":[]},{\"kind\":\"tip\",\"text\":\"Converting loses value: a level 2 slot gives 2 points, but creating a level 2 slot costs 3. Creating a slot also uses your Bonus Action for that turn.\",\"title\":\"\",\"items\":[],\"header\":[],\"rows\":[]}],\"grounded_in\":[\"srd-5.2.1:class:sorcerer/font-of-magic\"],\"reviewer_notes\":\"Trimmed the cost list and the cap sentence to fit the word budget; the minimum Sorcerer levels are kept in the cost list.\\n\"}",
     "type": "text"
    }
   ],
   "diagnostics": null,
-  "id": "msg_011ChP1mSP6bRgV1jLkZz8Ys",
+  "id": "msg_011ChP5cRwXes1zkFx87Wc4n",
   "model": "claude-sonnet-5-5",
   "role": "assistant",
   "stop_details": null,
@@ -21,13 +21,13 @@
   "usage": {
    "cache_creation": {
     "ephemeral_1h_input_tokens": 0,
-    "ephemeral_5m_input_tokens": 37782
+    "ephemeral_5m_input_tokens": 0
    },
-   "cache_creation_input_tokens": 37782,
-   "cache_read_input_tokens": 0,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 32988,
    "inference_geo": "global",
-   "input_tokens": 223,
-   "output_tokens": 506,
+   "input_tokens": 983,
+   "output_tokens": 508,
    "output_tokens_details": {
     "thinking_tokens": 0
    },
@@ -36,32 +36,24 @@
   }
  },
  "rules_ids": [
-  "fixture:background:ferryhand",
-  "fixture:class:warden",
-  "fixture:class:warden/ability-score-improvement",
-  "fixture:class:warden/kindle",
-  "fixture:class:warden/lantern-bearer",
-  "fixture:class:warden/ward-techniques",
-  "fixture:class:warden/ward-techniques/bright-ward",
-  "fixture:class:warden/ward-techniques/steady-ward",
-  "fixture:class:warden/warden-subclass",
-  "fixture:feat:river-sense",
-  "fixture:gear:healers-kit",
-  "fixture:language:riverspeak",
-  "fixture:species:fenling",
-  "fixture:species:fenling/fen-light",
-  "fixture:species:fenling/riverborn",
-  "fixture:spell:glimmer",
-  "fixture:spell:lantern-ward",
-  "fixture:spell:mend",
-  "fixture:spell:river-call",
-  "fixture:spell:spark",
-  "fixture:spell:steady-light",
-  "fixture:subclass:lantern-path",
-  "fixture:subclass:lantern-path/keepers-watch",
-  "fixture:subclass:lantern-path/lantern-path-spells",
-  "srd-5.2.1:armour:leather-armor",
-  "srd-5.2.1:armour:shield",
+  "srd-5.2.1:class:sorcerer",
+  "srd-5.2.1:class:sorcerer/ability-score-improvement",
+  "srd-5.2.1:class:sorcerer/font-of-magic",
+  "srd-5.2.1:class:sorcerer/innate-sorcery",
+  "srd-5.2.1:class:sorcerer/metamagic",
+  "srd-5.2.1:class:sorcerer/metamagic/careful-spell",
+  "srd-5.2.1:class:sorcerer/metamagic/distant-spell",
+  "srd-5.2.1:class:sorcerer/metamagic/empowered-spell",
+  "srd-5.2.1:class:sorcerer/metamagic/extended-spell",
+  "srd-5.2.1:class:sorcerer/metamagic/heightened-spell",
+  "srd-5.2.1:class:sorcerer/metamagic/quickened-spell",
+  "srd-5.2.1:class:sorcerer/metamagic/seeking-spell",
+  "srd-5.2.1:class:sorcerer/metamagic/subtle-spell",
+  "srd-5.2.1:class:sorcerer/metamagic/transmuted-spell",
+  "srd-5.2.1:class:sorcerer/metamagic/twinned-spell",
+  "srd-5.2.1:class:sorcerer/sorcerer-subclass",
+  "srd-5.2.1:class:sorcerer/sorcerous-restoration",
+  "srd-5.2.1:class:sorcerer/spellcasting",
   "srd-5.2.1:condition:blinded",
   "srd-5.2.1:condition:charmed",
   "srd-5.2.1:condition:deafened",
@@ -77,11 +69,6 @@
   "srd-5.2.1:condition:restrained",
   "srd-5.2.1:condition:stunned",
   "srd-5.2.1:condition:unconscious",
-  "srd-5.2.1:feat:ability-score-improvement",
-  "srd-5.2.1:feat:grappler",
-  "srd-5.2.1:language:common",
-  "srd-5.2.1:language:elvish",
-  "srd-5.2.1:language:halfling",
   "srd-5.2.1:rule:ability-check",
   "srd-5.2.1:rule:action",
   "srd-5.2.1:rule:advantage",
@@ -162,8 +149,6 @@
   "srd-5.2.1:rule:unarmed-strike",
   "srd-5.2.1:rule:utilize",
   "srd-5.2.1:rule:verbal-v",
-  "srd-5.2.1:rule:weapon",
-  "srd-5.2.1:tool:herbalism-kit",
-  "srd-5.2.1:weapon:dagger"
+  "srd-5.2.1:rule:weapon"
  ]
 }

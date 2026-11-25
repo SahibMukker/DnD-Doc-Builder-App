@@ -52,7 +52,7 @@ def test_v2_names_from_the_pack_pass_as_phrases(combat):
 
 # ================================================================ V3: counts in words
 @pytest.mark.parametrize("text", ["Kindle has two uses.", "You can do this twice per Long Rest.",
-                                  "You make two attacks.", "You have four level 1 spell slots."])
+                                  "You have four level 1 spell slots."])
 def test_v3_a_count_in_words_fails_when_it_is_a_current_value(combat, text):
     msgs = check(combat, para(text), "V3")
     assert msgs and "template" in msgs[0].why, text

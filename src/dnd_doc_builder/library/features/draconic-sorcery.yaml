@@ -6,23 +6,24 @@ features:
   rules_id: srd-5.2.1:subclass:draconic-sorcery/draconic-resilience
   src: Draconic Sorcery 3
   min_level: 3
-  text: Your Hit Point maximum increases by 3, and by 1 more each time you gain another Sorcerer level. While you aren't wearing armor, your base Armor Class is {{const(10)}} plus your Dexterity and Charisma modifiers.
-  tip: Keep your armour off and use the Armor Class that adds your Charisma modifier, since it is your base calculation only while unarmored.
+  text: 'Your Hit Point maximum increases by 3 when you gain this feature, and by 1 each time you gain another Sorcerer level. Scales also cover parts of you: while you aren''t wearing armour, your base Armor Class equals {{const(10)}} plus your Dexterity and Charisma modifiers.'
+  tip: Skip armour and put your Charisma and Dexterity to work on your AC.
   verified: generated
   generated:
     by: claude-sonnet-5-5
     task: card
     grounded_in:
     - srd-5.2.1:rule:armor-class
-    - srd-5.2.1:rule:hit-points
     - srd-5.2.1:subclass:draconic-sorcery/draconic-resilience
-    inputs_sha256: 7dc92fc42938a939751e9a66d543f8615d3c438d08a70568a163708b93ae1620
-    text_sha256: 39d6c93ccea13eb66747c8d6da74c6c91ba40e4309743a6a4dc05006ac41ba5e
-    prompt_version: style-2+5a4a507e7adc
+    inputs_sha256: 5f611865224f10824bf9b5d1d534b4a5699d82ae6730b1c2d93f8b7352667cd5
+    text_sha256: 5f5408622dfef9abb1c5c813cddf250079b9d3ae2d32adc7bb0ed7b9246cbb04
+    prompt_version: style-4+a07621199960
     review_notes:
     - date: '2026-11-24'
       text: Write the formula's 10 as {{const(10)}}.
-    request_sha256: 4ad553f12eb89282f1bbdef57270f4e21dc428f96d299d14b4e9952dda4d3e05
+    - date: '2026-11-25'
+      text: 'Canadian spelling in your own words: armour.'
+    request_sha256: 86dce6faf06189c263f16b30fb4c78b06e9101f99a15c65ef5224804e6a7e194
 - name: Draconic Spells
   rules_id: srd-5.2.1:subclass:draconic-sorcery/draconic-spells
   src: Draconic Sorcery 3

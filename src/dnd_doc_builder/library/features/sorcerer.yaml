@@ -26,13 +26,11 @@ features:
   min_level: 2
   uses: '{{col.sorcery_points}} per Long Rest'
   text:
-  - Your Sorcery Points are a pool of {{col.sorcery_points}} points, regained on a Long Rest, and you can't hold more than your level's total. You can expend a spell slot to gain points equal to its level (no action required). As a Bonus Action, you can spend points to create one spell slot of level 1–5, if you meet the minimum Sorcerer level. Created slots vanish when you finish a Long Rest.
-  - '• Level 1 slot: 2 points, Sorcerer level 2'
-  - '• Level 2 slot: 3 points, Sorcerer level 3'
-  - '• Level 3 slot: 5 points, Sorcerer level 5'
-  - '• Level 4 slot: 6 points, Sorcerer level 7'
-  - '• Level 5 slot: 7 points, Sorcerer level 9'
-  tip: 'Converting loses value: a level 2 slot gives 2 points, but creating a level 2 slot costs 3, and creating a slot uses your Bonus Action for that turn.'
+  - Font of Magic gives you Sorcery Points, which fuel Metamagic and the options below. You gain more as you level, up to the Sorcery Points column of the class table, and you regain all of them after a Long Rest.
+  - • **Convert a slot to points.** Expend a spell slot to gain Sorcery Points equal to its level (no action required).
+  - '• **Create a slot.** As a Bonus Action, spend Sorcery Points on one spell slot, no higher than level 5. Cost (minimum Sorcerer level): level 1 is 2 (2), level 2 is 3 (3), level 3 is 5 (5), level 4 is 6 (7), level 5 is 7 (9).'
+  - • **Created slots fade.** A created slot vanishes when you finish a Long Rest.
+  tip: 'Converting loses value: a level 2 slot gives 2 points, but creating a level 2 slot costs 3. Creating a slot also uses your Bonus Action for that turn.'
   verified: generated
   generated:
     by: claude-sonnet-5-5
@@ -40,12 +38,16 @@ features:
     grounded_in:
     - srd-5.2.1:class:sorcerer/font-of-magic
     inputs_sha256: 792c5e034655fd24d94370cee9436a845cf782fb7da01cf6fae9a34436f6fb84
-    text_sha256: fb4d1cca1f129387d21c4938a14b13012ab1c3d09e7c57a26824ee470528d7ff
-    prompt_version: style-2+8fda162dd3c0
+    text_sha256: af57abbfda3115ee858cfc89fde741220073222159e6bf10fbbc2858ca7eeb7b
+    prompt_version: style-4+a07621199960
     review_notes:
     - date: '2026-11-24'
       text: 'Keep the first half of the tip: converting loses value (a level 2 slot gives 2 points, but creating a level 2 slot costs 3). Replace ''so do it before your turn'': a Bonus Action can only be taken on your own turn. Say instead something the pack supports, such as that creating a slot uses your Bonus Action for that turn.'
-    request_sha256: 6f20117c4df46541b1ccae1de5401e05aeda60d327b1765ea61e11a8e2f11936
+    - date: '2026-11-25'
+      text: Keep 'minimum' in the cost list.
+    - date: '2026-11-25'
+      text: Stay under 140 words in all.
+    request_sha256: 28f2d00c54821b40866e921dab5dcf3671cd0837637152fc26ea064f99385dd2
 - name: Metamagic
   rules_id: srd-5.2.1:class:sorcerer/metamagic
   src: Sorcerer 2

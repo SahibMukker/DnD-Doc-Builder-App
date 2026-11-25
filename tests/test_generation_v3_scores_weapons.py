@@ -58,3 +58,28 @@ def test_the_pack_lists_each_weapons_templates(wren):
     t = P.character_pack(wren, "guide.combat").layer("subject")
     assert "# Weapon attack templates" in t and "to_hit: '{{sgn(pb + max(mod.str, mod.dex))}}'" in t
     assert "Weapon attacks: A weapon's attack bonus" in P.character_pack(wren, "guide.combat").layer("static")
+
+
+# ---------------------------------------------------------------- step 14: context-typed V3, future levels
+@pytest.mark.parametrize("text", [
+    "On a turn you can expend one spell slot only.",                # 1 is her Strength modifier: no slot count
+    "Preserve the light: expend one use of Kindle when an ally drops.",   # Kindle has 2 uses, not 1
+    "You have 3 uses of nothing in particular.",                    # 3 is her PB and a slot count: no uses
+])
+def test_v3_compares_only_values_of_the_same_kind(combat, text):
+    assert [m for m in v3(combat, blk("para", text)) if "is the character's" in m.why] == [], text
+
+
+def test_v3_a_count_of_the_named_feature_still_fails(combat):
+    msgs = v3(combat, blk("para", "Kindle has 2 uses per Long Rest."))
+    assert any("col.kindle" in m.why or "uses of Kindle" in m.why for m in msgs)
+
+
+def test_a_later_levels_number_is_plain_text_from_the_class_table(combat):
+    bad = v3(combat, blk("para", "At level 6 Kindle gains a use: {{col.kindle}} uses per Long Rest."))
+    hit = [m for m in bad if "a sentence about level 6" in m.what]
+    assert hit and "the class table gives 3 at level 6" in hit[0].why
+    ok = blk("para", "At level 8, raise Wisdom from {{score.wis}} to its cap of 20; your DC {{dc}} rises with it.")
+    assert [m for m in v3(combat, ok) if "sentence about level" in m.what] == []          # not class-table values
+    assert [m for m in v3(combat, blk("para", "Spend a level 3 spell slot on Mend ({{slots[2]}} level 2 slots now)."))
+            if "sentence about level" in m.what] == []

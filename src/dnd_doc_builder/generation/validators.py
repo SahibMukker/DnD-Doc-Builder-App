@@ -459,49 +459,62 @@ def v2(ctx, hits, unknown) -> list:
 
 # ---------------------------------------------------------------- V3
 SIGNED = r"(?:(?<=\s)|(?<=^)|(?<=\())[+\-−](\d+)(?![\d])"
+# step 14: each context is compared only with derived values of its own kinds (a slot count in a slot
+# context, a modifier in a modifier context), never with every value the character has
+BONUS = {"mod", "attack", "pb"}
 CONTEXTS = [
-    SIGNED,
-    r"\bDC\s+(\d+)\b",
-    r"\bAC\s+(\d+)\b", r"\b(\d+)\s+AC\b", r"\bArmou?r Class\s+(?:of\s+)?(\d+)\b",
-    r"\b(\d+)\s+to hit\b", r"\battack(?:\s+(?:bonus|roll)s?)?\s+(?:of\s+|is\s+)?(\d+)\b",
-    r"\b(\d+)\s*(?:HP|hit points?)\b", r"\b(?:HP|hit points?)\s*(?::|of|is)?\s*(\d+)\b",
-    r"\bmodifier\s+(?:of\s+|is\s+)?(\d+)\b", r"\b(\d+)\s+modifier\b",
-    r"\bproficiency bonus\s+(?:of\s+|is\s+)?(\d+)\b",
-    r"(?<!level )(?<!level-)\b(\d+)\s+" + r"(?:(?:level[- ]\d+\+?|\d+(?:st|nd|rd|th)|first|second|third|fourth|fifth|"
-    r"sixth|seventh|eighth|ninth)(?:[- ]level)?\s+)?(?:spell\s+)?slots?\b",
-    r"(?<!level )\b(\d+)\s+(?:uses?|charges?)\b",
-    r"(?<!level )\b(\d+)\s+(?:Hit Point Dice|Hit Dice)\b",
-    r"(?<!level )\b(\d+)\s+(?:weapon\s+)?attacks?\b",
+    (SIGNED, BONUS),
+    (r"\bDC\s+(\d+)\b", {"dc"}),
+    (r"\bAC\s+(\d+)\b", {"ac"}), (r"\b(\d+)\s+AC\b", {"ac"}), (r"\bArmou?r Class\s+(?:of\s+)?(\d+)\b", {"ac"}),
+    (r"\b(\d+)\s+to hit\b", {"attack"}),
+    (r"\battack(?:\s+(?:bonus|roll)s?)?\s+(?:of\s+|is\s+)?(\d+)\b", {"attack"}),
+    (r"\b(\d+)\s*(?:HP|hit points?)\b", {"hp"}), (r"\b(?:HP|hit points?)\s*(?::|of|is)?\s*(\d+)\b", {"hp"}),
+    (r"\bmodifier\s+(?:of\s+|is\s+)?(\d+)\b", {"mod"}), (r"\b(\d+)\s+modifier\b", {"mod"}),
+    (r"\bproficiency bonus\s+(?:of\s+|is\s+)?(\d+)\b", {"pb"}),
+    (r"(?<!level )(?<!level-)\b(\d+)\s+" + r"(?:(?:level[- ]\d+\+?|\d+(?:st|nd|rd|th)|first|second|third|fourth|fifth|"
+     r"sixth|seventh|eighth|ninth)(?:[- ]level)?\s+)?(?:spell\s+)?slots?\b", {"slots"}),
+    (r"(?<!level )\b(\d+)\s+(?:uses?|charges?)\b", {"uses"}),
+    (r"(?<!level )\b(\d+)\s+(?:Hit Point Dice|Hit Dice)\b", {"hit-dice"}),
+    (r"(?<!level )\b(\d+)\s+(?:weapon\s+)?attacks?\b", {"attacks"}),
 ]
-CONTEXT_RES = [re.compile(p, re.IGNORECASE) for p in CONTEXTS]
+CONTEXT_RES = [(re.compile(p, re.IGNORECASE), kinds) for p, kinds in CONTEXTS]
 NUMBER_WORDS = {w: i for i, w in enumerate(
     "one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen "
     "eighteen nineteen twenty".split(), 1)}
 _W = "|".join(NUMBER_WORDS)
 # the count contexts with the count in words ("two uses"), and once / twice / thrice per rest
-WORD_CONTEXTS = [re.compile(p, re.IGNORECASE) for p in (
-    rf"\b({_W})\s+(?:(?:level[- ]\d+\+?|\d+(?:st|nd|rd|th)|first|second|third|fourth|fifth|sixth|seventh|eighth|"
-    rf"ninth)(?:[- ]level)?\s+)?(?:spell\s+)?slots?\b",
-    rf"\b({_W})\s+(?:uses?|charges?)\b",
-    rf"\b({_W})\s+(?:Hit Point Dice|Hit Dice)\b",
-    rf"\b({_W})\s+(?:weapon\s+)?attacks?\b",
-    r"\b(once|twice|thrice)\b(?=[^.;]{0,40}?\b(?:per|a|each|every|before|after|between|until)\s+(?:your\s+next\s+|a\s+)?"
-    r"(?:Short|Long|Short or Long)\s+Rests?\b|\s+(?:per|a)\s+day\b)",
+WORD_CONTEXTS = [(re.compile(p, re.IGNORECASE), kinds) for p, kinds in (
+    (rf"\b({_W})\s+(?:(?:level[- ]\d+\+?|\d+(?:st|nd|rd|th)|first|second|third|fourth|fifth|sixth|seventh|eighth|"
+     rf"ninth)(?:[- ]level)?\s+)?(?:spell\s+)?slots?\b", {"slots"}),
+    (rf"\b({_W})\s+(?:uses?|charges?)\b", {"uses"}),
+    (rf"\b({_W})\s+(?:Hit Point Dice|Hit Dice)\b", {"hit-dice"}),
+    (rf"\b({_W})\s+(?:weapon\s+)?attacks?\b", {"attacks"}),
+    (r"\b(once|twice|thrice)\b(?=[^.;]{0,40}?\b(?:per|a|each|every|before|after|between|until)\s+(?:your\s+next\s+|a\s+)?"
+     r"(?:Short|Long|Short or Long)\s+Rests?\b|\s+(?:per|a)\s+day\b)", {"uses"}),
 )]
 TIMES = {"once": 1, "twice": 2, "thrice": 3}
 
 
 def derived_values(ctx) -> dict:
     """{absolute value: [names]} of the character's derived numbers (none for a card)."""
-    if "derived" in ctx._cache:
-        return ctx._cache["derived"]
+    return {n: [name for name, _, _ in v] for n, v in typed_values(ctx).items()}
+
+
+COUNT_COLUMNS = {"cantrips", "prepared", "spells_known", "invocations"}   # class table columns that aren't uses
+
+
+def typed_values(ctx) -> dict:
+    """{absolute value: [(name, kind, feature)]}: kind is mod, attack, pb, dc, ac, hp, slots, uses,
+    hit-dice or count; feature names whose uses a count is (for a uses context naming a feature)."""
+    if "typed" in ctx._cache:
+        return ctx._cache["typed"]
     out: dict = {}
     ch = ctx.ch
     if ch is not None:
         from .templates import values
         v = values(ch)
 
-        def put(name, x):
+        def put(name, x, kind, feature=None):
             if isinstance(x, bool) or x is None:
                 return
             if isinstance(x, str):
@@ -510,28 +523,62 @@ def derived_values(ctx) -> dict:
                     return
                 x = int(m.group(2))
             if isinstance(x, (int, float)) and int(x) != 0:
-                out.setdefault(abs(int(x)), []).append(name)
-        for k in ("pb", "dc", "atk", "cast_mod", "prepared", "hp", "ac", "initiative"):
-            put(k, v.get(k))
+                out.setdefault(abs(int(x)), []).append((name, kind, feature))
+        for k, kind in (("pb", "pb"), ("dc", "dc"), ("atk", "attack"), ("cast_mod", "mod"), ("prepared", "count"),
+                        ("hp", "hp"), ("ac", "ac"), ("initiative", "mod")):
+            put(k, v.get(k), kind)
         for fam in ("mod", "save"):
             for a, x in (v.get(fam) or {}).items():
-                put(f"{fam}.{a}", x)
-        for fam in ("slots", "ac_modes", "col"):
-            for a, x in (v.get(fam) or {}).items():
-                put(f"{fam}[{a}]" if fam == "slots" else f"{fam}.{a}", x)
+                put(f"{fam}.{a}", x, "mod")
+        for a, x in (v.get("slots") or {}).items():
+            put(f"slots[{a}]", x, "slots")
+        for a, x in (v.get("ac_modes") or {}).items():
+            put(f"ac_modes.{a}", x, "ac")
+        labels = _column_labels(ctx)
+        for a, x in (v.get("col") or {}).items():
+            put(f"col.{a}", x, "count" if a in COUNT_COLUMNS else "uses", labels.get(a))
         hd = re.match(r"(\d+)d", str(v.get("hit_dice") or ""))
         if hd:
-            put("hit_dice", int(hd.group(1)))
+            put("hit_dice", int(hd.group(1)), "hit-dice")
         prof = set(ch.skill_prof)
         for s, x in (v.get("skill('Name')") or {}).items():
             if s.lower() in prof:
-                put(f"skill('{s}')", x)
-        for w in _weapon_numbers(ch, ctx.layout):
-            put(*w)
-        for u in _uses_counts(ctx.layout):
-            put(*u)
-    ctx._cache["derived"] = out
+                put(f"skill('{s}')", x, "mod")
+        for name, x in _weapon_numbers(ch, ctx.layout):
+            put(name, x, "attack" if name.endswith(" to hit") else "mod")
+        for name, x in _uses_counts(ctx.layout):
+            put(name, x, "uses", name.removeprefix("uses of "))
+    ctx._cache["typed"] = out
     return out
+
+
+def _column_labels(ctx) -> dict:
+    """{column key: label} of the character's class table ("kindle": "Kindle")."""
+    try:
+        cls = (ctx.ch.d.get("build") or {}).get("class") if ctx.ch is not None else None
+        e = ctx.rules.get("class", cls.split(":")[2]) if cls and ctx.rules is not None else None
+    except (AttributeError, IndexError):
+        return {}
+    return {c.key: c.label for c in (getattr(e, "table_columns", None) or [])}
+
+
+def _sentence_at(s: str, i: int) -> str:
+    a = max(s.rfind(". ", 0, i), s.rfind("; ", 0, i))
+    b = min([x for x in (s.find(". ", i), s.find("; ", i)) if x != -1] or [len(s)])
+    return s[a + 1:b]
+
+
+def matching(typed, n, kinds, sentence) -> list[str]:
+    """The names of the derived values equal to n of these kinds; for a uses context in a sentence that
+    names a feature with uses, only that feature's."""
+    hits = [(name, kind, feat) for name, kind, feat in typed.get(n, []) if kind in kinds]
+    if "uses" in kinds:
+        named = [h for h in hits if h[2] and re.search(rf"\b{re.escape(h[2])}\b", sentence)]
+        feats = [f for _, k, f in (x for v in typed.values() for x in v) if k == "uses" and f
+                 and re.search(rf"\b{re.escape(f)}\b", sentence)]
+        if feats:
+            hits = named
+    return [h[0] for h in hits]
 
 
 def _weapon_numbers(ch, layout):
@@ -679,10 +726,63 @@ def weapon_spell_attack(ctx, out: GenOutput) -> list:
     return msgs
 
 
+# step 14: a sentence about a later level can't use a template that prints today's value from the class
+# table (`{{col.kindle}}` at level 6 printed level 5's count); the class table's value at that level is
+# plain text
+FUTURE_LEVEL = re.compile(r"\b[Ll]evel (\d+)\b(?!\+)(?!\s*(?:spell|slot|\+))")
+TABLE_NAMES = {"col", "slots", "pb", "prepared"}
+
+
+def _class_entry(ctx):
+    try:
+        cls = (ctx.ch.d.get("build") or {}).get("class")
+        return ctx.rules.get("class", cls.split(":")[2]) if cls else None
+    except (AttributeError, IndexError):
+        return None
+
+
+def _table_value(e, level: int, expr: str):
+    """The class table's value at `level` for a template like col.kindle, slots[2], pb or prepared."""
+    row = next((r for r in getattr(e, "table", []) or [] if r.level == level), None)
+    if row is None:
+        return None
+    m = re.fullmatch(r"\s*(?:sgn\()?\s*(col\.(\w+)|slots\[(\d+)\]|pb|prepared)\s*\)?\s*", expr)
+    if not m:
+        return None
+    if m.group(2):
+        return (row.model_extra or {}).get(m.group(2))
+    if m.group(3):
+        return (row.slots or {}).get(int(m.group(3)))
+    return row.pb if m.group(1) == "pb" else (row.model_extra or {}).get("prepared")
+
+
+def future_level_templates(ctx, out: GenOutput) -> list:
+    if ctx.ch is None:
+        return []
+    now = int(ctx.ch.ns().get("level") or 0)
+    e = _class_entry(ctx)
+    msgs = []
+    for loc, text, _ in fields(out):
+        for unit in _sentences(text, loc):
+            s, _, _ = plain(unit)
+            later = [int(n) for n in FUTURE_LEVEL.findall(s) if int(n) > now]
+            if not later:
+                continue
+            for m in TEMPLATE_RE.finditer(unit):
+                if not _template_names(m.group(1)) & TABLE_NAMES:
+                    continue
+                v = _table_value(e, later[0], m.group(1)) if e is not None else None
+                hint = f" (the class table gives {v} at level {later[0]})" if v is not None else ""
+                msgs.append(Message("V3", loc, f"{{{{{m.group(1)}}}}} in a sentence about level {later[0]}",
+                                    "this template prints today's value; a later level's number is plain text from "
+                                    f"the class table at that level{hint}"))
+    return msgs
+
+
 def v3(ctx, out: GenOutput) -> list:
-    msgs = cell_joins(out) + ability_scores(ctx, out) + weapon_spell_attack(ctx, out)
+    msgs = cell_joins(out) + ability_scores(ctx, out) + weapon_spell_attack(ctx, out) + future_level_templates(ctx, out)
     rnums, allnums, dice = pack_numbers(ctx)
-    derived = derived_values(ctx)
+    typed = typed_values(ctx)
     for loc, text, _ in fields(out):
         s, _, exprs = plain(text)
         for what, _ in check_math_numbers(s):
@@ -706,25 +806,27 @@ def v3(ctx, out: GenOutput) -> list:
                                                                           "rules text (a modifier is a template)"))
             for k in range(m.start(), m.end()):
                 used[k] = True
-        for rx in CONTEXT_RES:
+        for rx, kinds in CONTEXT_RES:
             for m in rx.finditer(s):
                 a, b = m.span(1)
                 if any(used[a:b]):
                     continue
                 n = int(m.group(1))
-                if n in derived:
+                names = matching(typed, n, kinds, _sentence_at(s, a))
+                if names:
                     msgs.append(Message("V3", loc, f"{m.group(0).strip()!r}",
-                                        f"{n} is the character's {', '.join(derived[n][:3])}: write it as a template "
+                                        f"{n} is the character's {', '.join(names[:3])}: write it as a template "
                                         f"(or {{{{const({n})}}}} if the rules text states it)"))
                     for k in range(a, b):
                         used[k] = True
-        for rx in WORD_CONTEXTS:
+        for rx, kinds in WORD_CONTEXTS:
             for m in rx.finditer(s):
                 w = m.group(1).lower()
                 n = TIMES.get(w) or NUMBER_WORDS[w]
-                if n in derived:
+                names = matching(typed, n, kinds, _sentence_at(s, m.start()))
+                if names:
                     msgs.append(Message("V3", loc, f"{m.group(0).strip()!r}",
-                                        f"{n} is the character's {', '.join(derived[n][:3])}: a count of the "
+                                        f"{n} is the character's {', '.join(names[:3])}: a count of the "
                                         f"character's own is a template, never a number or a number word"))
         for m in NUM_RE.finditer(s):
             a, b = m.span(1)

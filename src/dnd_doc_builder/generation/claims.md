@@ -4,7 +4,7 @@ The section below was written from this pack. Check it against the pack, nothing
 
 A rules claim is any statement of what a rule, feature, option, spell, feat, species trait or item does, when it works, what it costs, at what level it arrives, or what it allows. Advice ("use it early"), style and opinions are not claims. Template expressions like {{dc}} are values, not claims.
 
-Go through the section line by line. Every line that states a rule gives at least one claim, and a line with several statements gives one claim each; table rows count. Expect many claims: a section of 30 lines usually has 20 to 40.
+Go through the section line by line. Every line that states a rule gives at least one claim, and a line with several statements gives one claim each; table rows count. Never join two statements into one claim ("X and Y keep Z available"): split them, and judge each against the pack on its own. Expect many claims: a section of 30 lines usually has 20 to 40.
 
 For every rules claim, return:
 
