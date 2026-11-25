@@ -395,6 +395,19 @@ def _spell_ids(c, rules) -> list:
     return sorted(set(out))
 
 
+def weapon_attack_templates(ch) -> list[str]:
+    """Step 11: the attacks table's templates per weapon (base-layout characters), the chunk a section
+    copies a weapon's attack bonus and damage from: never `atk`, which is the spell attack."""
+    from ..characters.layouts import weapon_rows
+    layout = getattr(ch, "layout", None)
+    rows = weapon_rows(layout) if layout is not None else []
+    if not rows:
+        return []
+    data = {r["name"]: {"to_hit": r["to_hit"], "damage": r["damage"]} for r in rows}
+    return ["# Weapon attack templates (the attacks table: a weapon's attack bonus and damage are these, never "
+            "atk, which is the spell attack)\n" + dump(data)]
+
+
 def playbook_body(subject: Subject) -> dict | None:
     from ..characters.playbook import read
     p = subject.playbook_path()
@@ -476,6 +489,7 @@ def character_layer(subject: Subject, consents=None, with_playbook: bool = True)
         "# The character (character.yaml; the player's own text included)\n" + dump(char_data),
         "# Resolver output (what the rules give this character)\n" + dump(to_data(r)),
         "# Template values for this character\n" + dump(values(ch)),
+        *weapon_attack_templates(ch),
         "# Rules entries of this character (SRD verbatim; private sources as written)\n" + dump(entries),
         f"# {k.name} class table (levels 1-20)\n" + dump(_class_table(k)),
         "# Class and subclass features still to come\n" + dump(future),

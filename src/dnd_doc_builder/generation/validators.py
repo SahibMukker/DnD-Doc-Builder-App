@@ -596,8 +596,89 @@ def cell_joins(out: GenOutput) -> list:
     return msgs
 
 
+# step 11: ability scores. A number in an ability-score context that equals a current score is a template
+# (`{{score.wis}}`); "Strength 13+" is a prerequisite, not a score. Other numbers there (the cap of 20) are
+# checked like any number: in the pack, or const().
+ABILITY_KEYS = {"Strength": "str", "Dexterity": "dex", "Constitution": "con", "Intelligence": "int",
+                "Wisdom": "wis", "Charisma": "cha"}
+_AB = "|".join(ABILITY_KEYS)
+SCORE_NAMED = re.compile(rf"\b({_AB})(?:\s+score)?(?:\s+(?:of|is|at))?\s+(\d+)\b(?!\s*\+)")
+SCORE_ANY = [re.compile(r"\bscores?\s+(?:of|is|at)\s+(\d+)\b(?!\s*\+)", re.IGNORECASE),
+             re.compile(r"\bfrom\s+(\d+)\s+to\s+(?:(?:the|a)\s+maximum\s+of\s+)?(\d+)\b")]
+SENTENCE = re.compile(r"(?<=[.!?;])\s+")
+
+
+def _sentences(text: str, loc: str) -> list[str]:
+    """A table cell is one unit; other text, one unit per sentence."""
+    return [text] if (".rows[" in loc or ".header[" in loc) else [x for x in SENTENCE.split(text) if x.strip()]
+
+
+def ability_scores(ctx, out: GenOutput) -> list:
+    if ctx.ch is None:
+        return []
+    scores = {k: int(v) for k, v in ctx.ch.ns()["score"].items()}
+    msgs = []
+    for loc, text, _ in fields(out):
+        for unit in _sentences(text, loc):
+            s, _, _ = plain(unit)
+            named = [ABILITY_KEYS[m] for m in re.findall(rf"\b({_AB})\b", s)]
+            hits = [(m.group(0), int(m.group(2)), [ABILITY_KEYS[m.group(1)]]) for m in SCORE_NAMED.finditer(s)]
+            if named or re.search(r"\bscores?\b", s, re.IGNORECASE):
+                for rx in SCORE_ANY:
+                    for m in rx.finditer(s):
+                        for g in range(1, (m.lastindex or 0) + 1):
+                            hits.append((m.group(0), int(m.group(g)), named or list(scores)))
+            seen = set()
+            full = {v: k for k, v in ABILITY_KEYS.items()}
+            for what, n, keys in hits:
+                k = next((k for k in keys if scores.get(k) == n), None)
+                if k is not None and (n, k) not in seen:            # "Wisdom score of 18" once, not twice
+                    seen.add((n, k))
+                    msgs.append(Message("V3", loc, repr(what), f"{n} is the character's current {full[k]} "
+                                                               f"score: write it as {{{{score.{k}}}}}"))
+    return msgs
+
+
+# step 11: a weapon's attack uses its own template from the attacks table, never atk (the spell attack)
+def weapon_names(ctx) -> list[str]:
+    from ..characters.layouts import weapon_rows
+    names = {e.name for e in ctx.rules.all("weapon")} if ctx.rules is not None else set()
+    names |= {r["name"] for r in (weapon_rows(ctx.layout) if ctx.layout is not None else [])}
+    return sorted(names, key=lambda n: (-len(n), n))
+
+
+def weapon_templates(ctx) -> dict:
+    from ..characters.layouts import weapon_rows
+    return {r["name"].lower(): r["to_hit"] for r in (weapon_rows(ctx.layout) if ctx.layout is not None else [])}
+
+
+def weapon_spell_attack(ctx, out: GenOutput) -> list:
+    if "weapon_re" not in ctx._cache:
+        names = weapon_names(ctx)
+        ctx._cache["weapon_re"] = re.compile(r"\b(" + "|".join(re.escape(n) for n in names) + r")s?\b|\bweapon attacks?\b",
+                                             re.IGNORECASE) if names else None
+    rx = ctx._cache["weapon_re"]
+    if rx is None:
+        return []
+    tpl = weapon_templates(ctx)
+    msgs = []
+    for loc, text, _ in fields(out):
+        for unit in _sentences(text, loc):
+            exprs = [m.group(1) for m in TEMPLATE_RE.finditer(unit)]
+            if not any("atk" in _template_names(e) for e in exprs):
+                continue
+            m = rx.search(plain(unit, " ")[0])
+            if m:
+                name = (m.group(1) or "").lower()
+                use = f" ({tpl[name]} for the {m.group(1)})" if name in tpl else ""
+                msgs.append(Message("V3", loc, repr(m.group(0)), "atk is the spell attack: a weapon's attack bonus is "
+                                                                 f"its own template from the attacks table{use}; "
+                                                                 "put a spell and a weapon in separate sentences"))
+    return msgs
+
+
 def v3(ctx, out: GenOutput) -> list:
-    msgs = cell_joins(out)
+    msgs = cell_joins(out) + ability_scores(ctx, out) + weapon_spell_attack(ctx, out)
     rnums, allnums, dice = pack_numbers(ctx)
     derived = derived_values(ctx)
     for loc, text, _ in fields(out):

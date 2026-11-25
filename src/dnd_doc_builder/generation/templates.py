@@ -21,7 +21,7 @@ CATALOGUE = [
     ("score.<ability>", "ability score: score.str ... score.cha", False),
     ("save.<ability>", "saving throw bonus: save.str ... save.cha (a number)", False),
     ("dc", "spell save DC (casters)", False),
-    ("atk", "spell attack bonus (a number; {{sgn(atk)}} prints +8)", False),
+    ("atk", "spell attack bonus (a number; {{sgn(atk)}} prints +8); only for spells, never for a weapon", False),
     ("cast_mod", "spellcasting ability modifier", False),
     ("cast_name", "spellcasting ability's name, e.g. Wisdom", False),
     ("prepared", "number of prepared spells", False),
@@ -61,6 +61,9 @@ HELPERS = [
 ]
 EXPRESSIONS = ("+ - * /, comparisons and `a if test else b`; nothing else. Example: "
                "{{2 if ranger_level < 6 else 3}}. A template can't hold another template.")
+WEAPONS = ("A weapon's attack bonus and damage are its own expressions from the attacks table, as the character "
+           "layer lists them under \"Weapon attack templates\" (base layouts only), e.g. {{sgn(pb + max(mod.str, "
+           "mod.dex))}} for a Finesse weapon; never atk, which is the spell attack.")
 
 
 def catalogue_text() -> str:
@@ -69,6 +72,7 @@ def catalogue_text() -> str:
     lines.append("Helpers:")
     lines += [f"- {n}: {m}" for n, m in HELPERS]
     lines.append(f"Operators: {EXPRESSIONS}")
+    lines.append(f"Weapon attacks: {WEAPONS}")
     return "\n".join(lines)
 
 

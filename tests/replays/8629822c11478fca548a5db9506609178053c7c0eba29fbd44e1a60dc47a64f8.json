@@ -1,17 +1,17 @@
 {
  "date": "2026-11-24",
- "key": "750a7badd5737b8169a2ac82cb19e2243e183cedda60a44a2bce0461f9909a30",
+ "key": "8629822c11478fca548a5db9506609178053c7c0eba29fbd44e1a60dc47a64f8",
  "model": "claude-sonnet-5-5",
  "response": {
   "container": null,
   "content": [
    {
-    "text": "{\"blocks\":[{\"kind\":\"para\",\"text\":\"You play {{short}}, a Fenling {{class_name}} of the Lantern Path, level {{level}}. The Ferryhand background gave you river work and a feel for water, and your story says the rest: raised on a river ferry, now carrying the light for travellers. Your ideal is that every crossing ends on the far bank, and you can't leave a lantern unlit.\",\"title\":\"\",\"items\":[],\"header\":[],\"rows\":[]},{\"kind\":\"para\",\"text\":\"The lantern is your tool as well as your theme. It is your Spellcasting Focus, it heals through Kindle, and it keeps your allies on their feet. You are a healer and protector first, a damage dealer only when nothing else needs doing.\",\"title\":\"\",\"items\":[],\"header\":[],\"rows\":[]},{\"kind\":\"para\",\"text\":\"Use this guide in order. Start with {{short}} at a glance for the numbers, then read Playing in combat and Playing outside combat for how to act. Gear and Stats and feats explain what you carry and why. Build paths and the Level-by-level checklist look ahead, and Tips, tricks and things to know and the Quick-glance summary are for the table. Keep the summary open during play.\",\"title\":\"\",\"items\":[],\"header\":[],\"rows\":[]}],\"grounded_in\":[\"fixture:class:warden\",\"fixture:subclass:lantern-path\",\"fixture:species:fenling\",\"fixture:background:ferryhand\",\"fixture:class:warden/lantern-bearer\",\"fixture:class:warden/kindle\"],\"reviewer_notes\":\"No playbook was present, so I described the role as healer and protector based on Kindle, Mend and Keeper's Watch. Backstory is drawn only from the player's story fields.\"}",
+    "text": "{\"blocks\":[{\"kind\":\"para\",\"text\":\"{{short}} is a {{species}} {{class_title}} who worked the river ferries as a Ferryhand. {{short}} carries the light for travellers: the lantern is a Spellcasting Focus, and the Lantern Path subclass turns it into a ward for allies. The story fields give the drive in the player's own words: every crossing ends on the far bank, and a lantern never stays unlit.\",\"title\":\"\",\"items\":[],\"header\":[],\"rows\":[]},{\"kind\":\"para\",\"text\":\"This guide is built around that role. Read \\\"Playing in combat\\\" before your first fight, and keep \\\"Quick-glance summary\\\" open at the table. \\\"Playing outside combat\\\" covers travel and talking, and \\\"Gear\\\" and \\\"Stats and feats\\\" cover what is on your sheet. \\\"Build paths\\\" and the level-by-level checklist look ahead to your next choices, and the tips section collects the rules people forget. Start with your lantern, your {{col.kindle}} uses of Kindle, and the spells you have prepared.\",\"title\":\"\",\"items\":[],\"header\":[],\"rows\":[]}],\"grounded_in\":[\"fixture:class:warden\",\"fixture:subclass:lantern-path\",\"fixture:species:fenling\",\"fixture:background:ferryhand\",\"fixture:class:warden/kindle\",\"fixture:class:warden/lantern-bearer\"],\"reviewer_notes\":\"The story fields are used for the drive (ideals and flaws). No playbook was given, so the intro makes no combat decisions. Section titles are named in plain text without extra rules.\"}",
     "type": "text"
    }
   ],
   "diagnostics": null,
-  "id": "msg_011ChNm9ei86DYR7mxb2r7MP",
+  "id": "msg_011ChNmrxhFhXBxQCNp36229",
   "model": "claude-sonnet-5-5",
   "role": "assistant",
   "stop_details": null,
@@ -21,13 +21,13 @@
   "usage": {
    "cache_creation": {
     "ephemeral_1h_input_tokens": 0,
-    "ephemeral_5m_input_tokens": 37274
+    "ephemeral_5m_input_tokens": 37752
    },
-   "cache_creation_input_tokens": 37274,
+   "cache_creation_input_tokens": 37752,
    "cache_read_input_tokens": 0,
    "inference_geo": "global",
    "input_tokens": 223,
-   "output_tokens": 573,
+   "output_tokens": 524,
    "output_tokens_details": {
     "thinking_tokens": 0
    },
