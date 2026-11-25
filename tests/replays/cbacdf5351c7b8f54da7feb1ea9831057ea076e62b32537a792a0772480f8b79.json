@@ -1,17 +1,17 @@
 {
  "date": "2026-11-24",
- "key": "172187a00174dfe1250f14a317f7923e38c205987f3a4f8310eb460f5882872b",
+ "key": "cbacdf5351c7b8f54da7feb1ea9831057ea076e62b32537a792a0772480f8b79",
  "model": "claude-sonnet-5-5",
  "response": {
   "container": null,
   "content": [
    {
-    "text": "{\"blocks\":[{\"kind\":\"table\",\"text\":\"\",\"title\":\"\",\"items\":[],\"header\":[\"Type\",\"What you can do\"],\"rows\":[[\"Action\",\"Attack (Spark, {{sgn(atk)}} to hit) · Magic (Mend, River Call, Lantern Ward) · Dodge · Dash · Help · Hide · Utilize · Search\"],[\"Bonus action\",\"Kindle ({{col.kindle}} uses per Long Rest) · Steady Light (level 1+ slot, Concentration)\"],[\"Reaction\",\"Opportunity Attack (dagger) · Keeper's Watch, when an ally near you is hit\"],[\"Movement\",\"Move {{speed}} feet · draw or stow a weapon as part of an Attack · Disengage costs your action\"]]},{\"kind\":\"callout\",\"text\":\"Cast only one spell with a spell slot per turn. If you use Steady Light (bonus action), your action can be a cantrip such as Spark, but not Mend or another slot spell. Steady Light also needs Concentration, so casting it ends any other Concentration spell.\",\"title\":\"\",\"items\":[],\"header\":[],\"rows\":[]}],\"grounded_in\":[\"fixture:class:warden/kindle\",\"fixture:subclass:lantern-path/keepers-watch\",\"fixture:spell:steady-light\",\"fixture:spell:spark\",\"fixture:spell:mend\",\"fixture:spell:river-call\",\"fixture:spell:lantern-ward\",\"srd-5.2.1:rule:one-spell-with-a-spell-slot-per-turn\",\"srd-5.2.1:rule:concentration\",\"srd-5.2.1:rule:opportunity-attacks\",\"srd-5.2.1:rule:attack\",\"srd-5.2.1:rule:magic\",\"srd-5.2.1:rule:dodge\",\"srd-5.2.1:rule:dash\",\"srd-5.2.1:rule:help\",\"srd-5.2.1:rule:hide\",\"srd-5.2.1:rule:utilize\",\"srd-5.2.1:rule:search\",\"srd-5.2.1:rule:disengage\",\"srd-5.2.1:rule:bonus-action\",\"srd-5.2.1:rule:reaction\"],\"reviewer_notes\":\"Keeper's Watch only says you can steady an ally when hit; its action type is not stated, so I listed it under Reaction cautiously. Ward Techniques effects are not described beyond flavour, so I left them out. Cantrip with a Bonus Action spell: the pack's slot rule only limits slot spells. Spark's damage and the Steady Light effect are not specified, so I stated none. The callout title was removed to satisfy the form check.\"}",
+    "text": "{\"blocks\":[{\"kind\":\"para\",\"text\":\"Your next choices come at level 8 and level 12, and both offer the same two feats. Level 6 brings Deep Lantern, a Lantern Path feature, on either path. Kindle gains a use at level 6, and level 3 spell slots arrive at level 7 (two of them). At level 9 you prepare a fourth spell.\",\"title\":\"\",\"items\":[],\"header\":[],\"rows\":[]},{\"kind\":\"h3\",\"text\":\"Wisdom first\",\"title\":\"\",\"items\":[],\"header\":[],\"rows\":[]},{\"kind\":\"para\",\"text\":\"Take **Ability Score Improvement** at level 8 and put both points into Wisdom, which takes it from 18 to the maximum of 20. Your spell save DC and spell attack each rise by 1. At level 12, take Ability Score Improvement again (it is repeatable) and spend it elsewhere, since Wisdom is capped. Your Constitution score is odd, so one point there raises its modifier.\",\"title\":\"\",\"items\":[],\"header\":[],\"rows\":[]},{\"kind\":\"bullets\",\"text\":\"\",\"title\":\"\",\"items\":[\"Upside: Every spell and save you use gets sharper, and a higher Constitution helps you keep Concentration on Steady Light (bonus action, a level 1 spell slot) after damage.\",\"Downside: Nothing new to do on your turn. You get numbers, not options.\"],\"header\":[],\"rows\":[]},{\"kind\":\"h3\",\"text\":\"Grappler\",\"title\":\"\",\"items\":[],\"header\":[],\"rows\":[]},{\"kind\":\"para\",\"text\":\"Take **Grappler** at level 8. It is not repeatable, so you take Ability Score Improvement at level 12 instead. Your Dexterity of {{score.dex}} meets its Strength or Dexterity 13+ requirement, and its increase of {{const(1)}} can go to Dexterity. With the punch and grab benefit, one Unarmed Strike hit in your Attack action can use both Damage and Grapple, once per turn. You also have Advantage on attack rolls against a creature you have Grappled, and you move it without extra cost if it is your size or smaller.\",\"title\":\"\",\"items\":[],\"header\":[],\"rows\":[]},{\"kind\":\"bullets\",\"text\":\"\",\"title\":\"\",\"items\":[\"Upside: A Grappled creature has Speed 0, so you can pin an enemy beside the party.\",\"Downside: Your Unarmed Strike is {{sgn(mod.str + pb)}} to hit with Strength {{sgn(mod.str)}}, and the grapple save DC is {{8 + mod.str + pb}}. You need a free hand, and you spend your Attack action on it instead of casting.\"],\"header\":[],\"rows\":[]},{\"kind\":\"callout\",\"text\":\"Grappler and a second Ability Score Improvement can't swap places: Grappler only works once, at level 8 or level 12. Choosing it early gets you the benefit longer.\",\"title\":\"One Grappler only\",\"items\":[],\"header\":[],\"rows\":[]},{\"kind\":\"para\",\"text\":\"Go with Wisdom first. {{short}} is a Wisdom caster with Concentration spells, and the extra Wisdom and Constitution improve every turn you take. Pick Grappler only if the party lacks someone to hold enemies in place.\",\"title\":\"\",\"items\":[],\"header\":[],\"rows\":[]}],\"grounded_in\":[\"fixture:class:warden\",\"fixture:subclass:lantern-path\",\"srd-5.2.1:feat:ability-score-improvement\",\"srd-5.2.1:feat:grappler\",\"srd-5.2.1:rule:unarmed-strike\",\"srd-5.2.1:rule:grappling\",\"srd-5.2.1:condition:grappled\",\"srd-5.2.1:rule:concentration\",\"fixture:spell:steady-light\",\"fixture:class:warden/kindle\",\"srd-5.2.1:rule:attack\"],\"reviewer_notes\":\"Deep Lantern has no rules text in the pack, so only its level is stated. Removed its id from grounding because it isn't an entry. Check that the Grappler path wording matches the reviewer note.\"}",
     "type": "text"
    }
   ],
   "diagnostics": null,
-  "id": "msg_011ChNdhKHnyWL7RJGHQBFv6",
+  "id": "msg_011ChNexEh1TGH4tQDbGvtgo",
   "model": "claude-sonnet-5-5",
   "role": "assistant",
   "stop_details": null,
@@ -24,10 +24,10 @@
     "ephemeral_5m_input_tokens": 0
    },
    "cache_creation_input_tokens": 0,
-   "cache_read_input_tokens": 34947,
+   "cache_read_input_tokens": 35268,
    "inference_geo": "global",
-   "input_tokens": 1443,
-   "output_tokens": 871,
+   "input_tokens": 2024,
+   "output_tokens": 1351,
    "output_tokens_details": {
     "thinking_tokens": 0
    },

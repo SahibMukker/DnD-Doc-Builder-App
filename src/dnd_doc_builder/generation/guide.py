@@ -55,13 +55,18 @@ def write(folder: Path, slot: str, spec: dict, data: dict, character, resolution
     if spec.get("title"):
         dp = folder / spec["doc"] / "_doc.yaml"
         d = load(dp).data
-        adds = [a for a in d.get("add") or [] if a.get("file") != path.name]
+        adds = list(d.get("add") or [])
         mine = {"file": path.name, "after": spec["after"]}
+        at = next((i for i, a in enumerate(adds) if a.get("file") == path.name), None)
         # after another own section that isn't added yet: after its own anchor, in order
         names = [a["file"][:-5] for a in adds]
         if spec["after"] not in names and spec["after"] not in base_sections(spec["doc"]):
             mine["after"] = "end"
-        d["add"] = adds + [mine]
+        if at is None:
+            adds.append(mine)                           # new: at the end
+        else:
+            adds[at] = mine                             # rewritten: keeps its place (others may follow it)
+        d["add"] = adds
         dp.write_bytes(dump(d).encode("utf-8"))
     return prev.state if prev else "new"
 

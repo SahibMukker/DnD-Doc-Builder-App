@@ -64,6 +64,7 @@ def test_a_subclass_spell_from_another_list_is_no_conflict(tmp_path, rules):
     assert "Command" in text and "domain: true" in text
 
 
+@pytest.mark.slow
 def test_library_cards_render_only_when_used(tmp_path, rules):
     ch = Character(make(tmp_path, rules, "ranger"))
     context_for(ch, rules, draft=True)
@@ -74,6 +75,7 @@ def test_library_cards_render_only_when_used(tmp_path, rules):
         assert "Hunter" in lib["Favored Enemy"]["text"][0]           # a used card renders for the ranger
 
 
+@pytest.mark.slow
 def test_a_twenty_level_timeline_is_split_into_page_sized_diagrams(tmp_path, rules):
     ch = Character(make(tmp_path, rules, "ranger"))
     ctx = context_for(ch, rules, draft=True)

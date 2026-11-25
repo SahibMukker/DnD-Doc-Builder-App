@@ -566,7 +566,8 @@ CHECK_MATH = [re.compile(p) for p in (
     r"\bDC (\d+)", r"[Ss]pell attack ([+-]\d+)", r"(?<![+\d])\b(?:AC|Armou?r Class|ARMOU?R CLASS) (\d+)\b",
     r"(?<![+\-\d])\b(\d+) AC\b", r"\b(?:[Hh]it [Pp]oints|HIT POINTS|HP):? (\d+)\b", r"\b(\d+) HP (?:max|maximum)\b",
     r"\b(\d+d\d+(?: \+ \d+d\d+)*) Hit Dice\b", r"\bHit Dice:? (\d+d\d+(?: \+ \d+d\d+)*)",
-    r"\bHit Dice \((d\d+)\) (\d+)\b", r"(?<![\w])([+\-−]\d+) to hit\b")]
+    r"\bHit Dice \((d\d+)\) (\d+)\b", r"(?<![\w])([+\-−]\d+) to hit\b",
+    r"\bDC of (\d+)", r"\b(?:AC|Armou?r Class) of (\d+)")]           # "a DC of 15", "an AC of 13"
 
 
 def check_math_numbers(s: str) -> list:
@@ -806,8 +807,14 @@ def place(folder: Path, spec: dict, slot: str, blocks: list):
         (folder / doc / f"{name}.yaml").write_bytes(dump(blocks).encode("utf-8"))
         dp = folder / doc / "_doc.yaml"
         d = load(dp).data
-        adds = [a for a in d.get("add") or [] if a.get("file") != f"{name}.yaml"]
-        d["add"] = adds + [{"file": f"{name}.yaml", "after": spec["after"]}]
+        adds = list(d.get("add") or [])
+        mine = {"file": f"{name}.yaml", "after": spec["after"]}
+        at = next((i for i, a in enumerate(adds) if a.get("file") == mine["file"]), None)
+        if at is None:
+            adds.append(mine)                         # new: at the end
+        else:
+            adds[at] = mine                           # rewritten: keeps its place (others may come after it)
+        d["add"] = adds
         dp.write_bytes(dump(d).encode("utf-8"))
     else:
         p = folder / doc / "slots" / f"{slot_name(slot)}.yaml"

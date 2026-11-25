@@ -1,5 +1,5 @@
 ---
-version: 2
+version: 3
 ---
 # Style guide
 
@@ -25,12 +25,12 @@ How every generated piece reads: guide sections, sheet sections, library cards a
 
 ## Layouts that work
 
-- **A turn plan** is a priority order: yes-or-no questions the player asks at the start of every turn, top to bottom, where the first question answered yes decides the turn. Each step pairs the situation with the response, naming the action type and the option ("bonus action: X, then your action on Y"). Put the cheapest option that saves a life first. The last step is "Otherwise", the normal turn, usually dealing damage. Note that most turns end at that last step.
+- **A turn plan** is a priority order: yes-or-no questions the player asks at the start of every turn, top to bottom, where the first question answered yes decides the turn. Each step pairs the situation with the response, naming the action type and the option ("bonus action: X, then your action on Y"). The first step that saves a life uses the cheapest resource that works: a use or a bonus action before a spell slot. The last step is "Otherwise", the normal turn, usually dealing damage. Note that most turns end at that last step. A turn plan holds only what you do on your turn: reactions go in one line after the list, "Off your turn: ...".
 - **An action economy table** has four rows: Action, Bonus action, Reaction and Movement. The cells list what this character can do there, separated by ` · `. Interacting with an object or speaking goes in the Action or Movement cell, and only as far as the pack's rules text supports it. There is no "free action": never write the phrase.
 - For a spellcaster, a combat section also states the two limits every turn runs into: one spell with a spell slot per turn, and Concentration on only one spell at once. Name the character's spells that each limit affects.
 - **Positioning** comes as three to five bullets: where to stand, what range to keep, what to avoid.
 - **Combos** go in a table with the columns Combo, How it works, When. Only features and spells the character has now, or that the pack's class table gives at a named later level ("from level 5").
-- **Build paths** come as two or three named directions, each with its main idea, its picks at the character's next two choice levels, and its strength and weakness. Then a plain recommendation for this character and party, with the reason. A path names only the options the pack lists for those choices ("Choices at the next 2 choice levels"), and features the class table gives at those levels. Nothing else: no other feat, spell or option.
+- **Build paths** come as two or three named directions, each with its main idea, its picks at the character's next two choice levels, and its upside and downside, labelled "Upside:" and "Downside:" (never an ability name as a label). Then a plain recommendation for this character and party, with the reason. A path names only the options the pack lists for those choices ("Choices at the next 2 choice levels"), and features the class table gives at those levels. Nothing else: no other feat, spell or option.
 - **Tips** are bullets in three groups when there's enough material: rules people forget, tricks, common mistakes. A rule people forget is a rule from the pack, stated plainly, with what it means for this character.
 - **A card** is one to three sentences: what the feature or option does in play terms (when it triggers, what it costs, what it changes), then when to use it. The tip, if any, is one line of advice in the imperative.
 - **A library guide section** explains a class, subclass or species to any character who has it. It is about the entry, not one character: what it's for, its features by level in play terms, and how it tends to play. No character's choices, gear or party.
@@ -67,6 +67,11 @@ How every generated piece reads: guide sections, sheet sections, library cards a
 - Explain a campaign or homebrew feature exactly as the pack states it, no more and no less. Say to ask the DM only about what the pack leaves open, in one sentence, without guessing the answer. Never state as fact a ruling the pack doesn't make.
 - Never invent backstory, personality, relationships or history. A character's story comes only from the player's own story fields in the pack.
 - Never name a person who isn't in the pack (the character, their companions, the campaign's named party members).
+- Never hedge on what the pack states. If the pack says whether the character is proficient, or what a feature does, say it plainly: never "read its text on your sheet", never "if proficient". A weapon attack's bonus is the attack template.
+- When a rule applies to "monsters", say that in the rules this means any creature the DM controls, NPCs included.
+- Never advise dropping Concentration to protect it.
+- Never reserve a slot level for one spell when another of the character's spells needs that level.
+- No "so" or "because" that gives no real reason, and no filler about values that can't change ("keep your DC at X or higher").
 - No filler: no introductions of what the section will do, no closing summaries, no "it's important to note", no "in conclusion", no restating the heading, no generic praise ("a versatile and powerful choice"), no advice that fits any character ("have fun", "work with your party").
 - Don't repeat what another section of the document already shows (the class table, the spell list, the gear table). Refer to it by its title when it helps.
 - Don't moralise or tell the player how to feel about their character.

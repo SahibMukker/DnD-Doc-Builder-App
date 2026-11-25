@@ -3,22 +3,22 @@ generated:
   task: guide.summary
   grounded_in:
   - fixture:class:warden/kindle
-  - fixture:class:warden/lantern-bearer
   - fixture:spell:mend
+  - fixture:spell:spark
   - fixture:spell:steady-light
   - fixture:subclass:lantern-path/keepers-watch
   - srd-5.2.1:feat:ability-score-improvement
-  - srd-5.2.1:rule:action
   - srd-5.2.1:rule:bonus-action
   - srd-5.2.1:rule:concentration
-  inputs_sha256: 4a2b570cc304e4968cacd852391e3111742fb0ed9524902027a294549bbbdd2b
-  text_sha256: 108a4e375e775c30869c6a98fb67a259e12ae1ea58303c31b8b03d00547bfb15
-  prompt_version: style-2+5a4a507e7adc
-  request_sha256: 4375bf7cecb464bdd63b27efa483ff8a7c3aff4d01e9d418effd5342b8426fa0
+  inputs_sha256: 89966c3ac9d19c61e0125c3e3991f6e532073886d7da91980ff19f2001efdc48
+  text_sha256: 361c33b778f71b636588c3ac3ffa54429eb8f7284963ea11750977e45b3b7748
+  prompt_version: style-3+663ba02f3ac5
+  review_note: Second rank, matching combat. Drop 'keep your DC at X or higher'.
+  request_sha256: 04b5614c0cb2fe1d0823608522c303bf2bca404fb1f5039d41579820a1eac864
 blocks:
-- para: '{{short}} is a Wisdom caster who keeps the party standing: you carry the light, heal in small doses and watch allies from the back of the line. You never need to be the loudest voice in the fight, only the steadiest.'
+- para: '{{short}} is a Wisdom caster who keeps the party standing. You carry the light, patch up allies and watch for hits on your friends. Your AC of {{ac}} and {{hp}} HP let you stay close to them.'
 - bullets:
-  - '**Spend Kindle early.** Kindle (bonus action, {{col.kindle}} uses per Long Rest) restores a little health and leaves your action free. Use it when an ally drops low, then act as normal.'
-  - '**Use Keeper’s Watch on a hit.** When an ally near you is hit, you can steady them. Stay within reach of the ally taking the most hits so the feature is always available.'
-  - '**Hold slots for Mend.** You have {{slots[1]}} level 1 slots and {{slots[2]}} level 2 slots. Mend (action, always prepared) is your reliable heal, so don''t burn every slot on Steady Light, which needs Concentration.'
-- para: At level 8 your next Ability Score Improvement lets you raise Wisdom again or take a feat from the list. Whatever you choose, keep your spell save DC at {{dc}} or higher and keep your lantern lit.
+  - '**Heal cheaply first.** Use Kindle (bonus action, {{col.kindle}} uses per Long Rest) before you spend a spell slot. Mend (action, level 1+ slot) is for when a bonus action will not be enough.'
+  - '**Steady allies when they are hit.** Keeper’s Watch lets you steady an ally near you when they are hit. Stand within reach of the people the enemy targets.'
+  - '**Save Concentration for Steady Light.** Steady Light (bonus action, level 1+ slot, Concentration) is the one spell here that can be broken. Cast it when you can stay out of the fighting, and keep Spark (action, cantrip) as your default attack at {{sgn(atk)}} to hit.'
+- para: 'Your next choice comes at level 8, an Ability Score Improvement. Take Ability Score Improvement again to push Wisdom higher: your spell save DC is {{dc}} and your Kindle and slot healing are only as good as the casting you can keep up.'

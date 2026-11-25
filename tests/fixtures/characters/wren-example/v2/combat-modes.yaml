@@ -2,22 +2,23 @@ generated:
   by: claude-sonnet-5-5
   task: v2.combat-modes
   grounded_in:
-  - fixture:spell:spark
+  - fixture:gear:healers-kit
   - srd-5.2.1:armour:leather-armor
   - srd-5.2.1:armour:shield
   - srd-5.2.1:rule:utilize
+  - srd-5.2.1:tool:herbalism-kit
   - srd-5.2.1:weapon:dagger
-  inputs_sha256: d7e6f376c77d22d11e8d8531302844a5473e1922624cb7af2f176f3b19430291
-  text_sha256: cbb14c953b841eee1cce376c6409326d76e276c44f7f9cb85099a50dbf9f9510
-  prompt_version: style-2+5a4a507e7adc
-  request_sha256: fb67974b2aa26c9bc40d9506993efe33dcb3af542e3ee3b9952db07eee93b837
+  inputs_sha256: ba96543c566b491486a4d04198e28fda0269b5f63038a1dbedb5d4692547701f
+  text_sha256: c22fc5e99d3844d1e0e810910a31917bad575e4d19d1773447b29a0c286a2e51
+  prompt_version: style-3+663ba02f3ac5
+  review_note: Shield stowed means one hand free for the lantern, rope or kit, so one dagger, not two. The thrown dagger uses the attack template, without 'if proficient'.
+  request_sha256: c2ebcb67086d1fc7c8ac1c010674421b61255048646f068a5dc544b5395d4e8a
 blocks:
 - bar: Combat Modes
 - table:
-    widths: [0.1, 0.17, 0.34, 0.39]
-    header: [Mode, AC, Weapon or spell, When]
+    widths: [0.1, 0.16, 0.39, 0.35]
+    header: [Mode, AC, Weapon or spell, When to use it]
     rows:
-    - [Shield up, '{{ac}}', '**Spark** (action, 60 ft) · dagger, Finesse', 'Default: front line, or any fight you can''t avoid']
-    - [Shield stowed, '{{ac_modes.no_shield}}', Dagger in each hand · **Spark**, 'Hands needed for the lantern, rope or kit']
-- callout: Your shield takes the Utilize action to Don or Doff. Stow it only when you have a turn to spare.
-- para: Throw a dagger (range 20/60 ft) when an enemy is out of reach, at {{sgn(mod.dex)}} plus {{sgn(pb)}} if proficient.
+    - [Shield up, '{{ac}}', 'Dagger in melee · Spark (action, 60 ft)', Holding a doorway or standing in front]
+    - [Shield stowed, '{{ac_modes.no_shield}}', 'One dagger, thrown at {{sgn(atk)}} to hit (20/60 ft)', 'Hand free for the lantern, rope or healer''s kit']
+- callout: The Shield takes a Utilize action to don or doff. Choose your mode before the fight starts, not in the middle of it. With the Shield stowed you carry one dagger, since the other hand stays free.

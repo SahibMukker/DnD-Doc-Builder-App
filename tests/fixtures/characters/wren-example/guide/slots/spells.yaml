@@ -14,20 +14,18 @@ generated:
   - srd-5.2.1:rule:one-spell-with-a-spell-slot-per-turn
   - srd-5.2.1:rule:ritual
   inputs_sha256: 6ae0b4848364b9824da1fba7b8769dd4a44900ae0dd9203b3abb0fd6c47e5d57
-  text_sha256: 18c8d3addd7e044a3a9d2f6b50c28361807807577115bc27606e77d17edca291
-  prompt_version: style-2+5a4a507e7adc
-  request_sha256: 67632f27e338268ec95655e540c18bab2b64bc8d77f96667794a3d55e2ccf5b1
+  text_sha256: 84e97058487866b97d437979122df12247d1abd5090ae8d06ff7150f7a96a0ae
+  prompt_version: style-3+663ba02f3ac5
+  review_note: Don't reserve level 2 slots for Mend; Lantern Ward needs them. Drop 'drop the spell rather than risk losing it'. Drop the 'so most turns end here' after Spark.
+  request_sha256: 3f9964eaf33aab47b052d42ac41f2afcda6074b83dc3859473e28305fffaf3b2
 blocks:
-- para: '{{short}} has {{slots[1]}} level 1 spell slots and {{slots[2]}} level 2 spell slots, and prepares {{prepared}} spells. Save slots for Mend and Lantern Ward. Let the cantrips do the routine work.'
+- para: '**Spark** (action, cantrip) is your default attack: 60 feet, no slot, and it needs no Concentration. Most turns you cast it. Your slots go to the spells below, and the one-spell-with-a-spell-slot-per-turn limit decides which one on a given turn.'
 - h3: Which spells to lean on
 - bullets:
-  - '**Spark first.** Spark (action, cantrip) hits a creature from 60 feet and costs no slot. Your spell attack is {{sgn(atk)}} to hit, so most turns end here.'
-  - '**Mend for emergencies.** Mend (action, level 1+ slot) is always prepared and heals a creature you touch. Cast it when an ally is down or near it, and use a higher slot only if a level 1 slot won''t do.'
-  - '**Lantern Ward before trouble.** Lantern Ward (action, level 2 slot) wraps one ally in light from 30 feet. It carries the Ritual tag, so cast it as a Ritual outside combat and keep the slot.'
-  - '**Steady Light with care.** Steady Light (bonus action, level 1 slot) needs Concentration for up to 1 minute. You cannot cast another spell with a slot that turn, so Mend and Steady Light never share a turn.'
-  - '**River Call and Glimmer for travel.** River Call (action, level 1 slot) tells you which way the river runs. Glimmer (action, cantrip) makes a touched object glow. Neither costs much, but neither wins a fight.'
-- h3: Slots to save
-- para: Keep a level 1 slot for Mend at all times. Level 2 slots are for Mend at a higher level, since its healing grows with slot level. You also have Kindle ({{col.kindle}} uses per Long Rest, bonus action), so use that before spending a slot on minor healing.
-- callout:
-    text: If you take damage while concentrating on Steady Light, you make a Constitution save at DC {{const(10)}} or half the damage, whichever is higher. Your save is {{sgn(save.con)}}. Drop the spell rather than risk losing it mid-fight.
-    title: Protect your Concentration
+  - '**Mend when someone is down.** Mend (action, level 1 spell slot) is always prepared, so it never takes one of your {{prepared}} prepared spells. You have {{slots[1]}} level 1 slots. Spend them freely, and cast it at a higher level only when a level 1 slot isn''t enough.'
+  - '**Lantern Ward before a fight.** Lantern Ward (action, level 2 spell slot) is a ritual with a duration of 10 minutes, and it has no Concentration. Cast it as a Ritual when you have the time and it costs no slot. In a fight it takes one of your {{slots[2]}} level 2 slots.'
+  - '**Steady Light for long fights.** Steady Light (bonus action, level 1 spell slot) lasts 1 minute and needs Concentration. Cast it before you cast anything else that needs Concentration, and remember it ends if you take damage and fail the Constitution save, DC {{const(10)}} or half the damage, whichever is higher.'
+  - '**River Call for travel.** River Call (action, level 1 spell slot) lasts 10 minutes and tells you which way the river runs. Use it outside combat.'
+  - '**Glimmer for light.** Glimmer (action, cantrip) is a Fenling cantrip that makes a touched object glow for 1 hour. It never costs a slot.'
+- h3: Saving slots
+- para: Treat level 2 slots as Lantern Ward slots, and spend level 1 slots on Mend and Steady Light. Mend can use a level 2 slot when a level 1 slot would not heal enough. Steady Light is a bonus action, but the one-spell-with-a-spell-slot-per-turn rule means you cannot also cast Mend with a slot that turn. Cast Spark with your action instead and keep your Kindle uses for the next hit, since Kindle is a bonus action that costs no slot.

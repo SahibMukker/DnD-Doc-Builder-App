@@ -1,17 +1,17 @@
 {
  "date": "2026-11-24",
- "key": "67632f27e338268ec95655e540c18bab2b64bc8d77f96667794a3d55e2ccf5b1",
+ "key": "2e199cb3bb5b1b14c45f17d5dbd7109f0ee967a3a38810a12e09e68303847f78",
  "model": "claude-sonnet-5-5",
  "response": {
   "container": null,
   "content": [
    {
-    "text": "{\"blocks\":[{\"kind\":\"para\",\"text\":\"{{short}} has {{slots[1]}} level 1 spell slots and {{slots[2]}} level 2 spell slots, and prepares {{prepared}} spells. Save slots for Mend and Lantern Ward. Let the cantrips do the routine work.\",\"title\":\"\",\"items\":[],\"header\":[],\"rows\":[]},{\"kind\":\"h3\",\"text\":\"Which spells to lean on\",\"title\":\"\",\"items\":[],\"header\":[],\"rows\":[]},{\"kind\":\"bullets\",\"text\":\"\",\"title\":\"\",\"items\":[\"**Spark first.** Spark (action, cantrip) hits a creature from 60 feet and costs no slot. Your spell attack is {{sgn(atk)}} to hit, so most turns end here.\",\"**Mend for emergencies.** Mend (action, level 1+ slot) is always prepared and heals a creature you touch. Cast it when an ally is down or near it, and use a higher slot only if a level 1 slot won't do.\",\"**Lantern Ward before trouble.** Lantern Ward (action, level 2 slot) wraps one ally in light from 30 feet. It carries the Ritual tag, so cast it as a Ritual outside combat and keep the slot.\",\"**Steady Light with care.** Steady Light (bonus action, level 1 slot) needs Concentration for up to 1 minute. You cannot cast another spell with a slot that turn, so Mend and Steady Light never share a turn.\",\"**River Call and Glimmer for travel.** River Call (action, level 1 slot) tells you which way the river runs. Glimmer (action, cantrip) makes a touched object glow. Neither costs much, but neither wins a fight.\"],\"header\":[],\"rows\":[]},{\"kind\":\"h3\",\"text\":\"Slots to save\",\"title\":\"\",\"items\":[],\"header\":[],\"rows\":[]},{\"kind\":\"para\",\"text\":\"Keep a level 1 slot for Mend at all times. Level 2 slots are for Mend at a higher level, since its healing grows with slot level. You also have Kindle ({{col.kindle}} uses per Long Rest, bonus action), so use that before spending a slot on minor healing.\",\"title\":\"\",\"items\":[],\"header\":[],\"rows\":[]},{\"kind\":\"callout\",\"text\":\"If you take damage while concentrating on Steady Light, you make a Constitution save at DC {{const(10)}} or half the damage, whichever is higher. Your save is {{sgn(save.con)}}. Drop the spell rather than risk losing it mid-fight.\",\"title\":\"Protect your Concentration\",\"items\":[],\"header\":[],\"rows\":[]}],\"grounded_in\":[\"fixture:spell:spark\",\"fixture:spell:mend\",\"fixture:spell:lantern-ward\",\"fixture:spell:steady-light\",\"fixture:spell:river-call\",\"fixture:spell:glimmer\",\"fixture:class:warden/kindle\",\"srd-5.2.1:rule:concentration\",\"srd-5.2.1:rule:ritual\",\"srd-5.2.1:rule:one-spell-with-a-spell-slot-per-turn\",\"srd-5.2.1:rule:cantrip\"],\"reviewer_notes\":\"Pack gives no damage or healing numbers for spells, so none stated. Steady Light's effect is only 'your lantern burns steady'; advice on it stays minimal. Kindle's healing is described only as 'a little health'.\"}",
+    "text": "{\"blocks\":[{\"kind\":\"h3\",\"text\":\"Reading the scene\",\"title\":\"\",\"items\":[],\"header\":[],\"rows\":[]},{\"kind\":\"para\",\"text\":\"{{short}} is a watcher first. Perception is {{sgn(skill('Perception'))}} and passive Perception is {{10 + skill('Perception')}}, so the DM will often tell you what you notice before you ask. Take the Search action when you want to look for a concealed creature or object. Perception is the skill that fits that task.\",\"title\":\"\",\"items\":[],\"header\":[],\"rows\":[]},{\"kind\":\"table\",\"text\":\"\",\"title\":\"\",\"items\":[],\"header\":[\"Situation\",\"Action and skill\",\"Your bonus\"],\"rows\":[[\"Hidden creature or object\",\"Search · Perception\",\"{{sgn(skill('Perception'))}}\"],[\"Tracks or food\",\"Search · Survival\",\"{{sgn(skill('Survival'))}}\"],[\"Hurt or sick creature\",\"Search · Medicine\",\"{{sgn(skill('Medicine'))}}\"],[\"Someone's state of mind\",\"Search · Insight\",\"{{sgn(skill('Insight'))}}\"],[\"Terrain, weather, beasts\",\"Study · Nature\",\"{{sgn(skill('Nature'))}}\"]]},{\"kind\":\"h3\",\"text\":\"Knowledge and the river\",\"title\":\"\",\"items\":[],\"header\":[],\"rows\":[]},{\"kind\":\"bullets\",\"text\":\"\",\"title\":\"\",\"items\":[\"**Study the land.** Take the Study action for an Intelligence check about terrain, flora, weather, Beasts and Plants. Nature is {{sgn(skill('Nature'))}}, but your Intelligence modifier is {{sgn(mod.int)}}, so expect the DM to hand the heavier lore to someone else.\",\"**Lean on River Sense.** Your origin feat lets you read water well, and you chose it for river or lake. Use it whenever a crossing, a current or a shoreline is the problem.\",\"**Use Riverborn.** You can hold your breath for a long time. Offer it before anyone suggests a risky swim or a flooded passage.\",\"**Keep Glimmer handy.** Fen Light gives you the Glimmer cantrip (action, no slot): an object you touch glows softly for 1 hour. It marks a door or a rope without costing a spell slot.\",\"**Cast rituals for free.** Lantern Ward is a level 2 spell with the Ritual tag. Cast it as a Ritual and it takes 10 minutes longer but uses no spell slot. It is a safe way to prepare camp. Once it is up, your slots stay full for the next fight.\"],\"header\":[],\"rows\":[]},{\"kind\":\"h3\",\"text\":\"Talking to people\",\"title\":\"\",\"items\":[],\"header\":[],\"rows\":[]},{\"kind\":\"para\",\"text\":\"Your Charisma modifier is {{sgn(mod.cha)}}, so you are not the party's face. You do speak Common, Elvish, Halfling and Riverspeak, which lets you talk with more people than most. Take the Influence action when you want a monster to do something. In the rules a monster is any creature the DM controls, NPCs included. If it is willing, no check is needed. If it is hesitant, the default DC is {{const(15)}} or its Intelligence score, whichever is higher. Insight at {{sgn(skill('Insight'))}} helps you judge its mood first, using Search.\",\"title\":\"\",\"items\":[],\"header\":[],\"rows\":[]},{\"kind\":\"callout\",\"text\":\"Spend your Wisdom on looking, not on talking. Search before you step into a room, and let a more charming party member make the Influence check.\",\"title\":\"Your default\",\"items\":[],\"header\":[],\"rows\":[]}],\"grounded_in\":[\"fixture:species:fenling/riverborn\",\"fixture:species:fenling/fen-light\",\"fixture:feat:river-sense\",\"srd-5.2.1:rule:influence\",\"srd-5.2.1:rule:search\",\"srd-5.2.1:rule:study\",\"srd-5.2.1:rule:ritual\",\"srd-5.2.1:rule:passive-perception\",\"srd-5.2.1:rule:monster\",\"fixture:spell:lantern-ward\",\"fixture:spell:glimmer\"],\"reviewer_notes\":\"River Sense's and Riverborn's exact effects are only loosely described in the pack, so I kept to their text. The Ability Score Improvement entry is covered in another section and not repeated here.\"}",
     "type": "text"
    }
   ],
   "diagnostics": null,
-  "id": "msg_011ChNdE4QqLjmtzz1M186kU",
+  "id": "msg_011ChNf7MwpUyrT7nDHH1xyE",
   "model": "claude-sonnet-5-5",
   "role": "assistant",
   "stop_details": null,
@@ -24,10 +24,10 @@
     "ephemeral_5m_input_tokens": 0
    },
    "cache_creation_input_tokens": 0,
-   "cache_read_input_tokens": 34681,
+   "cache_read_input_tokens": 35268,
    "inference_geo": "global",
-   "input_tokens": 1586,
-   "output_tokens": 1122,
+   "input_tokens": 346,
+   "output_tokens": 1458,
    "output_tokens_details": {
     "thinking_tokens": 0
    },
@@ -47,6 +47,7 @@
   "fixture:class:warden/warden-subclass",
   "fixture:feat:river-sense",
   "fixture:gear:healers-kit",
+  "fixture:language:riverspeak",
   "fixture:species:fenling",
   "fixture:species:fenling/fen-light",
   "fixture:species:fenling/riverborn",
@@ -78,6 +79,9 @@
   "srd-5.2.1:condition:unconscious",
   "srd-5.2.1:feat:ability-score-improvement",
   "srd-5.2.1:feat:grappler",
+  "srd-5.2.1:language:common",
+  "srd-5.2.1:language:elvish",
+  "srd-5.2.1:language:halfling",
   "srd-5.2.1:rule:ability-check",
   "srd-5.2.1:rule:action",
   "srd-5.2.1:rule:advantage",

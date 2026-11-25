@@ -1,17 +1,17 @@
 {
  "date": "2026-11-24",
- "key": "4375bf7cecb464bdd63b27efa483ff8a7c3aff4d01e9d418effd5342b8426fa0",
+ "key": "c2ebcb67086d1fc7c8ac1c010674421b61255048646f068a5dc544b5395d4e8a",
  "model": "claude-sonnet-5-5",
  "response": {
   "container": null,
   "content": [
    {
-    "text": "{\"blocks\":[{\"kind\":\"para\",\"text\":\"{{short}} is a Wisdom caster who keeps the party standing: you carry the light, heal in small doses and watch allies from the back of the line. You never need to be the loudest voice in the fight, only the steadiest.\",\"title\":\"\",\"items\":[],\"header\":[],\"rows\":[]},{\"kind\":\"bullets\",\"text\":\"\",\"title\":\"\",\"items\":[\"**Spend Kindle early.** Kindle (bonus action, {{col.kindle}} uses per Long Rest) restores a little health and leaves your action free. Use it when an ally drops low, then act as normal.\",\"**Use Keeper’s Watch on a hit.** When an ally near you is hit, you can steady them. Stay within reach of the ally taking the most hits so the feature is always available.\",\"**Hold slots for Mend.** You have {{slots[1]}} level 1 slots and {{slots[2]}} level 2 slots. Mend (action, always prepared) is your reliable heal, so don't burn every slot on Steady Light, which needs Concentration.\"],\"header\":[],\"rows\":[]},{\"kind\":\"para\",\"text\":\"At level 8 your next Ability Score Improvement lets you raise Wisdom again or take a feat from the list. Whatever you choose, keep your spell save DC at {{dc}} or higher and keep your lantern lit.\",\"title\":\"\",\"items\":[],\"header\":[],\"rows\":[]}],\"grounded_in\":[\"fixture:class:warden/kindle\",\"fixture:subclass:lantern-path/keepers-watch\",\"fixture:spell:mend\",\"fixture:spell:steady-light\",\"fixture:class:warden/lantern-bearer\",\"srd-5.2.1:feat:ability-score-improvement\",\"srd-5.2.1:rule:concentration\",\"srd-5.2.1:rule:bonus-action\",\"srd-5.2.1:rule:action\"],\"reviewer_notes\":\"Pack gives only thin text for Keeper's Watch and Kindle, so I avoided stating dice, ranges or exact healing amounts. Did not mention Ward Techniques effects because their text is vague.\"}",
+    "text": "{\"blocks\":[{\"kind\":\"table\",\"text\":\"\",\"title\":\"\",\"items\":[],\"header\":[\"Mode\",\"AC\",\"Weapon or spell\",\"When to use it\"],\"rows\":[[\"Shield up\",\"{{ac}}\",\"Dagger in melee · Spark (action, 60 ft)\",\"Holding a doorway or standing in front\"],[\"Shield stowed\",\"{{ac_modes.no_shield}}\",\"One dagger, thrown at {{sgn(atk)}} to hit (20/60 ft)\",\"Hand free for the lantern, rope or healer's kit\"]]},{\"kind\":\"callout\",\"text\":\"The Shield takes a Utilize action to don or doff. Choose your mode before the fight starts, not in the middle of it. With the Shield stowed you carry one dagger, since the other hand stays free.\",\"title\":\"\",\"items\":[],\"header\":[],\"rows\":[]}],\"grounded_in\":[\"srd-5.2.1:armour:leather-armor\",\"srd-5.2.1:armour:shield\",\"srd-5.2.1:weapon:dagger\",\"fixture:gear:healers-kit\",\"srd-5.2.1:tool:herbalism-kit\",\"srd-5.2.1:rule:utilize\"],\"reviewer_notes\":\"The thrown dagger uses the atk template as the reviewer asked, though atk is the spell attack bonus. Spark is named from the character's cantrip list and its range comes from the pack. The pack does not say whether spellcasting needs a free hand, so the table does not claim it.\"}",
     "type": "text"
    }
   ],
   "diagnostics": null,
-  "id": "msg_011ChNdLTFC2a6Q5pAs3Jhix",
+  "id": "msg_011ChNfbVMqiVizXazoirtNp",
   "model": "claude-sonnet-5-5",
   "role": "assistant",
   "stop_details": null,
@@ -24,10 +24,10 @@
     "ephemeral_5m_input_tokens": 0
    },
    "cache_creation_input_tokens": 0,
-   "cache_read_input_tokens": 34681,
+   "cache_read_input_tokens": 35228,
    "inference_geo": "global",
-   "input_tokens": 367,
-   "output_tokens": 696,
+   "input_tokens": 977,
+   "output_tokens": 489,
    "output_tokens_details": {
     "thinking_tokens": 0
    },
@@ -47,6 +47,7 @@
   "fixture:class:warden/warden-subclass",
   "fixture:feat:river-sense",
   "fixture:gear:healers-kit",
+  "fixture:language:riverspeak",
   "fixture:species:fenling",
   "fixture:species:fenling/fen-light",
   "fixture:species:fenling/riverborn",
@@ -78,6 +79,9 @@
   "srd-5.2.1:condition:unconscious",
   "srd-5.2.1:feat:ability-score-improvement",
   "srd-5.2.1:feat:grappler",
+  "srd-5.2.1:language:common",
+  "srd-5.2.1:language:elvish",
+  "srd-5.2.1:language:halfling",
   "srd-5.2.1:rule:ability-check",
   "srd-5.2.1:rule:action",
   "srd-5.2.1:rule:advantage",

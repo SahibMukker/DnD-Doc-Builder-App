@@ -591,7 +591,11 @@ class Character:
         for m in TEMPLATE_RE.finditer(text):
             c = re.fullmatch(r"\s*const\(\s*(\d+)\s*\)\s*", m.group(1))
             if c:
-                before = TEMPLATE_RE.sub(" ", text[:m.start()]).replace("*", "").replace("\\", "")
+                head = text[:m.start()]
+                prev = list(TEMPLATE_RE.finditer(head))
+                # only the plain text since the last template: another template prints a value we don't know here
+                before = head[prev[-1].end():] if prev else head
+                before = before.replace("*", "").replace("\\", "")
                 self.const_log[(where, text, m.start())] = {"value": c.group(1), "before": before[-40:],
                                                             "where": where or ""}
 

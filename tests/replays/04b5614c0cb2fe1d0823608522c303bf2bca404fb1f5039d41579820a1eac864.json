@@ -1,17 +1,17 @@
 {
  "date": "2026-11-24",
- "key": "16c98acbcfcef831a65916df90bfdfb27b5883977a03cd4c21d01b71ea0d61b5",
+ "key": "04b5614c0cb2fe1d0823608522c303bf2bca404fb1f5039d41579820a1eac864",
  "model": "claude-sonnet-5-5",
  "response": {
   "container": null,
   "content": [
    {
-    "text": "{\"blocks\":[{\"kind\":\"h3\",\"text\":\"Rules people forget\",\"title\":\"\",\"items\":[],\"header\":[],\"rows\":[]},{\"kind\":\"bullets\",\"text\":\"\",\"title\":\"\",\"items\":[\"**Slot limit per turn.** You can spend a spell slot on only a single spell each turn. Steady Light (bonus action, level 1+ slot) and Mend (action, level 1+ slot) can't both be cast with slots on the same turn. Spark is a cantrip and costs no slot, so it still fits beside either.\",\"**Concentration is fragile.** Steady Light needs Concentration for up to 1 minute. Any damage forces a Constitution save, and the DC is {{const(10)}} or half the damage, whichever is higher. Your save is {{sgn(save.con)}}. Starting another Concentration spell ends it.\",\"**Kindle is a bonus action.** You have {{col.kindle}} uses, and a Long Rest restores them. Spend one when a Short Rest is too far off, not at full HP.\",\"**Ritual casting costs time, not slots.** Lantern Ward is a ritual spell. Cast it as a Ritual and it takes 10 minutes longer but expends no slot. Do that whenever you aren't in a fight.\",\"**Mend is always prepared.** Lantern Path Spells keeps it ready, so it doesn't use one of your {{prepared}} prepared spells.\",\"**Your lantern is bright light.** Lantern Bearer sheds bright light for 20 feet. Keep allies inside that radius when you hold a dark corridor.\"],\"header\":[],\"rows\":[]},{\"kind\":\"h3\",\"text\":\"Small tricks\",\"title\":\"\",\"items\":[],\"header\":[],\"rows\":[]},{\"kind\":\"bullets\",\"text\":\"\",\"title\":\"\",\"items\":[\"**Pair your Ward Techniques.** You know Bright Ward and Steady Ward. Steady Ward is the repeatable one, so you can pick it again at a later choice if the rules offer it.\",\"**Use Keeper's Watch early.** When an ally near you is hit, you can steady them. Stay close to the front line so that ally is always near you.\",\"**Glimmer is a free light source.** It is a cantrip you know from Fen Light, and it needs only a verbal component. Use it when your hands are full.\",\"**Riverborn helps on water.** You can hold your breath for a long time, so swimming scouting is yours to take.\",\"**Check River Sense before water checks.** Tell the DM which water you chose, river or lake, before you roll.\"],\"header\":[],\"rows\":[]},{\"kind\":\"h3\",\"text\":\"Common mistakes\",\"title\":\"\",\"items\":[],\"header\":[],\"rows\":[]},{\"kind\":\"bullets\",\"text\":\"\",\"title\":\"\",\"items\":[\"Casting Steady Light while already concentrating on something else.\",\"Burning slots on Mend when Kindle would do the job.\",\"Forgetting that Ability Score Improvement can raise two scores by 1, or one by 2, and never above 20.\"],\"header\":[],\"rows\":[]}],\"grounded_in\":[\"fixture:class:warden/lantern-bearer\",\"fixture:class:warden/kindle\",\"fixture:class:warden/ward-techniques/bright-ward\",\"fixture:class:warden/ward-techniques/steady-ward\",\"fixture:class:warden/ward-techniques\",\"fixture:subclass:lantern-path/keepers-watch\",\"fixture:subclass:lantern-path/lantern-path-spells\",\"fixture:species:fenling/riverborn\",\"fixture:species:fenling/fen-light\",\"srd-5.2.1:feat:ability-score-improvement\",\"fixture:feat:river-sense\",\"srd-5.2.1:rule:one-spell-with-a-spell-slot-per-turn\",\"srd-5.2.1:rule:concentration\",\"srd-5.2.1:rule:ritual\",\"fixture:spell:steady-light\",\"fixture:spell:mend\",\"fixture:spell:spark\",\"fixture:spell:lantern-ward\",\"fixture:spell:glimmer\",\"srd-5.2.1:rule:cantrip\",\"srd-5.2.1:rule:long-rest\",\"srd-5.2.1:rule:bonus-action\",\"srd-5.2.1:rule:bright-light\"],\"reviewer_notes\":\"Text for Keeper's Watch, Kindle, Fen Light and River Sense is thin, so those bullets stay close to the stated text. Steady Ward's repeatable flag is the only support for the pick-again advice.\"}",
+    "text": "{\"blocks\":[{\"kind\":\"para\",\"text\":\"{{short}} is a Wisdom caster who keeps the party standing. You carry the light, patch up allies and watch for hits on your friends. Your AC of {{ac}} and {{hp}} HP let you stay close to them.\",\"title\":\"\",\"items\":[],\"header\":[],\"rows\":[]},{\"kind\":\"bullets\",\"text\":\"\",\"title\":\"\",\"items\":[\"**Heal cheaply first.** Use Kindle (bonus action, {{col.kindle}} uses per Long Rest) before you spend a spell slot. Mend (action, level 1+ slot) is for when a bonus action will not be enough.\",\"**Steady allies when they are hit.** Keeper’s Watch lets you steady an ally near you when they are hit. Stand within reach of the people the enemy targets.\",\"**Save Concentration for Steady Light.** Steady Light (bonus action, level 1+ slot, Concentration) is the one spell here that can be broken. Cast it when you can stay out of the fighting, and keep Spark (action, cantrip) as your default attack at {{sgn(atk)}} to hit.\"],\"header\":[],\"rows\":[]},{\"kind\":\"para\",\"text\":\"Your next choice comes at level 8, an Ability Score Improvement. Take Ability Score Improvement again to push Wisdom higher: your spell save DC is {{dc}} and your Kindle and slot healing are only as good as the casting you can keep up.\",\"title\":\"\",\"items\":[],\"header\":[],\"rows\":[]}],\"grounded_in\":[\"fixture:class:warden/kindle\",\"fixture:subclass:lantern-path/keepers-watch\",\"fixture:spell:mend\",\"fixture:spell:steady-light\",\"fixture:spell:spark\",\"srd-5.2.1:rule:concentration\",\"srd-5.2.1:feat:ability-score-improvement\",\"srd-5.2.1:rule:bonus-action\"],\"reviewer_notes\":\"Keeper's Watch text is vague (no action type or uses given), so I only said what the pack states. Removed backticks around templates. Dropped the DC-or-higher filler per the note.\"}",
     "type": "text"
    }
   ],
   "diagnostics": null,
-  "id": "msg_011ChNdd5XwbsH3z82qDMmfk",
+  "id": "msg_011ChNfADfZs5uKmYE2wRS9v",
   "model": "claude-sonnet-5-5",
   "role": "assistant",
   "stop_details": null,
@@ -24,10 +24,10 @@
     "ephemeral_5m_input_tokens": 0
    },
    "cache_creation_input_tokens": 0,
-   "cache_read_input_tokens": 34987,
+   "cache_read_input_tokens": 35268,
    "inference_geo": "global",
-   "input_tokens": 2107,
-   "output_tokens": 1469,
+   "input_tokens": 1307,
+   "output_tokens": 701,
    "output_tokens_details": {
     "thinking_tokens": 0
    },

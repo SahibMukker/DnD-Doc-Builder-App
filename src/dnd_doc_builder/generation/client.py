@@ -118,11 +118,12 @@ class Client:
         self.ledger_path = ledger_path
         self.spent = 0.0
         self.run = secrets.token_hex(4)          # this run's id on its ledger lines
+        self.effort = {}                          # {task: effort}: a run's override (claude guide --effort)
 
     # ---- requests
     def request(self, task: str, system, messages, schema: dict | None = None) -> dict:
         t = self.cfg.task(task)
-        oc = {"effort": t.effort}
+        oc = {"effort": self.effort.get(task, t.effort)}
         if schema is not None:
             oc["format"] = {"type": "json_schema", "schema": schema}
         return {"model": t.model, "max_tokens": t.max_tokens, "system": system, "messages": messages,

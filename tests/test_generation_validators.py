@@ -506,3 +506,8 @@ def test_v3_a_cell_ending_in_a_label_before_a_number_fails(combat):
     ok = output(blk("table", header=["Level", "Gain"], rows=[["3", "Charisma added to your unarmoured AC too"],
                                                              ["3", "Spells"]]), blk("para", FILL * 14))
     assert not [m for m in check(combat, ok, "V3") if "one number" in m.why]
+
+
+@pytest.mark.parametrize("text", ["Beat a DC of 15 to calm it.", "It has an AC of 13 here.", "Beat a DC 15 save."])
+def test_v3_dc_of_and_ac_of_are_check_math_contexts(combat, text):
+    assert any("check_math" in m.why for m in check(combat, output(blk("para", text + " " + FILL * 14)), "V3")), text

@@ -3,38 +3,35 @@ generated:
   task: v2.your-turn
   grounded_in:
   - fixture:class:warden/kindle
+  - fixture:spell:glimmer
   - fixture:spell:lantern-ward
   - fixture:spell:mend
   - fixture:spell:river-call
   - fixture:spell:spark
   - fixture:spell:steady-light
-  - fixture:subclass:lantern-path/keepers-watch
   - srd-5.2.1:rule:attack
-  - srd-5.2.1:rule:bonus-action
+  - srd-5.2.1:rule:cantrip
   - srd-5.2.1:rule:concentration
   - srd-5.2.1:rule:dash
-  - srd-5.2.1:rule:disengage
   - srd-5.2.1:rule:dodge
   - srd-5.2.1:rule:help
-  - srd-5.2.1:rule:hide
   - srd-5.2.1:rule:magic
   - srd-5.2.1:rule:one-spell-with-a-spell-slot-per-turn
   - srd-5.2.1:rule:opportunity-attacks
-  - srd-5.2.1:rule:reaction
-  - srd-5.2.1:rule:search
   - srd-5.2.1:rule:utilize
-  inputs_sha256: ca25719437d21abd45e7f1a09b3988442c6748f93959f6b34a980c17d2134900
-  text_sha256: fad79fcafad796d3436e59034977943280ab37d789c626379e4fdd009766294a
-  prompt_version: style-2+5a4a507e7adc
-  request_sha256: 172187a00174dfe1250f14a317f7923e38c205987f3a4f8310eb460f5882872b
+  inputs_sha256: 0115b5bae6b5c5971286a85ba57e4f83b398b3482cb23a3135095b32a2040f7f
+  text_sha256: 0c814a41f7c2cb08a02538bde53717f404d83a429025a8276d7a777872e77e65
+  prompt_version: style-3+663ba02f3ac5
+  review_note: 'Spells are cast with the Magic action, not Attack. Put Spark under Magic. Also fix Movement: equipping a weapon is part of an attack, not movement.'
+  request_sha256: b47b04f5ae0b73d1268ee9522845b0d38871ebf1347fb261c58319fd4f5728e9
 blocks:
 - bar: Your Turn
 - table:
     widths: [0.17, 0.83]
     header: [Type, What you can do]
     rows:
-    - [Action, 'Attack (Spark, {{sgn(atk)}} to hit) · Magic (Mend, River Call, Lantern Ward) · Dodge · Dash · Help · Hide · Utilize · Search']
+    - [Action, 'Attack (dagger; equip or unequip one weapon as part of it) · Magic: Spark (cantrip, 60 ft), Glimmer (cantrip, touch), Mend (level 1+ slot), River Call (level 1+ slot), Lantern Ward (level 2+ slot) · Dodge · Dash · Help · Utilize']
     - [Bonus action, 'Kindle ({{col.kindle}} uses per Long Rest) · Steady Light (level 1+ slot, Concentration)']
-    - [Reaction, 'Opportunity Attack (dagger) · Keeper''s Watch, when an ally near you is hit']
-    - [Movement, 'Move {{speed}} feet · draw or stow a weapon as part of an Attack · Disengage costs your action']
-- callout: Cast only one spell with a spell slot per turn. If you use Steady Light (bonus action), your action can be a cantrip such as Spark, but not Mend or another slot spell. Steady Light also needs Concentration, so casting it ends any other Concentration spell.
+    - [Reaction, Opportunity Attack when a creature you can see leaves your reach]
+    - [Movement, 'Up to {{speed}} feet · move between attacks · Dash (action) doubles it']
+- callout: Cast only one spell with a spell slot per turn. Steady Light (bonus action) with a slot means no Mend or Lantern Ward with your action. A cantrip such as **Spark** is fine, since it uses no slot. You have {{slots[1]}} level 1 slots and {{slots[2]}} level 2 slots.

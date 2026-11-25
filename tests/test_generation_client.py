@@ -65,7 +65,7 @@ def test_the_price_table_has_its_date_and_source():
     assert (P.input, P.output, P.cache_write_5m, P.cache_write_1h, P.cache_read) == (2.0, 10.0, 2.5, 4.0, 0.1)
     assert P.date == "2026-11-23" and P.source.startswith("https://platform.claude.com/")
     assert (CFG.caps.phase_usd, CFG.caps.command_usd) == (20, 2)
-    assert {t: CFG.task(t).retries for t in CFG.tasks} == {t: 0 if t == "claim-check" else 1 for t in CFG.tasks}
+    assert {t: CFG.task(t).retries for t in CFG.tasks} == {t: 0 if t in ("claim-check", "consistency") else 1 for t in CFG.tasks}
 
 
 def test_cost_with_all_four_token_kinds():

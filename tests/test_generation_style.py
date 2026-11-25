@@ -21,7 +21,7 @@ def _words(t: str) -> list[str]:
 
 
 def test_the_style_guide_has_a_version_and_is_in_every_static_layer():
-    assert STYLE.startswith("---\nversion: 2\n---\n") and P.style_version() == 2
+    assert STYLE.startswith("---\nversion: 3\n---\n") and P.style_version() == 3
     rules = load_rules()
     for task in P.TASK_FILES:
         assert "# Style guide" in P.static_layer(task, rules)[0]
@@ -71,3 +71,11 @@ def test_the_style_guide_names_nothing_about_elias(content_1b, private_rules):
     names = {n for n in names if n and len(n) >= 3}
     hit = name_pattern(names).search(STYLE)
     assert hit is None, "the style guide names something from Elias's folder or campaign"
+
+
+def test_version_3s_rules():
+    for point in ('"Off your turn: ...".', "a use or a bonus action before a spell slot", '"Upside:" and "Downside:"',
+                  'never "if proficient"', "any creature the DM controls, NPCs included",
+                  "Never advise dropping Concentration", "Never reserve a slot level for one spell",
+                  '("keep your DC at X or higher")'):
+        assert point in STYLE, point

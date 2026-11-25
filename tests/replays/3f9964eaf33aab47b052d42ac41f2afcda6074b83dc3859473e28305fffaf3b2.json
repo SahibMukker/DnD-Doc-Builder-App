@@ -1,17 +1,17 @@
 {
  "date": "2026-11-24",
- "key": "700625729cf4a08d98f2b81b803d398da0a0ae2bbd56d5fee65e280f05b4dd10",
+ "key": "3f9964eaf33aab47b052d42ac41f2afcda6074b83dc3859473e28305fffaf3b2",
  "model": "claude-sonnet-5-5",
  "response": {
   "container": null,
   "content": [
    {
-    "text": "{\"blocks\":[{\"kind\":\"para\",\"text\":\"{{short}} has two choice levels coming: level 8 and level 12. Each offers the same two feats, Ability Score Improvement or Grappler. Level 6 brings Deep Lantern from Lantern Path, and the class table gives the Warden nothing else new until level 7, when you gain level 3 spell slots.\",\"title\":\"\",\"items\":[],\"header\":[],\"rows\":[]},{\"kind\":\"h3\",\"text\":\"Three directions\",\"title\":\"\",\"items\":[],\"header\":[],\"rows\":[]},{\"kind\":\"bullets\",\"text\":\"\",\"title\":\"\",\"items\":[\"**Caster first.** Put Ability Score Improvement into Wisdom at levels 8 and 12. Your Wisdom is {{score.wis}} now, and the feat can't raise a score above 20. Strength: higher DC {{dc}} and {{sgn(atk)}} to hit improve with it. Weakness: you stop growing once Wisdom hits 20, so the level 12 pick is weaker.\",\"**Sturdy healer.** Take Ability Score Improvement at level 8 and spend it on Constitution, which is {{score.con}}. Strength: more Hit Points ({{hp}} now) and better Concentration saves for Steady Light. Weakness: your spell DC and attack bonus stay where they are.\",\"**Wrestler.** Take Grappler at level 8 and again, if you like, nothing at 12 (it isn't repeatable), so level 12 goes to Ability Score Improvement. Grappler raises Strength or Dexterity by 1 and gives Advantage on attack rolls against a creature Grappled by you. Strength: it lets you pin a foe for your allies. Weakness: it needs Strength or Dexterity 13+ and an Unarmed Strike, and {{short}}'s Strength modifier is only {{sgn(mod.str)}}.\"],\"header\":[],\"rows\":[]},{\"kind\":\"h3\",\"text\":\"Spells to prepare\",\"title\":\"\",\"items\":[],\"header\":[],\"rows\":[]},{\"kind\":\"para\",\"text\":\"The class table raises your prepared spells at level 9, and your cantrips at level 10. You will gain level 3 spell slots at level 7, so plan what you swap in then. Mend stays prepared in every path. Lantern Ward can be cast as a Ritual, which costs no slot, so keep it if you want a spare slot for Mend.\",\"title\":\"\",\"items\":[],\"header\":[],\"rows\":[]},{\"kind\":\"para\",\"text\":\"**Recommendation:** take the caster-first path. {{short}} is a Wisdom caster with a lantern, not a fighter, and every point of Wisdom feeds your {{sgn(atk)}} spell attack, your DC {{dc}} and your Perception. Choose Grappler only if the DM's table rewards close-quarters play.\",\"title\":\"\",\"items\":[],\"header\":[],\"rows\":[]}],\"grounded_in\":[\"fixture:class:warden\",\"fixture:subclass:lantern-path\",\"fixture:class:warden/ability-score-improvement\",\"srd-5.2.1:feat:ability-score-improvement\",\"srd-5.2.1:feat:grappler\",\"fixture:spell:mend\",\"fixture:spell:steady-light\",\"fixture:spell:lantern-ward\",\"srd-5.2.1:rule:concentration\",\"srd-5.2.1:rule:ritual\",\"srd-5.2.1:rule:unarmed-strike\",\"srd-5.2.1:rule:advantage\",\"srd-5.2.1:rule:grappling\"],\"reviewer_notes\":\"Deep Lantern's text isn't in the pack, so it's named only as a level 6 feature and not listed in grounded_in. The wrestler bullet wording is clumsy and may need a rewrite; Grappler is not repeatable per the pack. The Strength line in the caster bullet is loosely worded.\"}",
+    "text": "{\"blocks\":[{\"kind\":\"para\",\"text\":\"**Spark** (action, cantrip) is your default attack: 60 feet, no slot, and it needs no Concentration. Most turns you cast it. Your slots go to the spells below, and the one-spell-with-a-spell-slot-per-turn limit decides which one on a given turn.\",\"title\":\"\",\"items\":[],\"header\":[],\"rows\":[]},{\"kind\":\"h3\",\"text\":\"Which spells to lean on\",\"title\":\"\",\"items\":[],\"header\":[],\"rows\":[]},{\"kind\":\"bullets\",\"text\":\"\",\"title\":\"\",\"items\":[\"**Mend when someone is down.** Mend (action, level 1 spell slot) is always prepared, so it never takes one of your {{prepared}} prepared spells. You have {{slots[1]}} level 1 slots. Spend them freely, and cast it at a higher level only when a level 1 slot isn't enough.\",\"**Lantern Ward before a fight.** Lantern Ward (action, level 2 spell slot) is a ritual with a duration of 10 minutes, and it has no Concentration. Cast it as a Ritual when you have the time and it costs no slot. In a fight it takes one of your {{slots[2]}} level 2 slots.\",\"**Steady Light for long fights.** Steady Light (bonus action, level 1 spell slot) lasts 1 minute and needs Concentration. Cast it before you cast anything else that needs Concentration, and remember it ends if you take damage and fail the Constitution save, DC {{const(10)}} or half the damage, whichever is higher.\",\"**River Call for travel.** River Call (action, level 1 spell slot) lasts 10 minutes and tells you which way the river runs. Use it outside combat.\",\"**Glimmer for light.** Glimmer (action, cantrip) is a Fenling cantrip that makes a touched object glow for 1 hour. It never costs a slot.\"],\"header\":[],\"rows\":[]},{\"kind\":\"h3\",\"text\":\"Saving slots\",\"title\":\"\",\"items\":[],\"header\":[],\"rows\":[]},{\"kind\":\"para\",\"text\":\"Treat level 2 slots as Lantern Ward slots, and spend level 1 slots on Mend and Steady Light. Mend can use a level 2 slot when a level 1 slot would not heal enough. Steady Light is a bonus action, but the one-spell-with-a-spell-slot-per-turn rule means you cannot also cast Mend with a slot that turn. Cast Spark with your action instead and keep your Kindle uses for the next hit, since Kindle is a bonus action that costs no slot.\",\"title\":\"\",\"items\":[],\"header\":[],\"rows\":[]}],\"grounded_in\":[\"fixture:spell:spark\",\"fixture:spell:mend\",\"fixture:spell:lantern-ward\",\"fixture:spell:steady-light\",\"fixture:spell:river-call\",\"fixture:spell:glimmer\",\"fixture:class:warden/kindle\",\"srd-5.2.1:rule:one-spell-with-a-spell-slot-per-turn\",\"srd-5.2.1:rule:concentration\",\"srd-5.2.1:rule:ritual\",\"srd-5.2.1:rule:cantrip\"],\"reviewer_notes\":\"Pack gives no damage or healing numbers for Spark or Mend, so none are stated. Kindle's uses are mentioned without a count; the pack says it restores a little health as a Bonus Action.\"}",
     "type": "text"
    }
   ],
   "diagnostics": null,
-  "id": "msg_011ChNdGcib8i2bdmmt98mPv",
+  "id": "msg_011ChNf3Lcq9t24KBZMyQZBc",
   "model": "claude-sonnet-5-5",
   "role": "assistant",
   "stop_details": null,
@@ -24,10 +24,10 @@
     "ephemeral_5m_input_tokens": 0
    },
    "cache_creation_input_tokens": 0,
-   "cache_read_input_tokens": 34681,
+   "cache_read_input_tokens": 35268,
    "inference_geo": "global",
-   "input_tokens": 1660,
-   "output_tokens": 1277,
+   "input_tokens": 330,
+   "output_tokens": 1126,
    "output_tokens_details": {
     "thinking_tokens": 0
    },
@@ -47,6 +47,7 @@
   "fixture:class:warden/warden-subclass",
   "fixture:feat:river-sense",
   "fixture:gear:healers-kit",
+  "fixture:language:riverspeak",
   "fixture:species:fenling",
   "fixture:species:fenling/fen-light",
   "fixture:species:fenling/riverborn",
@@ -78,6 +79,9 @@
   "srd-5.2.1:condition:unconscious",
   "srd-5.2.1:feat:ability-score-improvement",
   "srd-5.2.1:feat:grappler",
+  "srd-5.2.1:language:common",
+  "srd-5.2.1:language:elvish",
+  "srd-5.2.1:language:halfling",
   "srd-5.2.1:rule:ability-check",
   "srd-5.2.1:rule:action",
   "srd-5.2.1:rule:advantage",

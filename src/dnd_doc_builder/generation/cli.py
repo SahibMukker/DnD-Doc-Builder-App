@@ -104,13 +104,14 @@ def _private_rules(a):
                          if (resources_dir() / "private" / "rules").is_dir() else [])
 
 
-def attempt_lines(cfg, task, attempts) -> list[str]:
+def attempt_lines(cfg, task, attempts, effort=None) -> list[str]:
     """One line per attempt: effort, tokens (thinking included in output), cache, cost, outcome, messages."""
     t = cfg.task(task)
+    shown = effort or t.effort
     out = []
     for i, r in enumerate(attempts, 1):
         u = r.usage or {}
-        out.append(f"attempt {i}: {r.outcome}  effort {t.effort}, thinking {t.thinking}  request {r.request_id}")
+        out.append(f"attempt {i}: {r.outcome}  effort {shown}, thinking {t.thinking}  request {r.request_id}")
         out.append(f"  tokens: input {u.get('input_tokens')}, cache write {u.get('cache_creation_input_tokens') or 0}, "
                    f"cache read {u.get('cache_read_input_tokens') or 0}, output {u.get('output_tokens')} "
                    f"(of which thinking {r.thinking_tokens})  cost ${r.cost_usd:.6f}")
@@ -121,7 +122,7 @@ def attempt_lines(cfg, task, attempts) -> list[str]:
 
 def _report(client, pk, g, dest, write):
     from .run import retry_diff
-    print("\n".join(attempt_lines(client.cfg, pk.task, g.attempts)))
+    print("\n".join(attempt_lines(client.cfg, pk.task, g.attempts, client.effort.get(pk.task))))
     if len(g.attempts) > 1:
         print("what the retry changed:")
         print(retry_diff(g.attempts) or "  (nothing)")
@@ -201,6 +202,8 @@ def cmd_guide(a):
     subj = P.locate(a.slug, a.characters)
     if not uses_base(subj.folder):
         raise GenerationError(f"{subj.slug}: no base layouts (extends: base); `claude guide` fills named slots")
+    if a.consistency:
+        return _consistency(subj, a)
     *_, (d, c, rules, r, ch) = P.character_layer(subj)
     res = resolve(c, rules, check_fields=False)
     slots = a.section or GD.slots_for(subj, ch)
@@ -225,6 +228,8 @@ def cmd_guide(a):
         pk = P.character_pack(subj, slot).with_note(a.note)
         ctx = character_context(subj, pk)
         client = Client("claude guide", mode=a.mode, cap=a.cap)
+        if a.effort:
+            client.effort[pk.task] = a.effort                   # the section's call only, not V6
         ctx.claim_check = V6.checker(client, pk, lambda out, spec=spec: M.to_section(out, spec))
         g = generate(client, pk, ctx)
         data, dd, rr, rules_ = GD.stamped(g.output, spec, slot, subj, g, a.note,
@@ -241,6 +246,21 @@ def cmd_guide(a):
         print(dump_yaml(data["blocks"]), end="")
         _report(client, pk, g, dest, a.write)
         print(f"run cost: ${client.spent:.4f}")
+    if not a.section and a.write:                      # a full run: V7 on the sections as they now are
+        _consistency(subj, a)
+    return 0
+
+
+def _consistency(subj, a):
+    from . import consistency as V7
+    client = Client("claude guide --consistency", mode=a.mode, cap=a.cap)
+    checked, rep, why = V7.check(client, subj)
+    print("== V7, consistency")
+    if rep is None:
+        print(f"not run: {why}")
+        return 0
+    print("\n".join(V7.lines(checked, rep)))
+    print(f"run cost: ${client.spent:.4f}")
     return 0
 
 
@@ -369,6 +389,8 @@ def add_parsers(sub):
     q.add_argument("--section", action="append", metavar="SLOT", help="guide.<x> or v2.<x> (repeatable); default: all")
     q.add_argument("--write", action="store_true", help="into the character folder (default: .cache/generation/<slug>/)")
     q.add_argument("--force", action="store_true", help="also replace a locked (hand-edited) section; asks y/N")
+    q.add_argument("--effort", choices=("low", "medium", "high"), help="the sections' effort for this run (not V6's)")
+    q.add_argument("--consistency", action="store_true", help="only V7, the consistency check of every section")
     q.add_argument("--note", metavar="TEXT", help="a reviewer's note for this version (section layer; `review_note`)")
     q.add_argument("--characters", action="append", default=[], metavar="DIR")
     _common(q)

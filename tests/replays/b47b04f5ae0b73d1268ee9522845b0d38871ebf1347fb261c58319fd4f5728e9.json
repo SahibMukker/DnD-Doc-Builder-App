@@ -1,17 +1,17 @@
 {
  "date": "2026-11-24",
- "key": "fb67974b2aa26c9bc40d9506993efe33dcb3af542e3ee3b9952db07eee93b837",
+ "key": "b47b04f5ae0b73d1268ee9522845b0d38871ebf1347fb261c58319fd4f5728e9",
  "model": "claude-sonnet-5-5",
  "response": {
   "container": null,
   "content": [
    {
-    "text": "{\"blocks\":[{\"kind\":\"table\",\"text\":\"\",\"title\":\"\",\"items\":[],\"header\":[\"Mode\",\"AC\",\"Weapon or spell\",\"When\"],\"rows\":[[\"Shield up\",\"{{ac}}\",\"**Spark** (action, 60 ft) · dagger, Finesse\",\"Default: front line, or any fight you can't avoid\"],[\"Shield stowed\",\"{{ac_modes.no_shield}}\",\"Dagger in each hand · **Spark**\",\"Hands needed for the lantern, rope or kit\"]]},{\"kind\":\"callout\",\"text\":\"Your shield takes the Utilize action to Don or Doff. Stow it only when you have a turn to spare.\",\"title\":\"\",\"items\":[],\"header\":[],\"rows\":[]},{\"kind\":\"para\",\"text\":\"Throw a dagger (range 20/60 ft) when an enemy is out of reach, at {{sgn(mod.dex)}} plus {{sgn(pb)}} if proficient.\",\"title\":\"\",\"items\":[],\"header\":[],\"rows\":[]}],\"grounded_in\":[\"srd-5.2.1:armour:leather-armor\",\"srd-5.2.1:armour:shield\",\"srd-5.2.1:weapon:dagger\",\"srd-5.2.1:rule:utilize\",\"fixture:spell:spark\"],\"reviewer_notes\":\"Two modes come from the character's AC data (shield and no shield). Dagger proficiency is by the simple weapon grant, so the last paragraph's attack bonus is stated loosely; Healer's Kit and Herbalism Kit have no combat rules in the pack, so they are left out. Spark's damage isn't given, so it's not stated.\"}",
+    "text": "{\"blocks\":[{\"kind\":\"table\",\"text\":\"\",\"title\":\"\",\"items\":[],\"header\":[\"Type\",\"What you can do\"],\"rows\":[[\"Action\",\"Attack (dagger; equip or unequip one weapon as part of it) · Magic: Spark (cantrip, 60 ft), Glimmer (cantrip, touch), Mend (level 1+ slot), River Call (level 1+ slot), Lantern Ward (level 2+ slot) · Dodge · Dash · Help · Utilize\"],[\"Bonus action\",\"Kindle ({{col.kindle}} uses per Long Rest) · Steady Light (level 1+ slot, Concentration)\"],[\"Reaction\",\"Opportunity Attack when a creature you can see leaves your reach\"],[\"Movement\",\"Up to {{speed}} feet · move between attacks · Dash (action) doubles it\"]]},{\"kind\":\"callout\",\"text\":\"Cast only one spell with a spell slot per turn. Steady Light (bonus action) with a slot means no Mend or Lantern Ward with your action. A cantrip such as **Spark** is fine, since it uses no slot. You have {{slots[1]}} level 1 slots and {{slots[2]}} level 2 slots.\",\"title\":\"\",\"items\":[],\"header\":[],\"rows\":[]}],\"grounded_in\":[\"fixture:class:warden/kindle\",\"fixture:spell:steady-light\",\"fixture:spell:spark\",\"fixture:spell:glimmer\",\"fixture:spell:mend\",\"fixture:spell:river-call\",\"fixture:spell:lantern-ward\",\"srd-5.2.1:rule:attack\",\"srd-5.2.1:rule:magic\",\"srd-5.2.1:rule:dodge\",\"srd-5.2.1:rule:dash\",\"srd-5.2.1:rule:help\",\"srd-5.2.1:rule:utilize\",\"srd-5.2.1:rule:opportunity-attacks\",\"srd-5.2.1:rule:concentration\",\"srd-5.2.1:rule:one-spell-with-a-spell-slot-per-turn\",\"srd-5.2.1:rule:cantrip\"],\"reviewer_notes\":\"Keeper's Watch is left out of the table because the pack gives no action type for it. Spark moved under Magic and weapon equipping moved to the Action cell, as the previous note asked. Callout title removed to fit the callout format.\"}",
     "type": "text"
    }
   ],
   "diagnostics": null,
-  "id": "msg_011ChNdQgK6k4FDZvHt5qJp1",
+  "id": "msg_011ChNfCgcN2LGC9UDUZZYre",
   "model": "claude-sonnet-5-5",
   "role": "assistant",
   "stop_details": null,
@@ -24,10 +24,10 @@
     "ephemeral_5m_input_tokens": 0
    },
    "cache_creation_input_tokens": 0,
-   "cache_read_input_tokens": 34641,
+   "cache_read_input_tokens": 35228,
    "inference_geo": "global",
-   "input_tokens": 943,
-   "output_tokens": 537,
+   "input_tokens": 1422,
+   "output_tokens": 778,
    "output_tokens_details": {
     "thinking_tokens": 0
    },
@@ -47,6 +47,7 @@
   "fixture:class:warden/warden-subclass",
   "fixture:feat:river-sense",
   "fixture:gear:healers-kit",
+  "fixture:language:riverspeak",
   "fixture:species:fenling",
   "fixture:species:fenling/fen-light",
   "fixture:species:fenling/riverborn",
@@ -78,6 +79,9 @@
   "srd-5.2.1:condition:unconscious",
   "srd-5.2.1:feat:ability-score-improvement",
   "srd-5.2.1:feat:grappler",
+  "srd-5.2.1:language:common",
+  "srd-5.2.1:language:elvish",
+  "srd-5.2.1:language:halfling",
   "srd-5.2.1:rule:ability-check",
   "srd-5.2.1:rule:action",
   "srd-5.2.1:rule:advantage",

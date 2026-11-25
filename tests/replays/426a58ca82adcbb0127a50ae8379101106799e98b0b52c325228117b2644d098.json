@@ -1,17 +1,17 @@
 {
  "date": "2026-11-24",
- "key": "ae032af71e5731728fd974d97b66c7707a62e7a5c733121dd548f175d7010c09",
+ "key": "426a58ca82adcbb0127a50ae8379101106799e98b0b52c325228117b2644d098",
  "model": "claude-sonnet-5-5",
  "response": {
   "container": null,
   "content": [
    {
-    "text": "{\"blocks\":[{\"kind\":\"para\",\"text\":\"{{short}} is a support caster who also fights. You keep allies standing with **Kindle** (bonus action, {{col.kindle}} uses per Long Rest) and **Mend** (action, level 1+ slot), and you add damage with **Spark** (action, cantrip, 60 feet) when nobody needs patching. With AC {{ac}} and {{hp}} HP you can stand near the front, but you are not the one who should hold the line alone.\",\"title\":\"\",\"items\":[],\"header\":[],\"rows\":[]},{\"kind\":\"h3\",\"text\":\"Turn priority\",\"title\":\"\",\"items\":[],\"header\":[],\"rows\":[]},{\"kind\":\"numbered\",\"text\":\"\",\"title\":\"\",\"items\":[\"**Is an ally at 0 Hit Points?** Take the Magic action and cast **Mend** (touch) on them. A level 1 slot is enough. Use **Kindle** (bonus action) first only if you want the extra healing, since it costs no slot.\",\"**Is an ally badly hurt but still up?** Use **Kindle** (bonus action), then spend your action on an attack or a move. Save **Mend** for when Kindle is not enough.\",\"**Is a hit about to land on an ally near you?** Use **Keeper’s Watch** to steady them. Read its text on your sheet: it triggers when an ally near you is hit.\",\"**Is a fight about to start, or is an ally in danger?** Cast **Lantern Ward** (action, level 2 slot) on one ally, 30 feet away at most. Remember the one-spell-with-a-slot rule: you cannot also cast **Steady Light** the same turn.\",\"**Do you need your lantern to burn steady?** Cast **Steady Light** (bonus action, level 1 slot, Concentration, up to 1 minute). Only one Concentration spell runs at a time.\",\"**Otherwise:** cast **Spark** at range, or make a weapon attack. Most turns end here.\"],\"header\":[],\"rows\":[]},{\"kind\":\"h3\",\"text\":\"Slots and limits\",\"title\":\"\",\"items\":[],\"header\":[],\"rows\":[]},{\"kind\":\"para\",\"text\":\"You have {{slots[1]}} level 1 slots and {{slots[2]}} level 2 slots. The rule is a single spell with a spell slot per turn, so a Magic action with **Mend** rules out a slotted bonus action spell. **Steady Light** needs Concentration, and when you take damage you make a Constitution save with DC {{const(10)}} or half the damage, whichever is higher. Your Constitution save is {{sgn(save.con)}}. Taking a new Concentration spell ends the old one.\",\"title\":\"\",\"items\":[],\"header\":[],\"rows\":[]},{\"kind\":\"h3\",\"text\":\"Positioning\",\"title\":\"\",\"items\":[],\"header\":[],\"rows\":[]},{\"kind\":\"bullets\",\"text\":\"\",\"title\":\"\",\"items\":[\"**Stay within 5 feet of allies.** Touch spells like **Mend** need you beside the person you heal, and Keeper’s Watch wants an ally near you.\",\"**Fight from the second rank.** Your **Spark** reaches 60 feet, so there is no need to stand in melee. Use Cover when it is on offer.\",\"**Keep your lantern lit.** **Lantern Bearer** sheds bright light for 20 feet, so allies inside it see you and the fight clearly.\",\"**Move before you cast, not after.** If you must leave an enemy's reach, take the Disengage action or accept the Opportunity Attack; do not walk away from a touch-range heal you still need to cast.\",\"**Avoid being the front target.** A hit on you can break Concentration, so put a tougher ally between you and the enemy before you start **Steady Light**.\"],\"header\":[],\"rows\":[]},{\"kind\":\"callout\",\"text\":\"Heal with Kindle first and Mend second. Kindle costs a use, not a slot, and your slots are also your Lantern Ward and Steady Light.\",\"title\":\"Kindle before Mend\",\"items\":[],\"header\":[],\"rows\":[]}],\"grounded_in\":[\"fixture:class:warden/lantern-bearer\",\"fixture:class:warden/kindle\",\"fixture:subclass:lantern-path/keepers-watch\",\"fixture:spell:mend\",\"fixture:spell:spark\",\"fixture:spell:lantern-ward\",\"fixture:spell:steady-light\",\"srd-5.2.1:rule:concentration\",\"srd-5.2.1:rule:one-spell-with-a-spell-slot-per-turn\",\"srd-5.2.1:rule:magic\",\"srd-5.2.1:rule:disengage\",\"srd-5.2.1:rule:opportunity-attacks\",\"srd-5.2.1:rule:cover\",\"srd-5.2.1:rule:bonus-action\"],\"reviewer_notes\":\"Keeper's Watch only says an ally near you is hit and you can steady them; its effect is unspecified, so I avoided claiming more. Mend's exact healing and Kindle's amount are not stated in the pack. Bright Ward and Steady Ward have no mechanical text, so they are not covered.\"}",
+    "text": "{\"blocks\":[{\"kind\":\"bullets\",\"text\":\"\",\"title\":\"\",\"items\":[\"**Kindle costs a bonus action.** It restores a little health, and you have {{col.kindle}} uses. Uses return on a Long Rest, so spend them during the day.\",\"**Kindle doesn't use a slot.** Use it on the same turn as a spell with a spell slot. It's a Bonus Action, not a spell, so One Spell with a Spell Slot per Turn doesn't stop you.\",\"**Steady Light is a bonus action spell.** If you cast it (level 1 slot), you can't cast another spell with a slot that turn. It needs Concentration, so a hit forces a Constitution save at DC {{const(10)}} or half the damage, whichever is higher. Your save is {{sgn(save.con)}}.\",\"**Only one Concentration spell.** Starting a new spell that needs Concentration ends the old one. Steady Light is the only one of your spells that has it.\",\"**Lantern Ward is a ritual.** Cast it as a Ritual and it takes 10 minutes longer but doesn't expend a slot. You have {{slots[2]}} level 2 slots, so save them for Mend cast at a higher level.\",\"**Mend scales up.** It's always prepared and costs an action. Casting it with a level 2 slot increases the healing. Compare that with Kindle before you spend the slot.\",\"**Keeper's Watch suits the second rank.** It lets you steady an ally near you when they're hit. Stand a step behind the front line, where you can reach them without being the target.\",\"**Spark is your cantrip.** It has a range of 60 feet and costs no slot. Use it when nothing better needs your action.\",\"**Lantern Bearer sheds light.** Your lantern gives bright light for 20 feet, so allies inside it can see well. It's also your Spellcasting Focus.\",\"**Your Ward Techniques are Bright Ward and Steady Ward.** You picked both at level 2. Check their text on your sheet before a fight, as they shape how you use Lantern Ward.\",\"**Riverborn and River Sense are for the water.** You can hold your breath a long time, and you read your chosen water well. Mention both to the DM when a crossing comes up.\",\"**Plan your level 8 choice.** The next Ability Score Improvement can raise Wisdom or Constitution, which helps your DC {{dc}} and your Concentration saves.\"],\"header\":[],\"rows\":[]}],\"grounded_in\":[\"fixture:class:warden/lantern-bearer\",\"fixture:class:warden/kindle\",\"fixture:class:warden/ward-techniques\",\"fixture:class:warden/ward-techniques/bright-ward\",\"fixture:class:warden/ward-techniques/steady-ward\",\"fixture:subclass:lantern-path/keepers-watch\",\"fixture:species:fenling/riverborn\",\"fixture:feat:river-sense\",\"srd-5.2.1:feat:ability-score-improvement\",\"srd-5.2.1:rule:concentration\",\"srd-5.2.1:rule:one-spell-with-a-spell-slot-per-turn\",\"srd-5.2.1:rule:ritual\",\"srd-5.2.1:rule:long-rest\",\"srd-5.2.1:rule:bonus-action\",\"srd-5.2.1:rule:spellcasting-focus\",\"fixture:spell:steady-light\",\"fixture:spell:lantern-ward\",\"fixture:spell:mend\",\"fixture:spell:spark\"],\"reviewer_notes\":\"Pack doesn't give Bright Ward, Steady Ward, Keeper's Watch or Kindle numbers beyond uses, so those bullets stay general. Mend's healing at a higher slot is stated only as increasing. Some claims may need review: Kindle uses, Steady Light being the only Concentration spell.\"}",
     "type": "text"
    }
   ],
   "diagnostics": null,
-  "id": "msg_011ChNd9bNHevTqqtMdnUuut",
+  "id": "msg_011ChNf19HeCxvjgYJHgG6jj",
   "model": "claude-sonnet-5-5",
   "role": "assistant",
   "stop_details": null,
@@ -24,10 +24,10 @@
     "ephemeral_5m_input_tokens": 0
    },
    "cache_creation_input_tokens": 0,
-   "cache_read_input_tokens": 34681,
+   "cache_read_input_tokens": 35268,
    "inference_geo": "global",
-   "input_tokens": 2220,
-   "output_tokens": 1683,
+   "input_tokens": 481,
+   "output_tokens": 1258,
    "output_tokens_details": {
     "thinking_tokens": 0
    },
@@ -47,6 +47,7 @@
   "fixture:class:warden/warden-subclass",
   "fixture:feat:river-sense",
   "fixture:gear:healers-kit",
+  "fixture:language:riverspeak",
   "fixture:species:fenling",
   "fixture:species:fenling/fen-light",
   "fixture:species:fenling/riverborn",
@@ -78,6 +79,9 @@
   "srd-5.2.1:condition:unconscious",
   "srd-5.2.1:feat:ability-score-improvement",
   "srd-5.2.1:feat:grappler",
+  "srd-5.2.1:language:common",
+  "srd-5.2.1:language:elvish",
+  "srd-5.2.1:language:halfling",
   "srd-5.2.1:rule:ability-check",
   "srd-5.2.1:rule:action",
   "srd-5.2.1:rule:advantage",

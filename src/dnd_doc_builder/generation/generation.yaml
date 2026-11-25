@@ -37,6 +37,12 @@ tasks:
     effort: medium
     thinking: adaptive
     retries: 0
+  consistency:                   # V7: a character's sections read together, for contradictions
+    model: claude-sonnet-5-5
+    max_tokens: 10000
+    effort: medium
+    thinking: adaptive
+    retries: 0
   check:
     model: claude-sonnet-5-5
     max_tokens: 16

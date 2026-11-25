@@ -9,36 +9,36 @@ generated:
   - fixture:spell:spark
   - fixture:spell:steady-light
   - fixture:subclass:lantern-path/keepers-watch
+  - srd-5.2.1:rule:action
   - srd-5.2.1:rule:bonus-action
   - srd-5.2.1:rule:concentration
   - srd-5.2.1:rule:cover
   - srd-5.2.1:rule:disengage
-  - srd-5.2.1:rule:magic
   - srd-5.2.1:rule:one-spell-with-a-spell-slot-per-turn
   - srd-5.2.1:rule:opportunity-attacks
-  inputs_sha256: 86a402151c1a622ab0d27977a7c6a9f6d133674599fe06b56612063f82bf9abb
-  text_sha256: ca78d5609b1f188edaa16588ad8205c8a7c6f692a35211bbfc3ae308bdf37909
-  prompt_version: style-2+5a4a507e7adc
-  request_sha256: ae032af71e5731728fd974d97b66c7707a62e7a5c733121dd548f175d7010c09
+  - srd-5.2.1:rule:reaction
+  inputs_sha256: 40b6019033b336d94a8785f28d3d617d891b47472d2cf0f0542736475d48ed11
+  text_sha256: b7f2d875dd2aabc46fe80bbadf0d77f2f048ba246948a51231bb6859a707a24a
+  prompt_version: style-3+663ba02f3ac5
+  review_note: 'For an ally at 0 HP, use Kindle first, since it costs no slot. Move Keeper''s Watch out of the turn plan into an ''Off your turn'' line after it, and state what it does from the pack. Positioning: second rank, within 5 feet of the front-liner you heal.'
+  request_sha256: 1e00ee4da36064c330254204b7d19a16f9f14efc8f47ed1e388d8bb8c62e86ae
 blocks:
-- para: '{{short}} is a support caster who also fights. You keep allies standing with **Kindle** (bonus action, {{col.kindle}} uses per Long Rest) and **Mend** (action, level 1+ slot), and you add damage with **Spark** (action, cantrip, 60 feet) when nobody needs patching. With AC {{ac}} and {{hp}} HP you can stand near the front, but you are not the one who should hold the line alone.'
-- h3: Turn priority
+- h3: Your job in a fight
+- para: '{{short}} is a support caster with a decent frontline body: AC {{ac}}, {{hp}} HP, and a spell save DC of {{dc}}. Your job is to keep the front-liner standing, light the fight, and chip in with **Spark** (action, cantrip, 60 feet) when nobody needs you. You have {{slots[1]}} level 1 and {{slots[2]}} level 2 spell slots, so you are not short of slots in a normal fight.'
+- h3: Turn plan
 - numbered:
-  - '**Is an ally at 0 Hit Points?** Take the Magic action and cast **Mend** (touch) on them. A level 1 slot is enough. Use **Kindle** (bonus action) first only if you want the extra healing, since it costs no slot.'
-  - '**Is an ally badly hurt but still up?** Use **Kindle** (bonus action), then spend your action on an attack or a move. Save **Mend** for when Kindle is not enough.'
-  - '**Is a hit about to land on an ally near you?** Use **Keeper’s Watch** to steady them. Read its text on your sheet: it triggers when an ally near you is hit.'
-  - '**Is a fight about to start, or is an ally in danger?** Cast **Lantern Ward** (action, level 2 slot) on one ally, 30 feet away at most. Remember the one-spell-with-a-slot rule: you cannot also cast **Steady Light** the same turn.'
-  - '**Do you need your lantern to burn steady?** Cast **Steady Light** (bonus action, level 1 slot, Concentration, up to 1 minute). Only one Concentration spell runs at a time.'
-  - '**Otherwise:** cast **Spark** at range, or make a weapon attack. Most turns end here.'
-- h3: Slots and limits
-- para: You have {{slots[1]}} level 1 slots and {{slots[2]}} level 2 slots. The rule is a single spell with a spell slot per turn, so a Magic action with **Mend** rules out a slotted bonus action spell. **Steady Light** needs Concentration, and when you take damage you make a Constitution save with DC {{const(10)}} or half the damage, whichever is higher. Your Constitution save is {{sgn(save.con)}}. Taking a new Concentration spell ends the old one.
+  - '**Is an ally at 0 HP?** Bonus action: **Kindle** ({{col.kindle}} uses per Long Rest), which restores a little health and costs no slot. Then use your action on **Mend** (touch, level 1 slot) if they still need more, or on an attack if they are back up.'
+  - '**Is an ally badly hurt but standing?** Use **Kindle** as your bonus action first. Then your action: **Mend**, with a level 2 slot if the hit was big, since its healing increases with each slot level above 1.'
+  - '**Is the fight dragging on in the dark or against a ranged threat?** Bonus action: **Steady Light** (level 1 slot, Concentration, up to 1 minute). Remember it is a spell with a spell slot, so you cannot also cast **Mend** that turn.'
+  - '**Is a Lantern Ward worth it before a hit lands?** Action: **Lantern Ward** (level 2 slot, 30 feet), only if the target ally is about to take the brunt. It does not need Concentration.'
+  - '**Otherwise.** Action: **Spark** at 60 feet. Most turns end here.'
+- para: 'Off your turn: **Keeper’s Watch** lets you steady an ally near you when they are hit. Your Reaction is also used for Opportunity Attacks, and you only get one until the start of your next turn.'
+- callout:
+    text: On a turn, you can expend only a single spell slot to cast a spell. Kindle is a bonus action that costs no slot, so it pairs with a slot spell as your action. Steady Light is a bonus action spell, so it competes with Mend and Lantern Ward for that slot. Casting Steady Light also puts your Concentration on it, and taking damage forces a Constitution save at DC {{const(10)}} or half the damage, whichever is higher. Your Constitution save is {{sgn(save.con)}}.
+    title: Two limits every turn
 - h3: Positioning
 - bullets:
-  - '**Stay within 5 feet of allies.** Touch spells like **Mend** need you beside the person you heal, and Keeper’s Watch wants an ally near you.'
-  - '**Fight from the second rank.** Your **Spark** reaches 60 feet, so there is no need to stand in melee. Use Cover when it is on offer.'
-  - '**Keep your lantern lit.** **Lantern Bearer** sheds bright light for 20 feet, so allies inside it see you and the fight clearly.'
-  - '**Move before you cast, not after.** If you must leave an enemy''s reach, take the Disengage action or accept the Opportunity Attack; do not walk away from a touch-range heal you still need to cast.'
-  - '**Avoid being the front target.** A hit on you can break Concentration, so put a tougher ally between you and the enemy before you start **Steady Light**.'
-- callout:
-    text: Heal with Kindle first and Mend second. Kindle costs a use, not a slot, and your slots are also your Lantern Ward and Steady Light.
-    title: Kindle before Mend
+  - '**Stand in the second rank.** Stay within 5 feet of the front-liner you heal, so Mend (touch) and Kindle reach them without a long walk.'
+  - '**Keep a shield up.** Your AC of {{ac}} drops to {{ac_modes.no_shield}} without the Shield, so don''t drop it to free a hand.'
+  - '**Use Cover.** Half Cover gives a +{{const(2)}} bonus to AC, and you still reach targets with Spark at 60 feet.'
+  - '**Leave with Disengage.** If something reaches you, Disengage instead of walking away and provoking Opportunity Attacks.'

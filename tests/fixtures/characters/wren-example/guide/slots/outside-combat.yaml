@@ -3,45 +3,42 @@ generated:
   task: guide.outside-combat
   grounded_in:
   - fixture:feat:river-sense
-  - fixture:gear:healers-kit
   - fixture:species:fenling/fen-light
   - fixture:species:fenling/riverborn
   - fixture:spell:glimmer
   - fixture:spell:lantern-ward
-  - fixture:spell:river-call
   - srd-5.2.1:rule:influence
-  - srd-5.2.1:rule:long-rest
+  - srd-5.2.1:rule:monster
   - srd-5.2.1:rule:passive-perception
   - srd-5.2.1:rule:ritual
   - srd-5.2.1:rule:search
   - srd-5.2.1:rule:study
-  - srd-5.2.1:tool:herbalism-kit
-  inputs_sha256: 037b92d3eb5200cbeeed7dd9911fdbbc5dc7cd751a507c4f24777a5c19c29665
-  text_sha256: 63f375398c4fcffc577e2e8abf18b1c8541c31e2e34bb741ad545e41476b5ac6
-  prompt_version: style-2+5a4a507e7adc
-  request_sha256: e7dcde979db4bcfbad17d1202ffe5e1aff131805a99b3d50a9058d64b02eefd6
+  inputs_sha256: c969b57690c78e8f1fd0f7bb44f9e98348ddf849dd8420462d65dd23c1f196a3
+  text_sha256: 6d719cffae6411de68f54fbf4a96b8b6ca430118120f0ab6eae131d792b81163
+  prompt_version: style-3+663ba02f3ac5
+  review_note: 'Influence: say that a monster in the rules is any creature the DM controls, NPCs included. Write the DC as {{const(15)}}.'
+  request_sha256: 2e199cb3bb5b1b14c45f17d5dbd7109f0ee967a3a38810a12e09e68303847f78
 blocks:
-- h3: Skills and senses
-- para: '{{short}} is the party''s eyes. Wisdom is your best ability, so Wisdom checks are where you shine: Perception is {{sgn(skill(''Perception''))}} (passive {{10 + skill(''Perception'')}}), Medicine {{sgn(skill(''Medicine''))}}, Insight {{sgn(skill(''Insight''))}}. Nature is {{sgn(skill(''Nature''))}} and Survival {{sgn(skill(''Survival''))}}.'
+- h3: Reading the scene
+- para: '{{short}} is a watcher first. Perception is {{sgn(skill(''Perception''))}} and passive Perception is {{10 + skill(''Perception'')}}, so the DM will often tell you what you notice before you ask. Take the Search action when you want to look for a concealed creature or object. Perception is the skill that fits that task.'
 - table:
-    widths: [0.35, 0.17, 0.48]
-    header: [Situation, Action to take, Best skill]
+    widths: [0.35, 0.26, 0.39]
+    header: [Situation, Action and skill, Your bonus]
     rows:
-    - [Something is hidden or off, Search action, 'Perception {{sgn(skill(''Perception''))}}']
-    - [Reading a person's mood, Search action, 'Insight {{sgn(skill(''Insight''))}}']
-    - [Tracks or food, Search action, 'Survival {{sgn(skill(''Survival''))}}']
-    - [Ailment or cause of death, Search action, 'Medicine {{sgn(skill(''Medicine''))}}']
-    - [Recalling terrain or weather, Study action, 'Nature {{sgn(skill(''Nature''))}}']
-- h3: Features that help between fights
+    - [Hidden creature or object, Search · Perception, '{{sgn(skill(''Perception''))}}']
+    - [Tracks or food, Search · Survival, '{{sgn(skill(''Survival''))}}']
+    - [Hurt or sick creature, Search · Medicine, '{{sgn(skill(''Medicine''))}}']
+    - [Someone's state of mind, Search · Insight, '{{sgn(skill(''Insight''))}}']
+    - ['Terrain, weather, beasts', Study · Nature, '{{sgn(skill(''Nature''))}}']
+- h3: Knowledge and the river
 - bullets:
-  - '**Read the water.** River Sense is your origin feat, and you chose river. Use it when the party crosses, follows or camps by a river. Ask the DM what it tells you in a given scene, since its text only says you read that water well.'
-  - '**Light the way.** Fen Light gives you the Glimmer cantrip (action, no slot). Touch an object and it glows softly for 1 hour, so a scout, a door or a rope can carry light without spending your slots.'
-  - '**Hold your breath.** Riverborn lets you hold your breath for a long time. Offer to swim a flooded passage or check a submerged lock.'
-  - '**Cast the ritual.** Lantern Ward is a level 2 ritual. Cast it as a Ritual and it takes 10 minutes longer but spends no slot, so use it at camp or before a quiet approach.'
-  - '**Find the river.** River Call (action, level 1 slot) lets you hear the river and know which way it runs. It lasts 10 minutes and needs no Concentration, so lost travellers get a heading cheaply.'
-  - '**Treat the wounded.** You carry a Healer''s Kit and an Herbalism Kit. Use the kits and Medicine {{sgn(skill(''Medicine''))}} to deal with injuries and plants when time allows, and keep your Mend slots for fights.'
+  - '**Study the land.** Take the Study action for an Intelligence check about terrain, flora, weather, Beasts and Plants. Nature is {{sgn(skill(''Nature''))}}, but your Intelligence modifier is {{sgn(mod.int)}}, so expect the DM to hand the heavier lore to someone else.'
+  - '**Lean on River Sense.** Your origin feat lets you read water well, and you chose it for river or lake. Use it whenever a crossing, a current or a shoreline is the problem.'
+  - '**Use Riverborn.** You can hold your breath for a long time. Offer it before anyone suggests a risky swim or a flooded passage.'
+  - '**Keep Glimmer handy.** Fen Light gives you the Glimmer cantrip (action, no slot): an object you touch glows softly for 1 hour. It marks a door or a rope without costing a spell slot.'
+  - '**Cast rituals for free.** Lantern Ward is a level 2 spell with the Ritual tag. Cast it as a Ritual and it takes 10 minutes longer but uses no spell slot. It is a safe way to prepare camp. Once it is up, your slots stay full for the next fight.'
 - h3: Talking to people
-- para: You speak Common, Elvish, Halfling and Riverspeak, so you can often talk directly to river folk and others who know those tongues. Your Charisma is weak at {{sgn(mod.cha)}}, so avoid leading the Influence action. It only applies to monsters, and a hesitant one needs an ability check against a DC of 15 or its Intelligence score, whichever is higher. Let a better talker try first. If you must, lean on Insight {{sgn(skill('Insight'))}} first to learn what the monster wants, since urging it toward something it already wants needs no check at all.
+- para: Your Charisma modifier is {{sgn(mod.cha)}}, so you are not the party's face. You do speak Common, Elvish, Halfling and Riverspeak, which lets you talk with more people than most. Take the Influence action when you want a monster to do something. In the rules a monster is any creature the DM controls, NPCs included. If it is willing, no check is needed. If it is hesitant, the default DC is {{const(15)}} or its Intelligence score, whichever is higher. Insight at {{sgn(skill('Insight'))}} helps you judge its mood first, using Search.
 - callout:
-    text: Lead scouting with the Search action using Perception, and keep Glimmer lit on whatever you hand to the party.
-    title: Scout first
+    text: Spend your Wisdom on looking, not on talking. Search before you step into a room, and let a more charming party member make the Influence check.
+    title: Your default

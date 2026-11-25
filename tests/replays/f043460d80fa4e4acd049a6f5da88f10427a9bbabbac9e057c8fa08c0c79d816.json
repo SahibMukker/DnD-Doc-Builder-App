@@ -1,17 +1,17 @@
 {
  "date": "2026-11-24",
- "key": "779b1749037a599c70a5251924cc546a548364becaef84dc01601c289d373c1b",
+ "key": "f043460d80fa4e4acd049a6f5da88f10427a9bbabbac9e057c8fa08c0c79d816",
  "model": "claude-sonnet-5-5",
  "response": {
   "container": null,
   "content": [
    {
-    "text": "{\"blocks\":[{\"kind\":\"para\",\"text\":\"{{short}} is a Fenling Warden of the Lantern Path, a former Ferryhand who now carries the light for travellers. Sam plays a quiet, steady presence on the water and a louder one on land, someone who can't leave a lantern unlit and who believes every crossing ends on the far bank. The Ferry Guild is behind {{short}}, and the ferry {{short}} grew up on is still home.\",\"title\":\"\",\"items\":[],\"header\":[],\"rows\":[]},{\"kind\":\"para\",\"text\":\"Mechanically, {{short}} is a Wisdom caster: {{hp}} HP, AC {{ac}}, spell save DC {{dc}} and {{sgn(atk)}} to hit with spells. {{short}} heals, wards allies and keeps the party on its feet, and has a few sharp cantrips for when a fight needs it.\",\"title\":\"\",\"items\":[],\"header\":[],\"rows\":[]},{\"kind\":\"para\",\"text\":\"Use this guide in order. Read the combat and outside-combat sections before your first session, and keep the quick-glance summary beside you at the table. The build paths and level-by-level checklist are for when {{short}} levels up. Tips, tricks and things to know is worth a skim before you play, since it collects the rules that are easiest to forget.\",\"title\":\"\",\"items\":[],\"header\":[],\"rows\":[]}],\"grounded_in\":[\"fixture:class:warden\",\"fixture:subclass:lantern-path\",\"fixture:species:fenling\",\"fixture:background:ferryhand\"],\"reviewer_notes\":\"Story details come only from the player's story fields. Mechanical role (heals, wards, cantrips) is inferred from Kindle, Mend, Lantern Ward and Spark, which are only briefly described in the pack.\"}",
+    "text": "{\"blocks\":[{\"kind\":\"para\",\"text\":\"{{short}} is a Fenling Warden of the Lantern Path, raised on a river ferry and now a Ferryhand who carries the light for travellers. Your Wisdom drives everything: spells, saves and the DC {{dc}} others must beat. Her story gives you your cues. She is quiet on the water, loud on land, and she can't leave a lantern unlit. Every crossing ends on the far bank, so treat getting people across as the job.\",\"title\":\"\",\"items\":[],\"header\":[],\"rows\":[]},{\"kind\":\"para\",\"text\":\"Use this guide as a companion to the sheet. Read \\\"Playing in combat\\\" before your first fight and \\\"Playing outside combat\\\" before you explore. \\\"Build paths\\\" covers your next feat at level 8, and the level-by-level checklist tells you what to update as you advance. Check \\\"Tips, tricks and things to know\\\" when a rule trips you up, and keep the quick-glance summary beside you at the table.\",\"title\":\"\",\"items\":[],\"header\":[],\"rows\":[]}],\"grounded_in\":[\"fixture:class:warden\",\"fixture:subclass:lantern-path\",\"fixture:species:fenling\",\"fixture:background:ferryhand\"],\"reviewer_notes\":\"Intro uses only the character's story fields and class, species, background identity; the pack gives no deeper setting detail, so none was added. Pronoun 'she' taken from the bonds field wording.}\"}",
     "type": "text"
    }
   ],
   "diagnostics": null,
-  "id": "msg_011ChNeD3PQvMsREstr8URdD",
+  "id": "msg_011ChNfpkjfUvK6UyxMsLb4Z",
   "model": "claude-sonnet-5-5",
   "role": "assistant",
   "stop_details": null,
@@ -21,13 +21,13 @@
   "usage": {
    "cache_creation": {
     "ephemeral_1h_input_tokens": 0,
-    "ephemeral_5m_input_tokens": 34987
+    "ephemeral_5m_input_tokens": 0
    },
-   "cache_creation_input_tokens": 34987,
-   "cache_read_input_tokens": 0,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 35268,
    "inference_geo": "global",
    "input_tokens": 223,
-   "output_tokens": 590,
+   "output_tokens": 478,
    "output_tokens_details": {
     "thinking_tokens": 0
    },
