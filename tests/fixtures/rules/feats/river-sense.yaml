@@ -5,7 +5,8 @@ kind: feat
 name: River Sense
 source: fixture
 text:
-- 'An invented origin feat: choose river or lake, and you read that water well.'
+- 'An invented origin feat: choose river or lake.'
+- When you make a Wisdom (Survival) or Intelligence (Nature) check about water of the kind you chose (its currents, its depth, what lives in it), you have Advantage on the check.
 category: origin
 choice_values:
 - lake

@@ -31,6 +31,14 @@ features:
   rules_id: fixture:class:warden/ward-techniques
   src: Warden 2
   text: You know two Ward Techniques; each changes how your lantern protects.
+- name: Bright Ward
+  rules_id: fixture:class:warden/ward-techniques/bright-ward
+  src: Warden 2
+  text: Your ward glows; allies inside it see in dim light as if it were bright.
+- name: Steady Ward
+  rules_id: fixture:class:warden/ward-techniques/steady-ward
+  src: Warden 2
+  text: Your ward lasts one round longer.
 - name: Lantern Path Spells
   rules_id: fixture:subclass:lantern-path/lantern-path-spells
   src: Lantern Path 3

@@ -1,0 +1,87 @@
+generated:
+  by: claude-sonnet-5-5
+  task: playbook
+  grounded_in:
+  - fixture:class:warden/kindle
+  - fixture:class:warden/lantern-bearer
+  - fixture:class:warden/ward-techniques
+  - fixture:class:warden/ward-techniques/bright-ward
+  - fixture:class:warden/ward-techniques/steady-ward
+  - fixture:class:warden/warden-subclass
+  - fixture:feat:river-sense
+  - fixture:species:fenling/fen-light
+  - fixture:species:fenling/riverborn
+  - fixture:spell:lantern-ward
+  - fixture:spell:mend
+  - fixture:spell:river-call
+  - fixture:spell:spark
+  - fixture:spell:steady-light
+  - fixture:subclass:lantern-path/keepers-watch
+  - fixture:subclass:lantern-path/lantern-path-spells
+  - srd-5.2.1:armour:shield
+  - srd-5.2.1:feat:ability-score-improvement
+  - srd-5.2.1:feat:grappler
+  - srd-5.2.1:rule:bloodied
+  - srd-5.2.1:rule:bonus-action
+  - srd-5.2.1:rule:components
+  - srd-5.2.1:rule:concentration
+  - srd-5.2.1:rule:cover
+  - srd-5.2.1:rule:dodge
+  - srd-5.2.1:rule:material-m
+  - srd-5.2.1:rule:one-spell-with-a-spell-slot-per-turn
+  - srd-5.2.1:rule:opportunity-attacks
+  - srd-5.2.1:rule:reaction
+  - srd-5.2.1:rule:ritual
+  - srd-5.2.1:rule:somatic-s
+  - srd-5.2.1:rule:spellcasting-focus
+  inputs_sha256: 361caeb811f8ba3a27f45bddf146849f72b5e5b4e8c76911b079a1f1b45d90bb
+  text_sha256: f20743f2ca8d5955e58a50a02192bdb0aa7acff0add589e21e51914b19a80a11
+  prompt_version: style-4+088ac5a59003
+  review_notes:
+  - date: '2026-11-24'
+    text: 'Ground every decision in the entries'' effects. Steady Light only if its effect justifies a slot and a bonus action. Lantern Ward as a Ritual only when a fight is known to be within its duration. A downed ally gets Kindle; level 2 Mend is for big wounds. Respect the Components rules for hands: shield, lantern and casting.'
+  request_sha256: 1170e32c28370d31177f291b0468e969eddc948cb99963a440cc9dea75b6349f
+playbook:
+  role:
+    decision: 'You are the party''s healer and protector: you keep the front line standing with Kindle, Mend and Keeper’s Watch, and add Spark damage on the turns nobody needs you.'
+    reason: Your best features (Kindle, Mend, Keeper’s Watch and Bright Ward) all protect allies, and Spark costs no slot, so damage fills the spare turns.
+  position:
+    decision: Stand directly behind the frontline ally who draws the most attacks, within 5 feet of them, keeping that ally or other Half Cover between you and the enemies.
+    reason: Kindle and Mend need you to touch the target, Keeper’s Watch needs an ally within 5 feet, and Spark reaches 60 feet from there anyway.
+  healing_order:
+  - step: 'Ally at 0 Hit Points: Kindle (bonus action, {{col.kindle}} uses per Long Rest), then Spark with your action.'
+    reason: Kindle needs no spell slot, and Bright Ward gives the first attack roll against the creature you restore Disadvantage until the start of your next turn.
+  - step: 'Kindle uses spent and the ally is down or close to it: Mend (action) with a level 1 slot.'
+    reason: A level 1 slot gives 2d6 {{sgn(mod.wis)}} Hit Points and keeps your level 2 slots free.
+  - step: 'Big wound on an ally who is still standing: Mend (action) with a level 2 slot.'
+    reason: Casting Mend at a higher level adds 2d6 for each slot level above 1, which Kindle's smaller healing cannot match.
+  - step: 'Light damage on a standing ally: do not heal mid-fight; keep casting Spark and take Keeper’s Watch when they are hit.'
+    reason: Your Kindle uses and slots are limited, and a turn spent on a healthy ally is a turn not spent on damage.
+  slot_plan:
+  - slot_level: 1
+    use: You have {{slots[1]}} level 1 slots. Spend one on Steady Light (bonus action) at the start of a fight against enemies who force saving throws, with allies standing in the lantern's Bright Light; spend the others on Mend when Kindle is empty. On a turn you cast Steady Light you cannot also cast Mend. Cast River Call (action) only out of combat, and only with a slot that would otherwise go unused before the next Long Rest.
+    reason: Steady Light adds 1d4 to saves for you and every ally in its light for 1 minute, which justifies a slot and a bonus action only against save-forcing enemies, and One Spell with a Spell Slot per Turn means it never shares a turn with Mend.
+  - slot_level: 2
+    use: You have {{slots[2]}} level 2 slots, and all of them go to Mend for big wounds. Cast Lantern Ward only as a Ritual, never from a slot, and only before a fight you know will begin within its duration.
+    reason: With Steady Ward the Ritual lasts 1 hour and costs no slot (it takes 10 minutes longer to cast), so it can go on the frontline ally for free while every level 2 slot stays available for Mend.
+  concentration_plan:
+    decision: 'Your only Concentration spell is Steady Light: cast it in the first round of a fight against save-forcing enemies, keep it for the full minute, and never end it to cast Mend, use Kindle or fire Spark, since none of those need Concentration. Damage forces a Constitution save ({{sgn(save.con)}}) at DC {{const(10)}} or half the damage taken, whichever is higher, and being Incapacitated breaks it.'
+    reason: Everything else you do in a fight is free of Concentration, so the spell can run alongside your healing, and your shield and rear position keep the saves rare.
+  combat_mode:
+    default: Lantern lit in one hand (your Spellcasting Focus) and Shield on the other arm for AC {{ac}}; each turn cast Spark (action, {{sgn(atk)}} to hit, 2d8 Radiant damage) from behind your ally, and use your bonus action on Kindle when an ally needs it. Light the lantern before the fight starts, since lighting it costs a Bonus Action.
+    switch_when: 'You are Bloodied and an enemy is within reach: take the Dodge action instead of Spark, with the lantern still in your hand.'
+    reason: The lantern hand must stay full for Steady Light and your focus, so the shield stays up and Dodge is the only change that protects you without dropping Concentration or leaving your ally.
+  off_turn:
+    decision: Use your Reaction for Keeper’s Watch when an ally within 5 feet of you is hit by an attack roll, cutting that damage by 1d6 {{sgn(mod.wis)}}; take it on the biggest hit you see or any hit that would drop an ally to 0 Hit Points, and do not spend it on Opportunity Attacks.
+    reason: Standing within 5 feet of your frontline ally makes the trigger likely every round, and you only get one Reaction until the start of your next turn.
+  next_choices:
+  - level: 8
+    choice: fixture:class:warden/ability-score-improvement/feat@8
+    picks:
+    - srd-5.2.1:feat:ability-score-improvement
+    reason: Raising Wisdom to its cap of 20 lifts your spell save DC, Spark attack, Kindle, Mend and Keeper’s Watch together.
+  - level: 12
+    choice: fixture:class:warden/ability-score-improvement/feat@12
+    picks:
+    - srd-5.2.1:feat:ability-score-improvement
+    reason: Wisdom is already at its cap by then, so this one goes into Constitution to protect your Concentration saves and Hit Points, which Grappler's Strength and Dexterity increase and unarmed focus would not do.

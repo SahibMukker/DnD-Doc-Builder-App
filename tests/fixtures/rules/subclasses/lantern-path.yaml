@@ -13,7 +13,7 @@ features:
   name: Keeper’s Watch
   level: 3
   text:
-  - When an ally near you is hit, you can steady them.
+  - When an ally you can see within 5 feet of you is hit by an attack roll, you can take a Reaction to steady them. The damage the ally takes from that attack is reduced by 1d6 plus your Wisdom modifier.
 - id: lantern-path-spells
   name: Lantern Path Spells
   level: 3
@@ -23,7 +23,7 @@ features:
   name: Deep Lantern
   level: 6
   text:
-  - Your lantern’s light reaches 40 feet.
+  - Your lantern sheds Bright Light in a 40-foot radius and Dim Light for an additional 40 feet.
 always_prepared:
   3:
   - mend

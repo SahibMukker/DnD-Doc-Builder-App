@@ -1,0 +1,9 @@
+# SRD 5.2.1 (CC-BY-4.0; attribution in _dataset.yaml). Written by tools/convert_srd from the PDF:
+# don't edit by hand (fix the converter or its overlay, then rerun it).
+id: heavily-obscured
+kind: rule
+name: Heavily Obscured
+source: srd-5.2.1
+page: 182
+text:
+- You have the Blinded condition while trying to see something in a Heavily Obscured space. *See also* “Blinded,” “Darkness,” and “Playing the Game” (“Exploration”).

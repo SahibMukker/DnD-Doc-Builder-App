@@ -130,6 +130,7 @@ def add_parsers(sub):
     ssub = p.add_subparsers(dest="content_command", required=True)
     sp = ssub.add_parser("status", help="each section and slot file's state")
     sp.add_argument("character", help="a character folder, or a slug in --characters")
+    sp.add_argument("--notes", action="store_true", help="also show each generated text's reviewer's notes")
     _layer_args(sp)
     p.set_defaults(func=cmd_content)
     return csub
@@ -146,7 +147,10 @@ def cmd_content(a):
     width = max([len(str(x.path.relative_to(folder))) for x in rows] + [10])
     for x in rows:
         print(f"{str(x.path.relative_to(folder)).replace(chr(92), '/'):<{width}}  {x.state}"
-              + (f"  ({x.task})" if x.task else ""))
+              + (f"  ({x.task})" if x.task else "") + ("  prompt drift" if x.prompt_drift else ""))
+        if getattr(a, "notes", False):
+            for i, n in enumerate(x.notes or [], 1):
+                print(f"    note {i} [{n['date']}]: {n['text']}")
     counts = {}
     for x in rows:
         counts[x.state] = counts.get(x.state, 0) + 1

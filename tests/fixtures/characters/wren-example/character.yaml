@@ -1,0 +1,166 @@
+# Created by `dnd-doc-builder characters new` from an answers file. character.yaml records the
+# choices and inputs; every number is derived. Edit it by hand, or level up with
+# `dnd-doc-builder characters level-up`.
+name: Wren Example
+short_name: Wren
+player: Sam
+campaign: hollow
+rules: '2024'
+classes:
+- class: Warden
+  subclass: Lantern Path
+  level: 5
+  hit_die: 8
+  order: Wanderer
+species: Fenling
+background: Ferryhand
+alignment: Neutral
+class_line: Warden (Lantern Path, Wanderer order)
+build:
+  class: fixture:class:warden
+  subclass: fixture:subclass:lantern-path
+  species: fixture:species:fenling
+  background: fixture:background:ferryhand
+abilities:
+  str: 12
+  dex: 14
+  con: 15
+  int: 10
+  wis: 18
+  cha: 8
+  method: standard_array
+  base:
+    str: 12
+    dex: 14
+    con: 13
+    int: 10
+    wis: 15
+    cha: 8
+  increases:
+  - from: fixture:background:ferryhand
+    wis: 2
+    con: 1
+  - from: srd-5.2.1:feat:ability-score-improvement@4
+    wis: 1
+    con: 1
+choices:
+  core/languages:
+    pick:
+    - srd-5.2.1:language:elvish
+    - srd-5.2.1:language:halfling
+    level: 1
+  fixture:background:ferryhand/equipment:
+    pick:
+    - A
+    level: 1
+  fixture:class:warden/ability-score-improvement/feat@4:
+    pick:
+    - srd-5.2.1:feat:ability-score-improvement
+    level: 4
+  fixture:class:warden/lantern-bearer/warden-order:
+    pick:
+    - wanderer
+    level: 1
+  fixture:class:warden/skills:
+    pick:
+    - nature
+    - perception
+    level: 1
+  fixture:class:warden/starting-equipment:
+    pick:
+    - A
+    level: 1
+  fixture:class:warden/ward-techniques/ward-techniques:
+    pick:
+    - bright-ward
+    - steady-ward
+    level: 2
+save_proficiencies:
+- con
+- wis
+skill_proficiencies:
+  Medicine: Ferryhand
+  Nature: Warden
+  Perception: Warden
+speed: 30
+ac:
+  value: 15
+  parts:
+    armor: 11
+    shield: 2
+    other: 0
+  equipped:
+    armour: leather-armor
+    shield: shield
+  modes:
+    no_shield: 13
+feats:
+- name: River Sense
+  type: origin
+  level: 1
+- name: Ability Score Improvement
+  type: general
+  level: 4
+spellcasting:
+  class: Warden
+  subclass_label: Warden (Lantern Path)
+  ability: wis
+  focus: A lantern
+  prepared_count: 3
+  slots:
+    1: 4
+    2: 3
+  cantrips:
+  - name: Spark
+  - name: Glimmer
+    source: Fenling
+  spells:
+  - name: Mend
+    level: 1
+    domain: true
+  - name: Steady Light
+    level: 1
+  - name: River Call
+    level: 1
+  - name: Lantern Ward
+    level: 2
+    ritual: true
+proficiencies:
+  armour: light, medium, shields
+  weapons: simple, boathook
+  tools: rope-maker’s tools
+  languages: Common, Elvish, Halfling, Riverspeak
+  senses: Low light sight 30 ft
+money:
+  cp: 0
+  sp: 0
+  ep: 0
+  gp: 13
+  pp: 0
+details:
+  age: '24'
+  height: 5'2"
+  eyes: Green
+  hair: Red, short
+equipment:
+- id: srd-5.2.1:armour:leather-armor
+  equipped: true
+- id: srd-5.2.1:armour:shield
+  equipped: true
+- id: srd-5.2.1:weapon:dagger
+  count: 2
+- id: fixture:gear:healers-kit
+- id: srd-5.2.1:tool:herbalism-kit
+- id: srd-5.2.1:weapon:dagger
+  note: a ferry knife
+story:
+  traits: Quiet on the water, loud on land.
+  ideals: Every crossing ends on the far bank.
+  bonds: The ferry she grew up on.
+  flaws: Can't leave a lantern unlit.
+  appearance: Freckled, with a ferry-guild badge on her coat.
+  allies: The Ferry Guild.
+  backstory:
+  - [Childhood, Raised on a river ferry.]
+  - [Now, Carries the light for travellers.]
+  treasure: A brass whistle.

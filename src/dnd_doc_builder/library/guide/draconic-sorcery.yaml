@@ -1,0 +1,67 @@
+# A library guide section for an SRD 5.2.1 rules entry, written by `dnd-doc-builder claude library-guide` (Phase 3b).
+# The text is ours, grounded in the SRD 5.2.1 rules data (CC-BY-4.0); see LICENSE-SRD.
+rules_id: srd-5.2.1:subclass:draconic-sorcery
+slots: {}
+blocks:
+- section:
+    title: Draconic Sorcery
+    sub: for {{short}}
+    colour: subclass
+- para: Draconic Sorcery turns your innate magic into a sturdier, more physical kind of casting. You get more Hit Points, a better armour-free AC, a set of always-prepared spells, and later a damage-boosting resistance, wings and a dragon ally. It suits a Sorcerer who expects to be hit and wants to stay in the fight.
+- table:
+    widths: [0.08, 0.25, 0.67]
+    header: [Level, Feature, What it gives you]
+    rows:
+    - ['3', Draconic Resilience, More HP; armour-free AC from Dex and Cha]
+    - ['3', Draconic Spells, 'Spells always prepared, more at later levels']
+    - ['5', Draconic Spells, 'Fear, Fly']
+    - ['6', Elemental Affinity, Resistance and bonus damage for one type]
+    - ['7', Draconic Spells, 'Arcane Eye, Charm Monster']
+    - ['9', Draconic Spells, 'Legend Lore, Summon Dragon']
+    - ['14', Dragon Wings, 'Bonus action: Fly Speed of 60 ft.']
+    - ['18', Dragon Companion, 'Summon Dragon free once, optionally no Concentration']
+- h3: Features by level
+- para: At level 3 you gain two features. **Draconic Resilience** raises your Hit Point maximum by 3, plus 1 for each Sorcerer level you gain after that. While you wear no armour, your base Armor Class is 10 plus your Dexterity and Charisma modifiers, so with no armour your AC is {{ac}} if you have no other bonuses.
+- bullets:
+  - '**Draconic Spells.** These spells are always prepared and don''t count against your prepared list. At level 3 you get Alter Self, Chromatic Orb, Command and Dragon’s Breath.'
+  - '**Levels 5, 7 and 9.** You add Fear and Fly at level 5, Arcane Eye and Charm Monster at level 7, and Legend Lore and Summon Dragon at level 9.'
+  - '**Elemental Affinity (level 6).** Choose Acid, Cold, Fire, Lightning or Poison. You gain Resistance to that type, and when a spell of that type deals damage you add your Charisma modifier, {{sgn(mod.cha)}}, to one damage roll.'
+  - '**Dragon Wings (level 14).** As a bonus action, you grow wings for 1 hour or until you dismiss them. You get a Fly Speed of 60 feet. It recharges on a Long Rest, or you can spend 3 Sorcery Points to restore it.'
+  - '**Dragon Companion (level 18).** You cast Summon Dragon without a Material component, and once per Long Rest without a spell slot. You can drop its Concentration requirement, and the duration becomes 1 minute.'
+- h3: How it plays
+- para: You are a front-and-centre caster. Your extra HP and armour-free AC make you harder to drop than most Sorcerers, but you are still a spellcaster, so stay out of melee when you can.
+- bullets:
+  - '**Skip the armour.** Draconic Resilience only works while you wear none, so check whether your Dexterity and Charisma beat what armour gives you.'
+  - '**Pick the affinity to match your spells.** Match Elemental Affinity to a damage type you already cast, so the resistance and the bonus damage both pay off. Chromatic Orb and Dragon’s Breath both offer these types.'
+  - '**Guard your Concentration.** Dragon’s Breath, Fear and Fly all need Concentration. Damage forces a Constitution save at DC {{const(10)}} or half the damage taken, whichever is higher, and your higher HP gives you room to take that risk.'
+  - '**Use one slot per turn.** You can expend only one spell slot per turn, so don''t plan a bonus action Dragon’s Breath and an action spell on the same turn.'
+  - '**Save the wings.** At level 14, use Dragon Wings when you need to escape or reach something, and spend Sorcery Points only if you need them back before a Long Rest.'
+verified: generated
+generated:
+  by: claude-sonnet-5-5
+  task: library-guide
+  grounded_in:
+  - srd-5.2.1:rule:armor-class
+  - srd-5.2.1:rule:bonus-action
+  - srd-5.2.1:rule:concentration
+  - srd-5.2.1:rule:long-rest
+  - srd-5.2.1:rule:one-spell-with-a-spell-slot-per-turn
+  - srd-5.2.1:rule:resistance
+  - srd-5.2.1:spell:alter-self
+  - srd-5.2.1:spell:arcane-eye
+  - srd-5.2.1:spell:charm-monster
+  - srd-5.2.1:spell:chromatic-orb
+  - srd-5.2.1:spell:command
+  - srd-5.2.1:spell:dragons-breath
+  - srd-5.2.1:spell:fear
+  - srd-5.2.1:spell:fly
+  - srd-5.2.1:spell:legend-lore
+  - srd-5.2.1:spell:summon-dragon
+  - srd-5.2.1:subclass:draconic-sorcery
+  inputs_sha256: 8bc6ac97f585b8d622ef67cae6495c5d9b9bed0818c34275029a8f951eb904db
+  text_sha256: 481f7994812008e5624d348b29c3cf992929e72efc789cda0ce92a7e47885a71
+  prompt_version: style-2+5a4a507e7adc
+  review_notes:
+  - date: '2026-11-24'
+    text: Write the formula's 10 as {{const(10)}}.
+  request_sha256: d5da459d5c184969f1d783ae450193fd7e8fe31cd47e87d1855ffb9902d1f1fb

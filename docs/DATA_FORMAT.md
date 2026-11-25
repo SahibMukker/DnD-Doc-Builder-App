@@ -23,6 +23,7 @@ The block schema as JSON Schema: [content.schema.json](content.schema.json) (`dn
 | `played_v2.pdf` | Optional: the v2 the player filled in at the table; its typed/ticked values carry over | v2 sheet |
 | `library/` | Optional: the character's own spells / features / guide sections | v2, guide |
 | `rules/` | Optional: the character's own rules entries (the character rules layer) | resolver |
+| `playbook.yaml` | Optional (Phase 3b, D16): the tactical decisions its generated guide and v2 sections follow (below) | the Claude layer |
 | `.backup/<timestamp>/` | Written by `characters level-up --apply`: the character.yaml it replaced | - |
 
 A document is built only if its source exists (`official.yaml`, `v2/`, `guide/`). The engine never
@@ -163,6 +164,10 @@ level   := the character level the pick was made at, present when the same choic
            Improvement, Expertise), or its count grows with a table column (Eldritch
            Invocations, Weapon Mastery: a key per level the count grows, for the new picks), or a
            feat picked by such a key (its own choices: srd-5.2.1:feat:ability-score-improvement/grant-asi@8)
+           A pick from a feature's option list is itself a rules_id under the picking feature (Phase 3b):
+           <class rules_id>/<feature id>/<option id>, e.g. srd-5.2.1:class:sorcerer/metamagic/quickened-spell
+           (Metamagic, Eldritch Invocations, Ward Techniques); the resolver adds it as a feature, so it
+           gets a library card. Inline options (a feature's own choices) stay on that feature's card.
 ```
 
 Examples (Elias): `srd-5.2.1:class:cleric/skills`, `srd-5.2.1:class:cleric/divine-order/divine-order`,
@@ -316,7 +321,7 @@ The base layouts' blocks (any section may use them; they need the character's ru
 | `include_rules` | `of: class \| subclass \| species \| background`, `slots?`: the library guide section whose `rules_id` is the build's |
 | `spells_auto` | `colour?`: for a caster, a Spells section with a table of the character's spells |
 | `gear_auto`, `feats_auto` | tables of `equipment` and the feats taken |
-| `timeline_auto` | `colour?`: levels 1-20 of the class: features and choices |
+| `timeline_auto` | `colour?`: levels 1-20 of the class: the features gained (up to three in the title) and, on a line of their own, every pick made at that level: a feature's option (inline, like a Divine Order, or from a class option list, like Metamagic) and every feat a choice picked. Skills, tools, languages, equipment, spells and ability increases aren't listed (the sheets show them) |
 | `named_slot` | as v2 |
 
 The base layouts' extra template names: `class_name subclass_name class_title species_name
@@ -332,6 +337,10 @@ generated:                      # never printed
   grounded_in: [rules_ids]      # the rules entries it was written from
   inputs_sha256: <hex>
   text_sha256: <hex>
+  prompt_version: style-4+<hex> # Phase 3b: the prompts it was written with (drift is information only)
+  review_notes:                 # Phase 3b: the reviewer's notes, oldest first (--note adds one)
+  - {date: '2026-11-25', text: ...}
+  request_sha256: <hex>         # Phase 3b: the accepted call's request, the key of its replay
 blocks: [...]
 ```
 
@@ -339,13 +348,33 @@ blocks: [...]
 - `inputs_sha256`: sha256 of canonical JSON (sorted keys, no spaces) of `{task, character: the
   task's character.yaml fields as the file holds them, resolver: the task's resolver outputs
   (level, features, choices, spellcasting, uses, grants), rules: each grounded_in rules entry or
-  feature as data}`. `TASKS` says what each task reads (a task it doesn't list reads build,
+  feature as data}`, plus, for a `guide.*` or `v2.*` task in a folder with a `playbook.yaml`,
+  `playbook`: its decisions (editing the playbook marks those sections stale). `TASKS` says what each task reads (a task it doesn't list reads build,
   classes, abilities, choices, rulings and the level, features and choices).
 
 `dnd-doc-builder content status <slug>` gives each section and slot file's state:
 **hand-written** (no `generated`), **generated-current**, **stale** (its inputs changed) or
 **locked** (its text changed since it was written: a person edited it). Hand edits win: a locked or
-hand-written section is never rewritten without `--force`.
+hand-written section is never rewritten without `--force`. `--notes` shows each one's reviewer's notes.
+
+### playbook.yaml (Phase 3b, D16)
+
+```yaml
+generated: {by, task: playbook, grounded_in, inputs_sha256, text_sha256, prompt_version, review_notes, request_sha256}
+playbook:
+  role: {decision, reason}
+  position: {decision, reason}
+  healing_order: [{step, reason}]                 # or the main resource order, for a non-healer
+  slot_plan: [{slot_level, use, reason}]          # one per spell slot level the character has
+  concentration_plan: {decision, reason}
+  combat_mode: {default, switch_when, reason}
+  off_turn: {decision, reason}                    # the reaction
+  next_choices: [{level, choice, picks: [rules_id], reason}]   # the next two choice levels
+```
+
+Written by `claude playbook` (docs/GENERATION.md), read by the guide writer, which follows it. Its
+state is a section's: hand-written (no `generated`: the player's own), generated-current, stale,
+locked; a hand-written or locked playbook counts as current. Templates follow the sections' rules.
 
 A block is a mapping with exactly one type key: `- table: {...}`. Short forms:
 - the one main field given directly: `- para: "text"`, `- space: 4`, `- bullets: [a, b]`,
@@ -480,3 +509,8 @@ Examples: `DC {{8 + pb + mod.cha}}`, `{{sgn(skill('Insight'))}}`, `{{'(yours)' i
 
 A templated number follows the character; a literal number doesn't. Write a current derived value
 as a template; leave projections ("+3 at level 5") and history as text.
+
+**Rule constants** (Phase 3b): `{{const(N)}}` prints N and marks it as a rule's own number, not a
+derived value: `DC {{const(10)}}` for the Concentration save. The stale-literal check, check_math (each
+build writes `<pdf>.consts.json`, and check_math skips exactly those occurrences) and the generation
+validators all honour it; a generated text may use it only for a number its pack's rules text states.

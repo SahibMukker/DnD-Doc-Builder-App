@@ -20,7 +20,7 @@ Edition = Literal["2014", "2024"]
 Number = Union[int, float]
 
 KINDS = ("class", "subclass", "species", "background", "feat", "spell", "weapon", "armour", "gear",
-         "tool", "pack", "condition", "boon", "monster", "language")
+         "tool", "pack", "condition", "boon", "monster", "language", "rule")
 ITEM_KINDS = ("weapon", "armour", "gear", "tool", "pack")      # what an item reference can name
 SCHOOLS = ("Abjuration", "Conjuration", "Divination", "Enchantment", "Evocation", "Illusion",
            "Necromancy", "Transmutation")
@@ -659,6 +659,15 @@ class Condition(Entry):
     kind: Literal["condition"]
 
 
+class Rule(Entry):
+    """A rule of play the documents explain (Phase 3b): a Rules Glossary entry ("Concentration",
+    "Attack [Action]": `tag` is the bracketed word) or a headed section of a chapter ("One Spell with
+    a Spell Slot per Turn"), verbatim. The grounding pack carries them, so generated text that
+    explains a rule can cite it."""
+    kind: Literal["rule"]
+    tag: str | None = None
+
+
 class Monster(Entry):
     """Reserved: monsters aren't converted in Phase 2 (common fields only)."""
     kind: Literal["monster"]
@@ -667,7 +676,7 @@ class Monster(Entry):
 MODELS: dict[str, type[Entry]] = {
     "class": Class, "subclass": Subclass, "species": Species, "background": Background, "feat": Feat,
     "spell": Spell, "weapon": Weapon, "armour": Armour, "gear": Gear, "tool": Tool, "pack": Pack,
-    "condition": Condition, "boon": Boon, "monster": Monster, "language": Language,
+    "condition": Condition, "boon": Boon, "monster": Monster, "language": Language, "rule": Rule,
 }
 assert tuple(MODELS) == KINDS
 

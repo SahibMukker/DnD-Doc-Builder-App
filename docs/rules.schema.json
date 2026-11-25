@@ -3327,6 +3327,154 @@
       "title": "Range",
       "type": "object"
     },
+    "Rule": {
+      "additionalProperties": false,
+      "description": "A rule of play the documents explain (Phase 3b): a Rules Glossary entry (\"Concentration\",\n\"Attack [Action]\": `tag` is the bracketed word) or a headed section of a chapter (\"One Spell with\na Spell Slot per Turn\"), verbatim. The grounding pack carries them, so generated text that\nexplains a rule can cite it.",
+      "properties": {
+        "id": {
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "const": "rule",
+          "title": "Kind",
+          "type": "string"
+        },
+        "name": {
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "source": {
+          "minLength": 1,
+          "title": "Source",
+          "type": "string"
+        },
+        "page": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Page"
+        },
+        "pages": {
+          "anyOf": [
+            {
+              "items": {
+                "minimum": 1,
+                "type": "integer"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Pages"
+        },
+        "edition": {
+          "anyOf": [
+            {
+              "enum": [
+                "2014",
+                "2024"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Edition"
+        },
+        "verified": {
+          "anyOf": [
+            {
+              "enum": [
+                "memory",
+                "book"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Verified"
+        },
+        "ref": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ref"
+        },
+        "text": {
+          "default": [],
+          "items": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "$ref": "#/$defs/TableBlock"
+              }
+            ]
+          },
+          "title": "Text",
+          "type": "array"
+        },
+        "replaces": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z0-9]+([-.][a-z0-9]+)*:[a-z0-9]+(-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Replaces"
+        },
+        "tag": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Tag"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "name",
+        "source"
+      ],
+      "title": "Rule",
+      "type": "object"
+    },
     "Source": {
       "additionalProperties": false,
       "properties": {
@@ -4775,6 +4923,9 @@
         },
         {
           "$ref": "#/$defs/Language"
+        },
+        {
+          "$ref": "#/$defs/Rule"
         }
       ]
     },

@@ -1,0 +1,37 @@
+generated:
+  by: claude-sonnet-5-5
+  task: v2.your-turn
+  grounded_in:
+  - fixture:class:warden/kindle
+  - fixture:spell:mend
+  - fixture:spell:spark
+  - fixture:spell:steady-light
+  - fixture:subclass:lantern-path/keepers-watch
+  - srd-5.2.1:rule:bonus-action
+  - srd-5.2.1:rule:concentration
+  - srd-5.2.1:rule:dash
+  - srd-5.2.1:rule:disengage
+  - srd-5.2.1:rule:dodge
+  - srd-5.2.1:rule:help
+  - srd-5.2.1:rule:one-spell-with-a-spell-slot-per-turn
+  - srd-5.2.1:rule:reaction
+  inputs_sha256: 1ae23cb42b18f99c7fac83bfb5ce24961d8d138671dc61d7cf9c72b643af8fb8
+  text_sha256: b743fdec1fc85945f996966758a605d5f8641ccabc67c6d159f3f952f7733f11
+  prompt_version: style-4+d18a8ca77b3a
+  review_notes:
+  - date: '2026-11-24'
+    text: 'Action row: only what fits in one action during a turn; no Ritual or out-of-combat spells'
+  - date: '2026-11-24'
+    text: 'Movement row: only movement. Dash and Disengage are actions; drawing a weapon is part of an Attack. The lantern never leaves your hand (playbook)'
+  request_sha256: a365c440a86c1672cbd883621238ac009d32dea9eb9ffa048204afa8ec57cb76
+blocks:
+- bar: Your Turn
+- table:
+    widths: [0.17, 0.83]
+    header: [Type, What you can do]
+    rows:
+    - [Action, 'Spark ({{sgn(atk)}} to hit, 2d8 Radiant, 60 ft) · Mend (level 1+ slot, touch) · Dodge · Help · Dash · Disengage']
+    - [Bonus action, 'Kindle ({{col.kindle}} uses per Long Rest, 1d6 {{sgn(mod.wis)}} Hit Points, no slot) · Steady Light (level 1+ slot, Concentration)']
+    - [Reaction, 'Keeper’s Watch: cut an ally’s damage by 1d6 {{sgn(mod.wis)}} when they are hit within 5 feet of you']
+    - [Movement, 'Up to {{speed}} feet, staying within 5 feet of your frontline ally']
+- callout: '**Slots per turn.** You can expend a spell slot only on a single spell each turn, so Steady Light (bonus action) and Mend (action) never share a turn. Kindle and Spark use no slot, so they fit alongside either.'

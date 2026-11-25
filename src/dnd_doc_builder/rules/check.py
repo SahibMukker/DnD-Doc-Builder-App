@@ -165,7 +165,8 @@ RULES_ID_RE = re.compile(r"^(?P<source>[a-z0-9]+(?:[-.][a-z0-9]+)*):(?P<kind>[a-
 def resolve_rules_id(rules, rid):
     """`<source>:<kind>:<id>[/<feature id>[/<option id>]]` -> (entry, feature or None), or raise
     KeyError saying what's missing. A feature is a class / subclass feature or a species trait;
-    an option is one of the feature's choice options (its level is the feature's)."""
+    an option is one of the feature's choice options, inline or from the class option list the
+    choice picks from (its level is the feature's)."""
     m = RULES_ID_RE.match(str(rid))
     if not m:
         raise KeyError(f"rules_id {rid!r} isn't <source>:<kind>:<id>[/<feature>[/<option>]]")
@@ -178,9 +179,32 @@ def resolve_rules_id(rules, rid):
     f = next((f for f in feats if f.id == m["feature"]), None)
     if f is None:
         raise KeyError(f"rules_id {rid!r}: {e.kind} {e.id} has no feature {m['feature']!r}")
-    if m["option"] and not any(o.id == m["option"] for ch in f.choices for o in ch.options):
+    if m["option"] and _option_of(e, f, m["option"]) is None:
         raise KeyError(f"rules_id {rid!r}: feature {f.id} has no option {m['option']!r}")
     return e, f
+
+
+def _option_of(e, f, option_id):
+    """The option `option_id` of feature `f`: one of its choices' inline options, or an entry of
+    the class option list a choice picks from (`from_options: metamagic`: the class's `options`
+    with that `list`; rules_id `<class rid>/metamagic/quickened-spell`)."""
+    for ch in f.choices:
+        for o in ch.options:
+            if o.id == option_id:
+                return o
+        if ch.from_options:
+            for o in getattr(e, "options", []) or []:
+                if o.list == ch.from_options and o.id == option_id:
+                    return o
+    return None
+
+
+def rules_option(rules, rid):
+    """The option a `…/<feature>/<option>` rules_id names (an inline Option or a ClassOption), or
+    None when the rules_id has no option part. Raises KeyError like resolve_rules_id."""
+    e, f = resolve_rules_id(rules, rid)
+    m = RULES_ID_RE.match(str(rid))
+    return _option_of(e, f, m["option"]) if m["option"] else None
 
 
 def _features_of(rules, owner_name):

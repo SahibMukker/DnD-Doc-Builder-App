@@ -1,0 +1,29 @@
+generated:
+  by: claude-sonnet-5-5
+  task: guide.summary
+  grounded_in:
+  - fixture:class:warden/kindle
+  - fixture:class:warden/ward-techniques/bright-ward
+  - fixture:spell:mend
+  - fixture:spell:spark
+  - fixture:spell:steady-light
+  - fixture:subclass:lantern-path/keepers-watch
+  - srd-5.2.1:feat:ability-score-improvement
+  - srd-5.2.1:rule:concentration
+  - srd-5.2.1:rule:cover
+  - srd-5.2.1:rule:opportunity-attacks
+  - srd-5.2.1:rule:reaction
+  inputs_sha256: 247ffc3485edb8d0b9f55320816f2995e07470954f2b43bd7b5202b0156497df
+  text_sha256: f4d2e4caaf96dbcb1c21ee5f59930943ddb6bafbc3fc5ebe2a0eadfa8add4772
+  prompt_version: style-4+9a81b364b9fa
+  request_sha256: 86cf805e554ee431cfe49a6c1de53eae6d79eb072e067ba4b7787dc7ffd7e267
+blocks:
+- para: You are the party's healer and protector. **Kindle** (bonus action, {{col.kindle}} uses per Long Rest), Mend and Keeper's Watch keep the front line standing, and Spark fills every turn nobody needs you.
+- bullets:
+  - '**Stand behind your frontline ally.** Stay within 5 feet of them, with Half Cover if you can. Kindle and Mend need a touch, and Keeper''s Watch needs an ally that close.'
+  - '**Spend the cheap resource first.** When an ally drops, use Kindle, then cast Spark with your action. Bright Ward gives the first attack roll against the creature you restored Disadvantage. Save Mend for when Kindle is empty or the wound is big.'
+  - '**Take the hit for them.** Use your Reaction on Keeper''s Watch for the biggest hit you see, or any hit that would drop an ally to 0 Hit Points, and leave Opportunity Attacks alone.'
+- callout:
+    text: Keep Concentration on Steady Light for the full minute against enemies who force saving throws. Kindle, Mend and Spark never need you to drop it.
+    title: Protect your Concentration
+- para: At level 8, take Ability Score Improvement and raise Wisdom to its cap of 20. It lifts your DC {{dc}}, your Spark attack and every heal at once.

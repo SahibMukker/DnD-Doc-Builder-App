@@ -35,7 +35,7 @@ not shape v1 decisions, except that the content rule below is followed from day 
 
 ## Phases
 
-Status: **Phase 3a done; next: 3b (needs the API key).** Phases 0, 1, 1b and 2 are done (1b
+Status: **Phase 3b done; next: 3c (import the two other party characters).** Phases 0, 1, 1b and 2 are done (1b
 merged Nov 19 2026, Phase 2 Nov 22 2026): the whole SRD 5.2.1 as checked rules data, and the
 private layer.
 Phase 2's spot check (25 entries, every field against the PDF) was done by Claude in the
@@ -43,8 +43,10 @@ planning chat with an independent extractor (poppler's `pdftotext`), not re-chec
 Sahib: 25 / 25 pass ([spot-check-phase2.md](spot-check-phase2.md)). Phase 2 merged Nov 22 2026.
 Phase 3 comes in three parts: **3a (characters from rules) is done** (merged Nov 23 2026:
 schema, resolver, create, base layouts, generated sections with locks, level-up with diff +
-confirm); **next: 3b** (Claude-written cards and guide sections, needs the API key), then 3c
-(the two other party characters from their PDFs).
+confirm); **3b (the Claude layer) is done** on its branch, awaiting review (the API client with
+caps and a consent guard, the grounding pack, validators V1-V7, library cards, the playbook and
+the guide writer; Wren generated, Elias dry-run); **next: 3c**, importing the two other party
+characters from their PDFs.
 
 | Phase | Build | Done when |
 |---|---|---|

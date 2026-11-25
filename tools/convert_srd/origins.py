@@ -312,6 +312,59 @@ def conditions():
     return out
 
 
+# ---------------------------------------------------------------- rules of play (Phase 3b)
+# The Rules Glossary entries the documents explain (a turn, concentration, resting, healing, and
+# every term the generated texts use), by their printed heading, and the chapter rules they need
+# that aren't glossary entries (one spell slot per turn; the spell components and the hands they use).
+RULE_HEADINGS = (
+    "Action", "Bonus Action", "Reaction",
+    "Attack [Action]", "Dash [Action]", "Disengage [Action]", "Dodge [Action]", "Help [Action]", "Hide [Action]",
+    "Influence [Action]", "Magic [Action]", "Ready [Action]", "Search [Action]", "Study [Action]",
+    "Utilize [Action]",
+    "Opportunity Attacks", "Unarmed Strike", "Concentration", "Bloodied", "Temporary Hit Points",
+    "Death Saving Throw", "Hit Point Dice", "Short Rest", "Long Rest",
+    # the glossary sweep (step 5): every other glossary term the accepted texts or their packs' rules text use
+    "Ability Check", "Advantage", "Armor Class", "Armor Training", "Attack Roll", "Blindsight", "Bright Light",
+    "Burning [Hazard]", "Cantrip", "Climb Speed", "Cone [Area of Effect]", "Cover", "Creature", "Critical Hit",
+    "Cube [Area of Effect]", "D20 Test", "Damage", "Damage Types", "Darkness", "Darkvision", "Dead", "Dim Light",
+    "Disadvantage", "Enemy", "Expertise", "Fly Speed", "Friendly [Attitude]", "Grappling", "Healing",
+    "Heavily Obscured", "Heroic Inspiration", "Hit Points", "Hostile [Attitude]", "Illusions", "Immunity",
+    "Indifferent [Attitude]", "Initiative", "Monster", "Passive Perception", "Proficiency", "Resistance",
+    "Ritual", "Save", "Saving Throw", "Skill", "Speed", "Spell", "Spellcasting Focus", "Stable", "Surprise",
+    "Swim Speed", "Weapon",
+)
+# (heading, PDF pages, heading size): the Spells chapter. A section's text runs to the next heading of any
+# size, so "Components" is its own paragraph and "Material (M)" stops at "Duration" on p. 106.
+RULE_SECTIONS = (("One Spell with a Spell Slot per Turn", (105,), 12), ("Components", (105,), 14),
+                 ("Verbal (V)", (105,), 12), ("Somatic (S)", (105,), 12), ("Material (M)", (105, 106), 12))
+
+
+def _rule(head, body, name, tag=None):
+    return {"id": kebab(name), "kind": "rule", "name": name, "source": "srd-5.2.1", **({"tag": tag} if tag else {}),
+            **_pages([head] + body), "text": stream.blocks(body)}
+
+
+def rules():
+    got = {}
+    for head, body in entries(stream.lines(range(176, 192))):
+        t = head.text.strip()
+        if t in RULE_HEADINGS:
+            m = re.fullmatch(r"(.+) \[([\w ]+)\]", t)        # "Cone [Area of Effect]"
+            got[t] = _rule(head, body, *(m.groups() if m else (t,)))
+    missing = [h for h in RULE_HEADINGS if h not in got]
+    if missing:
+        raise ConvertError(f"Rules Glossary: no entry {missing}")
+    out = [got[h] for h in RULE_HEADINGS]
+    for heading, pages, size in RULE_SECTIONS:
+        hit = [(h, b) for h, b in entries(stream.lines(list(pages)), size) if h.text.strip() == heading]
+        if len(hit) != 1:
+            raise ConvertError(f"pp. {pages}: {len(hit)} headings {heading!r}")
+        head, body = hit[0]
+        stop = next((i for i, ln in enumerate(body) if ln.heading()), len(body))
+        out.append(_rule(head, body[:stop], heading))
+    return out
+
+
 # ---------------------------------------------------------------- languages
 LANGUAGES_PAGE = 20
 

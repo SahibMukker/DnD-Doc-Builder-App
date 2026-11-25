@@ -1,0 +1,11 @@
+# SRD 5.2.1 (CC-BY-4.0; attribution in _dataset.yaml). Written by tools/convert_srd from the PDF:
+# don't edit by hand (fix the converter or its overlay, then rerun it).
+id: cube
+kind: rule
+name: Cube
+source: srd-5.2.1
+tag: Area of Effect
+page: 179
+text:
+- A Cube is an area of effect that extends in straight lines from a point of origin located anywhere on a face of the Cube. The effect that creates a Cube specifies its size, which is the length of each side.
+- A Cube’s point of origin isn’t included in the area of effect unless its creator decides otherwise.

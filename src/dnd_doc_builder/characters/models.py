@@ -29,7 +29,9 @@ RulesId = Annotated[str, Field(pattern=RULES_ID)]
 #   owner   a rules_id, optionally with a feature: srd-5.2.1:class:cleric/divine-order; or `core`
 #           (the character-creation rules of the character's `rules:` edition: core/languages)
 #   choice  the choice's id in the rules data, or a reserved id: skills, starting-equipment,
-#           equipment, grant-<field>[-<n>], spellcasting/cantrips, spellcasting/prepared
+#           equipment, grant-<field>[-<n>], spellcasting/cantrips, spellcasting/prepared,
+#           starting-equipment/<option>-<n> and equipment/<option>-<n> (the n-th item choice inside
+#           the picked option, "a Musical Instrument of your choice": srd-5.2.1:class:bard/starting-equipment/a-1)
 #   @level  the character level the pick was made at, when the same choice is made more than once
 CHOICE_KEY_RE = re.compile(
     r"^(?P<owner>core|(?P<rid>[a-z0-9]+(?:[-.][a-z0-9]+)*:[a-z]+:[a-z0-9]+(?:-[a-z0-9]+)*)"

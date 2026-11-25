@@ -1,0 +1,85 @@
+# A library guide section for an SRD 5.2.1 rules entry, written by `dnd-doc-builder claude library-guide` (Phase 3b).
+# The text is ours, grounded in the SRD 5.2.1 rules data (CC-BY-4.0); see LICENSE-SRD.
+rules_id: srd-5.2.1:class:ranger
+slots: {}
+blocks:
+- section:
+    title: The Ranger class
+    sub: for {{short}}
+    colour: class
+- para: The Ranger is a Dexterity and Wisdom weapon user with light spellcasting. You wear Light and Medium armour and Shields, use Simple and Martial weapons, and cast Ranger spells with Wisdom. Your hit die is a d10, and you are proficient in Strength and Dexterity saves.
+- h3: Features by level
+- table:
+    widths: [0.12, 0.88]
+    header: [Level, Features]
+    rows:
+    - ['1', Spellcasting · Favored Enemy · Weapon Mastery]
+    - ['2', Deft Explorer · Fighting Style]
+    - ['3', Ranger Subclass]
+    - ['4', Ability Score Improvement]
+    - ['5', Extra Attack · level 2 spell slots]
+    - ['6', Roving]
+    - ['8', Ability Score Improvement]
+    - ['9', Expertise · level 3 spell slots]
+    - ['10', Tireless]
+    - ['12', Ability Score Improvement]
+    - ['13', Relentless Hunter · level 4 spell slots]
+    - ['14', Nature’s Veil]
+    - ['16', Ability Score Improvement]
+    - ['17', Precise Hunter · level 5 spell slots]
+    - ['18', Feral Senses]
+    - ['19', Epic Boon]
+    - ['20', Foe Slayer]
+- h3: Features by level in play
+- bullets:
+  - '**Spellcasting (level 1).** You prepare level 1+ spells from the Ranger list, and you can swap one after each Long Rest. You regain all slots after a Long Rest. You currently have {{slots[1]}} level 1 slots and {{col.prepared}} prepared spells.'
+  - '**Favored Enemy (level 1).** You always have Hunter’s Mark prepared (bonus action, Concentration). You can cast it without a slot {{col.favored_enemy}} times per Long Rest.'
+  - '**Weapon Mastery (level 1).** You use the mastery properties of two weapon kinds you are proficient with. You can change them after a Long Rest.'
+  - '**Deft Explorer (level 2).** You gain Expertise in one skill you are proficient in, and learn two languages.'
+  - '**Fighting Style (level 2).** Take a Fighting Style feat, or Druidic Warrior to learn two Druid cantrips that use Wisdom.'
+  - '**Subclass (level 3).** You pick a Ranger subclass, and gain its features at the levels it lists.'
+  - '**Ability Score Improvement (level 4).** Take that feat or another feat you qualify for. It returns at levels 8, 12 and 16.'
+  - '**Extra Attack (level 5).** The Attack action gives you two attacks.'
+- h3: How it plays
+- para: Hunter’s Mark is your core spell. It adds 1d6 Force damage on each hit, so Extra Attack at level 5 makes it worth more. It needs Concentration, so casting another Concentration spell, such as Ensnaring Strike, ends it. Damage forces a Constitution save at DC {{const(10)}} or half the damage, whichever is higher.
+- bullets:
+  - '**Mind the slot limit.** You can spend only one spell slot per turn. Hunter’s Mark cast from a Favored Enemy use costs no slot, so it leaves your slot free for Ensnaring Strike or Cure Wounds.'
+  - '**Move the mark.** When the marked target drops to 0 Hit Points, move the mark to a new creature you can see with a bonus action. You don’t need to recast it.'
+  - '**Protect Concentration.** Relentless Hunter at level 13 stops damage breaking Concentration on Hunter’s Mark. Until then, stay out of reach.'
+  - '**Later survival.** Roving at level 6 adds 10 feet of Speed (without Heavy armour) plus Climb and Swim Speeds. Tireless at level 10 gives Temporary Hit Points and eases Exhaustion. Nature’s Veil at level 14 makes you Invisible as a bonus action.'
+  - '**Late damage.** Precise Hunter at level 17 gives Advantage against your marked target, and Foe Slayer at level 20 makes the mark’s die a d10.'
+verified: generated
+generated:
+  by: claude-sonnet-5-5
+  task: library-guide
+  grounded_in:
+  - srd-5.2.1:class:ranger
+  - srd-5.2.1:class:ranger/ability-score-improvement
+  - srd-5.2.1:class:ranger/deft-explorer
+  - srd-5.2.1:class:ranger/epic-boon
+  - srd-5.2.1:class:ranger/expertise
+  - srd-5.2.1:class:ranger/extra-attack
+  - srd-5.2.1:class:ranger/favored-enemy
+  - srd-5.2.1:class:ranger/feral-senses
+  - srd-5.2.1:class:ranger/fighting-style
+  - srd-5.2.1:class:ranger/foe-slayer
+  - srd-5.2.1:class:ranger/natures-veil
+  - srd-5.2.1:class:ranger/precise-hunter
+  - srd-5.2.1:class:ranger/ranger-subclass
+  - srd-5.2.1:class:ranger/relentless-hunter
+  - srd-5.2.1:class:ranger/roving
+  - srd-5.2.1:class:ranger/spellcasting
+  - srd-5.2.1:class:ranger/tireless
+  - srd-5.2.1:class:ranger/weapon-mastery
+  - srd-5.2.1:rule:concentration
+  - srd-5.2.1:rule:one-spell-with-a-spell-slot-per-turn
+  - srd-5.2.1:spell:cure-wounds
+  - srd-5.2.1:spell:ensnaring-strike
+  - srd-5.2.1:spell:hunters-mark
+  inputs_sha256: 066b3ad571704dd2bb68a89fb2d5cd9eeb3afd1927ea3857d43bbca3a55ede94
+  text_sha256: 3765cf42eeef0d8df91dfeee3652aed90a624b0b7df9bedbea08c0c34ee2e964
+  prompt_version: style-2+5a4a507e7adc
+  review_notes:
+  - date: '2026-11-24'
+    text: 'Restore the How it plays part: concentration, the slot limit, moving the mark, the later survival features.'
+  request_sha256: e46a09f8566b790e3f9f3922542a7fbbf1569d3a12dc426b82d939600e9beda2

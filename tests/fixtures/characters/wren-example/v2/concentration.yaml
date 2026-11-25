@@ -1,0 +1,26 @@
+generated:
+  by: claude-sonnet-5-5
+  task: v2.concentration
+  grounded_in:
+  - fixture:class:warden/kindle
+  - fixture:spell:mend
+  - fixture:spell:spark
+  - fixture:spell:steady-light
+  - srd-5.2.1:condition:incapacitated
+  - srd-5.2.1:rule:concentration
+  inputs_sha256: 34235270f5f018fe6c2524dd0ab4102f6fc7e7a9fcbb5875b95571ef3fd85b45
+  text_sha256: cffe107792584983ad275c67480fd1377895ab3fcb858c220187430634bf413c
+  prompt_version: style-4+9a81b364b9fa
+  request_sha256: bf236d0f7cedb52cddac8bf5cd24583032550802e94f297bf24d7e05dc831037
+blocks:
+- bar: Concentration
+- para: Concentration ends when you start another Concentration spell, when you have the Incapacitated condition, or when you die. Damage forces a Constitution save. The DC is {{const(10)}} or half the damage taken (round down), whichever is higher.
+- table:
+    widths: [0.16, 0.36, 0.48]
+    header: [Concentration spell, Cost, Your save]
+    rows:
+    - ['**Steady Light**', 'bonus action, level 1+ slot, up to 1 minute', '{{sgn(save.con)}} vs DC {{const(10)}} or half the damage']
+- bullets:
+  - '**One at a time.** Steady Light is your only Concentration spell, so you never have to choose between two.'
+  - '**Keep it running.** Mend, Kindle and Spark need no Concentration, so use them while Steady Light is active.'
+- callout: Steady Light ends early if the lantern leaves your hand. Keep the lantern in hand.

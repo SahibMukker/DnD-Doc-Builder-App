@@ -106,14 +106,15 @@ def test_a_hand_written_literal_of_a_changed_number_is_listed(tmp_path, rules, c
     folder = make_wren(tmp_path, rules, 1)
     (folder / "guide" / "slots" / "tips.yaml").write_text(dump([{"para": "Save DC 13, spell attack +5, HP 10."}]),
                                                          encoding="utf-8")
-    (folder / "guide" / "slots" / "summary.yaml").write_text(dump([{"para": "Save DC {{dc}}, attack {{sgn(atk)}}."}]),
+    (folder / "guide" / "slots" / "summary.yaml").write_text(dump([{"para": "Save DC {{dc}}, attack {{sgn(atk)}}. "
+                                                                    "Concentration: DC {{const(13)}}."}]),
                                                             encoding="utf-8")
     assert level_up(folder, 5, answers=ANSWERS / "wren-level1-to-5.yaml") == 0
     lines = capsys.readouterr().out.splitlines()
     tips = next(x for x in lines if "guide/slots/tips.yaml" in x)
     assert "holds 'DC 13' (spell save DC 13 -> 15; 8 + PB + Wis 13 -> 15)" in tips
     assert "holds 'attack +5' (spell attack +5 -> +7; PB + Wis +5 -> +7)" in tips and "holds 'HP 10' (hp 10 -> 38)" in tips
-    assert not any("guide/slots/summary.yaml" in x for x in lines)
+    assert not any("guide/slots/summary.yaml" in x for x in lines)      # templates and const() follow no number
 
 
 def test_apply_needs_every_new_choice(tmp_path, rules, capsys):
@@ -173,6 +174,9 @@ def test_elias_level_5_dry_run(content_1b, private_rules, capsys):
     assert ("guide/12-level-by-level-checklist.yaml: hand-written: mentions level 4; mentions spell slots; "
             "holds 'HP 35' (hp 35 -> 43); holds 'DC 15' (spell save DC 15 -> 16; 8 + PB + Wis 15 -> 16); "
             "holds 'attack +7' (spell attack +7 -> +8; PB + Wis +7 -> +8)") in out
+    # his concentration rule's DC 10 carries the rule-constant marker (Phase 3b step 0)
+    tips = next(x for x in out.splitlines() if "guide/13-tips-tricks-and-things-to-know.yaml" in x)
+    assert "DC 10" not in tips and tips.endswith("hand-written: mentions spell slots (a person, or 3b, updates it)")
 
 
 @pytest.mark.slow

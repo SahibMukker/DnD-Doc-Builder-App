@@ -1,0 +1,9 @@
+# SRD 5.2.1 (CC-BY-4.0; attribution in _dataset.yaml). Written by tools/convert_srd from the PDF:
+# don't edit by hand (fix the converter or its overlay, then rerun it).
+id: ability-check
+kind: rule
+name: Ability Check
+source: srd-5.2.1
+page: 176
+text:
+- An ability check is a D20 Test that represents using one of the six abilities—or a specific skill associated with an ability—to overcome a challenge. *See also* “Playing the Game” (“D20 Tests” and “Proficiency”).

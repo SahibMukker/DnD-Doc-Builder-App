@@ -1,0 +1,56 @@
+# Library cards for SRD 5.2.1 rules entries, written by `dnd-doc-builder claude card` (Phase 3b).
+# The card text is ours, grounded in the SRD 5.2.1 rules data (CC-BY-4.0); see LICENSE-SRD.
+source: Draconic Sorcery
+features:
+- name: Draconic Resilience
+  rules_id: srd-5.2.1:subclass:draconic-sorcery/draconic-resilience
+  src: Draconic Sorcery 3
+  min_level: 3
+  text: 'Your Hit Point maximum increases by 3 when you gain this feature, and by 1 each time you gain another Sorcerer level. Scales also cover parts of you: while you aren''t wearing armour, your base Armor Class equals {{const(10)}} plus your Dexterity and Charisma modifiers.'
+  tip: Skip armour and put your Charisma and Dexterity to work on your AC.
+  verified: generated
+  generated:
+    by: claude-sonnet-5-5
+    task: card
+    grounded_in:
+    - srd-5.2.1:rule:armor-class
+    - srd-5.2.1:subclass:draconic-sorcery/draconic-resilience
+    inputs_sha256: 5f611865224f10824bf9b5d1d534b4a5699d82ae6730b1c2d93f8b7352667cd5
+    text_sha256: 5f5408622dfef9abb1c5c813cddf250079b9d3ae2d32adc7bb0ed7b9246cbb04
+    prompt_version: style-4+a07621199960
+    review_notes:
+    - date: '2026-11-24'
+      text: Write the formula's 10 as {{const(10)}}.
+    - date: '2026-11-25'
+      text: 'Canadian spelling in your own words: armour.'
+    request_sha256: 86dce6faf06189c263f16b30fb4c78b06e9101f99a15c65ef5224804e6a7e194
+- name: Draconic Spells
+  rules_id: srd-5.2.1:subclass:draconic-sorcery/draconic-spells
+  src: Draconic Sorcery 3
+  min_level: 3
+  text:
+  - At the Sorcerer levels listed here, you gain the listed spells and always have them prepared. At level 3 you get **Alter Self**, **Chromatic Orb**, **Command** and **Dragon’s Breath**.
+  - '• Level 5: Fear · Fly'
+  - '• Level 7: Arcane Eye · Charm Monster'
+  - '• Level 9: Legend Lore · Summon Dragon'
+  tip: Check this list at each Sorcerer level and cast the new spells; they cost you no preparation.
+  verified: generated
+  generated:
+    by: claude-sonnet-5-5
+    task: card
+    grounded_in:
+    - srd-5.2.1:spell:alter-self
+    - srd-5.2.1:spell:arcane-eye
+    - srd-5.2.1:spell:charm-monster
+    - srd-5.2.1:spell:chromatic-orb
+    - srd-5.2.1:spell:command
+    - srd-5.2.1:spell:dragons-breath
+    - srd-5.2.1:spell:fear
+    - srd-5.2.1:spell:fly
+    - srd-5.2.1:spell:legend-lore
+    - srd-5.2.1:spell:summon-dragon
+    - srd-5.2.1:subclass:draconic-sorcery/draconic-spells
+    inputs_sha256: 254c2d17bd0dd393eab887e8acf3f3d431b897ce6126a2b05e6bcba668533c7a
+    text_sha256: 6930a1544fc4cc1a04e5a9db5c4395245336df95a5808a4d81adbeef920b0e06
+    prompt_version: style-2+8fda162dd3c0
+    request_sha256: 6f6ed10861928d87a739d5b6ed67abd55869a1626ab49e9d8883ea96e470ebbd

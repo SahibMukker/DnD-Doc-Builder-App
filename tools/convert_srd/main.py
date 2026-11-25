@@ -4,7 +4,8 @@
 
 Writes src/dnd_doc_builder/rules/data/srd-5.2.1/ (canonical YAML, content_yaml.write):
   classes/<id>.yaml, subclasses/<id>.yaml, spells/<id>.yaml, equipment/armour.yaml,
-  weapons.yaml, gear.yaml, tools.yaml, packs.yaml, languages/languages.yaml, and _dataset.yaml's
+  weapons.yaml, gear.yaml, tools.yaml, packs.yaml, languages/languages.yaml, glossary/<id>.yaml (the
+  rules of play, kind `rule`: Phase 3b), and _dataset.yaml's
   converter_commit.
 What gets converted is listed below (Phase 2a: Elias's SRD content; 2b: everything).
 --check: write nothing; exit 1 if any file would change (the committed data is reproducible).
@@ -76,7 +77,8 @@ def files() -> dict[Path, object]:
     from tools.convert_srd import origins
     for kind, folder, entries in (("background", "backgrounds", origins.backgrounds(equipment.groups())),
                                   ("species", "species", origins.species()), ("feat", "feats", origins.feats()),
-                                  ("condition", "conditions", origins.conditions())):
+                                  ("condition", "conditions", origins.conditions()),
+                                  ("rule", "glossary", origins.rules())):
         for e in entries:
             out[OUT / folder / f"{e['id']}.yaml"] = clean(e)
     out[OUT / "languages" / "languages.yaml"] = clean(origins.languages())

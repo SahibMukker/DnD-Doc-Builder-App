@@ -1,0 +1,52 @@
+generated:
+  by: claude-sonnet-5-5
+  task: guide.tips
+  grounded_in:
+  - fixture:class:warden/kindle
+  - fixture:class:warden/lantern-bearer
+  - fixture:class:warden/ward-techniques/bright-ward
+  - fixture:class:warden/ward-techniques/steady-ward
+  - fixture:feat:river-sense
+  - fixture:species:fenling/fen-light
+  - fixture:species:fenling/riverborn
+  - fixture:spell:glimmer
+  - fixture:spell:lantern-ward
+  - fixture:spell:mend
+  - fixture:spell:spark
+  - fixture:spell:steady-light
+  - fixture:subclass:lantern-path/keepers-watch
+  - srd-5.2.1:condition:incapacitated
+  - srd-5.2.1:rule:bonus-action
+  - srd-5.2.1:rule:concentration
+  - srd-5.2.1:rule:long-rest
+  - srd-5.2.1:rule:one-spell-with-a-spell-slot-per-turn
+  - srd-5.2.1:rule:opportunity-attacks
+  - srd-5.2.1:rule:reaction
+  - srd-5.2.1:rule:ritual
+  - srd-5.2.1:rule:short-rest
+  inputs_sha256: 233406832c590f9efe86dde3beb23412c52d7486fed63423ccb64488b937137f
+  text_sha256: 1d90e6688c39aeb2f64f7a3b6f1f08b490f9855a6409d330459166b30a4aeed2
+  prompt_version: style-4+9a81b364b9fa
+  review_notes:
+  - date: '2026-11-24'
+    text: 'Glimmer never frees the lantern hand: the lantern stays in your hand (your Spellcasting Focus, and Steady Light ends without it). Say instead that Glimmer gives a second light you don''t have to carry.'
+  request_sha256: 4fd61eb0e3d2a8fd829aeaed618311517fc9091cc0f4f0bffd964b6a84bb100f
+blocks:
+- h3: Rules people forget
+- bullets:
+  - '**Slot limit per turn.** You can expend a spell slot only once on a turn. Steady Light (bonus action, level 1+ slot) and Mend (action, level 1+ slot) never share a turn. Kindle and Spark need no slot, so Kindle (bonus action, {{col.kindle}} uses per Long Rest) plus Spark is always legal.'
+  - '**Concentration breaks on damage.** Steady Light is your only Concentration spell. Each hit forces a Constitution save ({{sgn(save.con)}}) at DC {{const(10)}} or half the damage taken, whichever is higher. Being Incapacitated ends it outright.'
+  - '**Keep the lantern in hand.** It is your Spellcasting Focus, and Steady Light ends early if the lantern leaves your hand. Light it before the fight, since lighting it takes a Bonus Action.'
+  - '**Reaction limit.** Keeper’s Watch uses your Reaction, and you don''t get another until the start of your next turn. Skip Opportunity Attacks and save it for the biggest hit on an ally within 5 feet.'
+  - '**Rests refill Kindle.** You regain all expended uses on a Long Rest. A Short Rest does not restore them.'
+- h3: Tricks
+- bullets:
+  - '**Heal, then ward.** When Kindle or Mend restores Hit Points to an ally, Bright Ward gives the first attack roll against them Disadvantage until the start of your next turn. Heal the ally before they are swarmed, not after.'
+  - '**Ritual Lantern Ward.** With Steady Ward, Lantern Ward lasts 1 hour. Cast it as a Ritual (10 minutes longer, no slot) on your frontline ally before a fight you can see coming.'
+  - '**Glimmer is a spare light.** It sheds Dim Light in a 10-foot radius from an object you touch, so you have a second light you don''t have to carry. The lantern stays in your hand.'
+  - '**Riverborn and River Sense.** Riverborn gives you Advantage on Strength (Athletics) checks to swim and lets you hold your breath for up to 30 minutes. River Sense gives Advantage on Wisdom (Survival) or Intelligence (Nature) checks about the water you chose.'
+- h3: Common mistakes
+- bullets:
+  - Healing a standing ally who took light damage.
+  - Casting Mend on a turn you already cast Steady Light.
+  - Ending Steady Light to cast something that doesn't need the slot.

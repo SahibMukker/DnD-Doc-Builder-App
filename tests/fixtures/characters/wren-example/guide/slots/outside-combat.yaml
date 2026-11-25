@@ -1,0 +1,51 @@
+generated:
+  by: claude-sonnet-5-5
+  task: guide.outside-combat
+  grounded_in:
+  - fixture:class:warden/kindle
+  - fixture:class:warden/lantern-bearer
+  - fixture:feat:river-sense
+  - fixture:species:fenling/fen-light
+  - fixture:species:fenling/riverborn
+  - fixture:spell:glimmer
+  - fixture:spell:river-call
+  - srd-5.2.1:rule:action
+  - srd-5.2.1:rule:bonus-action
+  - srd-5.2.1:rule:influence
+  - srd-5.2.1:rule:passive-perception
+  - srd-5.2.1:rule:search
+  - srd-5.2.1:rule:short-rest
+  - srd-5.2.1:rule:study
+  inputs_sha256: fe7e7a436e8b567ac4aca497416760f902a002d3ff14ac08e2bff049e1cb21c7
+  text_sha256: e79e30cd90490119ea20ff032b98de5e2fff8ae0ff771e9dbc759ac4a29679d3
+  prompt_version: style-4+d18a8ca77b3a
+  review_notes:
+  - date: '2026-11-24'
+    text: 'Glimmer never frees the lantern hand: the lantern stays in your hand (your Spellcasting Focus, and Steady Light ends without it). Say instead that Glimmer gives a second light you don''t have to carry.'
+  - date: '2026-11-24'
+    text: 'River Sense gives plain Advantage, so don''t tell the player to ask the DM. Drop ''ritual-free scout''. Influence: a creature is willing when the request matches what it wants; speaking its language doesn''t make it willing.'
+  - date: '2026-11-24'
+    text: River Call costs a level 1 slot, so it isn't free.
+  request_sha256: 8b00af7702055806cd176ae616b8df135090c1e6183aa6448e422504df9c04ea
+blocks:
+- h3: Scouting and travel
+- bullets:
+  - '**Use the water.** River Sense gives you Advantage on Wisdom (Survival) or Intelligence (Nature) checks about the kind of water you chose: its currents, its depth, what lives in it. Riverborn gives you Advantage on Strength (Athletics) checks made to swim, and lets you hold your breath for up to 30 minutes.'
+  - '**Light the way.** Lighting the lantern is a Bonus Action. Lit, it sheds Bright Light in a 20-foot radius and Dim Light for an additional 20 feet. As a Wanderer, you have Advantage on Wisdom (Survival) checks to find a path or follow tracks while it burns.'
+  - '**Add a second light.** Glimmer (action) makes one object shed Dim Light in a 10-foot radius for 1 hour. The lantern stays in your hand, since it is your Spellcasting Focus, but Glimmer gives you a second light you don''t have to carry.'
+  - '**Find water.** River Call (action, level 1 spell slot) tells you the direction of the nearest river or stream within 5 miles and whether water you can see within 30 feet is safe to drink. It costs a slot, so cast it only when you have one that would otherwise go unused before the next Long Rest.'
+- h3: Skills and checks
+- table:
+    widths: [0.1, 0.29, 0.61]
+    header: [Check, Your bonus, Use it for]
+    rows:
+    - [Perception, '{{sgn(skill(''Perception''))}}', Spotting concealed creatures or objects (Search action)]
+    - [Medicine, '{{sgn(skill(''Medicine''))}}', Reading a creature's ailment or cause of death (Search action)]
+    - [Nature, '{{sgn(skill(''Nature''))}}', 'Terrain, flora, weather (Study action)']
+    - [Insight, '{{sgn(skill(''Insight''))}}', Reading a creature's state of mind (Search action)]
+- para: Your passive Perception is {{10 + skill('Perception')}}, so most hidden things find you before you go looking. When you do look, take the Search action and use Perception. Take the Study action for Nature questions about terrain or weather.
+- h3: Talking to monsters
+- para: Your Charisma is weak at {{sgn(mod.cha)}}, so the Influence action is not your strength. Wisdom (Animal Handling), at {{sgn(skill('Animal Handling'))}}, can gently coax a Beast or Monstrosity. A creature is willing only when your request matches what it already wants, and then no check is needed. Speaking its language does not make it willing. You know Common, Elvish, Halfling and Riverspeak, so use them to read a situation and let a party member with a better Charisma do the urging.
+- callout:
+    text: Your Herbalism Kit and Healer's Kit are in your gear. Between fights, use Hit Point Dice on a Short Rest and keep Kindle for the next fight.
+    title: Rest before you spend

@@ -14,7 +14,7 @@ traits:
   name: Riverborn
   level: 1
   text:
-  - You can hold your breath for a long time.
+  - You can hold your breath for up to 30 minutes, and you have Advantage on Strength (Athletics) checks made to swim.
 - id: fen-light
   name: Fen Light
   level: 1

@@ -1,0 +1,33 @@
+generated:
+  by: claude-sonnet-5-5
+  task: guide.spells
+  grounded_in:
+  - fixture:class:warden/kindle
+  - fixture:class:warden/ward-techniques/steady-ward
+  - fixture:spell:glimmer
+  - fixture:spell:lantern-ward
+  - fixture:spell:mend
+  - fixture:spell:river-call
+  - fixture:spell:spark
+  - fixture:spell:steady-light
+  - srd-5.2.1:rule:concentration
+  - srd-5.2.1:rule:one-spell-with-a-spell-slot-per-turn
+  - srd-5.2.1:rule:ritual
+  inputs_sha256: 1aa526457454754fdedecb315429635db7b878f5e20b31eecab9cee00f5e1272
+  text_sha256: 08940600c64e3ca6b59e30aab19864e7ccc7a29b7c27a7c97fa6447778af74fd
+  prompt_version: style-4+9a81b364b9fa
+  request_sha256: 97e5493213c1a83e8fbf535089fa2b68f7fbe103d397dad81ca55845dcd21c9b
+blocks:
+- h3: Cantrips
+- para: '**Spark** (action) is your default turn: {{sgn(atk)}} to hit, 2d8 Radiant damage at 60 feet, no slot. Cast it whenever nobody needs healing. **Glimmer** (action, from Fen Light) is for lighting objects out of combat. It never replaces Spark in a fight.'
+- h3: Level 1 slots
+- para: You have {{slots[1]}} level 1 slots. Spend one on **Steady Light** (bonus action, Concentration, up to 1 minute) in the first round against enemies who force saving throws, with allies standing in the lantern's Bright Light. It adds 1d4 to their saves. Spend the rest on **Mend** (action) once Kindle is empty. One Spell with a Spell Slot per Turn means Steady Light and Mend never share a turn.
+- h3: Level 2 slots
+- para: All {{slots[2]}} level 2 slots go to Mend for big wounds on an ally still standing. Mend adds 2d6 for each slot level above 1, which Kindle's smaller healing can't match.
+- h3: Rituals and utility
+- bullets:
+  - '**Ritual-cast Lantern Ward.** It takes 10 minutes longer and uses no slot. Steady Ward makes it last 1 hour, so put it on your frontline ally before a fight you know is coming.'
+  - '**Spare slots only.** Cast **River Call** (action) out of combat, and only with a slot that would otherwise go unused before the next Long Rest.'
+- callout:
+    text: Steady Light is your only Concentration spell. Never end it to cast Mend. Mend, Kindle and Spark need no Concentration, so they all run alongside it.
+    title: Keep the light on

@@ -1,0 +1,97 @@
+# Library cards for SRD 5.2.1 rules entries, written by `dnd-doc-builder claude card` (Phase 3b).
+# The card text is ours, grounded in the SRD 5.2.1 rules data (CC-BY-4.0); see LICENSE-SRD.
+source: Ranger
+features:
+- name: Favored Enemy
+  rules_id: srd-5.2.1:class:ranger/favored-enemy
+  src: Ranger 1
+  uses: '{{col.favored_enemy}} per Long Rest'
+  text:
+  - You always have **Hunter’s Mark** (bonus action) prepared, and it doesn't count against your prepared spells. You can cast it without a spell slot {{col.favored_enemy}} times, and all expended uses return when you finish a Long Rest. The number of free casts rises at certain Ranger levels.
+  - Once the free casts are spent, you can still cast it with a spell slot. It needs Concentration, so cast it before the fight starts.
+  tip: Spend a free cast first and keep your spell slots for other spells.
+  verified: generated
+  generated:
+    by: claude-sonnet-5-5
+    task: card
+    grounded_in:
+    - srd-5.2.1:class:ranger/favored-enemy
+    - srd-5.2.1:rule:concentration
+    - srd-5.2.1:rule:long-rest
+    - srd-5.2.1:spell:hunters-mark
+    inputs_sha256: eb364ae2d3d63085d7d9e83359a267ae9957b3a43a78484d1316bad15103e08c
+    text_sha256: 9e74562ec0ac6c296ca74139ca9da6ab5eb5d5a628356c60384b38dec3e12a68
+    prompt_version: style-2+8fda162dd3c0
+    request_sha256: 6bea2aea3923ab61674e213a6dd2c42eb07257a505841639e541f789e6371d73
+- name: Weapon Mastery
+  rules_id: srd-5.2.1:class:ranger/weapon-mastery
+  src: Ranger 1
+  text: You can use the mastery properties of two kinds of weapons you choose, as long as you have proficiency with them. Longbows and Shortswords are examples of kinds. Whenever you finish a Long Rest, you can change which kinds you chose; Scimitars and Longswords are another possible pair.
+  tip: Before each Long Rest ends, pick the two kinds you expect to wield, and match them to the weapons you carry.
+  verified: generated
+  generated:
+    by: claude-sonnet-5-5
+    task: card
+    grounded_in:
+    - srd-5.2.1:class:ranger/weapon-mastery
+    - srd-5.2.1:rule:long-rest
+    inputs_sha256: 553676027ef05c15ea007439034a3dc35376fbaa73a120ecac24051a8be72cfe
+    text_sha256: 40033567e5a633428670867b4865a9a20b2a261d13cb315280254a1b3360d9af
+    prompt_version: style-2+8fda162dd3c0
+    request_sha256: 3f29dd72169975d33eadc52ff88ca31a145fde4e20d2f094d072ba96cd54b8a2
+- name: Deft Explorer
+  rules_id: srd-5.2.1:class:ranger/deft-explorer
+  src: Ranger 2
+  min_level: 2
+  text:
+  - You gain Expertise in one skill you're already proficient in and don't yet have Expertise in. Your Proficiency Bonus is doubled for ability checks with that skill, so it adds {{2 * pb}} instead of {{pb}}.
+  - You also learn two languages of your choice from the language tables in Character Creation.
+  tip: Put Expertise in a skill you use all the time, since you can't take it in the same skill twice.
+  verified: generated
+  generated:
+    by: claude-sonnet-5-5
+    task: card
+    grounded_in:
+    - srd-5.2.1:class:ranger/deft-explorer
+    - srd-5.2.1:rule:expertise
+    inputs_sha256: f14e07613d736634bda22013d018c621dd3110f6df8474fb18f58f2500c46af8
+    text_sha256: 9d4760ab770dc6021dd89f15734f45c1ef8b246e38c47e400f5a628283fcccca
+    prompt_version: style-2+8fda162dd3c0
+    request_sha256: cf8bfff7b801e7cac654cdbb70440aa27e0fba91350cd6413b8be5c83220b3fc
+- name: Fighting Style
+  rules_id: srd-5.2.1:class:ranger/fighting-style
+  src: Ranger 2
+  min_level: 2
+  text:
+  - 'You gain a Fighting Style feat of your choice. Instead of a feat, you can take **Druidic Warrior**: you learn two Druid cantrips of your choice, and they count as Ranger spells for you, with Wisdom as your spellcasting ability for them.'
+  - Whenever you gain a Ranger level, you can replace one of these cantrips with another Druid cantrip. Guidance and Starry Wisp are recommended.
+  tip: Pick Druidic Warrior if you want ranged cantrips or utility; otherwise take a Fighting Style feat.
+  verified: generated
+  generated:
+    by: claude-sonnet-5-5
+    task: card
+    grounded_in:
+    - srd-5.2.1:class:ranger/fighting-style
+    - srd-5.2.1:spell:guidance
+    - srd-5.2.1:spell:starry-wisp
+    inputs_sha256: 6ae030f23e3f257a80ef903b91e710dcd131daa5a5ac7e7164257f04a0498cc5
+    text_sha256: 19dd2786ae285275b9eeac42a6350663bcb64c7dff2c7f99168d348b542637a6
+    prompt_version: style-2+8fda162dd3c0
+    request_sha256: 205304a8c19eb9a9f093f4199404e8ffc3d64ef035400d87f6734316d102d120
+- name: Extra Attack
+  rules_id: srd-5.2.1:class:ranger/extra-attack
+  src: Ranger 5
+  min_level: 5
+  text: When you take the Attack action on your turn, you make two attacks instead of one. You can use some or all of your movement to move between those attacks, and you can equip or unequip one weapon as part of the action.
+  tip: Use your whole Attack action on a weapon attack, and step between the two attacks if the target or your position needs to change.
+  verified: generated
+  generated:
+    by: claude-sonnet-5-5
+    task: card
+    grounded_in:
+    - srd-5.2.1:class:ranger/extra-attack
+    - srd-5.2.1:rule:attack
+    inputs_sha256: 4990cabc935094b1c6c8202f448600c53a8c1f0b22afa4013a76a39cfc1cc6f8
+    text_sha256: 61e471f912b354344ed606851de097bda0603251217a7c15acedd67e3fa2752b
+    prompt_version: style-2+8fda162dd3c0
+    request_sha256: 65c4d50a89651b116433ef6c1322c0d0a637b5d650016ab3cde99346fe8354f0

@@ -1,0 +1,9 @@
+# SRD 5.2.1 (CC-BY-4.0; attribution in _dataset.yaml). Written by tools/convert_srd from the PDF:
+# don't edit by hand (fix the converter or its overlay, then rerun it).
+id: save
+kind: rule
+name: Save
+source: srd-5.2.1
+page: 187
+text:
+- Save is another name for a saving throw. *See also* “Saving Throw.”

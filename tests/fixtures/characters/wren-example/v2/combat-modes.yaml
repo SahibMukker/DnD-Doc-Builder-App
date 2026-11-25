@@ -1,0 +1,26 @@
+generated:
+  by: claude-sonnet-5-5
+  task: v2.combat-modes
+  grounded_in:
+  - fixture:class:warden/kindle
+  - fixture:class:warden/lantern-bearer
+  - fixture:spell:mend
+  - fixture:spell:spark
+  - srd-5.2.1:armour:leather-armor
+  - srd-5.2.1:armour:shield
+  - srd-5.2.1:rule:bonus-action
+  - srd-5.2.1:rule:dodge
+  - srd-5.2.1:weapon:dagger
+  inputs_sha256: dd5ff209704cf7827f2a524e1320ab708769614ae8e1476f944f467e2203d284
+  text_sha256: 28e8515a84283832f69ca81ec31e3348e93ba5ec0209182981361438f4abb09b
+  prompt_version: style-4+9a81b364b9fa
+  request_sha256: ec1ed9b48b11aad3f2384210fe61ff04000dc59e19d8528b30dab3613cb77c5a
+blocks:
+- bar: Combat Modes
+- table:
+    widths: [0.16, 0.13, 0.35, 0.36]
+    header: [Mode, AC, Weapon or spell, When]
+    rows:
+    - [Lantern and Shield (default), '{{ac}}', 'Spark ({{sgn(atk)}} to hit, 2d8 Radiant damage), Kindle, Mend', 'Every fight: lantern lit in one hand, Shield on the other arm']
+    - [No Shield, '{{ac_modes.no_shield}}', 'Dagger ({{sgn(pb + max(mod.str, mod.dex))}} to hit)', Only if you must free the Shield arm]
+- callout: 'Light the lantern before the fight: lighting it costs a Bonus Action. When you are Bloodied and an enemy is within reach, take the Dodge action instead of Spark and keep the lantern in your hand.'

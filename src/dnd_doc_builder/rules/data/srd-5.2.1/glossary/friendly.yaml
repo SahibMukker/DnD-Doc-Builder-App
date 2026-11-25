@@ -1,0 +1,10 @@
+# SRD 5.2.1 (CC-BY-4.0; attribution in _dataset.yaml). Written by tools/convert_srd from the PDF:
+# don't edit by hand (fix the converter or its overlay, then rerun it).
+id: friendly
+kind: rule
+name: Friendly
+source: srd-5.2.1
+tag: Attitude
+page: 182
+text:
+- A Friendly creature views you favorably. You have Advantage on an ability check to influence a Friendly creature. *See also* “Influence.”

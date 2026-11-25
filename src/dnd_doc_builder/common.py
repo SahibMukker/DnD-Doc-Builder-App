@@ -90,6 +90,23 @@ class _Attr(dict):
     __getattr__ = dict.get
 
 
+class _Cards(dict):
+    """Character.features(): library cards rendered on lookup (and kept)."""
+    def __init__(self, ch, raw):
+        super().__init__({k: v[0] for k, v in raw.items()})
+        self._ch, self._paths, self._done = ch, {k: v[1] for k, v in raw.items()}, {}
+
+    def __getitem__(self, name):
+        if name not in self._done:
+            card = dict(self._ch._library_entry(dict.__getitem__(self, name), self._paths[name]))
+            card.setdefault("source", dict.__getitem__(self, name).get("source"))
+            self._done[name] = card
+        return self._done[name]
+
+    def get(self, name, default=None):
+        return self[name] if name in self else default
+
+
 def num(x):
     """A number without a trailing .0: 9.5 -> '9.5', 10.0 -> '10' (format 'g')."""
     return format(x, "g")
@@ -100,7 +117,11 @@ class TemplateError(ValueError):
     """A {{ }} template that can't be evaluated: unknown name, refused syntax, or over a cap."""
 
 
-TEMPLATE_HELPERS = frozenset({"sgn", "half", "max", "min", "floor", "ceil", "skill", "skill_line", "num"})
+TEMPLATE_HELPERS = frozenset({"sgn", "half", "max", "min", "floor", "ceil", "skill", "skill_line", "num", "const"})
+# const(N): a rule constant ("DC {{const(10)}}" for the concentration save). It takes one whole-number
+# literal and prints it, so the text reads exactly as before; the marker tells the stale-literal
+# check (levelup.literal_checks: templates are left out) and the generation validators that the
+# number is a rule of the game, not one of the character's derived values.
 MAX_EXPRESSION = 200        # characters in one {{ }} expression
 MAX_STRING = 2_000          # characters in a string result (or any intermediate string)
 MAX_NUMBER = 10 ** 6        # |value| of any number met while evaluating
@@ -198,6 +219,11 @@ class _SafeEval:
             raise TemplateError("keyword arguments are not allowed in a template")
         if any(isinstance(a, ast.Starred) for a in n.args):
             raise TemplateError("*arguments are not allowed in a template")
+        if n.func.id == "const":
+            a = n.args[0] if len(n.args) == 1 else None
+            if not (isinstance(a, ast.Constant) and type(a.value) is int and a.value >= 0):
+                raise TemplateError("const() takes one whole-number literal: {{const(10)}}")
+            return self.check(a.value)
         fn = self._lookup(n.func.id)
         args = [self.visit(a) for a in n.args]
         if any(not (_is_number(a) or isinstance(a, str)) for a in args):
@@ -327,6 +353,7 @@ class Character:
     def __init__(self, folder, library_dirs=(), campaign_dirs=()):
         self.folder = os.path.abspath(folder)
         self.library_dirs = [os.path.abspath(p) for p in library_dirs]
+        self.const_log = {}      # {(where, text, offset): {value, before}}: every {{const(N)}} filled (check_math)
         self.campaign_dirs = [os.path.abspath(p) for p in campaign_dirs]
         # True while building from YAML content: library text is Markdown-lite (rendered when
         # loaded), and t() / tt() pass already-rendered text through unchanged. See markdown_text().
@@ -499,7 +526,11 @@ class Character:
 
     # ---- library (rules libraries, then campaign library, then the character's own; later wins)
     def library_folders(self):
-        out = list(self.library_dirs)
+        """The built-in SRD library first (base-layout characters only: Phase 3b's cards and guide
+        sections), then the rules libraries given, the campaign's, the character's own; later wins."""
+        from .characters.layouts import uses_base
+        builtin = os.path.join(os.path.dirname(os.path.abspath(__file__)), "library")
+        out = ([builtin] if os.path.isdir(builtin) and uses_base(self.folder) else []) + list(self.library_dirs)
         name = self.d.get("campaign")
         if name:
             for base in self.campaign_dirs:
@@ -519,15 +550,18 @@ class Character:
         return sp
 
     def features(self):
-        ft, heads = {}, {}
+        """{name: card}. A card is rendered when it's looked up (lib[name], lib.get(name)), so a card
+        the character doesn't use (another class's, in the built-in library) never has to evaluate
+        for it; items() gives the cards as written (rules_id, for finding a card)."""
+        raw = {}
         for base in self.library_folders():
             for p in sorted(glob.glob(os.path.join(base, "features", "*.yaml"))):
                 doc = load_yaml(p)
                 for f in doc.get("features", []):
-                    f = dict(self._library_entry(f, p))
+                    f = dict(f)
                     f.setdefault("source", doc.get("source"))
-                    ft[f["name"]] = f
-        return ft
+                    raw[f["name"]] = (f, p)
+        return _Cards(self, raw)
 
     def _library_entry(self, entry, path):
         """In Markdown mode, a library entry with every text field rendered (Markdown-lite and
@@ -543,13 +577,32 @@ class Character:
         if isinstance(obj, list):
             return [self.render_tree(x, f"{where}[{i}]") for i, x in enumerate(obj)]
         if isinstance(obj, dict):
-            # rules_id (library cards) is metadata for check-library: never rendered or printed
-            return {k: (v if k == "rules_id" else self.render_tree(v, f"{where}.{k}")) for k, v in obj.items()}
+            # rules_id (library cards) is metadata for check-library, `generated` (Phase 3b) the
+            # writer's stamp: never rendered or printed
+            return {k: (v if k in ("rules_id", "generated") else self.render_tree(v, f"{where}.{k}"))
+                    for k, v in obj.items()}
         return obj
+
+    def log_consts(self, text, where=None):
+        """Record each {{const(N)}} in `text` with the text just before it, so check_math can skip exactly
+        that occurrence of N in the PDF (render writes the log next to each PDF: consts_sidecar)."""
+        if not isinstance(text, str) or "const(" not in text:
+            return
+        for m in TEMPLATE_RE.finditer(text):
+            c = re.fullmatch(r"\s*const\(\s*(\d+)\s*\)\s*", m.group(1))
+            if c:
+                head = text[:m.start()]
+                prev = list(TEMPLATE_RE.finditer(head))
+                # only the plain text since the last template: another template prints a value we don't know here
+                before = head[prev[-1].end():] if prev else head
+                before = before.replace("*", "").replace("\\", "")
+                self.const_log[(where, text, m.start())] = {"value": c.group(1), "before": before[-40:],
+                                                            "where": where or ""}
 
     def md(self, text, where=None):
         """Markdown-lite paragraph text -> ReportLab markup, templates filled (results escaped)."""
         from .markdown_lite import MarkdownError, MarkupError, md_to_rl
+        self.log_consts(text, where)
         ns = self.ns()
         try:
             return md_to_rl(text, fill=lambda e: self.eval_template(e, where, ns))
@@ -559,6 +612,7 @@ class Character:
     def plain(self, text, where=None):
         """A plain-text field (drawn as is): templates filled, no markup allowed."""
         from .markdown_lite import MarkdownError, plain
+        self.log_consts(text, where)
         ns = self.ns()
         try:
             return plain(text, fill=lambda e: self.eval_template(e, where, ns))
@@ -605,6 +659,7 @@ class Character:
         """Fill {{ expression }} placeholders, e.g. 'DC {{8 + pb + mod.cha}}' -> 'DC 9'."""
         if self.markdown or not isinstance(text, str) or "{{" not in text:
             return text
+        self.log_consts(text, where)
         ns = self.ns()
         return TEMPLATE_RE.sub(lambda m: str(self.eval_template(m.group(1), where, ns)), text)
 

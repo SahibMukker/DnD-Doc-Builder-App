@@ -458,6 +458,8 @@ class LibrarySection(Part):
     slots: dict[SLOT_NAME, Any] = {}
     blocks: list[Any]
     rules_id: StrictStr | None = None
+    verified: StrictStr | None = None             # Phase 3b: "generated" (written by `claude library-guide`)
+    generated: dict[StrictStr, Any] | None = None # Phase 3b: the writer's stamp (sections.Generated); never printed
 
 
 # ---------------------------------------------------------------- base layout blocks

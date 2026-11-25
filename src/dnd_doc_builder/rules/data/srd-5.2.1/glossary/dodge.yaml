@@ -1,0 +1,11 @@
+# SRD 5.2.1 (CC-BY-4.0; attribution in _dataset.yaml). Written by tools/convert_srd from the PDF:
+# don't edit by hand (fix the converter or its overlay, then rerun it).
+id: dodge
+kind: rule
+name: Dodge
+source: srd-5.2.1
+tag: Action
+page: 181
+text:
+- 'If you take the Dodge action, you gain the following benefits: until the start of your next turn, any attack roll made against you has Disadvantage if you can see the attacker, and you make Dexterity saving throws with Advantage.'
+- You lose these benefits if you have the Incapacitated condition or if your Speed is 0.

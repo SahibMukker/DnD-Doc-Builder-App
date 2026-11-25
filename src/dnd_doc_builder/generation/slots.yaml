@@ -1,0 +1,123 @@
+# What each generated piece is for (the pack's section layer, V4's length budget). Words: [min, max].
+# focus: which of the character's rules entries the piece is about (pack.focus_ids).
+# parts: what the piece must contain (V4): block kinds (a|b: either), or for library guide sections intro,
+# features-table, levels, how-it-plays; for cards text and tip.
+# A guide.<x> / v2.<x> piece fills the named slot <x>; one with a title is an own v2 section file
+# (<section>.yaml), added after the base section (or own section) `after`.
+guide.intro:
+  doc: guide
+  task: guide-section
+  section: introduction
+  purpose: who the character is in one breath (species, class, background, what drives them), and how to use this guide
+  words: [100, 250]
+  focus: build
+  parts: [para]
+guide.glance:
+  doc: guide
+  task: guide-section
+  section: at-a-glance
+  purpose: the three or four things that define how this character plays, as short bullets, after the stat tiles
+  words: [60, 180]
+  focus: build
+  parts: [bullets]
+guide.combat:
+  doc: guide
+  task: guide-section
+  section: combat
+  purpose: the character's job in a fight, a turn-by-turn priority order (what to check first each turn), and positioning; every option named is one the character has
+  words: [300, 650]
+  focus: features
+  parts: ['numbered|table']
+guide.outside-combat:
+  doc: guide
+  task: guide-section
+  section: outside-combat
+  purpose: what the character is good at between fights (skills, tools, languages, rituals, exploration and social features), with concrete uses
+  words: [200, 450]
+  focus: outside
+guide.spells:
+  doc: guide
+  task: guide-section
+  section: spells
+  purpose: how to use the spell list (shown just above as a table) - which spells to lean on, when, and which slots to save
+  words: [120, 350]
+  focus: spells
+guide.build-paths:
+  doc: guide
+  task: guide-section
+  section: build-paths
+  purpose: two or three directions for the coming levels (feats, subclass features, spells to prepare), grounded in the class table; projections as plain text
+  words: [180, 420]
+  focus: build
+guide.tips:
+  doc: guide
+  task: guide-section
+  section: tips
+  purpose: rules interactions and small tricks a player forgets (action economy, concentration, resting, the character's features), each as a short bullet
+  words: [180, 420]
+  focus: features
+  parts: [bullets]
+guide.summary:
+  doc: guide
+  task: guide-section
+  section: summary
+  purpose: a closing recap of the character's role and their two or three best moves
+  words: [80, 220]
+  focus: features
+v2.roleplay:
+  doc: v2
+  task: v2-section
+  section: roleplay
+  purpose: how to play the character's personality at the table, from the player's story fields only (never invent backstory)
+  words: [100, 260]
+  focus: build
+v2.combat-modes:
+  doc: v2
+  task: v2-section
+  section: combat-modes
+  title: Combat Modes
+  after: attacks
+  purpose: the character's two ways of fighting (from their gear and features), as a small table - mode, AC (templates only), weapon or spell, when to use it
+  words: [50, 170]
+  focus: gear
+  parts: [table]
+v2.your-turn:
+  doc: v2
+  task: v2-section
+  section: your-turn
+  title: Your Turn
+  after: combat-modes
+  purpose: every action, bonus action, reaction and free thing this character can do on a turn, as a table by action type, plus the one rule they most often forget
+  words: [70, 220]
+  focus: features
+  parts: [table]
+v2.concentration:
+  doc: v2
+  task: v2-section
+  section: concentration
+  title: Concentration
+  after: tracker
+  purpose: the concentration rule in short, this character's concentration spells, and their concentration save
+  words: [50, 170]
+  focus: concentration
+  parts: ['para|callout']
+playbook:
+  doc: playbook
+  task: playbook
+  purpose: the character's tactical decisions, which every guide and v2 section then follows - role, default position, healing order (or main resource order), what each spell slot level is for, the concentration plan, the default combat mode and when to switch, reaction use off your turn, and the pick at each of the next choice levels; every decision with a one-line reason
+  words: [200, 900]
+  focus: features
+card:
+  doc: card
+  task: card
+  purpose: the card text for one feature or option
+  words: [15, 150]
+  focus: entry
+  parts: [text, tip]
+library-guide:
+  doc: guide
+  task: library-guide
+  purpose: the library guide section for one class, subclass or species
+  words: [300, 900]
+  focus: entry
+  parts: [intro, features-table, levels, how-it-plays]

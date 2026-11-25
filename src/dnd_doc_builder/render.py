@@ -87,6 +87,22 @@ def run_yaml_content(folder, doc, ch, out):
             content_render.build_guide(ch, folder, out)
 
 
+def consts_sidecar(pdf) -> Path:
+    """`<pdf>.consts.json`: the {{const(N)}} numbers the PDF prints (check_math skips exactly those)."""
+    return Path(str(pdf) + ".consts.json")
+
+
+def write_consts_sidecar(pdf, log: dict):
+    import json
+    entries = sorted(log.values(), key=lambda x: (x["where"], x["before"], x["value"]))
+    p = consts_sidecar(pdf)
+    if entries:
+        p.write_text(json.dumps({"consts": entries}, indent=1, ensure_ascii=False) + "\n", encoding="utf-8",
+                     newline="\n")
+    elif p.exists():
+        p.unlink()
+
+
 def build_documents(folder, out_dir, docs=None, library_dirs=(), campaign_dirs=(), template=None,
                     carry_from=None, reset_play=False, log=print, private_rules=(), draft=False):
     """Build a character's documents into out_dir. Returns {doc: path written}.
@@ -129,6 +145,7 @@ def build_documents(folder, out_dir, docs=None, library_dirs=(), campaign_dirs=(
             log(f"skip {d}: no {os.path.basename(src)} in {ch.folder}")
             continue
         out = out_dir / nm[d]
+        ch.const_log = {}
         if d == "official":
             fill_official(ch, out, template=template, log=log)
         else:
@@ -137,5 +154,6 @@ def build_documents(folder, out_dir, docs=None, library_dirs=(), campaign_dirs=(
             played = carry_from or os.path.join(ch.folder, "played_v2.pdf")
             if d == "v2" and os.path.exists(played):
                 carry_over(str(out), str(played), reset=reset_play, character=ch.folder, log=log)
+        write_consts_sidecar(out, ch.const_log)
         written[d] = out
     return written

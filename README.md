@@ -65,6 +65,29 @@ content and homebrew go in a private layer in the same format (never committed).
 .venv/Scripts/python.exe -m tools.check_srd.oracle_dmstoolkit     # oracle diffs (also: tools.check_srd.oracle)
 ```
 
+## Claude-written texts
+
+Library cards, library guide sections and each character's guide and v2 sections are written by
+Claude at build time, grounded in the rules data, checked by seven validators, recorded and then
+rendered offline like hand-written content. A character's **playbook** (its tactical decisions) is
+written first, and every section follows it. Hand edits win: an edited text is locked. Details,
+caps and the consent register: [docs/GENERATION.md](docs/GENERATION.md). The key goes in `.env`
+(`ANTHROPIC_API_KEY`), which is never committed; the `claude` extra installs the SDK.
+
+```bash
+.venv/Scripts/python.exe -m pip install -e ".[claude]"
+.venv/Scripts/dnd-doc-builder claude check                         # one tiny live call
+.venv/Scripts/dnd-doc-builder claude card <rules_id> [--write] [--note TEXT]
+.venv/Scripts/dnd-doc-builder claude library-guide <rules_id> [--write]
+.venv/Scripts/dnd-doc-builder claude playbook <slug> [--write] [--note TEXT]
+.venv/Scripts/dnd-doc-builder claude guide <slug> [--section SLOT] [--write] [--note TEXT]
+.venv/Scripts/dnd-doc-builder claude guide <slug> --consistency    # V7: the sections against each other and the playbook
+.venv/Scripts/dnd-doc-builder claude thin <slug | rules_id>        # entries too thin to ground advice on
+.venv/Scripts/dnd-doc-builder claude pack <slug | rules_id>        # what a call would send (no call)
+.venv/Scripts/dnd-doc-builder claude spend --by task               # the ledger
+.venv/Scripts/dnd-doc-builder content status <slug> --notes        # current / stale / locked, and the notes
+```
+
 ## Content and licensing
 
 The only rules content built into this project is the System Reference Document 5.2.1. Book

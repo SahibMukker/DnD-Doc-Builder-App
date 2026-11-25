@@ -19,8 +19,8 @@
   duration:
     kind: instantaneous
   text:
-  - A crackle of light strikes a creature.
-  higher_level: The damage increases at higher levels.
+  - A crackle of lantern light leaps at a creature or object you can see within range. Make a ranged spell attack against the target. On a hit, the target takes 1d8 Radiant damage.
+  higher_level: The damage increases by 1d8 when you reach levels 5 (2d8), 11 (3d8) and 17 (4d8).
 - id: glimmer
   kind: spell
   name: Glimmer
@@ -41,7 +41,7 @@
     amount: 1
     unit: hour
   text:
-  - An object you touch glows softly.
+  - You touch one object that is no larger than 10 feet in any dimension and isn’t being worn or carried by someone else. Until the spell ends, the object sheds Dim Light in a 10-foot radius, in a colour you choose. The spell ends early if you cast it again or take an action to touch the object and end it.
 - id: mend
   kind: spell
   name: Mend
@@ -60,8 +60,8 @@
   duration:
     kind: instantaneous
   text:
-  - A creature you touch regains a few Hit Points.
-  higher_level: The healing increases for each spell slot level above 1.
+  - A creature you touch regains a number of Hit Points equal to 2d6 plus your spellcasting ability modifier. The spell has no effect on a creature that has the Construct or Undead creature type.
+  higher_level: The healing increases by 2d6 for each spell slot level above 1.
 - id: steady-light
   kind: spell
   name: Steady Light
@@ -84,7 +84,8 @@
     unit: minute
     concentration: true
   text:
-  - Your lantern burns steady.
+  - Your lantern burns with a steady, warding flame. Until the spell ends, the lantern sheds Bright Light in a 20-foot radius and Dim Light for an additional 20 feet, and whenever you or an ally in its Bright Light makes a saving throw, that creature can roll 1d4 and add the number rolled to the save.
+  - The spell ends early if the lantern is no longer in your hand.
 - id: lantern-ward
   kind: spell
   name: Lantern Ward
@@ -107,7 +108,8 @@
     unit: minute
   ritual: true
   text:
-  - A ward of light around one ally.
+  - You set a ward of pale light around one creature you can see within range. Until the spell ends, the warded creature has a +1 bonus to Armor Class, and the first time on each of its turns that it would fall to 0 Hit Points from damage, it drops to 1 Hit Point instead and the spell ends.
+  higher_level: You can target one additional creature for each spell slot level above 2.
 - id: river-call
   kind: spell
   name: River Call
@@ -128,4 +130,4 @@
     amount: 10
     unit: minute
   text:
-  - You hear the river and know which way it runs.
+  - You listen for moving water. For the duration, you know the direction of the nearest river or stream within 5 miles of you, which way it flows, and whether any water you can see within 30 feet of you is safe to drink.

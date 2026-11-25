@@ -20,6 +20,10 @@ dependencies = [
 dnd-doc-builder = "dnd_doc_builder.cli:main"
 
 [project.optional-dependencies]
+# The Claude layer (Phase 3b): imported only by dnd_doc_builder.generation.client.LiveTransport.
+claude = [
+    "anthropic==2.13.0",
+]
 test = [
     "pytest==9.2.0",
     "pypdfium2==5.15.2",  # page rendering (no pdftoppm / pdftotext on this machine)
@@ -35,7 +39,8 @@ where = ["src"]
 
 [tool.setuptools.package-data]
 dnd_doc_builder = ["official_map.json", "assets/fonts/*.ttf", "assets/fonts/LICENSE_*.txt", "layouts/base/*.yaml",
-                   "layouts/base/*/*.yaml"]
+                   "layouts/base/*/*.yaml", "generation/*.yaml", "generation/*.md", "generation/static/*.md",
+                   "library/features/*.yaml", "library/guide/*.yaml"]
 "dnd_doc_builder.rules" = ["data/*.yaml", "data/*/*.yaml", "data/*/*/*.yaml"]
 
 [tool.pytest.ini_options]
@@ -43,4 +48,5 @@ testpaths = ["tests"]
 addopts = "-ra"
 markers = [
     "slow: builds or renders full PDFs (identical-rebuild, comparator, determinism, carry-over); quick run: pytest -m \"not slow\"",
+    "live: makes real Claude API calls (costs money); runs only when -m selects it (pytest -m live) and a key is set",
 ]

@@ -1,0 +1,33 @@
+# SRD 5.2.1 (CC-BY-4.0; attribution in _dataset.yaml). Written by tools/convert_srd from the PDF:
+# don't edit by hand (fix the converter or its overlay, then rerun it).
+id: damage-types
+kind: rule
+name: Damage Types
+source: srd-5.2.1
+page: 180
+text:
+- Attacks and other harmful effects deal different types of damage. Damage types have no rules of their own, but other rules, such as Resistance, rely on the types. The Damage Types table offers examples to help a GM assign a type to a new effect.
+- table:
+    caption: Damage Types
+    columns:
+    - Type
+    - Examples
+    rows:
+    - [Acid, 'Corrosive liquids, digestive enzymes']
+    - [Bludgeoning, 'Blunt objects, constriction, falling']
+    - [Cold, 'Freezing water, icy blasts']
+    - [Fire, 'Flames, unbearable heat']
+    - [Force, Pure magical energy]
+    - [Lightning, Electricity]
+- table:
+    columns:
+    - Type
+    - Examples
+    rows:
+    - [Necrotic, Life-draining energy]
+    - [Piercing, 'Fangs, puncturing objects']
+    - [Poison, 'Toxic gas, venom']
+    - [Psychic, Mind-rending energy]
+    - [Radiant, 'Holy energy, searing radiation']
+    - [Slashing, 'Claws, cutting objects']
+    - [Thunder, Concussive sound]

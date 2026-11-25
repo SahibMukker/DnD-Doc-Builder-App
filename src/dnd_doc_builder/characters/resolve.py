@@ -30,7 +30,7 @@ from dataclasses import dataclass, field
 
 from ..common import SKILLS
 from ..rules.loader import norm_name
-from ..rules.models import AsiChoice, AsiPoints, Choose
+from ..rules.models import ITEM_KINDS, AsiChoice, AsiPoints, Choose, ItemChoice
 from .models import ABILITIES, CharacterFile
 
 SKILL_IDS = {re.sub(r"[^a-z]+", "-", n.lower()).strip("-"): n for n, _ in SKILLS}
@@ -167,6 +167,8 @@ class _Resolver:
         self.cls = self.sub = self.species = self.bg = None
         self.feat_queue: list = []
         self.deferred: list = []          # language grants with a default (Choose.default)
+        self.lang_choices: list = []       # from_languages choices (Deft Explorer): decided once every
+                                     # other language is known (language_choices)
 
     # ---- entries
     def load_build(self):
@@ -240,6 +242,9 @@ class _Resolver:
             return []
         allowed = self.allowed(fc, e, level)
         also = self.feats_of(fc) if fc.from_feats is not None else frozenset()
+        if fc.from_options:
+            # a listed option may also be picked by its rules_id (<owner>/<option id>)
+            also = also | frozenset(f"{owner}/{x}" for x in allowed)
         out = []
         if fc.choose_from_table:
             prev = 0
@@ -252,9 +257,13 @@ class _Resolver:
                                                 also_valid=also))
                     out.append(ch)
                     prev = n
+            if fc.from_languages:
+                self.lang_choices += out
             return out
         key = f"{owner}/{fc.id}" + (f"@{level}" if suffix_levels else "")
         out.append(self.add_choice(Choice(key, owner, label, fc.choose, allowed, level, also_valid=also)))
+        if fc.from_languages:
+            self.lang_choices += out
         return out
 
     def feats_of(self, fc):
@@ -352,6 +361,31 @@ class _Resolver:
                                        a.points if isinstance(a, AsiPoints) else a.choose, list(a.from_), level,
                                        answered_by="increases", asi=a, increase_from=rid(owner_entry) + suffix))
 
+    def item_choices(self, e, cid, options, ch):
+        """The item choices inside the picked equipment option ("a Musical Instrument of your
+        choice"): each is its own creation-only key, <owner>/<cid>/<option>-<n> (n counts the
+        option's item choices, from 1), picking `choose` item rules_ids from its list. Offered
+        only once the option is picked."""
+        if not ch.answer or len(ch.answer) != 1:
+            return
+        opt = next((o for o in options if o.id == ch.answer[0]), None)
+        if opt is None:
+            return
+        n = 0
+        for ref in opt.items:
+            if isinstance(ref, ItemChoice):
+                n += 1
+                self.add_choice(Choice(f"{rid(e)}/{cid}/{opt.id.lower()}-{n}", rid(e),
+                                       f"{e.name}: {cid.replace('-', ' ')} {opt.id}, item choice {n}", ref.choose,
+                                       [self.item_rid(x) for x in ref.from_], 1, creation_only=True))
+
+    def item_rid(self, id_):
+        for kind in ITEM_KINDS:
+            e = self.rules.get(kind, id_)
+            if e is not None:
+                return rid(e)
+        return id_
+
     def as_rid(self, kind, id_):
         e = self.rules.get(kind, id_)
         return rid(e) if e is not None else id_
@@ -385,8 +419,9 @@ class _Resolver:
             for x in ch.answer or []:
                 self.r.tools.add(x.split(":")[-1])
         if k.starting_equipment:
-            self.add_choice(Choice(f"{rid(k)}/starting-equipment", rid(k), f"{k.name}: starting equipment", 1,
-                                   [o.id for o in k.starting_equipment], 1, creation_only=True))
+            ch = self.add_choice(Choice(f"{rid(k)}/starting-equipment", rid(k), f"{k.name}: starting equipment", 1,
+                                        [o.id for o in k.starting_equipment], 1, creation_only=True))
+            self.item_choices(k, "starting-equipment", k.starting_equipment, ch)
         # class features by table row (a feature listed again is gained again). Whether a choice
         # key gets @<level> depends on the whole table, so levelling up adds keys, never renames one
         at_levels = {}
@@ -437,8 +472,9 @@ class _Resolver:
         self.note_edition(bg, "background")
         self.grant(bg, rid(bg), bg.grants, 1, "", bg.name)
         if bg.equipment:
-            self.add_choice(Choice(f"{rid(bg)}/equipment", rid(bg), f"{bg.name}: equipment", 1,
-                                   [o.id for o in bg.equipment], 1, creation_only=True))
+            ch = self.add_choice(Choice(f"{rid(bg)}/equipment", rid(bg), f"{bg.name}: equipment", 1,
+                                        [o.id for o in bg.equipment], 1, creation_only=True))
+            self.item_choices(bg, "equipment", bg.equipment, ch)
         for f in bg.features:
             self.feature(bg, f, f.level, "background")
             self.do_feature(bg, f, f.level, False, f"{bg.name}: {f.name}", "background")
@@ -485,12 +521,26 @@ class _Resolver:
                                          and x.id != "common"], 1))
             for x in ch.answer or []:
                 self.r.languages.add(x.split(":")[-1])
+        self.language_choices()
         self.defaults()
         self.check_increases()
         self.check_proficient_picks()
         if self.check_fields:
             self.check_character()
         return self.r
+
+    def language_choices(self):
+        """from_languages choices (Deft Explorer): the languages offered leave out those the
+        character already knows from everything else; a pick it already knows is a conflict. Run
+        before defaults(), so a default language picked here opens the default's own choice."""
+        known = set(self.r.languages)
+        for ch in self.lang_choices:
+            ch.allowed = [x for x in ch.allowed if x.split(":")[-1] not in known]
+            for p in ch.answer or []:
+                lid = p.split(":")[-1]
+                if lid in known and not ch.ruled:
+                    self.conflict("language", f"{ch.key}: {p} is already known from elsewhere")
+                self.r.languages.add(lid)
 
     def defaults(self):
         """Choose.default grants (languages): the default, unless the character already knows it;
@@ -513,6 +563,8 @@ class _Resolver:
             key = f"{owner}/{fc.id}{suffix}"
             chs = [self.add_choice(Choice(key, owner, label, fc.choose or 1, self.allowed(fc, e, level), level,
                                           also_valid=self.feats_of(fc) if fc.from_feats is not None else frozenset()))]
+            if fc.from_languages:
+                self.lang_choices += chs
         else:
             chs = self.offer(e, f, fc, level, False, label)
         for ch in chs:
@@ -532,9 +584,20 @@ class _Resolver:
         if not ch.answer:
             return
         opts = {o.id: o for o in fc.options}
+        listed = {o.id: o for o in (self.cls.options if self.cls is not None else [])
+                  if fc.from_options and o.list == fc.from_options}
         suffix = f"@{ch.level}" if ch.key.endswith(f"@{ch.level}") else ""
         for p in ch.answer:
-            if p in opts:
+            if listed and p.startswith(ch.owner + "/"):
+                p = p[len(ch.owner) + 1:]
+            if p in listed:
+                # a picked option-list option (Metamagic, Eldritch Invocations) is a feature of its
+                # own, with the rules_id <owner>/<option id>, so it gets a library card
+                o = listed[p]
+                self.r.features.append(Feature(f"{ch.owner}/{o.id}", o.name, ch.level, "class", self.cls.source,
+                                               self.rules.edition(self.cls)))
+                self.grant(self.cls, f"{ch.owner}/{o.id}", o.grants, ch.level, suffix, f"{ch.label}: {o.name}")
+            elif p in opts:
                 o = opts[p]
                 self.grant(e, f"{ch.owner}/{o.id}", o.grants, ch.level, suffix, f"{ch.label}: {o.name}")
                 for lv, ids in o.always_prepared.items():
@@ -552,7 +615,7 @@ class _Resolver:
             elif fc.from_tools and ":tool:" in p:
                 self.r.tools.add(p.split(":")[-1])
             elif fc.from_languages and ":language:" in p:
-                self.r.languages.add(p.split(":")[-1])
+                pass                       # added by language_choices(), once the rest is known
 
     def add_uses(self, e, f, u):
         if u.count is not None:
@@ -805,7 +868,7 @@ class _Resolver:
             self.conflict("always-prepared", f"{n_}: listed with domain: true, but nothing makes it always prepared")
         top = max(s["slots"]) if s["slots"] else 0
         for x in list(sc.cantrips) + list(sc.spells):
-            if x.source:
+            if x.source or getattr(x, "domain", False):      # always prepared (a subclass's spells): any list
                 continue
             sp = self.rules.by_name("spell", x.name)
             if sp is None:

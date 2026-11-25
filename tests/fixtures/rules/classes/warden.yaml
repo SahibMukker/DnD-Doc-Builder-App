@@ -251,7 +251,8 @@ features:
   name: Lantern Bearer
   level: 1
   text:
-  - You carry a lantern that sheds bright light for 20 feet.
+  - You carry a lantern that sheds Bright Light in a 20-foot radius and Dim Light for an additional 20 feet. Lighting or dousing it takes a Bonus Action.
+  - The lantern is your Spellcasting Focus for your Warden spells, and you must hold it in one hand to use it that way.
   choices:
   - id: warden-order
     choose: 1
@@ -259,16 +260,17 @@ features:
     - id: keeper
       name: Keeper
       text:
-      - You keep the light for others.
+      - When you use Kindle on a creature other than yourself, it regains additional Hit Points equal to your Proficiency Bonus.
     - id: wanderer
       name: Wanderer
       text:
-      - You carry the light ahead.
+      - While your lantern is lit, you have Advantage on Wisdom (Survival) checks to find a path or to follow tracks.
 - id: kindle
   name: Kindle
   level: 2
   text:
-  - As a Bonus Action, you restore a little health.
+  - As a Bonus Action, you touch a creature within 5 feet of you with the flame of your lantern. The creature regains Hit Points equal to 1d6 plus your Wisdom modifier (minimum of 1 Hit Point). Kindle expends no spell slot.
+  - You can use this feature the number of times shown for your Warden level in the Kindle column of the Warden Features table, and you regain all expended uses when you finish a Long Rest.
   uses:
     from_table: kindle
     recharge: long
@@ -301,19 +303,20 @@ options:
   list: ward-techniques
   name: Bright Ward
   text:
-  - Your ward glows.
+  - When you restore Hit Points to a creature with Kindle or a Warden spell, the first attack roll made against that creature before the start of your next turn has Disadvantage.
 - id: deep-ward
   list: ward-techniques
   name: Deep Ward
   prerequisite: Level 5+ Warden
   text:
-  - Your ward reaches deep water.
+  - While a creature is warded by your *Lantern Ward*, it can breathe underwater and has a Swim Speed equal to its Speed.
 - id: steady-ward
   list: ward-techniques
   name: Steady Ward
   repeatable: true
   text:
-  - Your ward holds a moment longer.
+  - When you cast *Lantern Ward*, its duration is 1 hour instead of 10 minutes.
+  - Each additional time you take this technique, the duration increases by 1 hour.
 spell_list:
   0:
   - glimmer
