@@ -127,21 +127,21 @@ def verify(rep: ConsistencyReport, secs, playbook=None) -> list[Checked]:
 
 
 def triggers(checked, playbook, specs) -> list[tuple[str, str]]:
-    """(slot, note) for each section that contradicts a playbook field (a checked finding), once per
-    section: V7 regenerates it with the note. Contradictions between two sections aren't here."""
+    """(slot, note) for each section that contradicts playbook fields (checked findings): one note per
+    section with every field it contradicts, so V7 regenerates it once. Contradictions between two
+    sections aren't here."""
     from ..characters.playbook import lines
     fields = dict(lines(playbook)) if playbook else {}
-    out, seen = [], set()
+    by_slot: dict[str, list[str]] = {}
     for c in checked:
         f = c.finding
-        if not c.verified or f.section_b != PLAYBOOK or f.playbook_field not in fields:
+        if not c.verified or f.section_b != PLAYBOOK or f.playbook_field not in fields or f.section_a not in specs:
             continue
-        if f.section_a not in specs or f.section_a in seen:
-            continue
-        seen.add(f.section_a)
-        out.append((f.section_a, f"Playbook `{f.playbook_field}`: {fields[f.playbook_field]} Follow it: the last "
-                                 f"version said \"{f.sentence_a}\", which contradicts it."))
-    return out
+        part = (f"Playbook `{f.playbook_field}`: {fields[f.playbook_field]} Follow it: the last version said "
+                f"\"{f.sentence_a}\", which contradicts it.")
+        if part not in by_slot.setdefault(f.section_a, []):
+            by_slot[f.section_a].append(part)
+    return [(slot, " ".join(parts)) for slot, parts in by_slot.items()]
 
 
 def check(client, subject, slot="guide.summary", folder=None):

@@ -412,7 +412,7 @@ def _consistency(subj, a, d, res, rules):
     print("\n".join(V7.lines(checked, rep)))
     print(f"run cost: ${client.spent:.4f}")
     pb = P.playbook_body(subj)
-    triggered = V7.triggers(checked, pb, P.slot_specs())
+    triggered = [] if getattr(a, "no_regen", False) else V7.triggers(checked, pb, P.slot_specs())
     for slot, note in triggered:
         print(f"== V7 triggered: {slot} contradicts the playbook; regenerated once with the note: {note}")
         _write_slot(subj, slot, a, d, res, rules, extra_notes=[note], cli_notes=False)
@@ -568,6 +568,7 @@ def add_parsers(sub):
     q.add_argument("--force", action="store_true", help="also replace a locked (hand-edited) section; asks y/N")
     q.add_argument("--effort", choices=("low", "medium", "high"), help="the sections' effort for this run (not V6's)")
     q.add_argument("--consistency", action="store_true", help="only V7, the consistency check of every section")
+    q.add_argument("--no-regen", action="store_true", help="with --consistency: report only (no V7-triggered regeneration)")
     g = q.add_mutually_exclusive_group()
     g.add_argument("--playbook", metavar="FILE", help="write from this playbook instead of the folder's (a dry run's)")
     g.add_argument("--no-playbook", action="store_true", help="write without a playbook (tests only)")

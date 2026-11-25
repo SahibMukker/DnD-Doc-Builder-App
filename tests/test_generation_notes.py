@@ -75,3 +75,17 @@ def test_v7_regenerates_a_section_that_contradicts_the_playbook(wren, monkeypatc
     regen = f.sent[1]["messages"][0]["content"]
     assert f"Playbook `position.decision`: {pos}" in regen and f'"{front}"' in regen
     assert len(f.sent) == 3                                 # V7, then guide.combat twice (a retry); summary never
+
+
+def test_every_playbook_finding_of_a_section_goes_into_its_one_regeneration():
+    """Step 13: V7 found three contradictions in Elias's guide.combat; the regeneration must carry all of them."""
+    from dnd_doc_builder.generation import consistency as V7
+    from dnd_doc_builder.generation.pack import slot_specs
+    mk = lambda field, sa: V7.Checked(V7.Finding(topic="x", section_a="guide.combat", sentence_a=sa, section_b="playbook",
+                                                 sentence_b="-", playbook_field=field, why="-"), True)
+    other = V7.Checked(V7.Finding(topic="x", section_a="guide.tips", sentence_a="a", section_b="guide.combat",
+                                  sentence_b="b", playbook_field="", why="-"), True)
+    got = V7.triggers([mk("position.decision", "Stand at the front."), mk("off_turn.decision", "Save it."), other],
+                      PLAYBOOK_BODY, slot_specs())
+    assert [s for s, _ in got] == ["guide.combat"]
+    assert "`position.decision`" in got[0][1] and "`off_turn.decision`" in got[0][1]
