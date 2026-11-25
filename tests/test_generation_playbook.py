@@ -236,4 +236,4 @@ def test_wrens_playbook_is_its_stored_replay():
     assert PBF.state_of(PBF.path_of(WREN), d, r, rules).state == WRENS_PLAYBOOK
 
 
-WRENS_PLAYBOOK = "stale"        # step 10b completed the fixture's rules text; 10e regenerates it
+WRENS_PLAYBOOK = "generated-current"      # step 10e: regenerated from the completed fixture text
