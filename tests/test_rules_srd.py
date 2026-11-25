@@ -132,7 +132,7 @@ def test_counts_per_kind(rules):
         counts[e.kind] = counts.get(e.kind, 0) + 1
     assert counts == {"class": 12, "subclass": 12, "species": 9, "background": 4, "feat": 17, "spell": 339,
                       "weapon": 38, "armour": 13, "gear": 91, "tool": 39, "pack": 7, "condition": 15,
-                      "language": 19, "rule": 77}
+                      "language": 19, "rule": 81}
     gear = rules.all("gear")
     assert sum(1 for g in gear if not g.category) == 75            # the Adventuring Gear table, packs aside
     assert sorted({g.category for g in gear if g.category}) == ["Ammunition", "Arcane Focus", "Druidic Focus",
@@ -379,13 +379,24 @@ def test_rules_of_play(rules):
         "one-spell-with-a-spell-slot-per-turn"}
     # the glossary sweep: every glossary term the generated texts or their packs use
     assert {"heroic-inspiration", "advantage", "disadvantage", "resistance", "cover", "critical-hit",
-            "expertise", "grappling", "saving-throw", "damage-types"} <= set(r) and len(r) == 77
+            "expertise", "grappling", "saving-throw", "damage-types"} <= set(r) and len(r) == 81
     assert (r["cone"].tag, r["burning"].tag, r["friendly"].tag) == ("Area of Effect", "Hazard", "Attitude")
     assert sorted(e.id for e in r.values() if e.tag == "Action") == [
         "attack", "dash", "disengage", "dodge", "help", "hide", "influence", "magic", "ready", "search", "study",
         "utilize"]
     assert "The DC equals 10 or half the damage taken (round down), whichever number is higher, up to a maximum "            "DC of 30." in r["concentration"].text[2]
     assert (r["concentration"].page, r["one-spell-with-a-spell-slot-per-turn"].page) == (179, 105)
+    # step 10c: the spell components and the hands they use (Spells chapter, "Casting Spells")
+    assert [r[x].name for x in ("components", "verbal-v", "somatic-s", "material-m")] == [
+        "Components", "Verbal (V)", "Somatic (S)", "Material (M)"]
+    assert r["somatic-s"].text == ["A Somatic component is a forceful gesticulation or an intricate set of gestures. "
+                                   "A spellcaster must use at least one of their hands to perform these movements."]
+    m = r["material-m"]
+    assert m.pages == [105, 106] and len(m.text) == 2 and "Duration" not in " ".join(m.text)
+    assert "but it can be the same hand used to perform Somatic components, if any." in m.text[0]
+    assert m.text[1].endswith("to use a Spellcasting Focus, you must hold it unless its description says otherwise "
+                              "(see “Equipment” for descriptions).")
+    assert len(r["components"].text) == 1 and "A Verbal component is" not in r["components"].text[0]
 
 
 def test_a_rule_heading_must_round_trip(srd_pdf):

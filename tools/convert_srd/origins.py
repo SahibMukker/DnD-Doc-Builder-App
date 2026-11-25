@@ -314,8 +314,8 @@ def conditions():
 
 # ---------------------------------------------------------------- rules of play (Phase 3b)
 # The Rules Glossary entries the documents explain (a turn, concentration, resting, healing, and
-# every term the generated texts use), by their printed heading, and the one chapter rule they need
-# that isn't a glossary entry.
+# every term the generated texts use), by their printed heading, and the chapter rules they need
+# that aren't glossary entries (one spell slot per turn; the spell components and the hands they use).
 RULE_HEADINGS = (
     "Action", "Bonus Action", "Reaction",
     "Attack [Action]", "Dash [Action]", "Disengage [Action]", "Dodge [Action]", "Help [Action]", "Hide [Action]",
@@ -333,7 +333,10 @@ RULE_HEADINGS = (
     "Ritual", "Save", "Saving Throw", "Skill", "Speed", "Spell", "Spellcasting Focus", "Stable", "Surprise",
     "Swim Speed", "Weapon",
 )
-RULE_SECTIONS = (("One Spell with a Spell Slot per Turn", 105),)    # (heading, PDF page): Spellcasting chapter
+# (heading, PDF pages, heading size): the Spells chapter. A section's text runs to the next heading of any
+# size, so "Components" is its own paragraph and "Material (M)" stops at "Duration" on p. 106.
+RULE_SECTIONS = (("One Spell with a Spell Slot per Turn", (105,), 12), ("Components", (105,), 14),
+                 ("Verbal (V)", (105,), 12), ("Somatic (S)", (105,), 12), ("Material (M)", (105, 106), 12))
 
 
 def _rule(head, body, name, tag=None):
@@ -352,11 +355,13 @@ def rules():
     if missing:
         raise ConvertError(f"Rules Glossary: no entry {missing}")
     out = [got[h] for h in RULE_HEADINGS]
-    for heading, page in RULE_SECTIONS:
-        hit = [(h, b) for h, b in entries(stream.lines([page])) if h.text.strip() == heading]
+    for heading, pages, size in RULE_SECTIONS:
+        hit = [(h, b) for h, b in entries(stream.lines(list(pages)), size) if h.text.strip() == heading]
         if len(hit) != 1:
-            raise ConvertError(f"p. {page}: {len(hit)} headings {heading!r}")
-        out.append(_rule(*hit[0], heading))
+            raise ConvertError(f"pp. {pages}: {len(hit)} headings {heading!r}")
+        head, body = hit[0]
+        stop = next((i for i, ln in enumerate(body) if ln.heading()), len(body))
+        out.append(_rule(head, body[:stop], heading))
     return out
 
 

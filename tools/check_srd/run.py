@@ -141,8 +141,8 @@ def check(entry: dict, pages, checks=CHECKS) -> list[Problem]:
         elif entry["kind"] == "rule":
             # name + tag round-trip to the printed heading (Rules Glossary or a chapter section)
             ours = statlines.rule_heading(entry)
-            if not statlines.pdf_has_heading(ours, pages):
-                out.append(Problem(key, "statline", "heading", ours, "(no 12 pt heading reads so)", pg))
+            if not any(statlines.pdf_has_heading(ours, pages, size) for size in (12, 14)):
+                out.append(Problem(key, "statline", "heading", ours, "(no 12 or 14 pt heading reads so)", pg))
         if entry["kind"] == "subclass":
             for f in entry.get("features", []):
                 for ch in f.get("choices", []):
