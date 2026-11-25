@@ -211,6 +211,10 @@ Key paths:
   layer (Phase 2b); nothing from it is ever committed.
 - SRD attribution: exact wording in `LICENSE-SRD` / `README.md`. Don't add any other attribution
   to Wizards. "5E compatible" / "compatible with fifth edition" is allowed.
+- **Private terms in unpushed commits** (standing rule): if a commit that hasn't been pushed contains
+  a private term (a real name, campaign lore, any part of the key), you may rewrite it to remove the
+  term before pushing. Report what you rewrote, with the old and new hashes. Never rewrite history
+  that has already been pushed.
 
 ## The identical-rebuild test (Phase 1, kept green)
 Rebuilding Elias must produce documents **identical** to the approved PDFs in
