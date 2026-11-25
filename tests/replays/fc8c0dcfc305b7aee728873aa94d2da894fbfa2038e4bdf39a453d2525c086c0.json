@@ -1,17 +1,17 @@
 {
  "date": "2026-11-24",
- "key": "abc920debfc704a0582f4d02df6ec71e23f136db50e11726a301d52b15384805",
+ "key": "fc8c0dcfc305b7aee728873aa94d2da894fbfa2038e4bdf39a453d2525c086c0",
  "model": "claude-sonnet-5-5",
  "response": {
   "container": null,
   "content": [
    {
-    "text": "{\"blocks\":[{\"kind\":\"para\",\"text\":\"{{short}} is a {{species}} {{class_name}} of the {{subclass_name}}, a Ferryhand who now carries the light for travellers. Your Wisdom of {{score.wis}} drives the spellcasting: spell save DC {{dc}}, {{sgn(atk)}} to hit with spells. {{short}} grew up on a river ferry and can't leave a lantern unlit, and the ideal she holds is that every crossing ends on the far bank. That makes you the one who gets people across: you keep allies on their feet and keep the lantern burning.\",\"title\":\"\",\"items\":[],\"header\":[],\"rows\":[]},{\"kind\":\"para\",\"text\":\"Read this guide in order the first time. \\\"Playing in combat\\\" and \\\"Playing outside combat\\\" tell you what to do on a turn and between fights. \\\"Gear\\\" and \\\"Stats and feats\\\" explain what is on your sheet. \\\"Build paths\\\" and the level-by-level checklist look ahead to your next choices. Keep \\\"Quick-glance summary\\\" open at the table.\",\"title\":\"\",\"items\":[],\"header\":[],\"rows\":[]}],\"grounded_in\":[\"fixture:class:warden\",\"fixture:subclass:lantern-path\",\"fixture:species:fenling\",\"fixture:background:ferryhand\"],\"reviewer_notes\":\"Drive taken only from the player's story fields (ideals, flaws, backstory). Role (supporter who heals and keeps the light) is inferred from Mend/Kindle/Keeper's Watch; no playbook was given. Long Rest reference not used.}\"}",
+    "text": "{\"blocks\":[{\"kind\":\"para\",\"text\":\"{{short}} is a {{species}} Warden of the Lantern Path, a Ferryhand who now carries the light for travellers. Raised on a river ferry, {{short}} is quiet on the water and loud on land. The player's own words give the drive: every crossing ends on the far bank, and a lantern is never left unlit. That makes {{short}} a keeper of the group, with a lantern in hand, healing close by and spells that guard whoever stands in the light.\",\"title\":\"\",\"items\":[],\"header\":[],\"rows\":[]},{\"kind\":\"para\",\"text\":\"Use this guide as a companion to the sheet. \\\"Playing in combat\\\" and \\\"Playing outside combat\\\" tell you what to do on a turn and between fights. \\\"Gear\\\" and \\\"Stats and feats\\\" cover what {{short}} carries and where the numbers come from. \\\"Build paths\\\" looks ahead to the next choices, and the level-by-level checklist tracks what arrives when. Keep the tips section and the quick-glance summary open at the table for fast reference.\",\"title\":\"\",\"items\":[],\"header\":[],\"rows\":[]}],\"grounded_in\":[\"fixture:class:warden\",\"fixture:subclass:lantern-path\",\"fixture:species:fenling\",\"fixture:background:ferryhand\"],\"reviewer_notes\":\"Drive comes only from the player's story fields (ideals, flaws, backstory). Kept the intro to who and how-to-use; no rules numbers stated. The playbook is absent, so no role is claimed beyond what the pack states.\"}",
     "type": "text"
    }
   ],
   "diagnostics": null,
-  "id": "msg_011ChNicghqQv1CHZyxMHvv8",
+  "id": "msg_011ChNjgnzqakFgHqbA45jei",
   "model": "claude-sonnet-5-5",
   "role": "assistant",
   "stop_details": null,
@@ -21,13 +21,13 @@
   "usage": {
    "cache_creation": {
     "ephemeral_1h_input_tokens": 0,
-    "ephemeral_5m_input_tokens": 35543
+    "ephemeral_5m_input_tokens": 36554
    },
-   "cache_creation_input_tokens": 35543,
+   "cache_creation_input_tokens": 36554,
    "cache_read_input_tokens": 0,
    "inference_geo": "global",
    "input_tokens": 223,
-   "output_tokens": 531,
+   "output_tokens": 514,
    "output_tokens_details": {
     "thinking_tokens": 0
    },

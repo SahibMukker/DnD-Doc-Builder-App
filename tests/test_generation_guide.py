@@ -157,12 +157,12 @@ def test_wrens_sections_are_their_stored_replays_through_the_mapper():
 
 
 def test_wrens_content_status(capsys):
-    """Step 10: her playbook is current, and the 12 sections written before it are stale (D16: the
-    playbook is in their inputs). Step 12 regenerates them from it."""
+    """Step 10b: the fixture's rules text was completed, so her playbook and the 12 sections are stale
+    (the sections also because the playbook is in their inputs, D16). Steps 10e and 12 regenerate them."""
     assert main(["content", "status", str(WREN), "--private", str(FIX / "rules"),
                  "--campaigns", str(FIX / "campaigns")]) == 0
     out = capsys.readouterr().out
-    assert "1 generated-current, 12 stale" in out and "playbook.yaml" in out and "locked" not in out
+    assert "13 stale" in out and "playbook.yaml" in out and "locked" not in out
 
 
 @pytest.mark.slow

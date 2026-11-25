@@ -233,4 +233,7 @@ def test_wrens_playbook_is_its_stored_replay():
     assert GP.body(out) == data["playbook"] and text_hash(data["playbook"]) == g["text_sha256"]
     subj = P.locate(str(WREN))
     *_, (d, c, rules, r, ch) = P.character_layer(subj, with_playbook=False)
-    assert PBF.current(PBF.path_of(WREN), d, r, rules) == (True, "generated-current")
+    assert PBF.state_of(PBF.path_of(WREN), d, r, rules).state == WRENS_PLAYBOOK
+
+
+WRENS_PLAYBOOK = "stale"        # step 10b completed the fixture's rules text; 10e regenerates it
