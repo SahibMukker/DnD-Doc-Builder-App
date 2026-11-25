@@ -353,14 +353,14 @@ def test_v4_a_cards_templates_are_checked_by_name(srd):
 @pytest.mark.slow
 def test_v5_a_build_with_a_wrong_number_fails_and_a_rule_constant_passes(combat_v5):
     combat = combat_v5
-    bad = output(long_para(), blk("bullets", items=["With the shield up, your AC {{ac + 1}} holds."]))
+    turn = blk("numbered", items=["Kindle first, as a bonus action.", "Otherwise, Spark."])   # guide.combat's required part
+    bad = output(long_para(), turn, blk("bullets", items=["With the shield up, your AC {{ac + 1}} holds."]))
     msgs = check(combat, bad, "V5")
-    assert [m.what for m in msgs] == ["AC 16"]
-    literal = output(long_para(), blk("bullets", items=["A hit makes you roll a DC 10 Constitution save."]))
-    assert not check(combat, literal, "V3")                    # 10 is no derived value of Wren's: V3 passes ...
-    assert [m.what for m in check(combat, literal, "V5")] == ["DC 10"]       # ... but check_math flags it
-    marked = output(long_para(), blk("bullets", items=["A hit makes you roll a DC {{const(10)}} Constitution save."]))
-    assert V.validate(combat, marked) == [] or not V.errors(V.validate(combat, marked))
+    assert [m.what for m in msgs] == ["AC 16"]                 # a template, but the wrong number: the build shows it
+    literal = output(long_para(), turn, blk("bullets", items=["A hit makes you roll a DC 10 Constitution save."]))
+    assert check(combat, literal, "V3")                        # since step 6 V3 stops a literal in a check_math context
+    marked = output(long_para(), turn, blk("bullets", items=["A hit makes you roll a DC {{const(10)}} Constitution save."]))
+    assert not V.errors(V.validate(combat, marked))            # a rule constant passes V3 and V5
 
 
 def test_v5_doesnt_run_for_a_card_and_warns_without_base_layouts(combat, srd):

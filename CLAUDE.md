@@ -18,8 +18,8 @@ subclasses, 9 species, 4 backgrounds, 17 feats, 339 spells, 15 conditions, the e
 added cross-reference checks, `rules_id` on library cards, the fixture's rules layer and the
 private layer (book stubs checked against the PHB by `tools/check_private`). Spot check: 25 / 25
 (docs/spot-check-phase2.md).
-**Phase 3a done; next: 3b (needs the API key).** Phase 3a (characters from rules; merged Nov 23
-2026, `d3d40dc`) built the
+**Phase 3b done; next: 3c (import the two other party characters).** Phase 3a (characters from
+rules; merged Nov 23 2026, `d3d40dc`) built the
 character.yaml model and schema (`build` as rules_ids, ability method / base / increases,
 `choices` by key, `rulings`, `companions`), the resolver (features, grants, spellcasting, open
 choices, conflicts, rulings needed, edition notes), `characters new` from an answers file, the
@@ -28,9 +28,12 @@ and locks (`content status`), and `characters level-up` with diff + confirm. Eli
 are migrated (his documents unchanged). Step 0 added the resolver's rules data: ASI / Epic Boon /
 Expertise / Weapon Mastery choices, SRD feat grants and choices, the language tables; step 8 the
 page basis of private sources. Open: Elias's Celestial is recorded `by: player` until the DM rules.
-Next: **Phase 3b** (the Claude layer: library cards and guide sections written from rules
-entries, into the named slots, stamped as generated), which **needs the API key**; then 3c
-(the two other party characters from their PDFs).
+Phase 3b (the Claude layer; branch `phase-3b-claude`, not merged until reviewed) added the
+Claude API client (ledger, caps, consent guard, record / replay), the layered grounding pack,
+validators V1-V7, the style guide (v4), 31 library cards and 6 library guide sections, the
+playbook (D16) and the guide writer; Wren's playbook and twelve sections are generated and
+committed, and Elias had a dry run. `docs/GENERATION.md` describes all of it. Next: **3c**, the
+importer for the two other party characters' PDFs.
 
 ## Repo layout
 ```
@@ -62,12 +65,20 @@ dnd-doc-builder/
     check_math.py      derived numbers, AC / HP / Hit Dice checks, stale-number scan of the PDFs (pypdf)
     limits.py          40 KB warning for character data files
     paths.py           fonts, field map, resources folder, blank sheet
-    cli.py             `dnd-doc-builder render | fill-official | carry-over | check-math | validate | schema | format | rules | check-library | characters | content`
+    cli.py             `dnd-doc-builder render | fill-official | carry-over | check-math | validate | schema | format | rules | check-library | characters | content | claude`
     characters/        Phase 3a: models.py (character.yaml, choice keys), check.py (build / abilities checks),
                        resolve.py (the resolver), create.py (`characters new`), layouts.py (base layouts,
                        data-driven blocks, missing pieces), sections.py (generated sections: hashes, locks,
                        status), levelup.py (`characters level-up`), cli.py
     layouts/base/      the base layouts (package data): v2/, guide/ (_doc.yaml + section files), official.yaml
+    characters/playbook.py  Phase 3b: playbook.yaml (D16), the tactical decisions a character's sections follow
+    generation/        Phase 3b, the Claude layer (docs/GENERATION.md): client.py (API, caps, ledger, replay),
+                       config.py + generation.yaml (models, effort, prices, caps), consent.py (D13), pack.py
+                       (the grounding pack's layers), schema.py + mapper.py (D10), validators.py (V1-V5),
+                       claims.py (V6), consistency.py (V7), playbook.py, notes.py (review notes), thin.py,
+                       cards.py (T1), guide.py (T2), run.py (the retry policy), style.md, slots.yaml, static/
+    library/           Phase 3b: the committed SRD card library (features/, guide/), written by `claude card` /
+                       `claude library-guide`; read by base-layout characters
     rules/             rules data (Phase 2): models.py (pydantic, every kind), loader.py (registry, layers,
                        replaces:), check.py (rules validate/show/search, name resolution, check-library),
                        xref.py (cross-reference checks)
@@ -232,8 +243,8 @@ test_level_shift.py); the include test guide matches its snapshots (test_include
 fixture character matches `tests/fixtures/snapshots/` (test_fixture.py).
 
 ## Known issues to carry
-- Elias's docs and `campaign.yaml` misspell a party character's name. Fix at Elias's next update,
-  not before (it would break the identical-rebuild test).
+- Elias's docs and `campaign.yaml` misspell another party character's name (a letter missing). Fix it
+  at Elias's next update, not before (it would break the identical-rebuild test).
 - Elias's own guide sections 2-4 (cleric, Life Domain, Aasimar) are hand-personalised copies of the
   library sections, with literal numbers in their tables (HP by level, healing averages, Revelation
   tiers). The include versions in `content-1b/library/guide/` template all of them; switching
