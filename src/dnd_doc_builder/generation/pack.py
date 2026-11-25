@@ -301,7 +301,38 @@ def exemplars(subject: Subject) -> list[str]:
     return [Path(p).read_text(encoding="utf-8") for p in subject.exemplar_sources]
 
 
+_LOAD_CACHE: dict = {}
+
+
+def _fingerprint(folders) -> tuple:
+    out = []
+    for f in folders:
+        p = Path(f) if f else None
+        if p is not None and p.exists():
+            for x in sorted(p.rglob("*")):
+                if x.is_file():
+                    st = x.stat()
+                    out.append((str(x), st.st_size, st.st_mtime_ns))
+    return tuple(out)
+
+
 def _load(subject: Subject):
+    """The character loaded and resolved, once per process for the same files (step 14: the packs, the
+    validators' context and the writers each load it; the key is every file's path, size and mtime under
+    the folders it reads, as the rules loader's cache). The character data is a copy each time."""
+    import copy
+    folders = [subject.folder, *subject.library_dirs, *subject.campaign_dirs, *subject.private]
+    key = (str(subject.folder), _fingerprint(folders))
+    hit = _LOAD_CACHE.get(key)
+    if hit is None:
+        if len(_LOAD_CACHE) > 16:
+            _LOAD_CACHE.clear()
+        hit = _LOAD_CACHE[key] = _load_uncached(subject)
+    d, *rest = hit
+    return (copy.deepcopy(d), *rest)
+
+
+def _load_uncached(subject: Subject):
     from ..characters.layouts import context_for, uses_base
     from ..characters.models import CharacterFile
     from ..characters.resolve import resolve

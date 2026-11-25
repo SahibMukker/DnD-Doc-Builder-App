@@ -214,3 +214,18 @@ def test_the_catalogue_covers_the_evaluator(wren):
     assert ns - listed - official - TEMPLATE_HELPERS - {"warden_level"} == set()
     assert listed - {"<class>_level"} <= ns                       # nothing listed that doesn't exist
     assert {h.split("(")[0] for h, _ in HELPERS} | {"max", "min", "floor", "ceil"} >= TEMPLATE_HELPERS - {"max", "min", "floor", "ceil"}
+
+
+def test_the_character_load_is_cached_until_a_file_changes(tmp_path):
+    """Step 14: _load is memoized on the files' path, size and mtime; an edit is seen at once."""
+    subj = make_wren(tmp_path / "w")
+    a = P.character_layer(subj)[0]
+    assert P.character_layer(subj)[0] == a                                    # the same files: the same layer
+    p = subj.folder / "character.yaml"
+    p.write_text(p.read_text(encoding="utf-8").replace("Raised on a river ferry.", "Raised on a canal barge."),
+                 encoding="utf-8")
+    b = P.character_layer(subj)[0]
+    assert "Raised on a canal barge." in b and "Raised on a river ferry." not in b
+    d1 = P._load(subj)[0]
+    d1["name"] = "changed by a caller"
+    assert P._load(subj)[0]["name"] != "changed by a caller"                  # each caller gets a copy
