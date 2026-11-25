@@ -110,7 +110,7 @@ def test_claude_playbook_writes_a_stamped_current_playbook(wren, monkeypatch, ca
     assert f.sent[0]["output_config"]["format"]["schema"] == GP.SCHEMA
     assert "# The playbook (this" not in json.dumps(f.sent[0]["system"])                 # its own pack holds none
     out = capsys.readouterr().out
-    assert "V6: 12 claims" in out
+    assert "V6: 12 claims" in out and out.index("thin entries in wren-example: none") < out.index("attempt 1")
     assert main(["content", "status", str(wren), "--private", str(P.FIXTURES / "rules"),
                  "--campaigns", str(P.FIXTURES / "campaigns")]) == 0
     assert "playbook.yaml  generated-current  (playbook)" in capsys.readouterr().out

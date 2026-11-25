@@ -107,7 +107,8 @@ def test_a_contradicted_claim_is_retried_with_the_quote_and_then_passes(rules, p
     retry = fake.sent[2]["messages"][-1]["content"]
     assert "V6 error at claim [2]" in retry and q in retry
     claim_req = fake.sent[1]
-    assert claim_req["system"] == fake.sent[0]["system"]                      # the same pack: the same cache
+    assert claim_req["system"] == fake.sent[0]["system"][:-1]                 # the same pack, without its task
+    assert "Your task" in fake.sent[0]["system"][-1]["text"]                   # layer: the same cached prefix
     assert claim_req["output_config"]["format"]["schema"] == V6.CLAIM_SCHEMA
     assert claim_req["output_config"]["effort"] == "medium"
     assert "# The section" in claim_req["messages"][0]["content"]

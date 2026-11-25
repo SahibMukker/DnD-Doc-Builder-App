@@ -65,3 +65,21 @@ has), `concentration_plan`, `combat_mode` (`default`, `switch_when`), `off_turn`
   and counts as current; `claude guide` refuses to run when the playbook is missing or stale (`--playbook
   FILE` for another one, `--no-playbook` for tests only).
 - **V7** also reports any section sentence that contradicts the playbook, naming the field.
+
+## The pack's layers and the cache (step 10d)
+
+Shared layers first, so that every task shares one cached prefix (up to 4 breakpoints, all used by a
+card): **static** (the style guide, the validators, the template catalogue, the 81 SRD rules of play and
+15 conditions: the same for every task) → a card's **class** layer (the owner's features, one cache per
+owner) → **subject** (the character, or a card's entry) → **task** (the task's own instructions and output
+contract) → **section** (the user message, never cached). The claim check (V6) and the consistency check
+(V7) send the static and subject layers without the task layer, with their own instructions in the user
+message, so they read the cache the call they check wrote.
+
+## The thin-entry report (step 10d)
+
+`claude thin <slug | rules_id ...>` (no API call), and before every `claude playbook` and `claude guide`
+call: the rules entries in the pack whose text is too thin to ground advice on (thin text, no action
+type for a trigger on someone else's act, no amount, no recovery, scaling without numbers;
+`generation/thin.py`). It never blocks. On the SRD it lists 2 of 393 entries (known false positives:
+Use Magic Device, Dispel Magic).

@@ -10,6 +10,7 @@
                                      a character's playbook (D16): the decisions its sections follow
   claude guide <slug> [--section SLOT] [--write] [--force] [--note TEXT] [--effort E] [--consistency]
                [--playbook FILE | --no-playbook]   the guide slots and v2 sections (T2), from the playbook
+  claude thin <slug | rules_id ...>  the thin-entry report (no API call): entries too thin to ground advice on
 """
 from __future__ import annotations
 
@@ -226,6 +227,7 @@ def cmd_playbook(a):
     if a.write and not _confirm_replace("playbook", target, st, a.force):
         return 0
     pk = P.character_pack(subj, "playbook").with_note(a.note)
+    _thin(pk, subj.slug)
     ctx = character_context(subj, pk)
     client = Client("claude playbook", mode=a.mode, cap=a.cap)
     if a.effort:
@@ -245,6 +247,26 @@ def cmd_playbook(a):
     print(dump_yaml(data["playbook"]), end="")
     _report(client, pk, g, dest, a.write, ctx.claim_check)
     print(f"run cost: ${client.spent:.4f}")
+    return 0
+
+
+def _thin(pk, what):
+    from . import thin as T
+    print("\n".join(T.lines(T.report(T.entries_of_pack(pk)), what)))
+
+
+def cmd_thin(a):
+    """The thin-entry report for a character's pack, or for rules entries by rules_id (no API call)."""
+    from . import pack as P
+    from . import thin as T
+    ids = [x for x in a.subject if ":" in x]
+    if ids:
+        from ..rules.loader import load_rules
+        rules = load_rules(private=_private_rules(a))
+        print("\n".join(T.lines(T.report(T.entries_of_ids(rules, ids)), ", ".join(ids))))
+    for slug in (x for x in a.subject if ":" not in x):
+        subj = P.locate(slug, a.characters)
+        _thin(P.character_pack(subj, "playbook"), subj.slug)
     return 0
 
 
@@ -287,6 +309,7 @@ def cmd_guide(a):
         return _consistency(subj, a)
     _use_playbook(subj, a, d, res, rules)
     slots = a.section or GD.slots_for(subj, ch)
+    _thin(P.character_pack(subj, slots[0]), subj.slug)              # one report: every section's pack holds them
     specs = P.slot_specs()
     for slot in slots:
         if slot not in specs:
@@ -480,6 +503,11 @@ def add_parsers(sub):
     q.add_argument("--characters", action="append", default=[], metavar="DIR")
     _common(q)
     q.set_defaults(func=lambda a: run(cmd_guide, a))
+    q = csub.add_parser("thin", help="the thin-entry report: entries too thin to ground advice on (no API call)")
+    q.add_argument("subject", nargs="+", help="a character slug or folder, or rules_ids (an entry: all its parts)")
+    q.add_argument("--characters", action="append", default=[], metavar="DIR")
+    q.add_argument("--private", action="append", default=[], metavar="DIR")
+    q.set_defaults(func=lambda a: run(cmd_thin, a))
     q = csub.add_parser("claims", help="V6, the claim check, on a library guide section in the library")
     q.add_argument("rules_id")
     q.add_argument("--private", action="append", default=[], metavar="DIR")

@@ -1,6 +1,6 @@
 # Your task now: check the rules claims of a section
 
-Forget the writing task above. The section below was written from this pack. Check it against the pack, nothing else: not your own knowledge of the game. The playbook in the character layer, if there is one, holds decisions, not rules: never quote it as support for a claim.
+The section below was written from this pack. Check it against the pack, nothing else: not your own knowledge of the game. The playbook in the character layer, if there is one, holds decisions, not rules: never quote it as support for a claim.
 
 A rules claim is any statement of what a rule, feature, option, spell, feat, species trait or item does, when it works, what it costs, at what level it arrives, or what it allows. Advice ("use it early"), style and opinions are not claims. Template expressions like {{dc}} are values, not claims.
 

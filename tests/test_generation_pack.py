@@ -67,22 +67,36 @@ def test_the_pack_is_deterministic_and_holds_no_path(wren, wren_pack, tmp_path):
     assert str(wren.folder) not in wren_pack.to_json() and "tmp" not in wren_pack.to_json().lower()
 
 
-def test_three_layers_and_two_breakpoints(wren_pack):
-    assert [l.name for l in wren_pack.layers] == ["static", "subject", "section"]
+def test_the_layers_and_their_breakpoints(wren_pack):
+    """Step 10d: the shared layers first (static, then the subject), the task's own after them, so
+    every task (and V6 / V7, which leave the task layer out) shares one cached prefix."""
+    assert [l.name for l in wren_pack.layers] == ["static", "subject", "task", "section"]
     system = wren_pack.system()
-    assert [b.get("cache_control") for b in system] == [{"type": "ephemeral"}] * 2
-    assert [b["text"] for b in system] == [wren_pack.layers[0].text, wren_pack.layers[1].text]
-    assert wren_pack.messages() == [{"role": "user", "content": wren_pack.layers[2].text}]
+    assert [b.get("cache_control") for b in system] == [{"type": "ephemeral"}] * 3
+    assert [b["text"] for b in system] == [wren_pack.layer(x) for x in ("static", "subject", "task")]
+    assert wren_pack.messages() == [{"role": "user", "content": wren_pack.layer("section")}]
     assert wren_pack.system("1h")[0]["cache_control"] == {"type": "ephemeral", "ttl": "1h"}
-    # every layer is long enough to cache (Sonnet 5.5: 512 tokens)
+    assert wren_pack.system(task=False) == system[:2]
+    # the shared layers are long enough to cache (Sonnet 5.5: 512 tokens)
     assert wren_pack.layers[0].tokens > 512 and wren_pack.layers[1].tokens > 512
 
 
+def test_every_task_shares_the_static_layer(wren):
+    packs = [P.character_pack(wren, s) for s in ("guide.combat", "v2.your-turn", "playbook")]
+    packs.append(P.entry_pack(load_rules(), "srd-5.2.1:class:sorcerer/font-of-magic"))
+    assert len({pk.layer("static") for pk in packs}) == 1
+    assert len({pk.layer("task") for pk in packs}) == 4          # guide-section, v2-section, playbook, card
+    a, b = packs[0], packs[1]                                    # two tasks of one character: one subject cache
+    assert a.layer("subject") == b.layer("subject") and a.layer("task") != b.layer("task")
+
+
 def test_what_the_layers_hold(wren_pack):
-    static, subject, section = (l.text for l in wren_pack.layers)
-    for part in ("# Your task: a section of one character's guide", "# What you return", "# How your output is checked",
-                 "Template names", "const(N)", "srd-5.2.1:rule:concentration", "srd-5.2.1:condition:prone"):
+    static, subject, task, section = (l.text for l in wren_pack.layers)
+    for part in ("# How your output is checked", "Template names", "srd-5.2.1:rule:concentration",
+                 "srd-5.2.1:condition:prone", "srd-5.2.1:rule:somatic-s", "# Style guide"):
         assert part in static
+    for part in ("# Your task: a section of one character's guide", "# What you return"):
+        assert part in task and part not in static
     assert "Wren" not in static                                 # the static layer is the same for every character
     for part in ("# The character (character.yaml", "Raised on a river ferry.", "# Resolver output",
                  "# Template values for this character", "fixture:class:warden/ward-techniques/bright-ward",
@@ -111,8 +125,8 @@ def test_no_pack_reads_a_pdf(wren_pack):
 def test_a_card_pack_has_the_entry_and_no_character():
     rules = load_rules()
     pk = P.entry_pack(rules, "srd-5.2.1:class:sorcerer/metamagic/quickened-spell")
-    assert [l.name for l in pk.layers] == ["static", "class", "subject", "section"]
-    assert [b.get("cache_control") for b in pk.system()] == [{"type": "ephemeral"}] * 3
+    assert [l.name for l in pk.layers] == ["static", "class", "subject", "task", "section"]
+    assert [b.get("cache_control") for b in pk.system()] == [{"type": "ephemeral"}] * 4      # the API's limit
     owner, subject = pk.layers[1].text, pk.layers[2].text
     assert owner.startswith("# The Sorcerer class: its features up to level 5")
     assert "# Feature srd-5.2.1:class:sorcerer/font-of-magic" in owner and "# Sorcerer class table" in owner

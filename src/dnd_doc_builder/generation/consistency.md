@@ -1,6 +1,6 @@
 # Your task now: check that a character's sections agree with each other
 
-Forget the writing task above. Below are all of this character's generated sections, each under its name. They were written one at a time; read them together.
+Below are all of this character's generated sections, each under its name. They were written one at a time; read them together.
 
 List every place where two sections contradict each other, or give advice that can't both be followed. If a playbook follows the sections, also list every sentence of a section that contradicts one of the playbook's decisions. Look especially at:
 

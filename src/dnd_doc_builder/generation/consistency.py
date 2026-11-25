@@ -77,7 +77,7 @@ def request(client, pack, secs, playbook=None) -> dict:
         parts.append(f"## {slot}\n" + "\n".join(section_lines(blocks)))
     if playbook:
         parts.append("# The playbook (field: decision)\n" + "\n".join(playbook_lines(playbook)))
-    return client.request("consistency", pack.system(client.cfg.cache_ttl),
+    return client.request("consistency", pack.system(client.cfg.cache_ttl, task=False),
                           [{"role": "user", "content": "\n\n".join(parts) + "\n"}], SCHEMA)
 
 
@@ -123,7 +123,7 @@ def check(client, subject, slot="guide.summary"):
         return [], None, "fewer than two generated sections"
     pk = P.character_pack(subject, slot)
     pb = P.playbook_body(subject)
-    meta = pk.meta()
+    meta = pk.meta(task=False)
     meta.task = "consistency"
     r = client.call(request(client, pk, secs, pb), meta)
     rep, why = parse(r.text)

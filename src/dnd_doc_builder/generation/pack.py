@@ -1,8 +1,10 @@
-"""The grounding pack: everything one generation call is given, in three layers.
+"""The grounding pack: everything one generation call is given, in layers, shared ones first so that
+every task shares one cached prefix (step 10d):
 
-  1. static (system, cache breakpoint): the task's instructions, the style guide, the output
-     contract (schema meaning, Markdown-lite, numbers), the validators in plain words, the template
-     catalogue, and the SRD rules of play and conditions (kinds `rule`, `condition`);
+  1. static (system, cache breakpoint): the same for every task: the style guide, the validators in
+     plain words, the template catalogue, and the SRD rules of play and conditions (kinds `rule`,
+     `condition`);
+  (a card's class layer: the owner's features, cached once per owner; below)
   2. subject (system, cache breakpoint):
      - a character: character.yaml (player text included), the full resolver output, the template
        values, every rules entry of its resolved features, options, feats, spells and items (SRD
@@ -12,7 +14,10 @@
        its decisions, for every guide and v2 section; not in the playbook's own pack), and
        exemplars (D12: none for Elias or the fixtures);
      - a card or library guide section: the rules entry and the entries it refers to; no character;
-  3. section (the user message, never cached): the slot, its purpose and length budget, the rules_ids
+  3. task (system, cache breakpoint): the task's own instructions and its output contract (schema
+     meaning, Markdown-lite, numbers). The claim check (V6) and the consistency check (V7) send the
+     layers above without it, so they read the same cache as the call they check;
+  4. section (the user message, never cached): the slot, its purpose and length budget, the rules_ids
      it focuses on, and the titles of the document's other sections.
 
 The builder records what the pack holds (consent.Holds) and every rules_id in it (V1, V2).
@@ -91,18 +96,23 @@ class Pack:
         return Pack(self.target, self.task, self.slot, layers, self.holds, self.rules_ids, self.focus, self.shareable,
                     self.names, self.dropped, self.withheld)
 
-    def system(self, ttl="5m") -> list:
+    def system(self, ttl="5m", task=True) -> list:
+        """The system blocks; task=False: without the task layer (V6, V7: their own instructions follow)."""
         cc = {"type": "ephemeral", **({"ttl": "1h"} if ttl == "1h" else {})}
         return [{"type": "text", "text": l.text, **({"cache_control": cc} if l.cache else {})}
-                for l in self.layers if l.name != "section"]
+                for l in self.layers if l.name != "section" and (task or l.name != "task")]
+
+    def layer(self, name) -> str:
+        return next(l.text for l in self.layers if l.name == name)
 
     def messages(self) -> list:
         return [{"role": "user", "content": self.section_text()}]
 
-    def meta(self):
+    def meta(self, task=True):
         from .client import Meta
         return Meta(task=self.task, target=self.target, holds=self.holds, rules_ids=list(self.rules_ids),
-                    shareable=self.shareable, withheld=list(self.withheld), layers=[l.name for l in self.layers])
+                    shareable=self.shareable, withheld=list(self.withheld),
+                    layers=[l.name for l in self.layers if task or l.name != "task"])
 
     def to_data(self) -> dict:
         return {"target": self.target, "task": self.task, "slot": self.slot,
@@ -142,14 +152,20 @@ def _rules_of_play(rules) -> tuple[str, list]:
     return dump(data), [_rid(e) for e in entries]
 
 
-def static_layer(task: str, rules) -> tuple[str, list]:
-    parts = [(STATIC / TASK_FILES[task]).read_text(encoding="utf-8"), STYLE.read_text(encoding="utf-8"),
-             (STATIC / OUTPUT_FILES.get(task, "output.md")).read_text(encoding="utf-8"),
-             (STATIC / "validators.md").read_text(encoding="utf-8"),
+def static_layer(rules) -> tuple[str, list]:
+    """Layer 1, the same for every task (one cache for all of them)."""
+    parts = [STYLE.read_text(encoding="utf-8"), (STATIC / "validators.md").read_text(encoding="utf-8"),
              catalogue_text()]
     rop, ids = _rules_of_play(rules)
     parts.append("# Rules of play and conditions (SRD 5.2.1, verbatim)\n" + rop)
     return "\n\n".join(p.strip() for p in parts) + "\n", ids
+
+
+def task_layer(task: str) -> str:
+    """The task's own instructions and its output contract, after the shared layers."""
+    parts = [(STATIC / TASK_FILES[task]).read_text(encoding="utf-8"),
+             (STATIC / OUTPUT_FILES.get(task, "output.md")).read_text(encoding="utf-8")]
+    return "\n\n".join(p.strip() for p in parts) + "\n"
 
 
 # ---------------------------------------------------------------- helpers
@@ -524,13 +540,14 @@ def character_pack(subject: Subject, slot: str, consents=None) -> Pack:
     own = spec["task"] == "playbook"
     text2, ids2, holds, names, dropped, withheld, (d, c, rules, r, ch) = character_layer(subject, consents,
                                                                                        with_playbook=not own)
-    text1, ids1 = static_layer(spec["task"], rules)
+    text1, ids1 = static_layer(rules)
     focus = focus_ids(spec["focus"], r, c, rules)
     text3 = section_layer(slot, spec, focus, [] if own else _titles(subject, spec["doc"], spec.get("section")))
     ids = sorted(set(ids1) | set(ids2))
     shareable = not holds.real and all(_shippable(rules, x) for x in ids)
     return Pack(f"{subject.slug}:{slot}", spec["task"], slot,
-                [Layer("static", text1, True), Layer("subject", text2, True), Layer("section", text3, False)],
+                [Layer("static", text1, True), Layer("subject", text2, True), Layer("task", task_layer(spec["task"]), True),
+                 Layer("section", text3, False)],
                 holds, ids, focus, shareable, sorted(set(names)), dropped, withheld)
 
 
@@ -616,13 +633,14 @@ def entry_pack(rules, rules_id: str, slot: str = "card") -> Pack:
             {"rules_id": rid, **x.model_dump(by_alias=True, exclude_none=True, mode="json")}
         parts.append(f"# Named in the entry: {rid}\n" + dump(data))
         ids.add(rid)
-    text1, ids1 = static_layer(spec["task"], rules)
+    text1, ids1 = static_layer(rules)
     what = f"the {'card' if slot == 'card' else 'library guide section'} for {rules_id}"
     text3 = section_layer(slot, {**spec, "purpose": spec["purpose"] + f": {what}"}, [rules_id], [])
     all_ids = sorted(ids | set(ids1))
     shareable = all(_shippable(rules, x) for x in all_ids)
     layers = [Layer("static", text1, True)] + ([Layer("class", owner, True)] if owner else []) + [
-        Layer("subject", "\n\n".join(parts) + "\n", True), Layer("section", text3, False)]
+        Layer("subject", "\n\n".join(parts) + "\n", True), Layer("task", task_layer(spec["task"]), True),
+        Layer("section", text3, False)]
     return Pack(rules_id, spec["task"], slot, layers, Holds(), all_ids, [rules_id], shareable, [], 0)
 
 

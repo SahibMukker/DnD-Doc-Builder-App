@@ -72,7 +72,7 @@ def section_lines(blocks) -> list[str]:
 
 def request(client, pack, blocks) -> dict:
     text = TASK.read_text(encoding="utf-8").strip() + "\n\n# The section\n" + "\n".join(section_lines(blocks)) + "\n"
-    return client.request("claim-check", pack.system(client.cfg.cache_ttl), [{"role": "user", "content": text}],
+    return client.request("claim-check", pack.system(client.cfg.cache_ttl, task=False), [{"role": "user", "content": text}],
                           CLAIM_SCHEMA)
 
 
@@ -132,7 +132,7 @@ def run_check(client, pack, blocks):
     """(report or None, why, how many calls): the claim check, re-run once with the line-by-line
     instruction when it returns too few claims to have read the section."""
     from .validators import Message
-    meta = pack.meta()
+    meta = pack.meta(task=False)
     meta.task = "claim-check"
     ok = lambda t: [] if parse(t)[0] else [Message("V6", "reply", "not the claim schema", "the check failed", "warning")]
     req = request(client, pack, blocks)
