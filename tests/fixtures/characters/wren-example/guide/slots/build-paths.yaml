@@ -3,34 +3,30 @@ generated:
   task: guide.build-paths
   grounded_in:
   - fixture:class:warden
+  - fixture:class:warden/ability-score-improvement
   - fixture:class:warden/kindle
+  - fixture:spell:mend
   - fixture:spell:steady-light
   - fixture:subclass:lantern-path
   - srd-5.2.1:condition:grappled
   - srd-5.2.1:feat:ability-score-improvement
   - srd-5.2.1:feat:grappler
-  - srd-5.2.1:rule:attack
   - srd-5.2.1:rule:concentration
   - srd-5.2.1:rule:grappling
   - srd-5.2.1:rule:unarmed-strike
-  inputs_sha256: 77d0916f7849e98c9fd117c5725d72a2e9883f0c607415b544d78a5a4013d3e9
-  text_sha256: f41025b0f8aad303ae78b22221ea010253904a179bfa56730211a3b351873bec
-  prompt_version: style-3+663ba02f3ac5
-  review_note: 'Use ''Upside:'' and ''Downside:''. Rewrite the Grappler path: Grappler at level 8 (not repeatable), Ability Score Improvement at level 12.'
-  request_sha256: cbacdf5351c7b8f54da7feb1ea9831057ea076e62b32537a792a0772480f8b79
+  inputs_sha256: 23cb2ce09de9decaf444834dd88e363b010bf44d964ebe1f2c319088d23e49ee
+  text_sha256: 8521d49f2ea69bc72a42694f0bff05d4ab830c8277f6a7a4c85627208fe5a649
+  prompt_version: style-4+9a81b364b9fa
+  review_note: 'A future level''s numbers are plain text from the class table, never a template: at level 6 Kindle has 3 uses per Long Rest (the class table''s Kindle column), so don''t write {{col.kindle}} there, which prints today''s count.'
+  request_sha256: ccd2b4a65ded53a7864ceaacea4692616f52441213c087d222efdfc9100582da
 blocks:
-- para: Your next choices come at level 8 and level 12, and both offer the same two feats. Level 6 brings Deep Lantern, a Lantern Path feature, on either path. Kindle gains a use at level 6, and level 3 spell slots arrive at level 7 (two of them). At level 9 you prepare a fourth spell.
-- h3: Wisdom first
-- para: Take **Ability Score Improvement** at level 8 and put both points into Wisdom, which takes it from 18 to the maximum of 20. Your spell save DC and spell attack each rise by 1. At level 12, take Ability Score Improvement again (it is repeatable) and spend it elsewhere, since Wisdom is capped. Your Constitution score is odd, so one point there raises its modifier.
+- h3: What the coming levels give
+- para: 'The class table fixes most of what comes next. At level 6 Kindle (bonus action) gains one more use per Long Rest, and the Lantern Path feature Deep Lantern arrives. At level 7 you gain level 3 spell slots, 2 of them, so Mend (action) can be cast higher: it heals an extra 2d6 for each slot level above 1. At level 9 you prepare 4 spells, and at level 10 you know a second cantrip.'
+- para: 'Your choices at level 8 and level 12 are the only open ones, and each offers the same two feats: Ability Score Improvement and Grappler. Here are three ways to spend them.'
+- h3: Three directions
 - bullets:
-  - 'Upside: Every spell and save you use gets sharper, and a higher Constitution helps you keep Concentration on Steady Light (bonus action, a level 1 spell slot) after damage.'
-  - 'Downside: Nothing new to do on your turn. You get numbers, not options.'
-- h3: Grappler
-- para: Take **Grappler** at level 8. It is not repeatable, so you take Ability Score Improvement at level 12 instead. Your Dexterity of {{score.dex}} meets its Strength or Dexterity 13+ requirement, and its increase of {{const(1)}} can go to Dexterity. With the punch and grab benefit, one Unarmed Strike hit in your Attack action can use both Damage and Grapple, once per turn. You also have Advantage on attack rolls against a creature you have Grappled, and you move it without extra cost if it is your size or smaller.
-- bullets:
-  - 'Upside: A Grappled creature has Speed 0, so you can pin an enemy beside the party.'
-  - 'Downside: Your Unarmed Strike is {{sgn(mod.str + pb)}} to hit with Strength {{sgn(mod.str)}}, and the grapple save DC is {{8 + mod.str + pb}}. You need a free hand, and you spend your Attack action on it instead of casting.'
-- callout:
-    text: 'Grappler and a second Ability Score Improvement can''t swap places: Grappler only works once, at level 8 or level 12. Choosing it early gets you the benefit longer.'
-    title: One Grappler only
-- para: Go with Wisdom first. {{short}} is a Wisdom caster with Concentration spells, and the extra Wisdom and Constitution improve every turn you take. Pick Grappler only if the party lacks someone to hold enemies in place.
+  - '**Healer''s ceiling.** Level 8: Ability Score Improvement, taking Wisdom to its cap of 20. Level 12: Ability Score Improvement into Constitution. Upside: your spell save DC, Spark attack, Kindle, Mend and Keeper’s Watch all improve together, and your Hit Points and Concentration saves follow later. Downside: it adds no new action or trick.'
+  - '**Sturdy anchor.** Level 8: Ability Score Improvement into Constitution. Level 12: Ability Score Improvement into Wisdom. Upside: your Concentration saves on Steady Light (bonus action, a level 1 slot) improve first. Downside: your healing and DC wait four levels.'
+  - '**Wrestler.** Level 8: Grappler. Level 12: Ability Score Improvement. Upside: Punch and Grab lets one Unarmed Strike both damage and grapple a target once per turn, and you have Advantage against a creature you have Grappled. Your Unarmed Strike hits at {{sgn(pb + mod.str)}}. Downside: grappling needs a free hand, and your lantern hand has to stay full. It also pulls you off your rear position and away from your healing turns.'
+- h3: Recommendation
+- para: Take the healer's ceiling. Your best features all protect allies, and Wisdom drives every one of them. At level 12 Wisdom is already capped, so the second feat goes into Constitution. That protects your Concentration saves and Hit Points, which Grappler's Strength and Dexterity increase would not do. Pick Ability Score Improvement both times.

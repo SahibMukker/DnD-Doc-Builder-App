@@ -2,43 +2,38 @@ generated:
   by: claude-sonnet-5-5
   task: guide.outside-combat
   grounded_in:
+  - fixture:class:warden/lantern-bearer
+  - fixture:class:warden/ward-techniques/steady-ward
   - fixture:feat:river-sense
   - fixture:species:fenling/fen-light
   - fixture:species:fenling/riverborn
   - fixture:spell:glimmer
   - fixture:spell:lantern-ward
+  - fixture:spell:river-call
+  - srd-5.2.1:rule:bonus-action
   - srd-5.2.1:rule:influence
-  - srd-5.2.1:rule:monster
-  - srd-5.2.1:rule:passive-perception
   - srd-5.2.1:rule:ritual
   - srd-5.2.1:rule:search
   - srd-5.2.1:rule:study
-  inputs_sha256: c969b57690c78e8f1fd0f7bb44f9e98348ddf849dd8420462d65dd23c1f196a3
-  text_sha256: 6d719cffae6411de68f54fbf4a96b8b6ca430118120f0ab6eae131d792b81163
-  prompt_version: style-3+663ba02f3ac5
-  review_note: 'Influence: say that a monster in the rules is any creature the DM controls, NPCs included. Write the DC as {{const(15)}}.'
-  request_sha256: 2e199cb3bb5b1b14c45f17d5dbd7109f0ee967a3a38810a12e09e68303847f78
+  inputs_sha256: 0c2e166c1e56ef963b04592d3b1f6066a4588c49e28766bda43243f5c884dbea
+  text_sha256: 6325b2fd791f866259dbe79b0b69cc0f9ca408fda94961925f6b5477bc0c8763
+  prompt_version: style-4+9a81b364b9fa
+  review_note: 'Glimmer never frees the lantern hand: the lantern stays in your hand (your Spellcasting Focus, and Steady Light ends without it). Say instead that Glimmer gives a second light you don''t have to carry.'
+  request_sha256: 22400a0da4c04de59de4ba52519aee4ba5fa3b2a40d4557f633f953c46ad3d4a
 blocks:
-- h3: Reading the scene
-- para: '{{short}} is a watcher first. Perception is {{sgn(skill(''Perception''))}} and passive Perception is {{10 + skill(''Perception'')}}, so the DM will often tell you what you notice before you ask. Take the Search action when you want to look for a concealed creature or object. Perception is the skill that fits that task.'
-- table:
-    widths: [0.35, 0.26, 0.39]
-    header: [Situation, Action and skill, Your bonus]
-    rows:
-    - [Hidden creature or object, Search · Perception, '{{sgn(skill(''Perception''))}}']
-    - [Tracks or food, Search · Survival, '{{sgn(skill(''Survival''))}}']
-    - [Hurt or sick creature, Search · Medicine, '{{sgn(skill(''Medicine''))}}']
-    - [Someone's state of mind, Search · Insight, '{{sgn(skill(''Insight''))}}']
-    - ['Terrain, weather, beasts', Study · Nature, '{{sgn(skill(''Nature''))}}']
-- h3: Knowledge and the river
+- h3: Water and rivers
+- para: Water is your home ground. **Riverborn** lets you hold your breath for up to 30 minutes and gives you Advantage on Strength (Athletics) checks made to swim. Use it for river crossings, flooded passages and anything that needs a swimmer who won't tire of being under.
+- para: '**River Sense** gives you Advantage on a Wisdom (Survival) or Intelligence (Nature) check about water of the kind you chose, covering its currents, its depth and what lives in it. Ask the DM to let you use it before anyone wades in. Your Nature bonus is {{sgn(skill(''Nature''))}} and your Survival bonus is {{sgn(skill(''Survival''))}}.'
+- h3: Finding your way
 - bullets:
-  - '**Study the land.** Take the Study action for an Intelligence check about terrain, flora, weather, Beasts and Plants. Nature is {{sgn(skill(''Nature''))}}, but your Intelligence modifier is {{sgn(mod.int)}}, so expect the DM to hand the heavier lore to someone else.'
-  - '**Lean on River Sense.** Your origin feat lets you read water well, and you chose it for river or lake. Use it whenever a crossing, a current or a shoreline is the problem.'
-  - '**Use Riverborn.** You can hold your breath for a long time. Offer it before anyone suggests a risky swim or a flooded passage.'
-  - '**Keep Glimmer handy.** Fen Light gives you the Glimmer cantrip (action, no slot): an object you touch glows softly for 1 hour. It marks a door or a rope without costing a spell slot.'
-  - '**Cast rituals for free.** Lantern Ward is a level 2 spell with the Ritual tag. Cast it as a Ritual and it takes 10 minutes longer but uses no spell slot. It is a safe way to prepare camp. Once it is up, your slots stay full for the next fight.'
+  - '**Keep the lantern lit.** While it is lit, Wanderer gives you Advantage on Wisdom (Survival) checks to find a path or follow tracks. Lighting it takes a Bonus Action, so do it before you set out.'
+  - '**Use River Call as a ritual-free scout.** River Call (action, level 1 spell slot) tells you the direction of the nearest river or stream within 5 miles and whether water you can see within 30 feet is safe to drink. It costs a slot, so cast it only when you would otherwise lose the slot before the next Long Rest.'
+  - '**Light the dark.** Glimmer (action, cantrip) makes an object shed Dim Light in a 10-foot radius for 1 hour, with no slot. It gives you a second light you don''t have to carry. Your lantern stays in your hand as your Spellcasting Focus.'
+- h3: Noticing and knowing
+- para: 'Your passive Perception is {{10 + skill(''Perception'')}}, and you are proficient in Perception. On the Search action, you lead the party: Perception finds concealed creatures or objects, Survival finds tracks or food, and Insight reads a creature''s state of mind at {{sgn(skill(''Insight''))}}. Your Medicine bonus is {{sgn(skill(''Medicine''))}}, so the Search action with Medicine tells you a creature''s ailment or cause of death.'
+- para: With the Study action, you make an Intelligence check to recall information. Nature at {{sgn(skill('Nature'))}} covers terrain, flora, weather and Beasts. Your Intelligence is average, so leave Arcana, History and Religion to someone else.
 - h3: Talking to people
-- para: Your Charisma modifier is {{sgn(mod.cha)}}, so you are not the party's face. You do speak Common, Elvish, Halfling and Riverspeak, which lets you talk with more people than most. Take the Influence action when you want a monster to do something. In the rules a monster is any creature the DM controls, NPCs included. If it is willing, no check is needed. If it is hesitant, the default DC is {{const(15)}} or its Intelligence score, whichever is higher. Insight at {{sgn(skill('Insight'))}} helps you judge its mood first, using Search.
+- para: Social checks are your weak spot. Your Charisma skills sit at {{sgn(skill('Persuasion'))}}, so let someone else take the Influence action when a check is needed. You do speak Common, Elvish, Halfling and Riverspeak, which can make a request land as willing and spare everyone a check.
 - callout:
-    text: Spend your Wisdom on looking, not on talking. Search before you step into a room, and let a more charming party member make the Influence check.
-    title: Your default
+    text: 'Cast Lantern Ward only as a Ritual: it takes 10 minutes longer and costs no slot. With Steady Ward it lasts 1 hour, so cast it on your frontline ally before a fight you can see coming.'
+    title: Ritual before the fight

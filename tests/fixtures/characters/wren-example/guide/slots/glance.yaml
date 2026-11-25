@@ -4,19 +4,25 @@ generated:
   grounded_in:
   - fixture:class:warden
   - fixture:class:warden/kindle
+  - fixture:class:warden/lantern-bearer
   - fixture:spell:mend
+  - fixture:spell:spark
   - fixture:spell:steady-light
   - fixture:subclass:lantern-path
+  - fixture:subclass:lantern-path/keepers-watch
+  - srd-5.2.1:armour:shield
+  - srd-5.2.1:rule:armor-class
   - srd-5.2.1:rule:concentration
-  - srd-5.2.1:rule:passive-perception
-  - srd-5.2.1:rule:spellcasting-focus
-  inputs_sha256: f7a3fac6b6f256103cfba9889f782b71f95cd9be56bd7490bd875be54c7703d9
-  text_sha256: fc35f7b498105d0f10ba4b69a8edd2038718eb5244f8d455fec2b1634c086202
-  prompt_version: style-2+5a4a507e7adc
-  request_sha256: 6a05e992431b00f62e71ba82df99d79fa85fb07174970950403de8455f94741e
+  - srd-5.2.1:rule:cover
+  - srd-5.2.1:rule:opportunity-attacks
+  - srd-5.2.1:rule:reaction
+  inputs_sha256: a7dc5c5904905c9afc1d28daa0e0664de061025eb6dc11fc2afaeec011613f21
+  text_sha256: 0c065b2e973b95349abdfb9622f292f7ccc5788d52f8d1b5a68dca6a420041bd
+  prompt_version: style-4+9a81b364b9fa
+  request_sha256: 0947e81b96d9d1d5d514f9d9ef973ec726bd63b74a4dc75af9f493daf74b7e59
 blocks:
 - bullets:
-  - '**Wisdom caster.** Your spell save DC is {{dc}} and your spell attack is {{sgn(atk)}}. You have {{slots[1]}} level 1 and {{slots[2]}} level 2 spell slots, and {{prepared}} prepared spells.'
-  - '**Healer on call.** Kindle (bonus action, {{col.kindle}} uses per Long Rest) restores a little health. Mend is always prepared as a Lantern Path spell.'
-  - '**Sturdy and watchful.** You have AC {{ac}}, {{hp}} HP and passive Perception {{10 + skill(''Perception'')}}. Your Medicine is {{sgn(skill(''Medicine''))}}.'
-  - '**Light bearer.** Your lantern is your Spellcasting Focus. Steady Light needs Concentration, so it competes with any other Concentration spell you cast.'
+  - '**Healer and protector.** You keep the front line standing with Kindle (bonus action, {{col.kindle}} uses per Long Rest), Mend and Keeper’s Watch. Spark fills every turn nobody needs you.'
+  - '**Stand behind your ally.** Stay within 5 feet of the frontline ally who draws the most attacks, with that ally or Half Cover between you and the enemies.'
+  - '**Lantern and shield.** The lantern is your Spellcasting Focus and stays lit in one hand. The Shield on your other arm holds AC {{ac}}.'
+  - '**One Reaction, one Concentration spell.** Spend your Reaction on Keeper’s Watch, not Opportunity Attacks. Steady Light is the only spell you concentrate on, and you keep it for the full minute.'

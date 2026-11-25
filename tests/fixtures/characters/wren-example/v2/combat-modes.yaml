@@ -2,23 +2,25 @@ generated:
   by: claude-sonnet-5-5
   task: v2.combat-modes
   grounded_in:
-  - fixture:gear:healers-kit
+  - fixture:class:warden/kindle
+  - fixture:class:warden/lantern-bearer
+  - fixture:spell:mend
+  - fixture:spell:spark
   - srd-5.2.1:armour:leather-armor
   - srd-5.2.1:armour:shield
-  - srd-5.2.1:rule:utilize
-  - srd-5.2.1:tool:herbalism-kit
+  - srd-5.2.1:rule:bonus-action
+  - srd-5.2.1:rule:dodge
   - srd-5.2.1:weapon:dagger
-  inputs_sha256: ba96543c566b491486a4d04198e28fda0269b5f63038a1dbedb5d4692547701f
-  text_sha256: c22fc5e99d3844d1e0e810910a31917bad575e4d19d1773447b29a0c286a2e51
-  prompt_version: style-3+663ba02f3ac5
-  review_note: Shield stowed means one hand free for the lantern, rope or kit, so one dagger, not two. The thrown dagger uses the attack template, without 'if proficient'.
-  request_sha256: c2ebcb67086d1fc7c8ac1c010674421b61255048646f068a5dc544b5395d4e8a
+  inputs_sha256: dd5ff209704cf7827f2a524e1320ab708769614ae8e1476f944f467e2203d284
+  text_sha256: 28e8515a84283832f69ca81ec31e3348e93ba5ec0209182981361438f4abb09b
+  prompt_version: style-4+9a81b364b9fa
+  request_sha256: ec1ed9b48b11aad3f2384210fe61ff04000dc59e19d8528b30dab3613cb77c5a
 blocks:
 - bar: Combat Modes
 - table:
-    widths: [0.1, 0.16, 0.39, 0.35]
-    header: [Mode, AC, Weapon or spell, When to use it]
+    widths: [0.16, 0.13, 0.35, 0.36]
+    header: [Mode, AC, Weapon or spell, When]
     rows:
-    - [Shield up, '{{ac}}', 'Dagger in melee · Spark (action, 60 ft)', Holding a doorway or standing in front]
-    - [Shield stowed, '{{ac_modes.no_shield}}', 'One dagger, thrown at {{sgn(atk)}} to hit (20/60 ft)', 'Hand free for the lantern, rope or healer''s kit']
-- callout: The Shield takes a Utilize action to don or doff. Choose your mode before the fight starts, not in the middle of it. With the Shield stowed you carry one dagger, since the other hand stays free.
+    - [Lantern and Shield (default), '{{ac}}', 'Spark ({{sgn(atk)}} to hit, 2d8 Radiant damage), Kindle, Mend', 'Every fight: lantern lit in one hand, Shield on the other arm']
+    - [No Shield, '{{ac_modes.no_shield}}', 'Dagger ({{sgn(pb + max(mod.str, mod.dex))}} to hit)', Only if you must free the Shield arm]
+- callout: 'Light the lantern before the fight: lighting it costs a Bonus Action. When you are Bloodied and an enemy is within reach, take the Dodge action instead of Spark and keep the lantern in your hand.'

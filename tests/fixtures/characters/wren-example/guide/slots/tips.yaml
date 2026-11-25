@@ -4,39 +4,47 @@ generated:
   grounded_in:
   - fixture:class:warden/kindle
   - fixture:class:warden/lantern-bearer
-  - fixture:class:warden/ward-techniques
   - fixture:class:warden/ward-techniques/bright-ward
   - fixture:class:warden/ward-techniques/steady-ward
   - fixture:feat:river-sense
+  - fixture:species:fenling/fen-light
   - fixture:species:fenling/riverborn
+  - fixture:spell:glimmer
   - fixture:spell:lantern-ward
   - fixture:spell:mend
   - fixture:spell:spark
   - fixture:spell:steady-light
   - fixture:subclass:lantern-path/keepers-watch
-  - srd-5.2.1:feat:ability-score-improvement
+  - srd-5.2.1:condition:incapacitated
   - srd-5.2.1:rule:bonus-action
   - srd-5.2.1:rule:concentration
   - srd-5.2.1:rule:long-rest
   - srd-5.2.1:rule:one-spell-with-a-spell-slot-per-turn
+  - srd-5.2.1:rule:opportunity-attacks
+  - srd-5.2.1:rule:reaction
   - srd-5.2.1:rule:ritual
-  - srd-5.2.1:rule:spellcasting-focus
-  inputs_sha256: 76ea720b8e2e1cff5508952f333b6569496f7d5e90951ec80c3f61dee447a3a0
-  text_sha256: e4149012398a9a307e1e13a5bc1827942dff5df96fa86f3a0b447ac94bf1c276
-  prompt_version: style-3+663ba02f3ac5
-  review_note: 'Drop ''Steady Ward is the repeatable one''. Keeper''s Watch: second rank, not the front line. Kindle: don''t relate it to Short Rests, since it returns on a Long Rest.'
-  request_sha256: 426a58ca82adcbb0127a50ae8379101106799e98b0b52c325228117b2644d098
+  - srd-5.2.1:rule:short-rest
+  inputs_sha256: 233406832c590f9efe86dde3beb23412c52d7486fed63423ccb64488b937137f
+  text_sha256: 1d90e6688c39aeb2f64f7a3b6f1f08b490f9855a6409d330459166b30a4aeed2
+  prompt_version: style-4+9a81b364b9fa
+  review_note: 'Glimmer never frees the lantern hand: the lantern stays in your hand (your Spellcasting Focus, and Steady Light ends without it). Say instead that Glimmer gives a second light you don''t have to carry.'
+  request_sha256: 4fd61eb0e3d2a8fd829aeaed618311517fc9091cc0f4f0bffd964b6a84bb100f
 blocks:
+- h3: Rules people forget
 - bullets:
-  - '**Kindle costs a bonus action.** It restores a little health, and you have {{col.kindle}} uses. Uses return on a Long Rest, so spend them during the day.'
-  - '**Kindle doesn''t use a slot.** Use it on the same turn as a spell with a spell slot. It''s a Bonus Action, not a spell, so One Spell with a Spell Slot per Turn doesn''t stop you.'
-  - '**Steady Light is a bonus action spell.** If you cast it (level 1 slot), you can''t cast another spell with a slot that turn. It needs Concentration, so a hit forces a Constitution save at DC {{const(10)}} or half the damage, whichever is higher. Your save is {{sgn(save.con)}}.'
-  - '**Only one Concentration spell.** Starting a new spell that needs Concentration ends the old one. Steady Light is the only one of your spells that has it.'
-  - '**Lantern Ward is a ritual.** Cast it as a Ritual and it takes 10 minutes longer but doesn''t expend a slot. You have {{slots[2]}} level 2 slots, so save them for Mend cast at a higher level.'
-  - '**Mend scales up.** It''s always prepared and costs an action. Casting it with a level 2 slot increases the healing. Compare that with Kindle before you spend the slot.'
-  - '**Keeper''s Watch suits the second rank.** It lets you steady an ally near you when they''re hit. Stand a step behind the front line, where you can reach them without being the target.'
-  - '**Spark is your cantrip.** It has a range of 60 feet and costs no slot. Use it when nothing better needs your action.'
-  - '**Lantern Bearer sheds light.** Your lantern gives bright light for 20 feet, so allies inside it can see well. It''s also your Spellcasting Focus.'
-  - '**Your Ward Techniques are Bright Ward and Steady Ward.** You picked both at level 2. Check their text on your sheet before a fight, as they shape how you use Lantern Ward.'
-  - '**Riverborn and River Sense are for the water.** You can hold your breath a long time, and you read your chosen water well. Mention both to the DM when a crossing comes up.'
-  - '**Plan your level 8 choice.** The next Ability Score Improvement can raise Wisdom or Constitution, which helps your DC {{dc}} and your Concentration saves.'
+  - '**Slot limit per turn.** You can expend a spell slot only once on a turn. Steady Light (bonus action, level 1+ slot) and Mend (action, level 1+ slot) never share a turn. Kindle and Spark need no slot, so Kindle (bonus action, {{col.kindle}} uses per Long Rest) plus Spark is always legal.'
+  - '**Concentration breaks on damage.** Steady Light is your only Concentration spell. Each hit forces a Constitution save ({{sgn(save.con)}}) at DC {{const(10)}} or half the damage taken, whichever is higher. Being Incapacitated ends it outright.'
+  - '**Keep the lantern in hand.** It is your Spellcasting Focus, and Steady Light ends early if the lantern leaves your hand. Light it before the fight, since lighting it takes a Bonus Action.'
+  - '**Reaction limit.** Keeper’s Watch uses your Reaction, and you don''t get another until the start of your next turn. Skip Opportunity Attacks and save it for the biggest hit on an ally within 5 feet.'
+  - '**Rests refill Kindle.** You regain all expended uses on a Long Rest. A Short Rest does not restore them.'
+- h3: Tricks
+- bullets:
+  - '**Heal, then ward.** When Kindle or Mend restores Hit Points to an ally, Bright Ward gives the first attack roll against them Disadvantage until the start of your next turn. Heal the ally before they are swarmed, not after.'
+  - '**Ritual Lantern Ward.** With Steady Ward, Lantern Ward lasts 1 hour. Cast it as a Ritual (10 minutes longer, no slot) on your frontline ally before a fight you can see coming.'
+  - '**Glimmer is a spare light.** It sheds Dim Light in a 10-foot radius from an object you touch, so you have a second light you don''t have to carry. The lantern stays in your hand.'
+  - '**Riverborn and River Sense.** Riverborn gives you Advantage on Strength (Athletics) checks to swim and lets you hold your breath for up to 30 minutes. River Sense gives Advantage on Wisdom (Survival) or Intelligence (Nature) checks about the water you chose.'
+- h3: Common mistakes
+- bullets:
+  - Healing a standing ally who took light damage.
+  - Casting Mend on a turn you already cast Steady Light.
+  - Ending Steady Light to cast something that doesn't need the slot.

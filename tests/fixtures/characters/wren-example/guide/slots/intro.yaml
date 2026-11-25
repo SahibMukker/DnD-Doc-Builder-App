@@ -4,13 +4,18 @@ generated:
   grounded_in:
   - fixture:background:ferryhand
   - fixture:class:warden
+  - fixture:class:warden/kindle
   - fixture:species:fenling
+  - fixture:spell:mend
+  - fixture:spell:spark
   - fixture:subclass:lantern-path
-  inputs_sha256: 7e7ae7e3f76cacd3cd8fe70734c313eeeac16c686635cc10b3ad13d683405ea6
-  text_sha256: c1f2f8fb64c08cdd26800a30851ea9f9700fe159ada445dce4e79583c875fb5a
-  prompt_version: style-2+5a4a507e7adc
-  request_sha256: a43f9469d56a7e67dd6a52d43a9c2abe44ecfacf273830dd1cf97d4c273955f5
+  - fixture:subclass:lantern-path/keepers-watch
+  - srd-5.2.1:armour:shield
+  inputs_sha256: f3974ac825bb8f1d69806050293ed8cc6c817a89caaa3f7dc78d5c6d53b2dd19
+  text_sha256: e253a573ac755e33cdcbe4db213a967bbdd5720e7b09603a3af70ae90762d0a2
+  prompt_version: style-4+9a81b364b9fa
+  request_sha256: b0b69c4ec954c364827aa50b7e6e4a418d9f846f36332e522faf857ae5a4acc0
 blocks:
-- para: '{{short}} is a Fenling Warden of the Lantern Path, a Small river folk who carries light for others. {{short}} grew up on a river ferry and worked as a Ferryhand, and the story you wrote gives her a drive: "Every crossing ends on the far bank." She can''t leave a lantern unlit, and she carries the light for travellers. Play her as the one who gets people across.'
-- para: Wisdom is your spellcasting ability, so your spells land at DC {{dc}} and {{sgn(atk)}} to hit. You have {{hp}} HP and AC {{ac}}. That makes you a sturdy caster who stays close to allies, heals them and steadies them, rather than a front-line fighter.
-- para: Read the sections in this order. Start with the combat and outside-combat sections for how you play a turn and a scene. Then use the gear and stats sections as reference. Come back to the build paths when you reach level 8 and need to choose a feat. Keep the tips and the quick-glance summary open at the table.
+- para: '{{short}} is a {{species}} {{class_title}} who learned the river as a Ferryhand. The story you wrote gives the drive: the ferry {{short}} grew up on, a promise that every crossing ends on the far bank, and a lantern that is never left unlit. {{short}} carries the light for travellers, and that lantern is also the Spellcasting Focus for every Warden spell.'
+- para: At the table, the plan is simple. You keep the front line standing with Kindle, Mend and Keeper’s Watch, and you add Spark damage on the turns nobody needs you. You stand directly behind the ally who draws the most attacks, and you fight with the lantern in one hand and a Shield on the other arm.
+- para: 'Read the guide in order. The at-a-glance section gives your core numbers, the two play sections cover combat and everything else, and the gear and stats sections explain what you carry and how it was built. Build paths and the level-by-level checklist look ahead, and the tips section collects the rules people forget. Start with combat: the turn plan there answers most of what happens in a fight.'
