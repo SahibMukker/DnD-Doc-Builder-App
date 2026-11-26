@@ -59,23 +59,27 @@ def run(args: list[str], log: Path) -> int:
     return code
 
 
-def stage_playbook(n, mode):
+def _notes(notes) -> list[str]:
+    return [x for t in notes or [] for x in ("--note", t)]
+
+
+def stage_playbook(n, mode, notes=()):
     import datetime as dt
     mark = logs(n) / "start.txt"            # the run's first start: a rerun's failed attempts count too
     if not mark.exists():
         mark.write_text(dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"), encoding="utf-8")
-    return run(["claude", "playbook", SLUG, "--mode", mode], logs(n) / "playbook.log")
+    return run(["claude", "playbook", SLUG, "--mode", mode, *_notes(notes)], logs(n) / "playbook.log")
 
 
 def stage_approve(n):
     return run(["claude", "playbook", SLUG, "--approve", "--playbook", str(PLAYBOOK)], logs(n) / "approve.log")
 
 
-def stage_sections(n, mode):
+def stage_sections(n, mode, notes=()):
     code = 0
     for slot, f in SWAPS.items():
         code |= run(["claude", "guide", SLUG, "--section", slot, "--swap", f"{slot}={f}", "--playbook", str(PLAYBOOK),
-                     "--mode", mode], logs(n) / f"{slot}.log")
+                     "--mode", mode, *_notes(notes)], logs(n) / f"{slot}.log")
     swaps = [x for slot, f in SWAPS.items() for x in ("--swap", f"{slot}={f}")]
     code |= run(["claude", "guide", SLUG, "--consistency", "--out", str(DRY), "--playbook", str(PLAYBOOK), *swaps,
                  "--mode", mode], logs(n) / "v7.log")
@@ -254,6 +258,21 @@ def report(n):
         L.append("| " + " | ".join(x.replace("|", "/").replace("\n", " ") for x in row) + " |")
     L += ["", "## The playbook (generated, in full)", "", "```yaml",
           dump(pb).rstrip() if pb else "(not written yet)", "```", ""]
+    # the campaign boon's own text, verbatim from the campaign layer (private: this report stays in .cache)
+    from dnd_doc_builder.characters.models import CharacterFile
+    from dnd_doc_builder.rules.check import resolve_rules_id
+    c_ = CharacterFile.model_validate(load(folder() / "character.yaml").data)
+    *_, (d_, c2_, rules_, r_, ch_) = P.character_layer(subj, with_playbook=False)
+    for b in (c_.build.boons if c_.build else []):
+        try:
+            e, _ = resolve_rules_id(rules_, b)
+        except KeyError:
+            continue
+        L += [f"## The campaign boon's text, verbatim ({b}; {getattr(e, 'ref', '') or e.source})", "", "```"]
+        L += [str(x) for x in (e.text or [])]
+        if getattr(e, "uses", None) is not None:
+            L.append(f"uses: {e.uses.model_dump(exclude_none=True)}")
+        L += ["```", ""]
     L += ["## Coverage: planned, skipped and why", ""] + (_coverage_rows(body, gen, facts) if pb else ["(no playbook)"]) + [""]
     *_, (d, c, rules, r, ch) = P.character_layer(subj, with_playbook=False)
     nxt = P.next_level(subj, d, rules, r) or {}
@@ -308,9 +327,10 @@ def main(argv=None):
     a.add_argument("n", type=int)
     a.add_argument("stage", choices=("playbook", "approve", "sections", "report"))
     a.add_argument("--mode", default="record", choices=("live", "record", "replay"))
+    a.add_argument("--note", action="append", default=[], help="a reviewer's note for this stage's texts (repeatable)")
     a = a.parse_args(argv)
-    code = {"playbook": lambda: stage_playbook(a.n, a.mode), "approve": lambda: stage_approve(a.n),
-            "sections": lambda: stage_sections(a.n, a.mode), "report": lambda: 0}[a.stage]()
+    code = {"playbook": lambda: stage_playbook(a.n, a.mode, a.note), "approve": lambda: stage_approve(a.n),
+            "sections": lambda: stage_sections(a.n, a.mode, a.note), "report": lambda: 0}[a.stage]()
     report(a.n)
     return code
 

@@ -22,6 +22,7 @@ from dataclasses import replace
 from pydantic import ValidationError
 
 from ..content_yaml import load
+from . import checks3c as CK
 from . import consent as C
 
 from ..characters.playbook import FIELDS, Body, NextGain, PartyPlay, Skip, Step, lines
@@ -142,6 +143,12 @@ def coverage(c, rules, r) -> dict:
         rid, part = must_use_parts(item)
         if part and rid in out and part not in out[rid]:
             out[rid].append(part)
+    # 3c round 2: every cantrip the character knows (its own and granted ones)
+    names = [x.name for x in c.spellcasting.cantrips] if c.spellcasting is not None else []
+    for n in names + [f"x:x:{x}" for x in r.cantrips]:
+        e = rules.get("spell", n.split(":")[2]) if n.startswith("x:x:") else rules.by_name("spell", n)
+        if e is not None and e.level == 0:
+            out.setdefault(f"{e.source}:spell:{e.id}", []).append(e.name)
     return {k: list(dict.fromkeys(v)) for k, v in out.items()}
 
 
@@ -179,6 +186,9 @@ def facts(subject) -> dict:
                         for x in coming},
             "coverage": coverage(c, rules, r), "must_use": must_use(c, rules), "party": names,
             "features": sorted({f.rid for f in r.features}),
+            "concentration": [n for n, _ in CK.concentration_spells(c, r, rules, nxt)],
+            "options": {g["gain"]: [o["name"] for o in g.get("options", [])] for g in (nxt or {}).get("gains", [])
+                        if g.get("options")},
             "gains": [g["gain"] for g in (nxt or {}).get("gains", [])]}
 
 
@@ -282,6 +292,28 @@ def structure_3c(f: dict, out: PlaybookOut) -> list:
         seen.add(g.gain)
     if gains and not out.next_level_plan:
         msgs.append(Message("V4", "next_level_plan", "empty", "say what to do with the next level's gains that matter"))
+    # 3c round 2: the prepared picks come from their options
+    for gain, opts in f.get("options", {}).items():
+        entry = next((x for x in out.next_level_plan if x.gain == gain), None)
+        if entry is None:
+            msgs.append(Message("V4", "next_level_plan", f"{gain} missing", "name the new prepared picks from that "
+                                                                          "gain's options"))
+        elif not any(_norm(o) in _norm(entry.decision) for o in opts):
+            msgs.append(Message("V4", f"next_level_plan[{out.next_level_plan.index(entry)}].decision", gain,
+                                "name the picks from the gain's options (by name)"))
+    # 3c round 2: the Concentration plan names a default and the spell worth swapping in
+    conc = f.get("concentration", [])
+    cp = _norm(out.concentration_plan.decision + " " + out.concentration_plan.reason)
+    named = [n for n in conc if _norm(n) in cp]
+    if len(conc) >= 2 and len(named) < 2:
+        msgs.append(Message("V4", "concentration_plan", f"names {named or 'none'}",
+                            "give the default Concentration spell and the one worth swapping in (and when): two of "
+                            + ", ".join(conc)))
+    # 3c round 2: a step triggered by another creature's roll or turn is off_turn's
+    for i, s in enumerate(out.healing_order):
+        if CK.off_turn_trigger(s.step) or CK.OFF_TURN.search(CK._plain(s.step.split(":")[0])):
+            msgs.append(Message("V4", f"healing_order[{i}].step", repr(s.step[:70]),
+                                "its trigger is another creature's roll or turn: it belongs in off_turn"))
     if not gains and out.next_level_plan:
         msgs.append(Message("V4", "next_level_plan", "not empty", "the pack lists no next level: next_level_plan is []"))
     return msgs

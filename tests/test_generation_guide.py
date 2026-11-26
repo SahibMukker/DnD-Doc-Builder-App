@@ -45,7 +45,7 @@ PLAYBOOK_BODY = {
     # 3c
     "hold_back": [{"step": "Leave an ally who is only scratched to a Short Rest.", "reason": REASON}],
     "party_play": [],
-    "skipped": [],
+    "skipped": [{"rules_id": "fixture:spell:glimmer", "reason": "a light for between fights, no use in a fight"}],
     "next_level_plan": [{"gain": "fixture:subclass:lantern-path/deep-lantern",
                          "decision": "Use Deep Lantern when the lantern is already lit.", "reason": REASON}],
 }

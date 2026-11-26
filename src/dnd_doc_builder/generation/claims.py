@@ -113,7 +113,7 @@ def messages(report: ClaimReport, pack_text: str) -> list:
 WORDS_PER_CLAIM = 40     # fewer claims than one per this many words of rules content: the check didn't run
 
 # 3c, style guide v5: "never" / "always" in advice only for a rule
-ABSOLUTE = re.compile(r"\b(?:never|always)\b", re.IGNORECASE)
+ABSOLUTE = re.compile(r"\b(?:never|always|do not|don['’]t)\b", re.IGNORECASE)    # round 2: bans too
 SENTENCE = re.compile(r"(?<=[.!?])\s+")
 CONTENT = re.compile(r"[a-z0-9']+")
 STOP = frozenset("a an the and or of to in on at for with you your it its is are be by as from that this when".split())
@@ -136,6 +136,8 @@ def absolutes(rep: ClaimReport, blocks) -> list:
     for line in section_lines(blocks):
         num, _, text = line.partition("] ")
         loc = num + "]"
+        if text.startswith("hold_back["):        # the playbook's "when not to spend": bans by design
+            continue
         for sent in SENTENCE.split(text):
             if not ABSOLUTE.search(sent):
                 continue
@@ -143,8 +145,9 @@ def absolutes(rep: ClaimReport, blocks) -> list:
             if any(cw and len(cw & sw) / len(cw) >= OVERLAP for cw in by_line.get(loc, [])):
                 continue
             out.append(Message("V4", f"line {loc}", repr(sent.strip()[:90]),
-                               "\"never\" / \"always\" in advice is for what a rule forbids or requires: give the "
-                               "default and the exception that changes it", "warning", "absolute"))
+                               "\"never\", \"always\" and bans (\"do not cast X\") in advice are for what a rule "
+                               "forbids or requires: give the default and the exception that changes it", "warning",
+                               "absolute"))
     return out
 
 

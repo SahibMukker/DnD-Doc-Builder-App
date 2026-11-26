@@ -354,12 +354,15 @@ def test_v4_a_cards_templates_are_checked_by_name(srd):
 def test_v5_a_build_with_a_wrong_number_fails_and_a_rule_constant_passes(combat_v5):
     combat = combat_v5
     turn = blk("numbered", items=["Kindle first, as a bonus action.", "Otherwise, Spark."])   # guide.combat's required part
-    bad = output(long_para(), turn, blk("bullets", items=["With the shield up, your AC {{ac + 1}} holds."]))
+    combos = blk("table", header=["Combo", "How it works", "When"],                              # 3c: the second one
+                 rows=[["Kindle and Spark", "Kindle, then Spark at range", "A long fight (level 6: more uses)"]])
+    turn = [turn, combos]
+    bad = output(long_para(), *turn, blk("bullets", items=["With the shield up, your AC {{ac + 1}} holds."]))
     msgs = check(combat, bad, "V5")
     assert [m.what for m in msgs] == ["AC 16"]                 # a template, but the wrong number: the build shows it
-    literal = output(long_para(), turn, blk("bullets", items=["A hit makes you roll a DC 10 Constitution save."]))
+    literal = output(long_para(), *turn, blk("bullets", items=["A hit makes you roll a DC 10 Constitution save."]))
     assert check(combat, literal, "V3")                        # since step 6 V3 stops a literal in a check_math context
-    marked = output(long_para(), turn, blk("bullets", items=["A hit makes you roll a DC {{const(10)}} Constitution save."]))
+    marked = output(long_para(), *turn, blk("bullets", items=["A hit makes you roll a DC {{const(10)}} Constitution save."]))
     assert not V.errors(V.validate(combat, marked))            # a rule constant passes V3 and V5
 
 

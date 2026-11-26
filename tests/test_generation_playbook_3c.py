@@ -34,15 +34,16 @@ def body(**changes):
     return b
 
 
-def out_of(b, grounded=("fixture:class:warden/kindle",)):
+def out_of(b, grounded=("fixture:class:warden/kindle", "fixture:spell:spark")):
     return GP.PlaybookOut.model_validate({**b, "grounded_in": list(grounded), "reviewer_notes": ""})
 
 
-def form(f, b, grounded=("fixture:class:warden/kindle",)):
+def form(f, b, grounded=("fixture:class:warden/kindle", "fixture:spell:spark")):
     return [(m.location, m.what) for m in GP.structure_3c(f, out_of(b, grounded))]
 
 
-FACTS = {"coverage": {"fixture:class:warden/kindle": ["Kindle"]}, "must_use": [], "party": [],
+FACTS = {"coverage": {"fixture:class:warden/kindle": ["Kindle"], "fixture:spell:glimmer": ["Glimmer"]},
+         "must_use": [], "party": [],
          "gains": ["fixture:subclass:lantern-path/deep-lantern"]}
 
 
@@ -132,18 +133,20 @@ def test_hold_back_is_required():
 def test_a_limited_use_feature_is_planned_or_skipped_with_a_reason():
     b = body(healing_order=[{"step": "Mend with a level 1 spell slot.", "reason": REASON}])
     assert form(FACTS, b) == [("coverage", "fixture:class:warden/kindle (Kindle)")]        # not named any more
-    assert form(FACTS, b, grounded=()) == [("coverage", "fixture:class:warden/kindle (Kindle)")]
-    b["skipped"] = [{"rules_id": "fixture:class:warden/kindle", "reason": "it has no place in this fight plan"}]
+    assert form(FACTS, b, grounded=("fixture:spell:spark",)) == [("coverage", "fixture:class:warden/kindle (Kindle)")]
+    b["skipped"] = PLAYBOOK_BODY["skipped"] + [{"rules_id": "fixture:class:warden/kindle",
+                                                "reason": "it has no place in this fight plan"}]
     assert form(FACTS, b) == []
-    assert form(FACTS, body(healing_order=PLAYBOOK_BODY["healing_order"]), grounded=()) == \
+    assert form(FACTS, body(healing_order=PLAYBOOK_BODY["healing_order"]), grounded=("fixture:spell:spark",)) == \
         [("coverage", "fixture:class:warden/kindle (Kindle)")]                             # named, not grounded
 
 
 def test_skipped_is_only_for_the_characters_own_features_or_must_use():
-    b = body(skipped=[{"rules_id": "fixture:spell:spark", "reason": "no"}])
-    assert form(FACTS, b) == [("skipped[0].rules_id", "fixture:spell:spark")]
+    b = body(skipped=PLAYBOOK_BODY["skipped"] + [{"rules_id": "fixture:spell:spark", "reason": "no"}])
+    assert form(FACTS, b) == [("skipped[1].rules_id", "fixture:spell:spark")]
     own = {**FACTS, "features": ["fixture:species:fenling/riverborn"]}     # a trait without uses: may be skipped
-    assert form(own, body(skipped=[{"rules_id": "fixture:species:fenling/riverborn", "reason": "no use in a fight"}])) == []
+    assert form(own, body(skipped=PLAYBOOK_BODY["skipped"] + [{"rules_id": "fixture:species:fenling/riverborn",
+                                                                "reason": "no use in a fight"}])) == []
 
 
 def test_must_use_is_planned_or_skipped():
@@ -239,7 +242,7 @@ INTENT_OK = json.dumps({"findings": [], "reviewer_notes": ""})
 def test_a_contradiction_regenerates_the_playbook_once_with_the_item_quoted(wren, monkeypatch, capsys):
     set_intent(wren)
     PBF.path_of(wren).unlink()
-    ground = ("fixture:class:warden/kindle", "fixture:spell:lantern-ward")
+    ground = ("fixture:class:warden/kindle", "fixture:spell:lantern-ward", "fixture:spell:spark")
     f = fake(monkeypatch, [reply(grounded=ground), CLAIMS, INTENT_HIT, reply(grounded=ground), CLAIMS, INTENT_OK])
     assert main(["claude", "playbook", "wren-example", "--mode", "live", "--write"]) == 0
     out = capsys.readouterr().out
@@ -253,7 +256,7 @@ def test_a_contradiction_regenerates_the_playbook_once_with_the_item_quoted(wren
 def test_what_is_left_after_the_regeneration_is_reported_not_regenerated_again(wren, monkeypatch, capsys):
     set_intent(wren)
     PBF.path_of(wren).unlink()
-    ground = ("fixture:class:warden/kindle", "fixture:spell:lantern-ward")
+    ground = ("fixture:class:warden/kindle", "fixture:spell:lantern-ward", "fixture:spell:spark")
     f = fake(monkeypatch, [reply(grounded=ground), CLAIMS, INTENT_HIT, reply(grounded=ground), CLAIMS, INTENT_HIT])
     assert main(["claude", "playbook", "wren-example", "--mode", "live", "--write"]) == 0
     assert "1 finding(s) left after the regeneration" in capsys.readouterr().out and len(f.sent) == 6
@@ -281,3 +284,93 @@ def test_an_intent_item_copied_with_its_label_still_verifies():
         IC.IntentFinding(playbook_field="position.decision", sentence=PLAYBOOK_BODY["position"]["decision"],
                          intent_item="fixture:spell:lantern-ward", why="a must_use item")], reviewer_notes="")
     assert [c.verified for c in IC.verify(rep, pi, body())] == [True, True]
+
+
+# ---------------------------------------------------------------- round 2 (the reviewer's notes on benchmark run 1)
+from dnd_doc_builder.generation import checks3c as CK  # noqa: E402
+
+
+def test_the_prepared_picks_come_from_their_options():
+    f = {**FACTS, "gains": FACTS["gains"] + ["prepared:+1"], "options": {"prepared:+1": ["Lantern Ward", "River Call"]}}
+    nlp = PLAYBOOK_BODY["next_level_plan"] + [{"gain": "prepared:+1", "decision": "Prepare something useful.",
+                                               "reason": REASON}]
+    assert form(f, body(next_level_plan=nlp)) == [("next_level_plan[1].decision", "prepared:+1")]
+    nlp[1] = {"gain": "prepared:+1", "decision": "Prepare River Call.", "reason": REASON}
+    assert form(f, body(next_level_plan=nlp)) == []
+    assert form(f, body()) == [("next_level_plan", "prepared:+1 missing")]
+
+
+def test_elias_prepared_options_are_the_level_3_cleric_spells(content_1b, private_rules):
+    from conftest import ELIAS_SLUG
+    f = GP.facts(P.locate(ELIAS_SLUG))
+    opts = f["options"]["prepared:+2"]
+    assert "Spirit Guardians" in opts and "Mass Healing Word" not in opts and "Revivify" not in opts
+    assert "Spirit Guardians" in f["concentration"]                      # a next-level Concentration option
+
+
+def test_every_known_cantrip_is_in_the_coverage(wren):
+    cov = GP.facts(P.locate("wren-example"))["coverage"]
+    assert {"fixture:spell:spark", "fixture:spell:glimmer"} <= set(cov)
+
+
+def test_the_concentration_plan_names_a_default_and_a_swap():
+    f = {**FACTS, "concentration": ["Steady Light", "Lantern Ward"]}
+    assert form(f, body()) == [("concentration_plan", "names ['Steady Light']")]
+    cp = {"decision": "Steady Light at the start of a hard fight; swap to Lantern Ward when the party is spread out.",
+          "reason": REASON}
+    assert form(f, body(concentration_plan=cp)) == []
+
+
+@pytest.mark.parametrize("step, off", [
+    ("**Would an enemy attack roll drop someone to 0 Hit Points?** Use the boon.", True),
+    ("**An enemy leaves your reach:** cast a cantrip at it.", True),
+    ("**Is an ally at 0 Hit Points?** Healing Word, then attack.", False),
+    ("**Is it turn one of a hard fight?** Bless.", False),
+    ("**Off your turn:** your Reaction goes to the cantrip.", False),
+])
+def test_a_step_triggered_by_another_creatures_roll_or_turn_is_off_turn(step, off):
+    assert CK.off_turn_trigger(step) is off
+
+
+def test_the_playbook_keeps_off_turn_steps_out_of_healing_order():
+    ho = [{"step": "An enemy attack roll would drop an ally: use the boon to replace the d20.", "reason": REASON}] + \
+        PLAYBOOK_BODY["healing_order"]
+    assert form(FACTS, body(healing_order=ho)) == [("healing_order[0].step", repr(ho[0]["step"][:70]))]
+
+
+def test_bans_without_a_rule_are_warnings_but_hold_back_is_exempt():
+    blocks = [{"para": "concentration_plan.decision: Do not cast Guidance mid-fight."},
+              {"para": "hold_back[0].step: Don't heal an ally who is only scratched."}]
+    rep = V6.ClaimReport(claims=[], reviewer_notes="")
+    assert [m.location for m in V6.absolutes(rep, blocks)] == ["line [1]"]
+
+
+def test_guide_combat_needs_the_combos_table_with_the_party_and_a_next_level_combo(wren):
+    from dnd_doc_builder.generation import validators as V
+    from test_generation_validators import blk, output
+    subj = P.locate("wren-example")
+    put_playbook(subj, body(party_play=[{"with": "Bram", "combo": "x", "reason": REASON}]))
+    pk = P.character_pack(subj, "guide.combat")
+    ctx = character_context(subj, pk)
+    steps = blk("numbered", items=["**Is an ally down?** Mend.", "**Would an enemy attack roll hit Bram?** Kindle."])
+    table = blk("table", header=["Combo", "How it works", "When"], rows=[["Kindle and Spark", "x", "a long fight"]])
+    out = V.parse_output(output(blk("para", "x " * 300), steps, table))[0]
+    whats = [m.what for m in V.v4(ctx, out)]
+    assert "'Would an enemy attack roll hit Bram?'" in whats              # the off-turn step
+    assert "Bram" in whats and "no next-level combo" in whats             # the table's content
+    out2 = V.parse_output(output(blk("para", "x " * 300), steps))[0]
+    assert "no combos-table" in [m.what for m in V.v4(ctx, out2)]
+
+
+def test_v2_concentration_never_sends_a_combat_spell_between_fights(content_1b, private_rules):
+    from conftest import ELIAS_SLUG
+    from dnd_doc_builder.generation import validators as V
+    from test_generation_validators import blk, output
+    subj = P.locate(ELIAS_SLUG)
+    pk = P.character_pack(subj, "v2.concentration")
+    ctx = character_context(subj, pk)
+    bad = V.parse_output(output(blk("para", "Bless is your fight spell; keep Shield of Faith for between fights.")))[0]
+    # Bless is in the first clause, about fights: only Shield of Faith's clause sends a combat spell between fights
+    good = V.parse_output(output(blk("para", "Bless is your fight spell; Guidance is for between fights.")))[0]
+    assert [m.what.split(":")[0] for m in CK.between_fights_checks(ctx, bad)] == ["Shield of Faith"]
+    assert CK.between_fights_checks(ctx, good) == []

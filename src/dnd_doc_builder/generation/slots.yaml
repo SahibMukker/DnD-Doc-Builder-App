@@ -24,10 +24,10 @@ guide.combat:
   doc: guide
   task: guide-section
   section: combat
-  purpose: the character's job in a fight, a turn-by-turn priority order (what to check first each turn), and positioning; every option named is one the character has
+  purpose: the character's job in a fight, a turn-by-turn priority order (what to check first each turn; what happens on another creature's roll or turn goes in an "Off your turn" line after it), positioning, and a combos table (Combo / How it works / When) with the playbook's party_play combos and the next level's combos marked (level N); every option named is one the character has
   words: [300, 650]
   focus: features
-  parts: ['numbered|table']
+  parts: ['numbered|table', combos-table]
 guide.outside-combat:
   doc: guide
   task: guide-section
@@ -97,7 +97,7 @@ v2.concentration:
   section: concentration
   title: Concentration
   after: tracker
-  purpose: the concentration rule in short, this character's concentration spells, and their concentration save
+  purpose: the concentration rule in short, this character's concentration spells with the default one and when another is worth swapping in (combat spells in fights, utility spells between fights), and their concentration save
   words: [50, 170]
   focus: concentration
   parts: ['para|callout']

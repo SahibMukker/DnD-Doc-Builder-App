@@ -607,10 +607,27 @@ def next_level(subject: "Subject", d: dict, rules, r) -> dict | None:
                 for e in sorted(rules.all("spell"), key=lambda e: e.name):
                     if e.level == lv and cls.id in (e.classes or []):
                         add_entry(f"{e.source}:spell:{e.id}")
+    known = {x.get("name") for x in ((d.get("spellcasting") or {}).get("spells") or [])}
+    always1 = set(r1.always_prepared)
+    new_levels = [lv for lv in sorted(s1) if lv not in s0]
     for k in ("prepared", "cantrips"):
         a, b = (r0.spellcasting or {}).get(k) or 0, (r1.spellcasting or {}).get(k) or 0
         if b > a:
-            gains.append({"gain": f"{k}:+{b - a}", "what": f"{k} {a} -> {b}"})
+            g = {"gain": f"{k}:+{b - a}", "what": f"{k} {a} -> {b}"}
+            if k == "prepared" and cls is not None:
+                # 3c round 2: what the new picks can be: the class's spells of the new slot level(s) (else of
+                # every level it has slots for), not already prepared or always prepared
+                lvls = new_levels or sorted(s1)
+                g["options"] = [{"rules_id": f"{e.source}:spell:{e.id}", "name": e.name,
+                                 "level": e.level, "concentration": e.duration.concentration}
+                                for e in sorted(rules.all("spell"), key=lambda e: (e.level, e.name))
+                                if e.level in lvls and cls.id in (e.classes or []) and e.name not in known
+                                and e.id not in always1]
+                for o in g["options"]:
+                    add_entry(o["rules_id"])
+                g["what"] += ("; pick them from `options` (the next_level_plan entry names its picks from them)"
+                              if g["options"] else "")
+            gains.append(g)
     for ch, n, _ in rep["new_choices"]:
         if ch.answered_by != "spellcasting":
             gains.append({"gain": ch.key, "what": f"new choice: {ch.label} (pick {n})"})

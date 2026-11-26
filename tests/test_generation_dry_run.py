@@ -25,6 +25,8 @@ STEPS = ["**Is an ally down?** Bonus action: Kindle, then your action on Spark."
 FILL = ("Stand behind the ally at the front and keep the lantern lit, so the light reaches whoever needs it "
         "and nobody has to stumble in the dark. ")
 COMBAT = output(blk("h3", "Your job in a fight"), blk("para", FILL * 18), blk("numbered", items=STEPS),
+                blk("table", header=["Combo", "How it works", "When"],
+                    rows=[["Kindle, then Spark", "Kindle first, then Spark at range", "Every fight (level 5: more uses)"]]),
                 grounded=["fixture:class:warden/kindle"])
 CLAIMS = json.dumps({"claims": [{"location": "[1]", "claim": f"c{i}", "verdict": "supported", "quote": "Warden"}
                                 for i in range(20)], "reviewer_notes": ""})

@@ -846,11 +846,22 @@ BAD_MARKUP = [(re.compile(r"(?m)^\s*#"), "a # heading"), (re.compile(r"\]\("), "
 SELF = re.compile(r"\b(?:this|the) (?:app|tool|generator)\b", re.IGNORECASE)
 PARTS = {"intro": "an opening paragraph", "features-table": "a table of features by level (first column: Level)",
          "levels": "a part by level, under a heading with 'Level' in it", "text": "the card text (para or bullets)",
-         "how-it-plays": "a 'How it plays' part, under a heading that starts with 'How'", "tip": "a tip"}
+         "how-it-plays": "a 'How it plays' part, under a heading that starts with 'How'", "tip": "a tip",
+         "combos-table": "a combos table with the header Combo / How it works / When"}
 
 
 def part_text(part: str) -> str:
     return PARTS.get(part) or " or ".join(f"a {k} block" for k in part.split("|"))
+
+
+def has_combos_table(out) -> bool:
+    from .checks3c import has_combos_table as h
+    return h(out)
+
+
+def section_checks(ctx, out) -> list:
+    from .checks3c import section_checks as s
+    return s(ctx, out)
 
 
 def missing_parts(out: GenOutput, parts) -> list:
@@ -863,6 +874,7 @@ def missing_parts(out: GenOutput, parts) -> list:
         "how-it-plays": any(b.kind == "h3" and b.text.strip().lower().startswith("how ") for b in bs),
         "text": any(b.kind in ("para", "bullets") for b in bs),
         "tip": any(b.kind == "tip" for b in bs),
+        "combos-table": has_combos_table(out),
     }
     out_ = []
     for p in parts or []:
@@ -971,6 +983,7 @@ def v4(ctx, out: GenOutput) -> list:
         msgs += _tip_repeats(out)
     for p in missing_parts(out, ctx.spec.get("parts")):
         msgs.append(Message("V4", "blocks", f"no {p}", f"this piece needs {part_text(p)}"))
+    msgs += section_checks(ctx, out)                    # 3c round 2 (checks3c.py)
     lo, hi = ctx.spec["words"]
     if not lo <= words <= hi:
         msgs.append(Message("V4", "blocks", f"{words} words", f"the budget is {lo} to {hi} words"))

@@ -22,7 +22,7 @@ CLAIMS = json.dumps({"claims": [{"location": "[1]", "claim": f"c{i}", "verdict":
                                 for i in range(12)], "reviewer_notes": ""})
 
 
-def reply(body=None, grounded=("fixture:class:warden/kindle",), notes=""):
+def reply(body=None, grounded=("fixture:class:warden/kindle", "fixture:spell:spark"), notes=""):
     return json.dumps({**(body or PLAYBOOK_BODY), "grounded_in": list(grounded), "reviewer_notes": notes})
 
 
