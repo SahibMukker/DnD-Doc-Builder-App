@@ -66,9 +66,10 @@ def of_file(path, rules_id: str | None = None) -> list[dict]:
     data = load(p).data
     if not isinstance(data, dict):
         return []
-    if rules_id is not None and "features" in data:
-        card = next((c for c in data.get("features") or [] if c.get("rules_id") == rules_id), None)
-        return existing((card or {}).get("generated"))
+    for key in ("features", "spells"):                 # one card of a features or spells file
+        if rules_id is not None and key in data:
+            card = next((c for c in data.get(key) or [] if c.get("rules_id") == rules_id), None)
+            return existing((card or {}).get("generated"))
     return existing(data.get("generated"))
 
 

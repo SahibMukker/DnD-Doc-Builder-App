@@ -63,8 +63,10 @@ def req(c, text="hello"):
 # ---------------------------------------------------------------- config and arithmetic
 def test_the_price_table_has_its_date_and_source():
     assert (P.input, P.output, P.cache_write_5m, P.cache_write_1h, P.cache_read) == (2.0, 10.0, 2.5, 4.0, 0.1)
-    assert P.date == "2026-11-23" and P.source.startswith("https://platform.claude.com/")
+    assert P.date == "2026-11-25" and P.source.startswith("https://platform.claude.com/")
     assert (CFG.caps.phase_usd, CFG.caps.command_usd) == (20, 2)
+    assert CFG.phase == "3c" and CFG.caps.phase_start == "2026-11-25"
+    assert (CFG.task("import").effort, CFG.task("import").model) == ("medium", "claude-sonnet-5-5")
     assert {t: CFG.task(t).retries for t in CFG.tasks} == {t: 0 if t in ("claim-check", "consistency") else 1 for t in CFG.tasks}
 
 
@@ -99,13 +101,14 @@ def test_the_command_cap_refuses_before_sending(ledger, tmp_path):
 
 
 def test_the_phase_cap_counts_the_ledger(ledger, tmp_path):
-    L.append(L.line(phase="3b", command="earlier", task="card", target="x", model="m", mode="live", attempt=1,
-                    outcome="ok", cost_usd=19.97, time="2026-11-23T10:00:00+00:00"), ledger)
+    ph, start = CFG.phase, CFG.caps.phase_start                        # the current phase (generation.yaml)
+    L.append(L.line(phase=ph, command="earlier", task="card", target="x", model="m", mode="live", attempt=1,
+                    outcome="ok", cost_usd=19.97, time=f"{start}T10:00:00+00:00"), ledger)
     L.append(L.line(phase="3a", command="older", task="card", target="x", model="m", mode="live", attempt=1,
                     outcome="ok", cost_usd=100.0, time="2026-11-20T10:00:00+00:00"), ledger)    # another phase
     fake = Fake()
     c = client(ledger, tmp_path, fake)
-    with pytest.raises(CapExceeded, match=r"phase cap: \$19.9700 spent in phase 3b \+ worst case \$0.0625 > \$20.00"):
+    with pytest.raises(CapExceeded, match=rf"phase cap: \$19.9700 spent in phase {ph} \+ worst case \$0.0625 > \$20.00"):
         c.call(req(c), Meta("card", "x"))
     assert fake.sent == []
 

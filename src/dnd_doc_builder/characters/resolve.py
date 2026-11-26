@@ -90,6 +90,7 @@ class Resolution:
     choices: list[Choice] = field(default_factory=list)
     conflicts: list[Conflict] = field(default_factory=list)
     rulings_needed: list[str] = field(default_factory=list)
+    rulings_pending: list[str] = field(default_factory=list)   # rulings entries with status: pending (D21)
     edition_notes: list[str] = field(default_factory=list)
     notes: list[str] = field(default_factory=list)
     armour: set = field(default_factory=set)
@@ -164,6 +165,9 @@ class _Resolver:
         for x in c.rulings:
             if x.by == "player":
                 self.r.notes.append(f"{x.about}: accepted on the player's word (rulings by: player), not a DM ruling")
+            if x.status == "pending":
+                self.r.rulings_pending.append(f"{x.about}: asked of {x.by}{' on ' + x.date if x.date else ''}, "
+                                              f"not answered yet: {x.text}")
         self.cls = self.sub = self.species = self.bg = None
         self.feat_queue: list = []
         self.deferred: list = []          # language grants with a default (Choose.default)
@@ -947,6 +951,7 @@ def to_data(r: Resolution) -> dict:
         "open_choices": [choice_data(c) for c in r.open],
         "conflicts": [str(c) for c in r.conflicts],
         "rulings_needed": r.rulings_needed,
+        **({"rulings_pending": r.rulings_pending} if r.rulings_pending else {}),   # absent when none: packs unchanged
         "edition_notes": r.edition_notes,
         "notes": r.notes,
     }
@@ -987,6 +992,9 @@ def text_lines(r: Resolution, name: str) -> list[str]:
     if r.rulings_needed:
         out.append(f"Rulings needed ({len(r.rulings_needed)}):")
         out += [f"  {x}" for x in r.rulings_needed]
+    if r.rulings_pending:
+        out.append(f"Rulings pending ({len(r.rulings_pending)}; draft builds only):")
+        out += [f"  {x}" for x in r.rulings_pending]
     if r.edition_notes:
         out.append("Edition notes:")
         out += [f"  {x}" for x in r.edition_notes]

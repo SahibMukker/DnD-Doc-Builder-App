@@ -50,7 +50,7 @@ FIXTURES = REPO_DIR / "tests" / "fixtures"
 CHARS_PER_TOKEN = 2.5      # measured on the first live cards: 2.63 for the static layer, 2.05 for a card's entry
 CARD_CLASS_LEVELS = 5      # the class layer of a card pack: the owner's features up to this level
 NO_EXEMPLARS = ("elias-lumeri",)          # D12: Elias's own text is never an exemplar for himself
-TASK_FILES = {"card": "task-card.md", "library-guide": "task-library-guide.md",
+TASK_FILES = {"card": "task-card.md", "spell-card": "task-spell-card.md", "library-guide": "task-library-guide.md",
               "guide-section": "task-guide-section.md", "v2-section": "task-v2-section.md",
               "playbook": "task-playbook.md"}
 OUTPUT_FILES = {"playbook": "output-playbook.md"}          # else output.md (the D10 blocks)

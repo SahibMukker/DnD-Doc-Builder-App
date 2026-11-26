@@ -1,0 +1,50 @@
+# Answers for an invented SRD-only test character, Rook (tests/test_generation_cards_missing.py):
+# a level 1 Ranger, Human, Soldier. Every rules entry is SRD 5.2.1; the character is made up.
+name: Rook Example
+short_name: Rook
+player: Sam
+rules: '2024'
+level: 1
+alignment: Neutral
+build:
+  class: srd-5.2.1:class:ranger
+  species: srd-5.2.1:species:human
+  background: srd-5.2.1:background:soldier
+abilities:
+  method: standard_array
+  base:
+    str: 12
+    dex: 15
+    con: 13
+    int: 8
+    wis: 14
+    cha: 10
+  increases:
+  - from: srd-5.2.1:background:soldier
+    dex: 2
+    con: 1
+hp: average
+choices:
+  core/languages:
+  - srd-5.2.1:language:elvish
+  - srd-5.2.1:language:halfling
+  srd-5.2.1:background:soldier/equipment:
+  - A
+  srd-5.2.1:background:soldier/grant-tools:
+  - srd-5.2.1:tool:dice
+  srd-5.2.1:class:ranger/skills:
+  - perception
+  - stealth
+  - survival
+  srd-5.2.1:class:ranger/spellcasting/prepared:
+  - srd-5.2.1:spell:cure-wounds
+  - srd-5.2.1:spell:goodberry
+  srd-5.2.1:class:ranger/starting-equipment:
+  - A
+  srd-5.2.1:class:ranger/weapon-mastery/weapon-mastery:
+  - srd-5.2.1:weapon:longbow
+  - srd-5.2.1:weapon:shortsword
+  srd-5.2.1:species:human/skillful/grant-skills:
+  - investigation
+  srd-5.2.1:species:human/versatile/origin-feat:
+  - srd-5.2.1:feat:alert

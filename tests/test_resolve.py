@@ -54,8 +54,15 @@ def test_elias_resolves_with_no_open_choices_and_no_conflicts(content_1b, privat
     c = CharacterFile.model_validate(load(content_1b / "characters" / ELIAS_SLUG / "character.yaml").data)
     r = resolve(c, load_rules(private=[private_rules], campaign=content_1b / "campaigns" / "sallow"))
     assert r.open == [] and r.conflicts == [] and r.rulings_needed == [] and r.edition_notes == []
-    # Celestial is a rare language: his player's own pick, recorded as such (no DM ruled on it)
-    assert r.notes == ["core/languages: accepted on the player's word (rulings by: player), not a DM ruling"]
+    # Celestial is a rare language: the DM approved it (3c, Nov 25 2026; it was `by: player` before)
+    assert r.notes == [] and r.rulings_pending == []
+    (ruling,) = c.rulings
+    assert (ruling.about, ruling.by, ruling.status, ruling.date) == ("core/languages", "dm", "settled", "2026-11-25")
+    # 3c: his equipment by rules_id; the holy symbol is the worn amulet (no hand needed)
+    amulet = [it for it in c.equipment if it.id == "srd-5.2.1:gear:holy-symbol-amulet"]
+    assert len(amulet) == 1 and amulet[0].equipped
+    assert {it.id for it in c.equipment} >= {"srd-5.2.1:armour:chain-mail", "srd-5.2.1:weapon:longsword",
+                                              "srd-5.2.1:armour:shield"}
     assert r.spellcasting["slots"] == {1: 4, 2: 3} and r.spellcasting["prepared"] == 7
     assert sorted(r.always_prepared) == ["aid", "bless", "cure-wounds", "lesser-restoration"]
     assert [x for x, _ in r.feats] == ["phb-2024:feat:war-caster", "phb-2024:feat:healer"]
@@ -263,3 +270,29 @@ def test_smoke_sorcerer_draconic_variant_human_haunted_one(private_rules):
     assert sorted(r.always_prepared) == ["alter-self", "chromatic-orb", "command", "dragons-breath"]
     vh = r.choice("phb-2014:species:variant-human/feat/feat")
     assert all(":feat:" in x for x in vh.allowed) and "srd-5.2.1:feat:grappler" not in vh.allowed   # Level 4+
+
+
+# ---------------------------------------------------------------- 3c: pending rulings (D21), story status (D19)
+def test_a_pending_ruling_is_recorded_and_reported_but_kept_out_of_unchanged_packs(fixture_rules):
+    r = resolve(tess(y=lambda d: d["rulings"].append({"about": "fixture:class:warden/skills", "by": "dm",
+                                                     "text": "may the skills be swapped?", "status": "pending",
+                                                     "date": "2026-11-25"})), fixture_rules)
+    assert r.rulings_pending == ["fixture:class:warden/skills: asked of dm on 2026-11-25, not answered yet: "
+                                 "may the skills be swapped?"]
+    assert to_data(r)["rulings_pending"] == r.rulings_pending
+    assert "rulings_pending" not in to_data(resolve(tess(), fixture_rules))     # absent when none: packs unchanged
+
+
+def test_a_ruling_is_settled_unless_it_says_pending_and_its_date_is_iso():
+    from pydantic import ValidationError
+    from dnd_doc_builder.characters.models import Ruling
+    assert Ruling(about="x", by="dm", text="ok").status == "settled"
+    with pytest.raises(ValidationError):
+        Ruling(about="x", by="dm", text="ok", date="Nov 25")
+    with pytest.raises(ValidationError):
+        Ruling(about="x", by="dm", text="ok", status="maybe")
+
+
+def test_story_is_approved_unless_imported_as_a_proposal():
+    from dnd_doc_builder.characters.models import Story
+    assert Story().status == "approved" and Story(status="proposed").status == "proposed"

@@ -124,8 +124,10 @@ def card_fields(rules, rules_id: str) -> dict:
     """The card fields that come from the rules data (D2): name, rules_id, src, min_level, uses."""
     from ..rules.check import resolve_rules_id, rules_option
     e, f = resolve_rules_id(rules, rules_id)
+    if f is None and e.kind == "feat":                 # a whole feat (Phase 3c): features/feats.yaml
+        return {"name": e.name, "rules_id": rules_id, "src": FEAT_SRC[e.category]}
     if f is None:
-        raise ValueError(f"{rules_id}: a card is for a feature or an option, not a whole entry")
+        raise ValueError(f"{rules_id}: a card is for a feature, an option or a feat, not a whole {e.kind}")
     o = rules_option(rules, rules_id)
     levelled = e.kind in ("class", "subclass")
     out = {"name": (o or f).name, "rules_id": rules_id,
@@ -151,6 +153,65 @@ def to_card(out: GenOutput, rules, rules_id: str) -> dict:
     tip = next((b.text for b in out.blocks if b.kind == "tip"), None)
     if tip:
         card["tip"] = tip
+    return card
+
+
+FEAT_SRC = {"origin": "Origin feat", "general": "General feat", "fighting_style": "Fighting Style feat",
+            "epic_boon": "Epic Boon feat"}
+
+
+# ---------------------------------------------------------------- spell cards (Phase 3c)
+TIME = {"action": "Action", "bonus_action": "Bonus action", "reaction": "Reaction"}
+
+
+def _plural(n, unit):
+    return f"{n} {unit}{'s' if n != 1 else ''}"
+
+
+def spell_card_fields(e) -> dict:
+    """A spell card's mechanical fields from the rules entry (D2), in the library's display terms
+    (library/spells*.yaml): check-library compares exactly these with the entry."""
+    ct = e.casting_time
+    r, d, c = e.range, e.duration, e.components
+    if r.kind == "distance":
+        rng = f"{r.feet} ft" if r.feet else _plural(r.miles, "mile")
+    else:
+        rng = r.kind.capitalize() + (f" ({r.area.size_ft}-foot {r.area.shape})" if r.area else "")
+    if d.kind == "timed":
+        dur = ("Up to " if d.concentration or d.up_to else "") + _plural(d.amount, d.unit)
+    else:
+        dur = {"instantaneous": "Instantaneous", "until_dispelled": "Until dispelled", "special": "Special"}[d.kind]
+    comps = ", ".join(x for x, on in (("V", c.v), ("S", c.s), ("M", bool(c.m))) if on)
+    out = {"name": e.name, "rules_id": f"{e.source}:spell:{e.id}", "level": e.level, "school": e.school,
+           "casting_time": TIME.get(ct.unit) or _plural(ct.amount, ct.unit), "range": rng, "duration": dur,
+           "components": comps}
+    if d.concentration:
+        out["concentration"] = True
+    if e.ritual:
+        out["ritual"] = True
+    return out
+
+
+def spell_has_higher(e) -> bool:
+    return bool(e.higher_level)          # "Using a Higher-Level Spell Slot." or "Cantrip Upgrade."
+
+
+def to_spell_card(out: GenOutput, rules, rules_id: str) -> dict:
+    """A library spell card (spells*.yaml `spells:` item): the rules data's fields, Claude's `desc`
+    (the text blocks, one paragraph) and `higher` (the tip block: how the spell scales)."""
+    from ..rules.check import resolve_rules_id
+    e, _ = resolve_rules_id(rules, rules_id)
+    text = []
+    for b in out.blocks:
+        if b.kind == "para":
+            text.append(b.text)
+        elif b.kind == "bullets":
+            text += list(b.items)
+    card = spell_card_fields(e)
+    card["desc"] = " ".join(t.strip() for t in text)
+    tip = next((b.text for b in out.blocks if b.kind == "tip"), None)
+    if tip:
+        card["higher"] = tip
     return card
 
 

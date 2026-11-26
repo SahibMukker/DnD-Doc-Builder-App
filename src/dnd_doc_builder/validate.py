@@ -270,6 +270,7 @@ def check_resolved(ch: Character, rules, rep: Report):
     rep.errors += [f"character.yaml: conflict {c}" for c in r.conflicts]
     rep.warnings += [f"character.yaml: open choice {c.key}: pick {c.choose} ({c.label})" for c in r.open]
     rep.warnings += [f"character.yaml: ruling needed: {x}" for x in r.rulings_needed]
+    rep.warnings += [f"character.yaml: ruling pending: {x}" for x in r.rulings_pending]
 
 
 def validate(folder, library_dirs=(), campaign_dirs=(), private_rules=()) -> Report:

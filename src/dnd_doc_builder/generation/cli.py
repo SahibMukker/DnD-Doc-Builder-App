@@ -138,37 +138,118 @@ def _report(client, pk, g, dest, write, claims=None):
     print(f"written to {dest}" + ("" if write else " (not the library: pass --write)"))
 
 
-def cmd_card(a):
-    """Write one library card (T1)."""
+def _one_card(client, rules, priv, rules_id, write, note_args):
+    """Write one card (a feature, option, feat or spell): (the card, (pack, generated, destination)).
+    Raises like generate() when the reply fails its checks."""
     from ..content_yaml import dump
-    from ..rules.loader import load_rules
     from . import cards as K
     from . import pack as P
+    from . import notes as N
     from .run import generate
     from .validators import entry_context
-    priv = _private_rules(a)
-    rules = load_rules(private=priv)
-    from . import notes as N
-    notes = N.update(N.of_file(K.destination(a.rules_id, P.entry_pack(rules, a.rules_id, "card").shareable, rules, True),
-                               a.rules_id), **N.args(a))
-    pk = P.entry_pack(rules, a.rules_id, "card").with_notes(notes)
+    spell = K.is_spell(rules_id)
+    slot = "spell-card" if spell else "card"
+    shareable = P.entry_pack(rules, rules_id, slot).shareable
+    notes = N.update(N.of_file(K.destination(rules_id, shareable, rules, True), rules_id), **note_args)
+    pk = P.entry_pack(rules, rules_id, slot).with_notes(notes)
     ctx = entry_context(rules, pk)
-    ctx.card_check = K.card_check(rules, a.rules_id, priv)
-    client = Client("claude card", mode=a.mode, cap=a.cap)
+    ctx.card_check = (K.spell_card_check if spell else K.card_check)(rules, rules_id, priv)
     g = generate(client, pk, ctx)
-    card = K.stamp(M.to_card(g.output, rules, a.rules_id), rules, g.output.grounded_in,
-                   g.result.response.get("model") or client.cfg.task("card").model, notes,
-                   request_sha256=g.result.key)
-    dest = K.destination(a.rules_id, pk.shareable, rules, a.write)
-    if a.write:
-        source, order = K.owner_order(rules, a.rules_id)
+    mapped = (M.to_spell_card if spell else M.to_card)(g.output, rules, rules_id)
+    card = K.stamp(mapped, rules, g.output.grounded_in, g.result.response.get("model") or client.cfg.task(pk.task).model,
+                   notes, task=pk.task, request_sha256=g.result.key)
+    dest = K.destination(rules_id, pk.shareable, rules, write)
+    if write and spell:
+        K.write_spell_card(dest, card, pk.shareable)
+    elif write:
+        source, order = ("Feats", []) if K.is_feat(rules_id) else K.owner_order(rules, rules_id)
         K.write_card(dest, card, order, pk.shareable, source)
     else:
         dest.parent.mkdir(parents=True, exist_ok=True)
-        dest.write_bytes(dump({"features": [card]}).encode("utf-8"))
+        dest.write_bytes(dump({"spells" if spell else "features": [card]}).encode("utf-8"))
+    return card, (pk, g, dest)
+
+
+def cmd_card(a):
+    """Write one library card (T1): a feature, an option, a feat or (3c) a spell."""
+    from ..content_yaml import dump
+    from ..rules.loader import load_rules
+    from . import notes as N
+    priv = _private_rules(a)
+    rules = load_rules(private=priv)
+    client = Client("claude card", mode=a.mode, cap=a.cap)
+    card, (pk, g, dest) = _one_card(client, rules, priv, a.rules_id, a.write, N.args(a))
     print(dump(card), end="")
     _report(client, pk, g, dest, a.write)
     return 0
+
+
+def cmd_cards(a):
+    """`claude cards --missing <slug | folder | answers file>`: every "card missing" placeholder of the
+    character's draft build (its v2 and guide stories, no PDF), each written as `claude card` writes
+    one; check-library gates each. An answers file is made into a scratch character first."""
+    import tempfile
+    from pathlib import Path
+    from ..rules.loader import load_rules
+    from . import cards as K
+    from . import pack as P
+    from . import notes as N
+    target = Path(a.missing)
+    with tempfile.TemporaryDirectory() as tmp:
+        if target.is_file() and target.suffix in (".yaml", ".yml"):
+            subj = _scratch_from_answers(target, Path(tmp), a)
+        else:
+            subj = P.locate(a.missing, a.characters)
+        priv_lib = K.private_library()
+        extra = [priv_lib] if not subj.fixture and priv_lib.is_dir() else []
+        ids, other = K.missing_cards(subj, extra)
+        priv = list(subj.private)
+    print(f"{len(ids)} card(s) missing" + (f", {len(other)} placeholder(s) that name no rules entry" if other else ""))
+    for x in other:
+        print(f"  can't write: {x}")
+    for rid in ids:
+        print(f"  {rid}")
+    if a.list or not ids:
+        return 0
+    rules = load_rules(private=priv)
+    client = Client("claude cards", mode=a.mode, cap=a.cap)
+    failed = []
+    for rid in ids:
+        print(f"== {rid}")
+        try:
+            card, (pk, g, dest) = _one_card(client, rules, priv, rid, a.write, N.args(a))
+        except GenerationError as e:
+            failed.append(rid)
+            print(f"failed: {scrub(str(e))}")
+            continue
+        print("\n".join(attempt_lines(client.cfg, pk.task, g.attempts)))
+        print(f"written to {dest}" + ("" if a.write else " (not the library: pass --write)"))
+    print(f"{len(ids) - len(failed)} of {len(ids)} card(s) written" + (f"; failed: {', '.join(failed)}" if failed else ""))
+    return 1 if failed else 0
+
+
+def _scratch_from_answers(answers, tmp, a):
+    """A scratch character (base layouts) from an answers file, as `characters new` makes one."""
+    from pathlib import Path
+    from ..characters.create import create
+    from ..characters.layouts import write_base_layout_files
+    from ..content_yaml import dump, load
+    from ..paths import resources_dir
+    from ..rules.loader import load_rules
+    from . import pack as P
+    fixture = P.FIXTURES.resolve() in Path(answers).resolve().parents
+    priv = [P.FIXTURES / "rules"] if fixture else (a.private or [resources_dir() / "private" / "rules"])
+    data, problems = create(load(answers).data, load_rules(private=priv))
+    if data is None:
+        raise SystemExit(f"{answers}: " + "; ".join(str(x) for x in problems))
+    folder = Path(tmp) / "scratch"
+    folder.mkdir()
+    (folder / "character.yaml").write_bytes(dump(data).encode("utf-8"))
+    write_base_layout_files(folder, data)
+    if fixture:
+        return P.Subject("scratch", folder, True, [P.FIXTURES / "library"], [P.FIXTURES / "campaigns"], priv)
+    c1b = resources_dir() / "content-1b"
+    return P.Subject("scratch", folder, False, [c1b / "library"], [c1b / "campaigns"], priv)
 
 
 def cmd_library_guide(a):
@@ -543,6 +624,17 @@ def add_parsers(sub):
     _N.add_arguments(q)
     _common(q)
     q.set_defaults(func=lambda a: run(cmd_card, a))
+    q = csub.add_parser("cards", help="write every card a character's draft build is missing (3c)")
+    q.add_argument("--missing", required=True, metavar="SLUG|FOLDER|ANSWERS",
+                   help="a character (slug or folder) or an answers file: its draft build's 'card missing' placeholders")
+    q.add_argument("--write", action="store_true", help="into the libraries (default: .cache/generation/cards/)")
+    q.add_argument("--list", action="store_true", help="only list the missing cards (no API call)")
+    q.add_argument("--private", action="append", default=[], metavar="DIR")
+    q.add_argument("--characters", action="append", default=[], metavar="DIR")
+    from . import notes as _N
+    _N.add_arguments(q)
+    _common(q)
+    q.set_defaults(func=lambda a: run(cmd_cards, a))
     q = csub.add_parser("library-guide", help="write one library guide section (a class, subclass or species)")
     q.add_argument("rules_id", help="<source>:<kind>:<id>")
     q.add_argument("--write", action="store_true", help="into the library (default: .cache/generation/guide/)")

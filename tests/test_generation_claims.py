@@ -209,3 +209,22 @@ def test_content_words_leave_out_headings():
     blocks = [{"section": {"title": "T", "sub": "s"}}, {"h3": "Levels one two"}, {"para": "a b c d"},
               {"bullets": ["e f", "g"]}]
     assert V6.content_words(blocks) == 7
+
+
+# ---------------------------------------------------------------- 3c step 0: the counts in every writer's output
+def test_the_v6_line_gives_the_claim_counts_and_the_words():
+    """`claude guide` and `claude playbook` print this line after each section (cli._report)."""
+    from types import SimpleNamespace
+    rep = V6.ClaimReport(claims=[V6.Claim(location="blocks[0]", claim=c, verdict=v, quote="")
+                                 for c, v in (("a", "supported"), ("b", "supported"), ("c", "unsupported"))],
+                         reviewer_notes="")
+    check = SimpleNamespace(reports=[(rep, [{"para": "one two three four five"}])])
+    assert V6.summary(check) == "V6: 3 claims for 5 words (supported 2, contradicted 0, unsupported 1)"
+    assert V6.summary(SimpleNamespace(reports=[])) == "V6: not run (an earlier check failed)"
+
+
+def test_the_guide_writer_passes_its_claim_check_to_the_report():
+    import inspect
+    from dnd_doc_builder.generation import cli
+    src = inspect.getsource(cli._write_slot)
+    assert "_report(client, pk, g, dest, a.write, ctx.claim_check)" in src

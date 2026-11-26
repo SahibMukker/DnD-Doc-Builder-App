@@ -18,7 +18,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from ..content_yaml import load
 
 CONFIG_PATH = Path(__file__).resolve().parent / "generation.yaml"
-TASKS = ("card", "library-guide", "guide-section", "v2-section", "playbook", "check")
+TASKS = ("card", "spell-card", "library-guide", "guide-section", "v2-section", "playbook", "import", "check")
 
 
 class _M(BaseModel):

@@ -1120,6 +1120,30 @@
           "minLength": 1,
           "title": "Text",
           "type": "string"
+        },
+        "status": {
+          "default": "settled",
+          "description": "pending: asked, not answered yet (D21: draft builds only until it is settled)",
+          "enum": [
+            "settled",
+            "pending"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "date": {
+          "anyOf": [
+            {
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "When it was ruled (or asked, while pending): YYYY-MM-DD",
+          "title": "Date"
         }
       },
       "required": [
@@ -1404,6 +1428,16 @@
           ],
           "default": null,
           "title": "Treasure"
+        },
+        "status": {
+          "default": "approved",
+          "description": "proposed: imported from documents the player didn't write (D19); the player confirms it before generation uses it",
+          "enum": [
+            "proposed",
+            "approved"
+          ],
+          "title": "Status",
+          "type": "string"
         }
       },
       "title": "Story",

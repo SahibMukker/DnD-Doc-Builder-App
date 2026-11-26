@@ -1,0 +1,130 @@
+"""Phase 3c step 0: `claude cards --missing` (the 3b prompt's, never built in 3b), spell cards and feat
+cards. The invented Rook (tests/fixtures/answers/ranger-level1.yaml: SRD entries only) misses four
+cards; their replays are committed (SRD packs hold nothing private)."""
+from __future__ import annotations
+
+import json
+import tempfile
+from pathlib import Path
+
+import pytest
+
+from dnd_doc_builder.cli import main
+from dnd_doc_builder.content_yaml import dump, load
+from dnd_doc_builder.generation import cards as K
+from dnd_doc_builder.generation import client as C
+from dnd_doc_builder.generation import mapper as M
+from dnd_doc_builder.generation import notes as N
+from dnd_doc_builder.generation import run as R
+from dnd_doc_builder.generation.schema import GenBlock, GenOutput
+from dnd_doc_builder.rules.check import check_library
+from dnd_doc_builder.rules.loader import load_rules
+from test_generation_client import Fake
+
+ROOT = Path(__file__).resolve().parent
+ANSWERS = ROOT / "fixtures" / "answers" / "ranger-level1.yaml"
+MISSING = ["srd-5.2.1:spell:cure-wounds", "srd-5.2.1:spell:goodberry", "srd-5.2.1:feat:alert",
+           "srd-5.2.1:feat:savage-attacker"]
+
+
+@pytest.fixture(scope="module")
+def rules():
+    return load_rules()
+
+
+def out_of(*blocks):
+    return GenOutput(blocks=[GenBlock(kind=k, text=t, title="", items=[], header=[], rows=[]) for k, t in blocks],
+                     grounded_in=[], reviewer_notes="")
+
+
+# ---------------------------------------------------------------- spell cards: the rules data's fields
+def test_every_srd_spell_card_field_passes_check_library(rules):
+    """The mechanical fields (D2) of a card for every SRD spell match check-library's view of the entry."""
+    cards = [M.spell_card_fields(e) for e in rules.all("spell") if e.source == "srd-5.2.1"]
+    assert len(cards) == 339
+    with tempfile.TemporaryDirectory() as d:
+        (Path(d) / "spells.yaml").write_bytes(dump({"spells": cards}).encode("utf-8"))
+        lines = check_library(d)
+    bad = [x for x in lines[:-1] if not x.rstrip().endswith("matches")]
+    assert bad == []
+
+
+def test_a_spell_card_maps_desc_and_higher(rules):
+    out = out_of(("para", "A creature you touch regains **2d8 Hit Points**."), ("tip", "+2d8 per slot level above 1."))
+    card = M.to_spell_card(out, rules, "srd-5.2.1:spell:cure-wounds")
+    assert (card["name"], card["level"], card["school"], card["casting_time"], card["range"], card["duration"],
+            card["components"]) == ("Cure Wounds", 1, "Abjuration", "Action", "Touch", "Instantaneous", "V, S")
+    assert card["higher"] == "+2d8 per slot level above 1." and "concentration" not in card
+
+
+@pytest.mark.parametrize("rid, blocks, want", [
+    ("srd-5.2.1:spell:cure-wounds", [("para", "Heals **2d8** plus your modifier.")], ["no tip"]),
+    ("srd-5.2.1:spell:goodberry", [("para", "Ten berries appear."), ("tip", "More berries.")], ["a tip"]),
+    ("srd-5.2.1:spell:goodberry", [("para", "Ten berries appear; each restores **1 Hit Point**.")], []),
+])
+def test_the_spell_check_wants_a_tip_exactly_when_the_spell_scales(rules, rid, blocks, want):
+    msgs = K.spell_card_check(rules, rid)(out_of(*blocks))
+    assert [m.what for m in msgs] == want
+
+
+def test_a_feat_card_is_a_whole_entry_filed_with_the_feats(rules):
+    assert M.card_fields(rules, "srd-5.2.1:feat:alert") == {"name": "Alert", "rules_id": "srd-5.2.1:feat:alert",
+                                                            "src": "Origin feat"}
+    with pytest.raises(ValueError, match="not a whole spell"):
+        M.card_fields(rules, "srd-5.2.1:spell:cure-wounds")
+    assert K.destination("srd-5.2.1:feat:alert", True, rules, True) == K.LIBRARY / "features" / "feats.yaml"
+    assert K.destination("srd-5.2.1:spell:goodberry", True, rules, True) == K.LIBRARY / "spells.yaml"
+    assert K.destination("srd-5.2.1:spell:goodberry", False, rules, True) == K.private_library() / "spells.yaml"
+
+
+def test_notes_are_read_back_from_a_spells_file(tmp_path):
+    p = tmp_path / "spells.yaml"
+    p.write_bytes(dump({"spells": [{"name": "Goodberry", "rules_id": "srd-5.2.1:spell:goodberry",
+                                    "generated": {"review_notes": [{"date": "2026-11-25", "text": "shorter"}]}}]})
+                  .encode("utf-8"))
+    assert N.of_file(p, "srd-5.2.1:spell:goodberry") == [{"date": "2026-11-25", "text": "shorter"}]
+
+
+# ---------------------------------------------------------------- --missing
+def test_list_finds_the_draft_builds_missing_cards_without_a_call(capsys, monkeypatch):
+    monkeypatch.setattr(C.Client, "transport", lambda self: pytest.fail("no call with --list"))
+    assert main(["claude", "cards", "--missing", str(ANSWERS), "--list"]) == 0
+    out = capsys.readouterr().out
+    assert out.splitlines()[0] == "4 card(s) missing"
+    assert [x.strip() for x in out.splitlines()[1:5]] == MISSING
+
+
+@pytest.fixture
+def libs(monkeypatch, tmp_path):
+    monkeypatch.setattr(K, "CACHE", tmp_path / "cards")
+    monkeypatch.setattr(K, "LIBRARY", tmp_path / "library")
+    monkeypatch.setattr(R, "FAILED", tmp_path / "failed")
+    return tmp_path
+
+
+def test_replay_writes_every_missing_card_and_each_passes_check_library(libs, capsys):
+    assert main(["claude", "cards", "--missing", str(ANSWERS), "--mode", "replay", "--write"]) == 0
+    assert "4 of 4 card(s) written" in capsys.readouterr().out
+    spells = load(libs / "library" / "spells.yaml").data
+    feats = load(libs / "library" / "features" / "feats.yaml").data
+    assert [c["rules_id"] for c in spells["spells"]] == MISSING[:2]
+    assert feats["source"] == "Feats" and [c["rules_id"] for c in feats["features"]] == MISSING[2:]
+    assert all(c["generated"]["task"] == "spell-card" for c in spells["spells"])
+    assert all(c["generated"]["task"] == "card" for c in feats["features"])
+    lines = check_library(libs / "library")
+    assert [x for x in lines[:-1] if not x.rstrip().endswith(("matches", "matches (rules_id)", "nothing to compare"))] \
+        == [], lines
+
+
+def test_without_write_the_cards_go_to_the_cache_only(libs):
+    assert main(["claude", "cards", "--missing", str(ANSWERS), "--mode", "replay"]) == 0
+    assert len(list((libs / "cards").glob("*.yaml"))) == 4 and not (libs / "library").exists()
+
+
+def test_a_card_that_fails_is_reported_and_the_rest_are_written(libs, monkeypatch, capsys):
+    bad = json.dumps({"blocks": [], "grounded_in": [], "reviewer_notes": ""})
+    real = C.Client.transport
+    monkeypatch.setattr(C.Client, "transport", lambda self: Fake(text=bad) if self.mode == "live" else real(self))
+    assert main(["claude", "cards", "--missing", str(ANSWERS), "--mode", "live", "--cap", "0.5"]) == 1
+    out = capsys.readouterr().out
+    assert "0 of 4 card(s) written; failed: " + ", ".join(MISSING) in out

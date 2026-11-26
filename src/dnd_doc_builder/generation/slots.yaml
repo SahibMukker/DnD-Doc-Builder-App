@@ -114,6 +114,13 @@ card:
   words: [15, 150]
   focus: entry
   parts: [text, tip]
+spell-card:
+  doc: card
+  task: spell-card
+  purpose: the description of one spell for a printed spell card (its level, school, time, range, duration and components are printed from the rules data)
+  words: [15, 150]
+  focus: entry
+  parts: [text]
 library-guide:
   doc: guide
   task: library-guide

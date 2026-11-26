@@ -114,11 +114,100 @@ def card_check(rules, rules_id: str, private=()):
     return check
 
 
+def is_spell(rules_id: str) -> bool:
+    return rules_id.split(":")[1:2] == ["spell"] and "/" not in rules_id
+
+
+def is_feat(rules_id: str) -> bool:
+    return rules_id.split(":")[1:2] == ["feat"] and "/" not in rules_id
+
+
 def destination(rules_id: str, shareable: bool, rules, write: bool) -> Path:
+    """Where a card goes: a spell to spells.yaml, a feat to features/feats.yaml (as Elias's library
+    files them), a feature or option to features/<owner>.yaml; without --write, .cache."""
     if not write:
         return CACHE / f"{rules_id.replace(':', '_').replace('/', '_')}.yaml"
     base = LIBRARY if shareable else private_library()
+    if is_spell(rules_id):
+        return base / "spells.yaml"
+    if is_feat(rules_id):
+        return base / "features" / "feats.yaml"
     return base / "features" / owner_file(rules, rules_id)
+
+
+SPELL_HEADER = ("# Spell cards for SRD 5.2.1 spells, written by `dnd-doc-builder claude cards` (Phase 3c).\n"
+                "# Level, school, casting time, range, duration and components come from the SRD 5.2.1 rules data;\n"
+                "# the description is ours, grounded in it (CC-BY-4.0); see LICENSE-SRD.\n")
+PRIVATE_SPELL_HEADER = "# Private spell cards, written by `dnd-doc-builder claude cards` (Phase 3c). Never committed.\n"
+
+
+def write_spell_card(path: Path, card: dict, shareable: bool) -> None:
+    """Put `card` into a spells file, replacing the card with the same rules_id; by level, then name."""
+    path = Path(path)
+    data = load(path).data if path.exists() else None
+    data = data or {"spells": []}
+    cards = [c for c in data.get("spells") or [] if c.get("rules_id") != card["rules_id"]] + [card]
+    cards.sort(key=lambda c: (c.get("level", 0), c.get("name", "")))
+    data["spells"] = cards
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(dump(data, SPELL_HEADER if shareable else PRIVATE_SPELL_HEADER).encode("utf-8"))
+
+
+def check_library_spell(card: dict, private=()) -> list[str]:
+    """check-library's line for this spell card alone (in a scratch library), or the problem."""
+    from ..rules.check import check_library
+    with tempfile.TemporaryDirectory() as d:
+        (Path(d) / "spells.yaml").write_bytes(dump({"spells": [card]}).encode("utf-8"))
+        lines = check_library(d, private=private)
+    return [x for x in lines[:-1] if not x.rstrip().endswith("matches")]
+
+
+def spell_card_check(rules, rules_id: str, private=()):
+    """A validators.Context.card_check for spell cards: check-library on the mapped card, and the
+    scaling part (a tip) exactly when the entry has one."""
+    from ..rules.check import resolve_rules_id
+    e, _ = resolve_rules_id(rules, rules_id)
+
+    def check(out):
+        card = M.to_spell_card(out, rules, rules_id)
+        msgs = [Message("V4", "card", "check-library", x) for x in check_library_spell(card, private)]
+        has_tip = any(b.kind == "tip" for b in out.blocks)
+        if M.spell_has_higher(e) and not has_tip:
+            msgs.append(Message("V4", "blocks", "no tip", "the spell scales (its higher-level or cantrip upgrade "
+                                                         "text): say how, in one tip block"))
+        if has_tip and not M.spell_has_higher(e):
+            msgs.append(Message("V4", "blocks", "a tip", "the spell doesn't scale: leave the tip out"))
+        return msgs
+    return check
+
+
+def missing_cards(subject, extra_libraries=()) -> tuple[list[str], list[str]]:
+    """Every "card missing" placeholder of a draft build of the character (the v2 and guide stories,
+    no PDF): (rules_ids, other placeholders, such as a spell the rules data can't name)."""
+    import os
+    from .. import content_render
+    from ..characters.layouts import context_for, uses_base
+    from ..common import Character
+    from ..rules.loader import load_rules
+    folder = Path(subject.folder)
+    if not uses_base(folder):
+        raise SystemExit(f"{folder.name}: not a base-layout character (cards are found from its base layouts)")
+    libs = [*subject.library_dirs, *[x for x in extra_libraries if x not in subject.library_dirs]]
+    ch = Character(folder, library_dirs=libs, campaign_dirs=subject.campaign_dirs)
+    rules = load_rules(private=subject.private, campaign=ch.campaign_folder(), character=folder)
+    ctx = context_for(ch, rules, draft=True)
+    for d in ("v2", "guide"):
+        if os.path.isdir(folder / d):
+            content_render.stories_only(ch, str(folder / d), d)
+    ids, other = [], []
+    for m in ctx.missing:
+        if m.startswith("card missing: ") and ":" in m[len("card missing: "):]:
+            rid = m[len("card missing: "):]
+            if rid not in ids:
+                ids.append(rid)
+        elif m.startswith("card missing"):
+            other.append(m)
+    return ids, other
 
 
 def write_card(path: Path, card: dict, order: list, shareable: bool, source: str) -> None:

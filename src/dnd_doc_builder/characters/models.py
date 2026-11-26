@@ -137,6 +137,10 @@ class Ruling(Model):
                                                "(the player's own call, recorded so the resolver accepts it; it is "
                                                "not a DM ruling, and the resolver says so)")
     text: str = Field(min_length=1, description="The ruling, in the player's words")
+    status: Literal["settled", "pending"] = Field(
+        default="settled", description="pending: asked, not answered yet (D21: draft builds only until it is settled)")
+    date: str | None = Field(default=None, pattern=r"^\d{4}-\d{2}-\d{2}$",
+                             description="When it was ruled (or asked, while pending): YYYY-MM-DD")
 
 
 class CompanionAttack(Model):
@@ -290,6 +294,9 @@ class Story(Model):
     allies: Text | None = None
     backstory: list[list[str]] = Field(default=[], description="[[stage, text], ...]: the backstory table")
     treasure: Text | None = None
+    status: Literal["proposed", "approved"] = Field(
+        default="approved", description="proposed: imported from documents the player didn't write (D19); the "
+                                        "player confirms it before generation uses it")
 
 
 class CharacterFile(Model):

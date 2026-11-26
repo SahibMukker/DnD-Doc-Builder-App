@@ -99,6 +99,9 @@ def _committed_texts():
             yield "card", c
     for f in sorted((K.LIBRARY / "guide").glob("*.yaml")):
         yield "library-guide", load(f).data
+    for f in sorted(K.LIBRARY.glob("spells*.yaml")):          # 3c: spell cards
+        for c in load(f).data["spells"]:
+            yield "spell-card", c
 
 
 def test_every_committed_text_is_its_stored_replay_through_the_mapper():
@@ -117,6 +120,7 @@ def test_every_committed_text_is_its_stored_replay_through_the_mapper():
         out, why = parse_output(text_of(store.load(g["request_sha256"])["response"]))
         assert out is not None, (t["rules_id"], why)
         mapped = M.to_card(out, rules, t["rules_id"]) if kind == "card" else \
+            M.to_spell_card(out, rules, t["rules_id"]) if kind == "spell-card" else \
             M.to_library_section(out, rules, t["rules_id"])
         body = {k: v for k, v in t.items() if k not in ("generated", "verified")}
         assert mapped == body, t["rules_id"]
