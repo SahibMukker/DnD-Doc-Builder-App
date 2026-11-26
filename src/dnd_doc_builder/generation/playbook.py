@@ -178,6 +178,7 @@ def facts(subject) -> dict:
             "choices": {(x["level"], x["key"]): (x["choose"], [o["rules_id"] for o in x["options"] if "rules_id" in o])
                         for x in coming},
             "coverage": coverage(c, rules, r), "must_use": must_use(c, rules), "party": names,
+            "features": sorted({f.rid for f in r.features}),
             "gains": [g["gain"] for g in (nxt or {}).get("gains", [])]}
 
 
@@ -263,12 +264,12 @@ def structure_3c(f: dict, out: PlaybookOut) -> list:
             continue
         msgs.append(Message("V4", "must_use", item, "the player wants this planned (play_intent.must_use): name it in "
                                                      "a field and ground it, or skip it with the reason"))
-    allowed_skip = set(cov) | {rid for _, rid, _ in mu}
+    allowed_skip = set(cov) | {rid for _, rid, _ in mu} | set(f.get("features", []))
     for i, s in enumerate(out.skipped):
-        if s.rules_id not in allowed_skip:
+        if s.rules_id not in allowed_skip and not any(s.rules_id.startswith(x + "/") for x in allowed_skip):
             msgs.append(Message("V4", f"skipped[{i}].rules_id", s.rules_id,
-                                "skipped is only for a limited-use feature, boon or species trait the pack lists, or a "
-                                "must_use item"))
+                                "skipped is only for the character's own features, boons and traits, or a must_use "
+                                "item: copy its rules_id from the resolver output"))
     gains = f.get("gains", [])
     seen = set()
     for i, g in enumerate(out.next_level_plan):

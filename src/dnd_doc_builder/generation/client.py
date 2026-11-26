@@ -83,6 +83,9 @@ def offline_estimate(request: dict) -> int:
     return math.ceil(len(canonical(request)) / 3)
 
 
+TIMEOUT_S = 1200            # one API call's timeout (seconds)
+
+
 class LiveTransport:
     def __init__(self, retries: int = 2):
         """retries: the SDK's own retries of connection errors, 429 and 5xx (unbilled: no answer came)."""
@@ -96,7 +99,9 @@ class LiveTransport:
 
     def create(self, request: dict):
         kw = {k: v for k, v in request.items() if v is not None}
-        msg = self._c.messages.create(**kw)
+        # 3c: an explicit timeout. Without one the SDK refuses a non-streaming call whose max_tokens could
+        # take over 10 minutes (the playbook's 32000). Not part of the request, so no replay key changes.
+        msg = self._c.messages.create(**kw, timeout=TIMEOUT_S)
         return msg.to_dict(), getattr(msg, "_request_id", None)
 
 

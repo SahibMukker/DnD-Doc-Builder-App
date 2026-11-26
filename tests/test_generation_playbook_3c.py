@@ -139,9 +139,11 @@ def test_a_limited_use_feature_is_planned_or_skipped_with_a_reason():
         [("coverage", "fixture:class:warden/kindle (Kindle)")]                             # named, not grounded
 
 
-def test_skipped_is_only_for_what_coverage_or_must_use_asks():
+def test_skipped_is_only_for_the_characters_own_features_or_must_use():
     b = body(skipped=[{"rules_id": "fixture:spell:spark", "reason": "no"}])
     assert form(FACTS, b) == [("skipped[0].rules_id", "fixture:spell:spark")]
+    own = {**FACTS, "features": ["fixture:species:fenling/riverborn"]}     # a trait without uses: may be skipped
+    assert form(own, body(skipped=[{"rules_id": "fixture:species:fenling/riverborn", "reason": "no use in a fight"}])) == []
 
 
 def test_must_use_is_planned_or_skipped():
@@ -189,6 +191,9 @@ def test_elias_next_level_and_party(content_1b, private_rules):
     f = GP.facts(subj)
     assert f["gains"] == ["srd-5.2.1:class:cleric/sear-undead", "srd-5.2.1:spell:mass-healing-word",
                           "srd-5.2.1:spell:revivify", "slots:3", "prepared:+2"]
+    *_, (d, c0, rules, r, ch) = P.character_layer(subj, with_playbook=False)
+    gains = {g["gain"]: g["what"] for g in P.next_level(subj, d, rules, r)["gains"]}
+    assert gains["slots:3"] == "new spell slot level 3 (2 slots)"        # the 2024 Cleric table at level 5
     text = P.character_pack(subj, "playbook").layers[1].text
     assert "srd-5.2.1:spell:spirit-guardians" in text                    # a 3rd-level cleric spell, for slots:3
     reg = CS.load_register()
@@ -266,3 +271,13 @@ def test_never_without_a_supported_rule_claim_is_a_warning():
     rep2 = V6.ClaimReport(claims=[V6.Claim(location="[1]", claim="never swap Bless for another spell",
                                            verdict="supported", quote="")], reviewer_notes="")
     assert [m.location for m in V6.absolutes(rep2, blocks)] == ["line [2]"]
+
+
+def test_an_intent_item_copied_with_its_label_still_verifies():
+    pi = PlayIntent(**INTENT)
+    rep = IC.IntentReport(findings=[
+        IC.IntentFinding(playbook_field="position.decision", sentence=PLAYBOOK_BODY["position"]["decision"],
+                         intent_item="avoid: leaving the lantern unlit", why="x"),
+        IC.IntentFinding(playbook_field="position.decision", sentence=PLAYBOOK_BODY["position"]["decision"],
+                         intent_item="fixture:spell:lantern-ward", why="a must_use item")], reviewer_notes="")
+    assert [c.verified for c in IC.verify(rep, pi, body())] == [True, True]

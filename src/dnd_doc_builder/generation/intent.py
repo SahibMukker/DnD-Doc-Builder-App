@@ -25,6 +25,7 @@ from .schema import _inline
 
 HERE = Path(__file__).resolve().parent
 TASK = HERE / "intent.md"
+LABEL = re.compile(r"^(?:text|must_use|avoid):\s*")    # the intent lines' labels (intent_lines)
 QUOTE_WORDS = 6             # a reason "quotes the intent" when it holds this many consecutive intent words
 
 
@@ -98,10 +99,11 @@ def verify(rep: IntentReport, intent, body) -> list[Checked]:
     from ..characters.playbook import lines
     fields = dict(lines(body))
     norm_fields = {f: _norm(t) for f, t in fields.items()}
-    whole = _norm(" ".join([intent.text, *intent.avoid]))
+    whole = _norm(" ".join([intent.text, *intent.avoid, *intent.must_use]))
     out = []
     for f in rep.findings:
-        ok = _norm(f.sentence)[:80] in norm_fields.get(f.playbook_field, "") and _norm(f.intent_item)[:80] in whole
+        item = LABEL.sub("", _norm(f.intent_item))         # the model may copy the line's label ("avoid: ...")
+        ok = _norm(f.sentence)[:80] in norm_fields.get(f.playbook_field, "") and item[:80] in whole
         explained = quotes_intent(fields.get(reason_field(f.playbook_field), ""), intent)
         out.append(Checked(f, ok, explained))
     return out

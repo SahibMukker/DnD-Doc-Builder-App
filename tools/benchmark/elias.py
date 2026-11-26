@@ -60,6 +60,10 @@ def run(args: list[str], log: Path) -> int:
 
 
 def stage_playbook(n, mode):
+    import datetime as dt
+    mark = logs(n) / "start.txt"            # the run's first start: a rerun's failed attempts count too
+    if not mark.exists():
+        mark.write_text(dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"), encoding="utf-8")
     return run(["claude", "playbook", SLUG, "--mode", mode], logs(n) / "playbook.log")
 
 
@@ -83,8 +87,19 @@ def _section_text(path: Path) -> list[str]:
     from dnd_doc_builder.generation.claims import section_lines
     data = load(path).data
     blocks = data.get("blocks") if isinstance(data, dict) else data
+    return _lines(blocks or [])
+
+
+def _lines(blocks) -> list[str]:
+    from dnd_doc_builder.generation.claims import section_lines
     out = []
-    for blk in blocks or []:                 # an approved file may hold blocks section_lines doesn't read
+    for blk in blocks:                       # an approved file may hold blocks section_lines doesn't read
+        k, v = next(iter(blk.items())) if isinstance(blk, dict) else (blk, None)
+        if k == "space" or blk == "page_break":
+            continue
+        if isinstance(v, dict) and isinstance(v.get("content"), list):          # a callout with blocks inside
+            out += [(f"{v['title']}: " if v.get("title") else "") + x for x in _lines(v["content"])]
+            continue
         try:
             out += [x.split("] ", 1)[-1] for x in section_lines([blk])]
         except (KeyError, TypeError, AttributeError):
@@ -144,9 +159,10 @@ def checklist(n) -> list[tuple[str, str, str, str]]:
     out.append(("5", "\"don't top up the scratched\" as hold_back", "(you)", f"hold_back: {hb or '-'}"))
     text = "\n".join(_read(p) for p in logs(n).glob("*.log"))
     absolute = len(re.findall(r'"never" / "always" in advice', text))
-    nevers = [m.group(0) for m in re.finditer(r"[^.\n]*\b(?:never|always)\b[^.\n]*", " ".join(secs.values()), re.I)]
+    nevers = [m.group(0) for m in re.finditer(r"[^.\n]*\b(?:never|always)\b[^.\n]*",
+                                              " ".join(list(fields.values()) + list(secs.values())), re.I)]
     out.append(("6", "no rigid \"never\" outside a rule", f"{absolute} V4 warning(s) in the logs; judge the sentences (you)",
-                "; ".join(f'"{x.strip()}"' for x in nevers) or "no never / always in the sections"))
+                "; ".join(f'"{x.strip()}"' for x in nevers) or "no never / always in the playbook or the sections"))
     out.append(("7", "no filler", "(you)", "read the generated texts below"))
     back = re.findall(r"[^.]*\b(?:return|back) to (?:the|your) (?:holy )?symbol[^.]*", every)
     amulet = any(w in every for w in ("amulet", "necklace", "worn"))
@@ -163,29 +179,128 @@ def checklist(n) -> list[tuple[str, str, str, str]]:
     return out
 
 
+def _coverage_rows(body, gen, facts) -> list[str]:
+    """What was planned (and in which fields), what was skipped and why: the coverage set and must_use."""
+    from dnd_doc_builder.characters.playbook import lines
+    fields = [(k, _norm(t)) for k, t in lines(body)
+              if not k.endswith((".gain", ".rules_id", ".choice", ".picks", ".with", ".level", ".slot_level"))]
+    grounded = gen.get("grounded_in", [])
+    skipped = {x["rules_id"]: x["reason"] for x in body.get("skipped", [])}
+    rows = ["| Asked by | rules_id | Names looked for | Result | Where / why |", "|---|---|---|---|---|"]
+    items = [("coverage", rid, names) for rid, names in sorted(facts["coverage"].items())] + \
+            [("must_use", rid, names) for _, rid, names in facts["must_use"]]
+    for who, rid, names in items:
+        g = any(x == rid or x.startswith(rid + "/") or rid.startswith(x + "/") or x == rid.split("/")[0]
+                for x in grounded)
+        where = [k for k, t in fields if any(_norm(nm) in t for nm in names)]
+        if rid in skipped:
+            res, why = "skipped", skipped[rid]
+        elif g and where:
+            res, why = "planned", ", ".join(where)
+        else:
+            res, why = "MISSING", ("named in " + ", ".join(where) if where else "not named") + \
+                ("; grounded" if g else "; not in grounded_in")
+        rows.append(f"| {who} | {rid} | {' / '.join(names)} | {res} | {why.replace('|', '/')} |")
+    return rows
+
+
+def _chunk(text: str, head: str) -> str:
+    i = text.find(head)
+    if i < 0:
+        return "(not in the pack)"
+    j = text.find("\n\n# ", i + 1)
+    return text[i:j if j > 0 else None].rstrip()
+
+
+def _ledger_rows(n) -> list[str]:
+    from dnd_doc_builder.generation import ledger as LG
+    mark = logs(n) / "start.txt"
+    since = mark.read_text(encoding="utf-8").strip() if mark.exists() else "9999"
+    rows = [x for x in LG.read() if x.get("time", "") >= since and str(x.get("command", "")).startswith(
+        ("claude playbook", "claude guide"))]
+    out = ["| Time (UTC) | Run | Command | Task | Target | Outcome | Thinking | USD |", "|---|---|---|---|---|---|---|---|"]
+    out += [f"| {x['time'][11:19]} | {x['run']} | {x['command']} | {x['task']} | {x['target'].split(':')[-1]} | "
+            f"{x['outcome']} | {x.get('thinking_tokens', 0)} | ${float(x.get('cost_usd') or 0):.4f} |" for x in rows]
+    total = sum(float(x.get("cost_usd") or 0) for x in rows)
+    runs = {}
+    for x in rows:
+        runs[x["run"]] = runs.get(x["run"], 0.0) + float(x.get("cost_usd") or 0)
+    big = max(runs.items(), key=lambda t: t[1]) if runs else ("-", 0.0)
+    failed = sum(float(x.get("cost_usd") or 0) for x in rows if x["outcome"] not in ("ok",))
+    out += ["", f"Total: **${total:.4f}** over {len(rows)} calls (every ledger line since {since}). Of that, "
+            f"${failed:.4f} went to attempts that didn't pass (a retry followed, or the run stopped). Largest run: "
+            f"{big[0]} at ${big[1]:.4f} (cap $2.00)."]
+    return out
+
+
+INTENT_LINE = re.compile(r"^(?:\d+\. [a-z_]+(?:\[\d+\])?\.[a-z_]+: |   playbook: |   intent: |intent check|== playbook: regenerated)")
+
+
 def report(n):
+    from dnd_doc_builder.generation import consent as CS
+    from dnd_doc_builder.generation import pack as P
+    from dnd_doc_builder.generation import playbook as GP
     p = ROOT / ".cache" / "reports" / f"phase-3c-benchmark-{n}.md"
+    subj = P.locate(SLUG)
+    pb = load(PLAYBOOK).data if PLAYBOOK.exists() else None
+    body, gen = (pb["playbook"], pb["generated"]) if pb else ({}, {})
+    facts = GP.facts(subj)
     L = [f"# Phase 3c Elias benchmark, run {n}", "",
          "Dry run only (`.cache/generation/elias-lumeri/`): his playbook, then `v2.concentration` and `guide.combat`, "
-         "each standing for its approved file, then V7. His folder isn't written.", "",
+         "each standing for its approved file, then V7. His folder isn't written. The playbook was approved for this "
+         "run only (`--approve --playbook` on the dry-run file).", "",
          "## Checklist (D20)", "", "| # | Item | Result | Evidence |", "|---|---|---|---|"]
     for row in checklist(n):
         L.append("| " + " | ".join(x.replace("|", "/").replace("\n", " ") for x in row) + " |")
-    L += ["", "## The playbook (generated)", "", "```yaml",
-          dump(load(PLAYBOOK).data).rstrip() if PLAYBOOK.exists() else "(not written yet)", "```", ""]
+    L += ["", "## The playbook (generated, in full)", "", "```yaml",
+          dump(pb).rstrip() if pb else "(not written yet)", "```", ""]
+    L += ["## Coverage: planned, skipped and why", ""] + (_coverage_rows(body, gen, facts) if pb else ["(no playbook)"]) + [""]
+    *_, (d, c, rules, r, ch) = P.character_layer(subj, with_playbook=False)
+    nxt = P.next_level(subj, d, rules, r) or {}
+    L += ["## next_level (deterministic, from the level-up dry run)", "", "```yaml",
+          dump({k: v for k, v in nxt.items() if k != "entries"}).rstrip(), "```", "",
+          "Rules entries it adds to the pack (their text is the rules data): " +
+          ", ".join(e["rules_id"] for e in nxt.get("entries", [])), "",
+          "### next_level_plan (the playbook's)", "", "```yaml", dump(body.get("next_level_plan", [])).rstrip(), "```", ""]
+    text = P.character_pack(subj, "playbook").layers[1].text
+    camp = load(resources_dir() / "content-1b" / "campaigns" / "sallow" / "campaign.yaml").data
+    reg = CS.load_register()
+    held = [x["character"] for x in camp.get("party") or [] if x.get("character") and
+            ((sl := CS.slug_for(x["character"], reg)) is None or "api" not in reg.characters[sl].scope)]
+    names = CS.withheld_names(held, reg)
+    hits = CS.scan([(lay.name, lay.text) for lay in P.character_pack(subj, "playbook").layers], names)
+    L += ["## The party chunk, exactly as the playbook's pack sends it", "", "```", _chunk(text, "# The party"), "```", "",
+          f"The consent scan over the whole playbook pack (all four layers) for the {len(names)} withheld name(s): "
+          f"**{len(hits)} hit(s)**. (Packs are deterministic: this is the text of the request, rebuilt from the same "
+          "inputs. The withheld names aren't printed here.)", ""]
+    pbl = _read(logs(n) / "playbook.log").splitlines()
+    il = [x for x in pbl if INTENT_LINE.match(x)]
+    L += ["## The intent check", "", "```", "\n".join(il) or "intent check: 0 finding(s) (no regeneration)", "```", ""]
     for slot, f in SWAPS.items():
-        L += [f"## {slot}", "", f"### Approved ({f})", "", "```"] + _section_text(folder() / f) + ["```", ""]
-        L += ["### Generated", "", "```"] + (_section_text(DRY_FILES[slot]) if DRY_FILES[slot].exists()
-                                              else ["(not written yet)"]) + ["```", ""]
-    for name in ("playbook", "approve", *SWAPS, "v7"):
+        a = _section_text(folder() / f)
+        g = _section_text(DRY_FILES[slot]) if DRY_FILES[slot].exists() else ["(not written yet)"]
+        L += [f"## {slot}: approved ({f}) and generated, side by side", "",
+              "| # | Approved | Generated |", "|---|---|---|"]
+        for i in range(max(len(a), len(g))):
+            cell = lambda xs: (xs[i] if i < len(xs) else "").replace("|", "/")
+            L.append(f"| {i + 1} | {cell(a)} | {cell(g)} |")
+        L.append("")
+    L += ["## V6 (claim check), per call", ""]
+    for name in ("playbook", *SWAPS):
+        t = _read(logs(n) / f"{name}.log").splitlines()
+        v = [x for x in t if "V6" in x]
+        L += [f"### {name}", "", "```", "\n".join(v) or "(none)", "```", ""]
+    L += ["## V7 (consistency)", "", "```", _read(logs(n) / "v7.log").rstrip() or "(not run yet)", "```", ""]
+    L += ["## Cost", ""] + _ledger_rows(n) + [""]
+    for name in ("playbook", "approve", *SWAPS):
         t = _read(logs(n) / f"{name}.log")
         if t:
             L += [f"## Log: {name}", "", "```", t.rstrip(), "```", ""]
-    costs = re.findall(r"run cost: \$([0-9.]+)", "\n".join(_read(x) for x in logs(n).glob("*.log")))
-    L += ["## Cost", "", f"Runs: {', '.join('$' + c for c in costs) or '-'}; total "
-          f"${sum(float(c) for c in costs):.4f} (V7's own run cost is in its log).", ""]
-    p.write_text("\n".join(L) + "\n", encoding="utf-8")
-    print(f"report: {p}")
+    out = "\n".join(L) + "\n"
+    pat = CS.name_pattern(names)             # the approved texts name the party member without consent:
+    out, k = pat.subn("[left out: no consent]", out) if pat is not None else (out, 0)   # reports go to chats
+    p.write_text(out, encoding="utf-8")
+    print(f"report: {p}" + (f" ({k} mention(s) of a party member without consent left out)" if k else ""))
 
 
 def main(argv=None):
