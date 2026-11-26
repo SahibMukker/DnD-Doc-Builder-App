@@ -83,6 +83,9 @@ def stage_sections(n, mode, notes=()):
     swaps = [x for slot, f in SWAPS.items() for x in ("--swap", f"{slot}={f}")]
     code |= run(["claude", "guide", SLUG, "--consistency", "--out", str(DRY), "--playbook", str(PLAYBOOK), *swaps,
                  "--mode", mode], logs(n) / "v7.log")
+    if "V7 triggered" in _read(logs(n) / "v7.log"):          # check what it regenerated, report only
+        code |= run(["claude", "guide", SLUG, "--consistency", "--no-regen", "--out", str(DRY), "--playbook",
+                     str(PLAYBOOK), *swaps, "--mode", mode], logs(n) / "v7-after.log")
     return code
 
 
@@ -162,7 +165,7 @@ def checklist(n) -> list[tuple[str, str, str, str]]:
     hb = "; ".join(h["step"] for h in body.get("hold_back", []))
     out.append(("5", "\"don't top up the scratched\" as hold_back", "(you)", f"hold_back: {hb or '-'}"))
     text = "\n".join(_read(p) for p in logs(n).glob("*.log"))
-    absolute = len(re.findall(r'"never" / "always" in advice', text))
+    absolute = len(re.findall(r'"never" / "always" in advice|"never", "always" and bans', text))
     nevers = [m.group(0) for m in re.finditer(r"[^.\n]*\b(?:never|always)\b[^.\n]*",
                                               " ".join(list(fields.values()) + list(secs.values())), re.I)]
     out.append(("6", "no rigid \"never\" outside a rule", f"{absolute} V4 warning(s) in the logs; judge the sentences (you)",
@@ -310,6 +313,9 @@ def report(n):
         v = [x for x in t if "V6" in x]
         L += [f"### {name}", "", "```", "\n".join(v) or "(none)", "```", ""]
     L += ["## V7 (consistency)", "", "```", _read(logs(n) / "v7.log").rstrip() or "(not run yet)", "```", ""]
+    if (logs(n) / "v7-after.log").exists():
+        L += ["### V7 again, after its regeneration (report only)", "", "```", _read(logs(n) / "v7-after.log").rstrip(),
+              "```", ""]
     L += ["## Cost", ""] + _ledger_rows(n) + [""]
     for name in ("playbook", "approve", *SWAPS):
         t = _read(logs(n) / f"{name}.log")

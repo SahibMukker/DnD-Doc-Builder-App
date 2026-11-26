@@ -350,7 +350,13 @@ def _load_uncached(subject: Subject):
     if uses_base(subject.folder):
         context_for(ch, rules)
     c = CharacterFile.model_validate(d)
-    return d, c, rules, resolve(c, rules, check_fields=False), ch, camp
+    r = resolve(c, rules, check_fields=False)
+    if not uses_base(subject.folder) and c.build is not None and r.columns:
+        # 3c: the class table's columns for a character with a build but no base layouts (Elias), so the
+        # col.<column> templates the catalogue offers evaluate for it too (generation only: no build reads this)
+        from ..characters.layouts import _Attr
+        ch.extra_ns = {**(getattr(ch, "extra_ns", None) or {}), "col": _Attr(dict(r.columns))}
+    return d, c, rules, r, ch, camp
 
 
 # ---------------------------------------------------------------- layer 2: a character

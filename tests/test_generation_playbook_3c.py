@@ -374,3 +374,9 @@ def test_v2_concentration_never_sends_a_combat_spell_between_fights(content_1b, 
     good = V.parse_output(output(blk("para", "Bless is your fight spell; Guidance is for between fights.")))[0]
     assert [m.what.split(":")[0] for m in CK.between_fights_checks(ctx, bad)] == ["Shield of Faith"]
     assert CK.between_fights_checks(ctx, good) == []
+
+
+def test_a_character_without_base_layouts_gets_the_class_columns_as_templates(content_1b, private_rules):
+    from conftest import ELIAS_SLUG
+    d, c, rules, r, ch, camp = P._load(P.locate(ELIAS_SLUG))
+    assert ch.t("{{col.channel_divinity}}") == str(r.columns["channel_divinity"])
