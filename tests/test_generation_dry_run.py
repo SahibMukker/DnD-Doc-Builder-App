@@ -47,7 +47,9 @@ def tess_playbook(tmp_path, monkeypatch):
     *_, (d, c, rules, r, ch) = P.character_layer(subj, with_playbook=False)
     p = tmp_path / "dry" / "playbook.yaml"
     p.parent.mkdir(parents=True)
-    p.write_bytes(dump(PBF.stamp(PLAYBOOK_BODY, "test", [], d, r, rules)).encode("utf-8"))
+    data = PBF.stamp(PLAYBOOK_BODY, "test", [], d, r, rules)
+    data["generated"]["status"] = "approved"                 # 3c: the guide writes only from an approved one
+    p.write_bytes(dump(data).encode("utf-8"))
     monkeypatch.setattr(R, "FAILED", tmp_path / "failed")
     return p
 

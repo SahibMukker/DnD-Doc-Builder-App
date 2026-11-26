@@ -94,16 +94,42 @@ def test_list_finds_the_draft_builds_missing_cards_without_a_call(capsys, monkey
     assert [x.strip() for x in out.splitlines()[1:5]] == MISSING
 
 
+# The four cards' recorded replies (step 0, live; committed: SRD packs). The tests answer with them in
+# order through a fake transport rather than by today's request key, so a prompt change (style v5 in
+# step 1) fails nothing here: the one test that pins today's request is the contract test.
+RECORDED = {"srd-5.2.1:spell:cure-wounds": "5f2fd519afaffaa0fb392508aa26e27e56ea5e0ea976cb9e698c851e33ce6a95",
+            "srd-5.2.1:spell:goodberry": "65aae2b967a6f2d4d9380b99fa5af88e4437ca645bd6b653d4c28ee4a2b82112",
+            "srd-5.2.1:feat:alert": "afb89775f0690d2226bcec9b1f0ae8c6153f27f14a901b63cabb97f660fe002f",
+            "srd-5.2.1:feat:savage-attacker": "e6478c6e15a21717efb536da2bca7c6cd645c2cb9b6abfdc2fa56421282a9728"}
+
+
+def recorded_texts():
+    from dnd_doc_builder.generation.client import text_of
+    from dnd_doc_builder.generation.replay import COMMITTED, Store
+    store = Store(COMMITTED, COMMITTED)
+    return [text_of(store.load(RECORDED[rid])["response"]) for rid in MISSING]
+
+
 @pytest.fixture
 def libs(monkeypatch, tmp_path):
+    from test_generation_validators import Seq
+    f = Seq(recorded_texts())
+    monkeypatch.setattr(C.Client, "transport", lambda self: f)
     monkeypatch.setattr(K, "CACHE", tmp_path / "cards")
     monkeypatch.setattr(K, "LIBRARY", tmp_path / "library")
     monkeypatch.setattr(R, "FAILED", tmp_path / "failed")
     return tmp_path
 
 
-def test_replay_writes_every_missing_card_and_each_passes_check_library(libs, capsys):
-    assert main(["claude", "cards", "--missing", str(ANSWERS), "--mode", "replay", "--write"]) == 0
+def test_the_recorded_replies_are_the_four_cards():
+    from dnd_doc_builder.generation.schema import parse_output
+    for rid, text in zip(MISSING, recorded_texts()):
+        out, why = parse_output(text)
+        assert out is not None and rid in out.grounded_in, (rid, why)
+
+
+def test_the_recorded_cards_write_every_missing_card_and_each_passes_check_library(libs, capsys):
+    assert main(["claude", "cards", "--missing", str(ANSWERS), "--mode", "live", "--write"]) == 0
     assert "4 of 4 card(s) written" in capsys.readouterr().out
     spells = load(libs / "library" / "spells.yaml").data
     feats = load(libs / "library" / "features" / "feats.yaml").data
@@ -117,7 +143,7 @@ def test_replay_writes_every_missing_card_and_each_passes_check_library(libs, ca
 
 
 def test_without_write_the_cards_go_to_the_cache_only(libs):
-    assert main(["claude", "cards", "--missing", str(ANSWERS), "--mode", "replay"]) == 0
+    assert main(["claude", "cards", "--missing", str(ANSWERS), "--mode", "live"]) == 0
     assert len(list((libs / "cards").glob("*.yaml"))) == 4 and not (libs / "library").exists()
 
 

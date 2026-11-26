@@ -1014,6 +1014,51 @@
       "title": "Money",
       "type": "object"
     },
+    "PlayIntent": {
+      "additionalProperties": false,
+      "description": "How the player wants the character played (3c, D19): the playbook's constraint. Its reasons\nquote it; a decision that contradicts it is regenerated once (generation/intent.py).",
+      "properties": {
+        "text": {
+          "description": "The player's intent in their own words: the role, the style, what to do first and what not to do",
+          "minLength": 1,
+          "title": "Text",
+          "type": "string"
+        },
+        "must_use": {
+          "default": [],
+          "description": "Features, options, spells and feats the player wants planned: rules_ids; a boon's part as 'rules_id (Part name)'",
+          "items": {
+            "type": "string"
+          },
+          "title": "Must Use",
+          "type": "array"
+        },
+        "avoid": {
+          "default": [],
+          "description": "What the player doesn't want the character to do, one item each",
+          "items": {
+            "type": "string"
+          },
+          "title": "Avoid",
+          "type": "array"
+        },
+        "status": {
+          "default": "proposed",
+          "description": "proposed: imported or written for the player, not confirmed yet (D19); no playbook is generated from it until it's approved",
+          "enum": [
+            "proposed",
+            "approved"
+          ],
+          "title": "Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "text"
+      ],
+      "title": "PlayIntent",
+      "type": "object"
+    },
     "Proficiencies": {
       "additionalProperties": false,
       "properties": {
@@ -1886,6 +1931,18 @@
         }
       ],
       "default": null
+    },
+    "play_intent": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/PlayIntent"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "How the player wants the character played"
     },
     "vars": {
       "additionalProperties": {

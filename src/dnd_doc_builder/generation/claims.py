@@ -112,6 +112,41 @@ def messages(report: ClaimReport, pack_text: str) -> list:
 
 WORDS_PER_CLAIM = 40     # fewer claims than one per this many words of rules content: the check didn't run
 
+# 3c, style guide v5: "never" / "always" in advice only for a rule
+ABSOLUTE = re.compile(r"\b(?:never|always)\b", re.IGNORECASE)
+SENTENCE = re.compile(r"(?<=[.!?])\s+")
+CONTENT = re.compile(r"[a-z0-9']+")
+STOP = frozenset("a an the and or of to in on at for with you your it its is are be by as from that this when".split())
+OVERLAP = 0.4            # share of a supported claim's words a sentence holds to count as grounding it
+
+
+def _words(s: str) -> set:
+    return {w for w in CONTENT.findall(_norm(s)) if w not in STOP}
+
+
+def absolutes(rep: ClaimReport, blocks) -> list:
+    """V4 warnings (style v5): a sentence with "never" or "always" that no supported claim on its line
+    grounds is advice stated as a rule: it should give the default and its exception."""
+    from .validators import Message
+    by_line: dict[str, list[set]] = {}
+    for c in rep.claims:
+        if c.verdict == "supported":
+            by_line.setdefault(c.location.strip(), []).append(_words(c.claim))
+    out = []
+    for line in section_lines(blocks):
+        num, _, text = line.partition("] ")
+        loc = num + "]"
+        for sent in SENTENCE.split(text):
+            if not ABSOLUTE.search(sent):
+                continue
+            sw = _words(sent)
+            if any(cw and len(cw & sw) / len(cw) >= OVERLAP for cw in by_line.get(loc, [])):
+                continue
+            out.append(Message("V4", f"line {loc}", repr(sent.strip()[:90]),
+                               "\"never\" / \"always\" in advice is for what a rule forbids or requires: give the "
+                               "default and the exception that changes it", "warning", "absolute"))
+    return out
+
 
 def content_words(blocks) -> int:
     """Words of rules content: the section's lines without its bar and headings."""
@@ -167,7 +202,7 @@ def checker(client, pack, to_blocks):
             return [Message("V6", "claim check", f"{len(rep.claims)} claims for {content_words(blocks)} words",
                             "the claim check didn't read the section (too few claims, twice): it counts as not run",
                             code="claims-sparse")]
-        return messages(rep, pack_text(pack))
+        return messages(rep, pack_text(pack)) + absolutes(rep, blocks)
     check.reports = []                     # (report or None, blocks) per call: the commands print the counts
     return check
 

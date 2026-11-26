@@ -10,6 +10,10 @@ Return one JSON object that matches the schema you are given, and nothing else. 
 - `combat_mode`: `default` is the normal way of fighting, with what each hand holds and the weapon or spell used; `switch_when` is the one situation that changes it, and to what.
 - `off_turn`: `decision` is what the Reaction is for, and when to take it.
 - `next_choices`: one entry for each choice listed under "Choices at the next 2 choice levels": `level` and `choice` copied from it (`choice` is its `key`), `picks` the recommended option(s) as their rules_ids, exactly as many as the choice's `choose`, and the `reason`. `[]` if none are listed.
+- `hold_back`: when not to heal or spend, one `step` each: a default with its exception (an ally who is only scratched, a slot or use worth saving for later), with its `reason`. At least one.
+- `party_play`: combos with the party members the pack's party lists, one each: `with` is the member's name exactly as the party gives it, `combo` what you do together, `reason` why it works. `[]` if the pack lists no party.
+- `skipped`: every limited-use feature, campaign boon, species trait with uses or an action, or `must_use` item no decision uses: its `rules_id` and the `reason`. `[]` if every one is planned.
+- `next_level_plan`: what to do with the next level, one entry for each gain under "The next level" that changes how the character plays (a new feature, slot level, always-prepared spell or choice): `gain` copied from it, `decision` what to do with it, `reason`. Short: one decision each; leave out a gain that changes nothing. `[]` if the pack has no next level.
 - `grounded_in`: the rules_id of every rules entry your decisions name or rely on (features, options, spells, feats, items, rules of play). Only ids that appear in this pack.
 - `reviewer_notes`: one or two sentences for the human reviewer: a decision you were unsure of, or a rule the pack didn't cover. Never shown to the player.
 

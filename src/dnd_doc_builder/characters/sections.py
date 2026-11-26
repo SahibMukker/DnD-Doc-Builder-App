@@ -35,6 +35,7 @@ import hashlib
 import json
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -59,6 +60,7 @@ class Generated(BaseModel):
     prompt_version: str | None = None    # 3b: the prompt it was written with (generation.cards.prompt_version)
     review_notes: list[ReviewNote] = []  # 3b: the reviewer's notes, oldest first (generation/notes.py); not in inputs_sha256
     request_sha256: str | None = Field(default=None, pattern=HEX)   # 3b: the accepted call's request (its replay key)
+    status: Literal["proposed", "approved"] | None = None   # 3c: a playbook's approval (outside both hashes)
 
 
 # What each task reads. character: top-level character.yaml fields; resolver: resolver_outputs.

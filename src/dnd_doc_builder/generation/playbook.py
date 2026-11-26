@@ -21,11 +21,19 @@ from dataclasses import replace
 
 from pydantic import ValidationError
 
-from ..characters.playbook import FIELDS, Body, lines
+from ..content_yaml import load
+from . import consent as C
+
+from ..characters.playbook import FIELDS, Body, NextGain, PartyPlay, Skip, Step, lines
 from .schema import GenBlock, GenOutput, _inline
 
 
 class PlaybookOut(Body):
+    # 3c: required in a reply (a 3b playbook file has none of them; Body gives them defaults)
+    hold_back: list[Step]
+    party_play: list[PartyPlay]
+    skipped: list[Skip]
+    next_level_plan: list[NextGain]
     grounded_in: list[str]
     reviewer_notes: str
 
@@ -33,8 +41,15 @@ class PlaybookOut(Body):
 SCHEMA = _inline(PlaybookOut.model_json_schema())
 
 
-def parse(text):
-    """(PlaybookOut, None) or (None, why)."""
+class LegacyOut(Body):
+    """A 3b reply (before hold_back, party_play, skipped, next_level_plan): only for reading the
+    committed replays of playbooks written then (Wren's)."""
+    grounded_in: list[str]
+    reviewer_notes: str
+
+
+def parse(text, legacy: bool = False):
+    """(PlaybookOut, None) or (None, why). legacy: a 3b reply (LegacyOut), for its replay test."""
     if not text:
         return None, "the reply has no text"
     try:
@@ -42,19 +57,22 @@ def parse(text):
     except ValueError as e:
         return None, f"the reply isn't JSON ({e})"
     try:
-        return PlaybookOut.model_validate(data), None
+        return (LegacyOut if legacy else PlaybookOut).model_validate(data), None
     except ValidationError as e:
         errs = "; ".join(f"{'.'.join(str(x) for x in err['loc'])}: {err['msg']}" for err in e.errors()[:5])
         return None, f"the reply doesn't match the playbook schema ({errs})"
 
 
 def body(out: PlaybookOut) -> dict:
-    return out.model_dump(mode="json", exclude={"grounded_in", "reviewer_notes"})
+    return out.model_dump(mode="json", by_alias=True, exclude_unset=True, exclude={"grounded_in", "reviewer_notes"})
+
+
+ID_FIELDS = (".choice", ".picks", ".level", ".slot_level", ".rules_id", ".gain", ".with")
 
 
 def text_fields(out: PlaybookOut) -> list[tuple[str, str]]:
-    """(field, text) of every prose field (not the choice keys or picks: those are ids)."""
-    return [(loc, t) for loc, t in lines(body(out)) if not loc.endswith((".choice", ".picks", ".level", ".slot_level"))]
+    """(field, text) of every prose field (not the choice keys, picks, gains or names: those are ids)."""
+    return [(loc, t) for loc, t in lines(body(out)) if not loc.endswith(ID_FIELDS)]
 
 
 def as_output(out: PlaybookOut) -> tuple[GenOutput, list[str]]:
@@ -82,15 +100,97 @@ def _relocate(m, locs):
 
 
 # ---------------------------------------------------------------- the playbook's own form
+ACTION_WORDS = re.compile(r"\b(?:bonus action|magic action|reaction|as an action|take an action)\b", re.IGNORECASE)
+
+
+def _name_of(rules, rid: str) -> str | None:
+    from ..rules.check import resolve_rules_id, rules_option
+    try:
+        e, f = resolve_rules_id(rules, rid)
+        o = rules_option(rules, rid)
+    except KeyError:
+        return None
+    return (o or f or e).name
+
+
+def coverage(c, rules, r) -> dict:
+    """{rules_id: [names]}: what the playbook must plan or skip (3c): every feature with uses, every
+    campaign boon, every species trait with uses or an action (Bonus Action, Magic action, Reaction).
+    A boon's names include the part names play_intent.must_use gives it."""
+    from ..characters.models import must_use_parts
+    out: dict[str, list[str]] = {}
+    for u in r.uses:
+        out.setdefault(u["rid"], []).append(u["name"])
+    for f in r.features:
+        if f.origin == "boon":
+            out.setdefault(f.rid, []).append(f.name)
+        elif f.origin == "species" and f.rid not in out:
+            from ..rules.check import resolve_rules_id
+            try:
+                _, ft = resolve_rules_id(rules, f.rid)
+            except KeyError:
+                continue
+            text = " ".join(str(x) for x in (getattr(ft, "text", None) or []))
+            if ft is not None and (ft.uses is not None or ACTION_WORDS.search(text)):
+                out[f.rid] = [f.name]
+    for b in (c.build.boons if c.build else []):
+        out.setdefault(b, [])
+        name = _name_of(rules, b)
+        if name and name not in out[b]:
+            out[b].append(name)
+    for item in (c.play_intent.must_use if c.play_intent else []):
+        rid, part = must_use_parts(item)
+        if part and rid in out and part not in out[rid]:
+            out[rid].append(part)
+    return {k: list(dict.fromkeys(v)) for k, v in out.items()}
+
+
+def must_use(c, rules) -> list[tuple[str, str, list[str]]]:
+    """[(item, rules_id, names)] of play_intent.must_use: a part's name, else the entry's."""
+    from ..characters.models import must_use_parts
+    out = []
+    for item in (c.play_intent.must_use if c.play_intent else []):
+        rid, part = must_use_parts(item)
+        out.append((item, rid, [part] if part else [x for x in [_name_of(rules, rid)] if x]))
+    return out
+
+
 def facts(subject) -> dict:
-    """What the form check needs from the character: its slot levels and the next choices."""
+    """What the form check needs from the character: its slot levels, the next choices, and (3c) the
+    coverage set, the must_use items, the party's names and the next level's gains."""
     from . import pack as P
     *_, (d, c, rules, r, ch) = P.character_layer(subject, with_playbook=False)
     slots = sorted(int(k) for k, v in ((r.spellcasting or {}).get("slots") or {}).items() if v)
     coming = P.next_choices(c, rules, r.level)
+    nxt = P.next_level(subject, d, rules, r)
+    camp = P._load(subject)[5]
+    names = []
+    if camp is not None:
+        camp_data = load(camp / "campaign.yaml").data or {}
+        fixture_camp = P.FIXTURES.resolve() in camp.resolve().parents
+        reg = None if fixture_camp else C.load_register()
+        blocked = [] if fixture_camp else C.withheld_names(
+            [p.get("character") for p in camp_data.get("party") or [] if p.get("character") and
+             ((s := C.slug_for(p["character"], reg)) is None or "api" not in reg.characters[s].scope)], reg)
+        camp_data, _ = P.leave_out(camp_data, blocked)
+        names = [m["name"] for m in P.party_members(subject, camp_data, reg)]
     return {"slot_levels": slots,
             "choices": {(x["level"], x["key"]): (x["choose"], [o["rules_id"] for o in x["options"] if "rules_id" in o])
-                        for x in coming}}
+                        for x in coming},
+            "coverage": coverage(c, rules, r), "must_use": must_use(c, rules), "party": names,
+            "gains": [g["gain"] for g in (nxt or {}).get("gains", [])]}
+
+
+def _norm(s: str) -> str:
+    return " ".join(s.replace("’", "'").lower().split())
+
+
+def _covered(rid: str, names, grounded, text: str) -> bool:
+    """Named by rules_id in grounded_in (itself, its entry, or one of its features / options) and by
+    one of its names in a field's text."""
+    entry = rid.split("/")[0]
+    ids = any(g == rid or g == entry or g.startswith(rid + "/") or rid.startswith(g + "/") for g in grounded)
+    return ids and any(_norm(n) in text for n in names)
 
 
 def structure(f: dict, out: PlaybookOut) -> list:
@@ -129,6 +229,60 @@ def structure(f: dict, out: PlaybookOut) -> list:
     for lv, k in sorted(set(want) - seen):
         msgs.append(Message("V4", "next_choices", f"level {lv} {k!r} missing", "one entry for each choice the pack lists "
                                                                              "at the next choice levels"))
+    return msgs + structure_3c(f, out)
+
+
+def structure_3c(f: dict, out: PlaybookOut) -> list:
+    """3c's form checks: hold_back, party_play, coverage and must_use (planned in a field, or skipped
+    with a reason), skipped only for what coverage asks, next_level_plan only for real gains."""
+    from .validators import Message
+    msgs = []
+    text = _norm(" ".join(t for _, t in text_fields(out)))
+    grounded = list(out.grounded_in)
+    skipped = {s.rules_id for s in out.skipped}
+    if not out.hold_back:
+        msgs.append(Message("V4", "hold_back", "empty", "the playbook needs when not to heal or spend: at least one "
+                                                        "step (an ally who is only scratched, a slot worth saving)"))
+    party = {_norm(n): n for n in f.get("party", [])}
+    for i, p in enumerate(out.party_play):
+        if _norm(p.with_) not in party:
+            msgs.append(Message("V4", f"party_play[{i}].with", p.with_,
+                                "not a party member the pack names" + (f": one of {', '.join(party.values())}"
+                                                                       if party else ": the pack names none, so "
+                                                                                     "party_play is []")))
+    cov = f.get("coverage", {})
+    for rid, names in sorted(cov.items()):
+        if rid in skipped or _covered(rid, names, grounded, text):
+            continue
+        msgs.append(Message("V4", "coverage", f"{rid} ({' / '.join(names) or rid})",
+                            "plan it in some field (name it, and put its rules_id in grounded_in), or list it in "
+                            "skipped with the reason"))
+    mu = f.get("must_use", [])
+    for item, rid, names in mu:
+        if rid in skipped or _covered(rid, names, grounded, text):
+            continue
+        msgs.append(Message("V4", "must_use", item, "the player wants this planned (play_intent.must_use): name it in "
+                                                     "a field and ground it, or skip it with the reason"))
+    allowed_skip = set(cov) | {rid for _, rid, _ in mu}
+    for i, s in enumerate(out.skipped):
+        if s.rules_id not in allowed_skip:
+            msgs.append(Message("V4", f"skipped[{i}].rules_id", s.rules_id,
+                                "skipped is only for a limited-use feature, boon or species trait the pack lists, or a "
+                                "must_use item"))
+    gains = f.get("gains", [])
+    seen = set()
+    for i, g in enumerate(out.next_level_plan):
+        if g.gain not in gains:
+            msgs.append(Message("V4", f"next_level_plan[{i}].gain", g.gain,
+                                "not one of the next level's gains: copy its `gain`" + (f" ({', '.join(gains)})"
+                                                                                       if gains else "")))
+        elif g.gain in seen:
+            msgs.append(Message("V4", f"next_level_plan[{i}].gain", g.gain, "this gain is given twice"))
+        seen.add(g.gain)
+    if gains and not out.next_level_plan:
+        msgs.append(Message("V4", "next_level_plan", "empty", "say what to do with the next level's gains that matter"))
+    if not gains and out.next_level_plan:
+        msgs.append(Message("V4", "next_level_plan", "not empty", "the pack lists no next level: next_level_plan is []"))
     return msgs
 
 

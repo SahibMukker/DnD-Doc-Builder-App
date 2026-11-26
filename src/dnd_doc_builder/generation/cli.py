@@ -17,6 +17,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from pathlib import Path
 
 from . import ledger as L
 from .client import CapExceeded, Client, GenerationError, Meta
@@ -308,24 +309,56 @@ def cmd_playbook(a):
     from .run import generate
     from .validators import character_context
     subj = P.locate(a.slug, a.characters)
-    *_, (d, c, rules, r, ch) = P.character_layer(subj, with_playbook=False)
     target = PBF.path_of(subj.folder)
+    cache = GD.CACHE / subj.slug / PBF.FILE
+    if a.approve:                                      # 3c: approve, no call
+        path = Path(a.playbook) if a.playbook else (target if target.exists() else cache)
+        if not path.exists():
+            raise GenerationError(f"{subj.slug}: no playbook to approve ({path})")
+        was = PBF.approve(path)
+        print(f"{path}: approved" + (f" (was {was})" if was != "approved" else " (already)"))
+        return 0
+    *_, (d, c, rules, r, ch) = P.character_layer(subj, with_playbook=False)
+    if c.play_intent is not None and c.play_intent.status != "approved":
+        raise GenerationError(f"{subj.slug}: play_intent is {c.play_intent.status}: the player confirms it first "
+                              f"(set status: approved), then the playbook is written from it (D19)")
     st = PBF.state_of(target, d, r, rules).state if target.exists() else "new"
     if a.write and not _confirm_replace("playbook", target, st, a.force):
         return 0
+    from . import intent as IC
     from . import notes as N
-    cache = GD.CACHE / subj.slug / PBF.FILE
     notes = N.update(N.of_file(target) or ([] if a.write else N.of_file(cache)), **N.args(a))
-    pk = P.character_pack(subj, "playbook").with_notes(notes)
-    _thin(pk, subj.slug)
-    ctx = character_context(subj, pk)
     client = Client("claude playbook", mode=a.mode, cap=a.cap)
     if a.effort:
-        client.effort[pk.task] = a.effort
-    ctx.claim_check = V6.checker(client, pk, GP.claim_blocks)
-    g = generate(client, pk, ctx)
-    data, (dd, rr, rules_) = GP.stamped(g.output, subj, g.result.response.get("model") or client.cfg.task(pk.task).model,
-                                        notes, g.result.key)
+        client.effort["playbook"] = a.effort
+
+    def write_one(notes_):
+        pk_ = P.character_pack(subj, "playbook").with_notes(notes_)
+        ctx_ = character_context(subj, pk_)
+        ctx_.claim_check = V6.checker(client, pk_, GP.claim_blocks)
+        g_ = generate(client, pk_, ctx_)
+        data_, rest_ = GP.stamped(g_.output, subj, g_.result.response.get("model") or client.cfg.task(pk_.task).model,
+                                  notes_, g_.result.key)
+        return pk_, ctx_, g_, data_, rest_
+    pk = P.character_pack(subj, "playbook").with_notes(notes)
+    _thin(pk, subj.slug)
+    pk, ctx, g, data, (dd, rr, rules_) = write_one(notes)
+    checked, rep, why = IC.check(client, subj, data["playbook"])
+    if rep is not None and checked:
+        print("\n".join(IC.lines(checked, rep)))
+    extra = IC.note(checked)
+    if extra:                                          # once, with the intent items quoted (like V7)
+        print("== playbook: regenerated once for the intent check")
+        _report(client, pk, g, cache, False, ctx.claim_check)
+        notes = N.update(notes, add=[extra])
+        pk, ctx, g, data, (dd, rr, rules_) = write_one(notes)
+        checked, rep, why = IC.check(client, subj, data["playbook"])
+        left = [x for x in checked if x.verified and not x.explained]
+        print("\n".join(IC.lines(checked, rep)) if rep is not None else f"intent check: not run ({why})")
+        if left:
+            print(f"intent check: {len(left)} finding(s) left after the regeneration (reported, not regenerated again)")
+    elif rep is None and why != "no play_intent":
+        print(f"intent check: not run ({why})")
     if a.write:
         PBF.write(target, data, dd, rr, rules_, force=a.force)
         dest = target
@@ -370,6 +403,9 @@ def _use_playbook(subj, a, d, res, rules):
         subj.playbook_file = a.playbook
     path = subj.playbook_path()
     ok, st = PBF.current(path, d, res, rules)
+    if st == "proposed":
+        raise GenerationError(f"{subj.slug}: the playbook ({path}) is proposed, not approved: read it, then "
+                              f"`claude playbook {subj.slug} --approve" + (f" --playbook {path}" if a.playbook else "") + "`")
     if not ok:
         raise GenerationError(f"{subj.slug}: no current playbook ({path.name} is {st}): write it first with "
                               f"`claude playbook {subj.slug} --write`, or pass --playbook FILE")
@@ -648,6 +684,9 @@ def add_parsers(sub):
     q.add_argument("--write", action="store_true", help="into the character folder (default: .cache/generation/<slug>/)")
     q.add_argument("--force", action="store_true", help="also replace a locked (hand-edited) playbook; asks y/N")
     q.add_argument("--effort", choices=("low", "medium", "high"), help="this run's effort (default: generation.yaml)")
+    q.add_argument("--approve", action="store_true",
+                   help="approve the playbook (the folder's, else the dry run's, or --playbook FILE); no call")
+    q.add_argument("--playbook", metavar="FILE", help="with --approve: the playbook file to approve")
     from . import notes as _N
     _N.add_arguments(q)
     q.add_argument("--characters", action="append", default=[], metavar="DIR")

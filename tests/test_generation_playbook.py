@@ -111,6 +111,12 @@ def test_claude_playbook_writes_a_stamped_current_playbook(wren, monkeypatch, ca
     assert "# The playbook (this" not in json.dumps(f.sent[0]["system"])                 # its own pack holds none
     out = capsys.readouterr().out
     assert "V6: 12 claims" in out and out.index("thin entries in wren-example: none") < out.index("attempt 1")
+    assert g["status"] == "proposed"                                            # 3c: until approved
+    assert main(["content", "status", str(wren), "--private", str(P.FIXTURES / "rules"),
+                 "--campaigns", str(P.FIXTURES / "campaigns")]) == 0
+    assert "playbook.yaml  proposed  (playbook)" in capsys.readouterr().out
+    assert main(["claude", "playbook", "wren-example", "--approve"]) == 0
+    assert load(wren / "playbook.yaml").data["generated"]["status"] == "approved"
     assert main(["content", "status", str(wren), "--private", str(P.FIXTURES / "rules"),
                  "--campaigns", str(P.FIXTURES / "campaigns")]) == 0
     assert "playbook.yaml  generated-current  (playbook)" in capsys.readouterr().out
@@ -229,7 +235,7 @@ def test_wrens_playbook_is_its_stored_replay():
     from test_generation_guide import WREN
     data = load(PBF.path_of(WREN)).data
     g = data["generated"]
-    out, why = GP.parse(text_of(Store(COMMITTED, COMMITTED).load(g["request_sha256"])["response"]))
+    out, why = GP.parse(text_of(Store(COMMITTED, COMMITTED).load(g["request_sha256"])["response"]), legacy=True)
     assert out is not None, why
     assert GP.body(out) == data["playbook"] and text_hash(data["playbook"]) == g["text_sha256"]
     subj = P.locate(str(WREN))

@@ -1,5 +1,5 @@
 ---
-version: 4
+version: 5
 ---
 # Style guide
 
@@ -71,6 +71,7 @@ How every generated piece reads: guide sections, sheet sections, library cards a
 
 ## Never
 
+- "Never" and "always" are for rules: what a rule forbids or requires. Advice is a default with the exception that changes it ("keep Bless up all fight; let it go only when a bigger Concentration spell is the better use of the turn"), not a "never".
 - Never invent a rule, feature, option, spell, item, number or interaction between them, and never give a made-up name in Title Case. If the pack doesn't support a point, leave it out and say why in `reviewer_notes`.
 - Explain a campaign or homebrew feature exactly as the pack states it, no more and no less. Say to ask the DM only about what the pack leaves open, in one sentence, without guessing the answer. Never state as fact a ruling the pack doesn't make.
 - Never invent backstory, personality, relationships or history. A character's story comes only from the player's own story fields in the pack.

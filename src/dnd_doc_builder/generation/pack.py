@@ -531,6 +531,17 @@ def character_layer(subject: Subject, consents=None, with_playbook: bool = True)
     ]
     if camp_data is not None:
         parts.append(f"# The campaign ({camp.name}; DM's text, consented)\n" + dump(camp_data))
+        mates = party_members(subject, camp_data, reg)
+        if mates:
+            parts.append("# The party (the other members this text may name: only these; party_play names them "
+                         "exactly so)\n" + dump(mates))
+    nxt = next_level(subject, d, rules, r)
+    if nxt is not None:
+        nxt, n_ = leave_out(nxt, blocked)
+        dropped += n_
+        ids |= {x["rules_id"] for x in nxt["entries"]}
+        parts.append(f"# The next level (level {nxt['level']}, from the level-up dry run: what it adds; the playbook's "
+                     "next_level_plan names each gain that matters by its `gain`)\n" + dump(nxt))
     pb = playbook_body(subject) if with_playbook else None
     if pb is not None:
         pb, n = leave_out(pb, blocked)
@@ -541,6 +552,103 @@ def character_layer(subject: Subject, consents=None, with_playbook: bool = True)
     parts.append("# Exemplars (approved sections, for style only)\n" + ("\n\n".join(ex) if ex else "(none)"))
     return ("\n\n".join(parts) + "\n", sorted(ids), holds, [x for x in names if x], dropped, blocked,
             (d, c, rules, r, ch))
+
+
+# ---------------------------------------------------------------- 3c: the next level and the party
+_NEXT_CACHE: dict = {}
+
+
+def next_level(subject: "Subject", d: dict, rules, r) -> dict | None:
+    """What the next level adds (D20, 3c), deterministic: the level-up dry run to level + 1
+    (characters/levelup.plan, nothing written). `gains` are what the playbook's next_level_plan
+    entries name: a new feature or always-prepared spell (its rules_id), a new or larger slot level
+    (slots:<level>), more prepared spells or cantrips (prepared:+N, cantrips:+N), a new choice (its
+    key). `entries`: the rules entries of the new features and spells, and the class's spells of each
+    new slot level (what the new slots and prepared spells can be). None at level 20 or without a build."""
+    import copy
+    from ..characters.levelup import LevelUpError, plan
+    if r.level >= 20 or not d.get("build"):
+        return None
+    key = (str(subject.folder), _fingerprint([subject.folder, *subject.library_dirs, *subject.campaign_dirs,
+                                              *subject.private]))
+    if key in _NEXT_CACHE:
+        return copy.deepcopy(_NEXT_CACHE[key])
+    try:
+        _, rep = plan(copy.deepcopy(d), rules, r.level + 1)
+    except LevelUpError:
+        return None
+    r0, r1 = rep["r0"], rep["r1"]
+    gains, entries, seen = [], [], set()
+
+    def add_entry(rid_):
+        if rid_ in seen:
+            return
+        data = _data(rules, rid_)
+        if data is not None:
+            entries.append({"rules_id": rid_, **data})
+            seen.add(rid_)
+    for f in rep["new_features"]:
+        gains.append({"gain": f.rid, "what": f"new feature: {f.name}"})
+        add_entry(f.rid)
+    for sid in sorted(set(r1.always_prepared) - set(r0.always_prepared)):
+        e = rules.get("spell", sid)
+        if e is not None:
+            gains.append({"gain": f"{e.source}:spell:{e.id}", "what": f"always prepared from now on: {e.name}"})
+            add_entry(f"{e.source}:spell:{e.id}")
+    s0 = {int(k): v for k, v in ((r0.spellcasting or {}).get("slots") or {}).items() if v}
+    s1 = {int(k): v for k, v in ((r1.spellcasting or {}).get("slots") or {}).items() if v}
+    cls = rules.get("class", d["build"]["class"].split(":")[2])
+    for lv in sorted(s1):
+        if s1[lv] != s0.get(lv, 0):
+            what = (f"new spell slot level {lv} ({s1[lv]} slots)" if lv not in s0
+                    else f"level {lv} slots {s0[lv]} -> {s1[lv]}")
+            gains.append({"gain": f"slots:{lv}", "what": what})
+            if lv not in s0 and cls is not None:
+                for e in sorted(rules.all("spell"), key=lambda e: e.name):
+                    if e.level == lv and cls.id in (e.classes or []):
+                        add_entry(f"{e.source}:spell:{e.id}")
+    for k in ("prepared", "cantrips"):
+        a, b = (r0.spellcasting or {}).get(k) or 0, (r1.spellcasting or {}).get(k) or 0
+        if b > a:
+            gains.append({"gain": f"{k}:+{b - a}", "what": f"{k} {a} -> {b}"})
+    for ch, n, _ in rep["new_choices"]:
+        if ch.answered_by != "spellcasting":
+            gains.append({"gain": ch.key, "what": f"new choice: {ch.label} (pick {n})"})
+    out = {"level": r.level + 1,
+           "hp": {"now": rep["hp"]["old"], "then": rep["hp"]["new"], "method": rep["hp"]["method"]},
+           "gains": gains, "entries": entries}
+    if len(_NEXT_CACHE) > 16:
+        _NEXT_CACHE.clear()
+    _NEXT_CACHE[key] = copy.deepcopy(out)
+    return out
+
+
+def party_members(subject: "Subject", camp_data: dict | None, reg) -> list[dict]:
+    """The party members a pack may name (3c): the campaign roster after the consent filter (members
+    without an `api` consent are already left out of camp_data), less the character itself. Each
+    with its roster class and note; a member with a character folder next to this one adds its class
+    line and, once approved, its play_intent text."""
+    out = []
+    if not camp_data:
+        return out
+    for p in camp_data.get("party") or []:
+        name = p.get("character")
+        if not name:
+            continue
+        slug = C.slug_for(name, reg) if reg is not None else None
+        if slug == subject.slug or name in (subject.slug,):
+            continue
+        m = {"name": name, "class": p.get("class") or "", "note": p.get("note") or ""}
+        folder = subject.folder.parent / (slug or "") if slug else None
+        if folder is not None and (folder / "character.yaml").exists():
+            od = load(folder / "character.yaml").data or {}
+            if od.get("class_line"):
+                m["class"] = od["class_line"]
+            pi = od.get("play_intent") or {}
+            if pi.get("status") == "approved" and pi.get("text"):
+                m["plays"] = pi["text"]
+        out.append(m)
+    return out
 
 
 def _titles(subject: Subject, doc: str, skip: str | None = None) -> list[str]:

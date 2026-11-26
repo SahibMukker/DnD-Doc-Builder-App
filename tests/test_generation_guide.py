@@ -42,14 +42,22 @@ PLAYBOOK_BODY = {
                       "picks": ["srd-5.2.1:feat:ability-score-improvement"], "reason": REASON},
                      {"level": 12, "choice": "fixture:class:warden/ability-score-improvement/feat@12",
                       "picks": ["srd-5.2.1:feat:ability-score-improvement"], "reason": REASON}],
+    # 3c
+    "hold_back": [{"step": "Leave an ally who is only scratched to a Short Rest.", "reason": REASON}],
+    "party_play": [],
+    "skipped": [],
+    "next_level_plan": [{"gain": "fixture:subclass:lantern-path/deep-lantern",
+                         "decision": "Use Deep Lantern when the lantern is already lit.", "reason": REASON}],
 }
 
 
-def put_playbook(subj, body=None):
-    """A current (stamped) playbook in the subject's folder, so `claude guide` runs (D16)."""
+def put_playbook(subj, body=None, status="approved"):
+    """A current (stamped) playbook in the subject's folder, so `claude guide` runs (D16); approved
+    unless `status` says otherwise (3c)."""
     from dnd_doc_builder.characters import playbook as PBF
     *_, (d, c, rules, r, ch) = P.character_layer(subj, with_playbook=False)
     data = PBF.stamp(body or PLAYBOOK_BODY, "test", [], d, r, rules)
+    data["generated"]["status"] = status
     PBF.path_of(subj.folder).write_bytes(dump(data).encode("utf-8"))
     return PBF.path_of(subj.folder)
 

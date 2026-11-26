@@ -299,6 +299,42 @@ class Story(Model):
                                         "player confirms it before generation uses it")
 
 
+# A must_use item: a rules_id (with a feature and an option when it names one), and, for an entry whose
+# parts aren't entries of their own (a campaign boon's), the part's name in brackets:
+#   srd-5.2.1:spell:healing-word · srd-5.2.1:class:sorcerer/metamagic/quickened-spell
+#   fixture:boon:river-blessing (Calm Water)
+MUST_USE_RE = re.compile(
+    r"^(?P<rid>[a-z0-9]+(?:[-.][a-z0-9]+)*:[a-z]+:[a-z0-9]+(?:-[a-z0-9]+)*(?:/[a-z0-9]+(?:-[a-z0-9]+)*){0,2})"
+    r"(?: \((?P<part>[^()]+)\))?$")
+
+
+class PlayIntent(Model):
+    """How the player wants the character played (3c, D19): the playbook's constraint. Its reasons
+    quote it; a decision that contradicts it is regenerated once (generation/intent.py)."""
+    text: str = Field(min_length=1, description="The player's intent in their own words: the role, the style, "
+                                                "what to do first and what not to do")
+    must_use: list[str] = Field(default=[], description="Features, options, spells and feats the player wants "
+                                                        "planned: rules_ids; a boon's part as 'rules_id (Part name)'")
+    avoid: list[str] = Field(default=[], description="What the player doesn't want the character to do, one item each")
+    status: Literal["proposed", "approved"] = Field(
+        default="proposed", description="proposed: imported or written for the player, not confirmed yet (D19); "
+                                        "no playbook is generated from it until it's approved")
+
+    @field_validator("must_use")
+    @classmethod
+    def _ids(cls, v):
+        bad = [x for x in v if not MUST_USE_RE.match(x)]
+        if bad:
+            raise ValueError(f"must_use {bad[0]!r} isn't a rules_id (optionally followed by ' (Part name)')")
+        return v
+
+
+def must_use_parts(item: str) -> tuple[str, str | None]:
+    """(rules_id, part name or None) of a must_use item."""
+    m = MUST_USE_RE.match(item)
+    return m["rid"], m["part"]
+
+
 class CharacterFile(Model):
     """character.yaml."""
     name: str = Field(description="The character's full name")
@@ -338,6 +374,7 @@ class CharacterFile(Model):
     equipment: list[EquipmentItem] = Field(default=[], description="What the character carries, by item id")
     companions: list[Companion] = []
     story: Story | None = None
+    play_intent: PlayIntent | None = Field(default=None, description="How the player wants the character played")
     vars: dict[str, Union[int, float, str]] = {}
 
     @field_validator("classes")

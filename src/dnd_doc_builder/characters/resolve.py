@@ -911,10 +911,27 @@ class _Resolver:
                 self.conflict("feat", f"feats[{i}] {fl.name!r}: the build doesn't take this feat")
 
 
+def _check_intent(c: CharacterFile, rules, r: Resolution):
+    """3c: every play_intent.must_use id names a rules entry (a conflict otherwise)."""
+    from ..rules.check import resolve_rules_id
+    from .models import must_use_parts
+    if c.play_intent is None:
+        return
+    for item in c.play_intent.must_use:
+        rid_, _ = must_use_parts(item)
+        try:
+            resolve_rules_id(rules, rid_)
+        except KeyError as e:
+            r.conflicts.append(Conflict("intent", f"play_intent.must_use {item!r}: {e.args[0]}"))
+
+
 def resolve(c: CharacterFile, rules, level: int | None = None, check_fields: bool = True) -> Resolution:
     """Resolve a character (see the module doc). check_fields=False: the build alone (the smoke
     tests, `characters new` before it writes the display fields)."""
-    return _Resolver(c, rules, level, check_fields).run()
+    r = _Resolver(c, rules, level, check_fields).run()
+    if check_fields:
+        _check_intent(c, rules, r)
+    return r
 
 
 # ---------------------------------------------------------------- output

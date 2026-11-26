@@ -13,8 +13,18 @@ sections: its text is in their packs and in their inputs_sha256, so an edit mark
       combat_mode: {default, switch_when, reason}
       off_turn: {decision, reason}                      # reaction use
       next_choices: [{level, choice, picks, reason}, ...]   # choice = the choice key; picks = rules_ids
+      hold_back: [{step, reason}, ...]                  # 3c: when not to heal or spend (required, not empty)
+      party_play: [{with, combo, reason}, ...]          # 3c: combos with party members who consented (api)
+      skipped: [{rules_id, reason}, ...]                # 3c: limited-use features, boons, traits not planned
+      next_level_plan: [{gain, decision, reason}, ...]  # 3c: what to do with each gain of the next level
 
-Every decision has its one-line reason. A playbook without `generated` is the player's own
+Every decision has its one-line reason. The four 3c fields are required in a generated reply; a
+playbook written before 3c (Wren's) has none of them and still loads.
+
+Approval (3c): a generated playbook is `generated.status: proposed` until `claude playbook <slug>
+--approve`; `claude guide` refuses a proposed one. A hand-written or hand-edited (locked) playbook is
+the player's own decision and counts as approved; a 3b playbook without a status was approved at its
+checkpoint and counts as approved too. A playbook without `generated` is the player's own
 (hand-written); one whose text no longer matches its stamp was edited by hand (locked): both are
 never replaced without --force, like sections (D7). State, as for sections: hand-written, locked,
 stale, generated-current.
@@ -23,7 +33,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from pydantic import BaseModel, ConfigDict, ValidationError
+from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from ..content_yaml import ContentError, dump, load
 
@@ -32,7 +42,7 @@ TASK = "playbook"
 
 
 class _M(BaseModel):
-    model_config = ConfigDict(extra="forbid", strict=True)
+    model_config = ConfigDict(extra="forbid", strict=True, populate_by_name=True)
 
 
 class Decision(_M):
@@ -57,6 +67,23 @@ class CombatMode(_M):
     reason: str
 
 
+class PartyPlay(_M):
+    with_: str = Field(alias="with")   # a party member's name as the pack's party chunk gives it
+    combo: str
+    reason: str
+
+
+class Skip(_M):
+    rules_id: str
+    reason: str
+
+
+class NextGain(_M):
+    gain: str                # one of the pack's next_level gains, copied (a rules_id, or slots:<level>, ...)
+    decision: str
+    reason: str
+
+
 class NextChoice(_M):
     level: int
     choice: str              # the choice's key, as the pack lists it
@@ -73,9 +100,14 @@ class Body(_M):
     combat_mode: CombatMode
     off_turn: Decision
     next_choices: list[NextChoice]
+    hold_back: list[Step] = []
+    party_play: list[PartyPlay] = []
+    skipped: list[Skip] = []
+    next_level_plan: list[NextGain] = []
 
 
 FIELDS = tuple(Body.model_fields)
+NEW_FIELDS = ("hold_back", "party_play", "skipped", "next_level_plan")     # 3c
 
 
 def path_of(folder) -> Path:
@@ -120,23 +152,41 @@ def state_of(path, character: dict, resolution, rules):
         return SectionState(Path(path), "locked", meta.task, drift, notes)
     if inputs_hash(meta.task, character, resolution, rules, meta.grounded_in) != meta.inputs_sha256:
         return SectionState(Path(path), "stale", meta.task, drift, notes)
+    if meta.status == "proposed":                    # 3c: current, but not approved yet
+        return SectionState(Path(path), "proposed", meta.task, drift, notes)
     return SectionState(Path(path), "generated-current", meta.task, drift, notes)
 
 
 def current(path, character: dict, resolution, rules) -> tuple[bool, str]:
-    """(usable by the section writers, its state): present and not stale. A hand-written or a
-    hand-edited (locked) playbook is the player's decision, so it counts as current."""
+    """(usable by the section writers, its state): present, approved (3c) and not stale. A
+    hand-written or a hand-edited (locked) playbook is the player's decision, so it counts as
+    current and approved."""
     if not Path(path).exists():
         return False, "missing"
     st = state_of(path, character, resolution, rules).state
-    return st != "stale", st
+    return st not in ("stale", "proposed"), st
+
+
+def approve(path) -> str:
+    """Mark a generated playbook approved (`claude playbook --approve`): generated.status only, outside
+    both hashes, so the playbook stays generated-current, not locked. Returns what it was."""
+    path = Path(path)
+    data = load(path).data
+    read(path)                                       # it's a playbook file
+    gen = data.get("generated")
+    if gen is None:
+        return "hand-written"                        # the player's own: approved already
+    was = gen.get("status") or "approved"
+    gen["status"] = "approved"
+    path.write_bytes(dump(data).encode("utf-8"))
+    return was
 
 
 def stamp(body: dict, by: str, grounded_in, character: dict, resolution, rules) -> dict:
     from .sections import inputs_hash, text_hash
     return {"generated": {"by": by, "task": TASK, "grounded_in": sorted(grounded_in),
                           "inputs_sha256": inputs_hash(TASK, character, resolution, rules, grounded_in),
-                          "text_sha256": text_hash(body)},
+                          "text_sha256": text_hash(body), "status": "proposed"},
             "playbook": body}
 
 
@@ -159,6 +209,8 @@ def lines(body: dict) -> list[tuple[str, str]]:
     """(field, text) for every decision and reason, in order: the playbook as V7 and the packs read it."""
     out = []
     for f in FIELDS:
+        if f not in body:                            # a 3b playbook has no 3c fields
+            continue
         v = body[f]
         if isinstance(v, dict):
             for k, x in v.items():
