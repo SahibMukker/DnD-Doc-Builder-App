@@ -333,6 +333,8 @@ def name_hits(ctx, out: GenOutput):
         for m in pat.finditer(s):
             name = m.group(0)
             if name in VOCAB or name in _damage(ctx) or inside_phrase(ctx, s, m):   # "Acid"; "Character Creation"
+                for k in range(m.start(), m.end()):     # 3c: known words are covered too, so a phrase around
+                    covered[k] = True                   # them is checked without them ("... and Battle Medic")
                 continue
             single = " " not in name
             initial = single and (heading or _sentence_start(s, m.start()))
@@ -352,9 +354,9 @@ def name_hits(ctx, out: GenOutput):
         if heading:
             continue
         lead = _lead_in(s, emph) if ".items[" in loc else 0
-        for m in CAP_RUN.finditer(s):
-            if any(covered[m.start():m.end()]):
-                continue
+        masked = "".join("\x00" if covered[i] else c for i, c in enumerate(s))   # 3c: only the uncovered parts (NUL
+        #                                                                       breaks a run: neither a word nor a space)
+        for m in CAP_RUN.finditer(masked):
             phrase = re.sub(r"['’]s?$", "", m.group(0))
             words = phrase.split()
             initial = _sentence_start(s, m.start())

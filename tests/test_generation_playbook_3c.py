@@ -239,6 +239,7 @@ INTENT_HIT = json.dumps({"findings": [{"playbook_field": "position.decision",
 INTENT_OK = json.dumps({"findings": [], "reviewer_notes": ""})
 
 
+@pytest.mark.slow  # 3c: moved out of the quick suite (its budget); the full suite runs it
 def test_a_contradiction_regenerates_the_playbook_once_with_the_item_quoted(wren, monkeypatch, capsys):
     set_intent(wren)
     PBF.path_of(wren).unlink()
@@ -253,6 +254,7 @@ def test_a_contradiction_regenerates_the_playbook_once_with_the_item_quoted(wren
     assert len(notes) == 1 and "leaving the lantern unlit" in notes[0]["text"]
 
 
+@pytest.mark.slow  # 3c: moved out of the quick suite (its budget); the full suite runs it
 def test_what_is_left_after_the_regeneration_is_reported_not_regenerated_again(wren, monkeypatch, capsys):
     set_intent(wren)
     PBF.path_of(wren).unlink()
@@ -380,3 +382,81 @@ def test_a_character_without_base_layouts_gets_the_class_columns_as_templates(co
     from conftest import ELIAS_SLUG
     d, c, rules, r, ch, camp = P._load(P.locate(ELIAS_SLUG))
     assert ch.t("{{col.channel_divinity}}") == str(r.columns["channel_divinity"])
+
+
+# ---------------------------------------------------------------- after round 2 (the reviewer's five fixes, first attempts)
+def test_v7_drops_a_finding_it_says_isnt_real():
+    from dnd_doc_builder.generation import consistency as V7
+    mk = lambda why, a="x", b="y": V7.Finding(topic="defaults", section_a="guide.combat", sentence_a=a,
+                                              section_b="playbook", sentence_b=b, playbook_field="", why=why)
+    assert not V7.real(mk("placeholder"))
+    assert not V7.real(mk("Not a real contradiction; wording differs only trivially."))
+    assert not V7.real(mk("listed by mistake"))
+    assert not V7.real(mk("a real one", b=""))
+    assert V7.real(mk("The section casts Bless only in the hardest fight; the playbook on every first turn."))
+    assert "[]" in json.dumps(V7.SCHEMA) or V7.SCHEMA["properties"]["findings"].get("minItems") is None
+
+
+def test_a_v7_regeneration_note_keeps_the_trigger_and_every_table_row():
+    from dnd_doc_builder.generation import consistency as V7
+    f = V7.Finding(topic="defaults", section_a="v2.concentration", sentence_a="a", section_b="playbook",
+                   sentence_b=PLAYBOOK_BODY["role"]["decision"], playbook_field="role.decision", why="w")
+    (slot, note), = V7.triggers([V7.Checked(f, True)], PLAYBOOK_BODY, {"v2.concentration": {}})
+    assert "not narrower, not wider" in note and "keep every row" in note
+
+
+def test_the_concentration_plan_ranks_every_prepared_concentration_spell():
+    f = {**FACTS, "concentration": ["Steady Light", "Lantern Ward", "Hush"], "concentration_now": ["Steady Light",
+                                                                                                  "Lantern Ward", "Hush"]}
+    cp = {"decision": "Steady Light at the start of a hard fight; swap to Lantern Ward when the party is spread out.",
+          "reason": REASON}
+    assert form(f, body(concentration_plan=cp)) == [("concentration_plan", "leaves out Hush")]
+    cp["decision"] += " Hush only to cross a guarded room."
+    assert form(f, body(concentration_plan=cp)) == []
+
+
+def test_turn_plan_steps_stand_alone_and_touch_spells_say_next_to_you(content_1b, private_rules):
+    from conftest import ELIAS_SLUG
+    from dnd_doc_builder.generation import validators as V
+    from test_generation_validators import blk, output
+    subj = P.locate(ELIAS_SLUG)
+    ctx = character_context(subj, P.character_pack(subj, "guide.combat"))
+    steps = blk("bullets", items=["**Is an ally at 0 Hit Points?** Healing Word on them.",
+                                  "**Is that ally still down?** Cure Wounds.",
+                                  "**Is an ally next to you badly hurt?** Cure Wounds (action, touch)."])
+    out = V.parse_output(output(steps))[0]
+    msgs = [(m.location, m.what) for m in CK.standalone_checks(ctx, out)]
+    assert msgs == [("blocks[0].items[1]", "'that ally'"), ("blocks[0].items[1]", "Cure Wounds")]
+
+
+def test_v2_concentration_lists_every_concentration_spell(content_1b, private_rules):
+    from conftest import ELIAS_SLUG
+    from dnd_doc_builder.generation import validators as V
+    from test_generation_validators import blk, output
+    subj = P.locate(ELIAS_SLUG)
+    ctx = character_context(subj, P.character_pack(subj, "v2.concentration"))
+    out = V.parse_output(output(blk("para", "Bless is the default; Spirit Guardians from level 5.")))[0]
+    (m,) = CK.every_concentration_spell(ctx, out)
+    assert "Shield of Faith" in m.what and "Spiritual Weapon" in m.what and "Guidance" in m.what
+
+
+def test_v2_checks_a_known_word_inside_a_phrase_without_joining_its_neighbour():
+    """The first attempts of both benchmark rounds failed on "Hit Point Dice and Battle Medic" (V2 joined a known
+    phrase to the name after it)."""
+    from dnd_doc_builder.generation import validators as V
+    from test_generation_validators import blk, output
+    subj = P.locate("wren-example")
+    ctx = character_context(subj, P.character_pack(subj, "playbook"))
+    for text, bad in [("Spend Hit Point Dice and Kindle first.", []),
+                      ("Spend Hit Point Dice and Grand Feather first.", ["'Grand Feather'"])]:
+        out = V.parse_output(output(blk("para", text)))[0]
+        hits, unknown = V.name_hits(ctx, out)
+        assert [m.what for m in V.v2(ctx, hits, unknown) if m.level == "error"] == bad, text
+
+
+def test_a_must_use_option_id_may_be_grounded(content_1b, private_rules):
+    from conftest import ELIAS_SLUG
+    subj = P.locate(ELIAS_SLUG)
+    c = CharacterFile.model_validate(load(subj.folder / "character.yaml").data)
+    ids = set(P.character_pack(subj, "playbook").rules_ids)
+    assert {must_use_parts(x)[0] for x in c.play_intent.must_use} <= ids

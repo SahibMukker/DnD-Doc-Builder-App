@@ -108,6 +108,7 @@ def include_yaml(include_characters, content_1b, tmp_path_factory):
 FULL_SNAPSHOTS = ("elias", "shifted")      # kept whole; every variant also has a digest
 
 
+@pytest.mark.slow  # 3c: moved out of the quick suite (its budget); the full suite runs it
 def test_include_matches_snapshots(include_yaml, snapshot_dir, update_snapshots):
     """The include test guide from YAML, against content-1b/snapshots/: whole recordings for
     Elias and the shift, a sha256 digest for every variant."""

@@ -69,6 +69,7 @@ def test_committed_rules_schema_is_current():
     assert committed == rules_schema_text(), "regenerate: dnd-doc-builder rules schema --out docs/rules.schema.json"
 
 
+@pytest.mark.slow  # 3c: moved out of the quick suite (its budget); the full suite runs it
 def test_no_committed_entry_has_a_non_shippable_source():
     """Every YAML file in the repo that looks like a rules entry cites a shippable source."""
     sources = load_sources()
@@ -168,6 +169,7 @@ def test_builtin_layer_refuses_non_shippable_sources_and_verified(tmp_path):
     assert any("isn't shippable" in p for p in ps) and any("private entries only" in p for p in ps), ps
 
 
+@pytest.mark.slow  # 3c: moved out of the quick suite (its budget); the full suite runs it
 def test_monster_is_reserved_with_common_fields_only(tmp_path):
     m = {"id": "gloom-beast", "kind": "monster", "name": "Gloom Beast", "source": "homebrew-sallow", "ref": "notes",
          "verified": "memory"}

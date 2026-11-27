@@ -128,6 +128,7 @@ def test_the_recorded_replies_are_the_four_cards():
         assert out is not None and rid in out.grounded_in, (rid, why)
 
 
+@pytest.mark.slow  # 3c: moved out of the quick suite (its budget); the full suite runs it
 def test_the_recorded_cards_write_every_missing_card_and_each_passes_check_library(libs, capsys):
     assert main(["claude", "cards", "--missing", str(ANSWERS), "--mode", "live", "--write"]) == 0
     assert "4 of 4 card(s) written" in capsys.readouterr().out
@@ -142,11 +143,13 @@ def test_the_recorded_cards_write_every_missing_card_and_each_passes_check_libra
         == [], lines
 
 
+@pytest.mark.slow  # 3c: moved out of the quick suite (its budget); the full suite runs it
 def test_without_write_the_cards_go_to_the_cache_only(libs):
     assert main(["claude", "cards", "--missing", str(ANSWERS), "--mode", "live"]) == 0
     assert len(list((libs / "cards").glob("*.yaml"))) == 4 and not (libs / "library").exists()
 
 
+@pytest.mark.slow  # 3c: moved out of the quick suite (its budget); the full suite runs it
 def test_a_card_that_fails_is_reported_and_the_rest_are_written(libs, monkeypatch, capsys):
     bad = json.dumps({"blocks": [], "grounded_in": [], "reviewer_notes": ""})
     real = C.Client.transport

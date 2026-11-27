@@ -1,5 +1,5 @@
 ---
-version: 6
+version: 7
 ---
 # Style guide
 
@@ -8,6 +8,7 @@ How every generated piece reads: guide sections, sheet sections, library cards a
 ## The playbook
 
 - When the character layer holds a playbook, every section follows its decisions: the role, the position, the healing order, what each spell slot level is for, the Concentration plan, the combat mode and what the hands hold, the Reaction, and the picks at the next choice levels.
+- Keep a playbook decision's trigger as the playbook gives it: not narrower ("only in the hardest fight") and not wider.
 - State a playbook decision as the plan, in the section's own words. Never restate it as one option among others, never offer another choice in its place ("or you could stand at the front"), and never contradict it in a tip, a table cell or a callout.
 - Build paths still show two or three directions, but the recommendation at the end is the playbook's pick, with its reason.
 - When the section needs a decision the playbook doesn't make, make the one that fits the playbook, and say so in `reviewer_notes`.
@@ -74,6 +75,8 @@ How every generated piece reads: guide sections, sheet sections, library cards a
 - "Never", "always" and bans ("do not cast X", "don't use X") are for rules: what a rule forbids or requires. Advice is a default with the exception that changes it ("keep Bless up all fight; let it go only when a bigger Concentration spell is the better use of the turn"), not a ban.
 - A turn plan holds only what you decide on your turn. Anything triggered by another creature's roll or turn (a Reaction, a feature used on an enemy's attack roll) goes in the "Off your turn" line after it.
 - A combat spell isn't a between-fights spell: say when it's worth its slot or its Concentration in a fight.
+- A reference (a Concentration table, a spell list) lists everything the character has, each with when it's worth it; ranking them is how you advise.
+- Each turn-plan step stands alone: say who it's about ("an ally at 0 Hit Points"), never "that ally" from an earlier step. A touch spell says the ally is next to you.
 - Never invent a rule, feature, option, spell, item, number or interaction between them, and never give a made-up name in Title Case. If the pack doesn't support a point, leave it out and say why in `reviewer_notes`.
 - Explain a campaign or homebrew feature exactly as the pack states it, no more and no less. Say to ask the DM only about what the pack leaves open, in one sentence, without guessing the answer. Never state as fact a ruling the pack doesn't make.
 - Never invent backstory, personality, relationships or history. A character's story comes only from the player's own story fields in the pack.

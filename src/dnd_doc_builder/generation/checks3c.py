@@ -98,8 +98,64 @@ def section_checks(ctx, out) -> list:
                                     "this step's trigger is another creature's roll or turn: it goes in the \"Off "
                                     "your turn\" line after the turn plan, not in the plan"))
         msgs += combos_checks(ctx, out)
+        msgs += standalone_checks(ctx, out)
     if slot == "v2.concentration":
         msgs += between_fights_checks(ctx, out)
+        msgs += every_concentration_spell(ctx, out)
+    return msgs
+
+
+def _all_text(out) -> str:
+    return _plain(" ".join([b.text for b in out.blocks] + [x for b in out.blocks for x in b.items] +
+                           [" ".join(r) for b in out.blocks for r in b.rows])).lower()
+
+
+def every_concentration_spell(ctx, out) -> list:
+    """v2.concentration is a reference: every Concentration spell the character has (prepared, always
+    prepared, cantrips) is listed with its when."""
+    from .validators import Message
+    from . import pack as P
+    if ctx.subject is None:
+        return []
+    *_, (d, c, rules, r, ch) = P.character_layer(ctx.subject, with_playbook=False)
+    text = _all_text(out)
+    missing = [n for n, _ in concentration_spells(c, r, rules) if n.lower() not in text]
+    return [Message("V4", "blocks", f"leaves out {', '.join(missing)}", "list every Concentration spell the character "
+                                                                       "has, each with when it's worth it")] if missing else []
+
+
+# 4: turn-plan steps stand alone; a touch spell says the ally is next to you
+BACK_REF = re.compile(r"\b(?:that|the same|this) (?:ally|enemy|creature|target|one|foe)\b", re.IGNORECASE)
+NEAR = re.compile(r"\bnext to you\b|\bwithin 5 feet\b|\badjacent\b|\bbeside you\b", re.IGNORECASE)
+
+
+def touch_spells(c, rules) -> list[str]:
+    names = []
+    sc = c.spellcasting
+    for x in ([y.name for y in sc.spells] + [y.name for y in sc.cantrips]) if sc is not None else []:
+        e = rules.by_name("spell", x)
+        if e is not None and e.range.kind == "touch":
+            names.append(e.name)
+    return names
+
+
+def standalone_checks(ctx, out) -> list:
+    from .validators import Message
+    from . import pack as P
+    msgs = []
+    touch = []
+    if ctx.subject is not None:
+        *_, (d, c, rules, r, ch) = P.character_layer(ctx.subject, with_playbook=False)
+        touch = touch_spells(c, rules)
+    for loc, x in _items(out):
+        t = _plain(x)
+        m = BACK_REF.search(t)
+        if m:
+            msgs.append(Message("V4", loc, repr(m.group(0)), "a turn-plan step stands alone: say who it is (\"an ally "
+                                                             "at 0 Hit Points\"), not \"that ally\" from an earlier step"))
+        named = [n for n in touch if re.search(rf"\b{re.escape(n)}\b", t, re.IGNORECASE)]
+        if named and not NEAR.search(t):
+            msgs.append(Message("V4", loc, ", ".join(named), "a touch spell: say the ally is next to you"))
     return msgs
 
 

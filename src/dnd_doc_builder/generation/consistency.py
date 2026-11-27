@@ -108,6 +108,16 @@ def canonical(name: str, slots) -> str:
     return hits[0] if len(hits) == 1 else name
 
 
+NOT_REAL = re.compile(r"\bplaceholder\b|by mistake|not a (?:real|true) contradiction|should be (?:dropped|discarded)|"
+                      r"no real contradiction|wording (?:differs|difference) only|only a wording difference", re.IGNORECASE)
+
+
+def real(f) -> bool:
+    """A finding the check itself says isn't one ("placeholder", "listed by mistake"), or with an empty
+    quote, is dropped before it's reported (3c)."""
+    return bool(f.sentence_a.strip()) and bool(f.sentence_b.strip()) and not NOT_REAL.search(f"{f.topic} {f.why}")
+
+
 def verify(rep: ConsistencyReport, secs, playbook=None) -> list[Checked]:
     """Each finding, with whether its quotes are where it says (a playbook finding: its sentence is the
     named field's text). A section name with the wrong document is read as its one matching section."""
@@ -116,7 +126,7 @@ def verify(rep: ConsistencyReport, secs, playbook=None) -> list[Checked]:
     fields = {f: _norm(t) for f, t in lines(playbook)} if playbook else {}
     text[PLAYBOOK] = " ".join(fields.values())
     out = []
-    for f in rep.findings:
+    for f in [x for x in rep.findings if real(x)]:
         f = f.model_copy(update={"section_a": canonical(f.section_a, text), "section_b": canonical(f.section_b, text)})
         ok = all(_norm(s)[:80] in text.get(sec, "") for sec, s in ((f.section_a, f.sentence_a),
                                                                    (f.section_b, f.sentence_b)))
@@ -137,7 +147,9 @@ def triggers(checked, playbook, specs) -> list[tuple[str, str]]:
         f = c.finding
         if not c.verified or f.section_b != PLAYBOOK or f.playbook_field not in fields or f.section_a not in specs:
             continue
-        part = (f"Playbook `{f.playbook_field}`: {fields[f.playbook_field]} Follow it: the last version said "
+        part = (f"Playbook `{f.playbook_field}`: {fields[f.playbook_field]} Follow it, with its trigger as it is (not "
+                f"narrower, not wider), and keep every row of the section's tables (every spell the character has "
+                f"prepared stays listed): the last version said "
                 f"\"{f.sentence_a}\", which contradicts it.")
         if part not in by_slot.setdefault(f.section_a, []):
             by_slot[f.section_a].append(part)

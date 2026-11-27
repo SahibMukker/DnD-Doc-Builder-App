@@ -187,6 +187,7 @@ def facts(subject) -> dict:
             "coverage": coverage(c, rules, r), "must_use": must_use(c, rules), "party": names,
             "features": sorted({f.rid for f in r.features}),
             "concentration": [n for n, _ in CK.concentration_spells(c, r, rules, nxt)],
+            "concentration_now": [n for n, e in CK.concentration_spells(c, r, rules) if e.level > 0],
             "options": {g["gain"]: [o["name"] for o in g.get("options", [])] for g in (nxt or {}).get("gains", [])
                         if g.get("options")},
             "gains": [g["gain"] for g in (nxt or {}).get("gains", [])]}
@@ -303,12 +304,18 @@ def structure_3c(f: dict, out: PlaybookOut) -> list:
                                 "name the picks from the gain's options (by name)"))
     # 3c round 2: the Concentration plan names a default and the spell worth swapping in
     conc = f.get("concentration", [])
+    now = f.get("concentration_now", [])
     cp = _norm(out.concentration_plan.decision + " " + out.concentration_plan.reason)
     named = [n for n in conc if _norm(n) in cp]
+    missing = [n for n in now if _norm(n) not in cp]
     if len(conc) >= 2 and len(named) < 2:
         msgs.append(Message("V4", "concentration_plan", f"names {named or 'none'}",
                             "give the default Concentration spell and the one worth swapping in (and when): two of "
                             + ", ".join(conc)))
+    elif missing:
+        msgs.append(Message("V4", "concentration_plan", f"leaves out {', '.join(missing)}",
+                            "rank every Concentration spell the character has prepared: the default, the swap, and the "
+                            "one case each other one is for"))
     # 3c round 2: a step triggered by another creature's roll or turn is off_turn's
     for i, s in enumerate(out.healing_order):
         if CK.off_turn_trigger(s.step) or CK.OFF_TURN.search(CK._plain(s.step.split(":")[0])):

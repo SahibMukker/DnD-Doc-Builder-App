@@ -194,6 +194,7 @@ def test_every_entry_passes_the_verbatim_check_and_round_trips(srd_pdf):
     assert run(log=out.append, write_report=False) == 0, out[0]
 
 
+@pytest.mark.slow  # 3c: moved out of the quick suite (its budget); the full suite runs it
 def test_the_converter_reproduces_the_committed_data(srd_pdf):
     sys.path.insert(0, str(REPO))
     from tools.convert_srd.main import main

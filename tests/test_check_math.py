@@ -84,6 +84,7 @@ def test_ac_mode_template(tmp_path):
 
 
 # ---------------------------------------------------------------- Elias
+@pytest.mark.slow  # 3c: moved out of the quick suite (its budget); the full suite runs it
 def test_elias_approved_pdfs(resources, skill_workdir, approved_dir, content_1b):
     ch = Character(content_1b / "characters" / ELIAS_SLUG, library_dirs=[content_1b / "library"],
                    campaign_dirs=[content_1b / "campaigns"])

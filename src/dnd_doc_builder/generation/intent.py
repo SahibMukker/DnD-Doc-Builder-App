@@ -100,8 +100,9 @@ def verify(rep: IntentReport, intent, body) -> list[Checked]:
     fields = dict(lines(body))
     norm_fields = {f: _norm(t) for f, t in fields.items()}
     whole = _norm(" ".join([intent.text, *intent.avoid, *intent.must_use]))
+    from .consistency import NOT_REAL
     out = []
-    for f in rep.findings:
+    for f in [x for x in rep.findings if x.sentence.strip() and not NOT_REAL.search(x.why)]:
         item = LABEL.sub("", _norm(f.intent_item))         # the model may copy the line's label ("avoid: ...")
         ok = _norm(f.sentence)[:80] in norm_fields.get(f.playbook_field, "") and item[:80] in whole
         explained = quotes_intent(fields.get(reason_field(f.playbook_field), ""), intent)

@@ -81,6 +81,7 @@ def test_the_base_layouts_hold_no_character_text():
 
 
 # ---------------------------------------------------------------- the fixture at levels 1 and 5
+@pytest.mark.slow  # 3c: moved out of the quick suite (its budget); the full suite runs it
 @pytest.mark.parametrize("level", [1, 5])
 def test_wren_story_matches_snapshot(tmp_path, rules, update_snapshots, level):
     rec = record(make_wren(tmp_path, rules, level), tmp_path / "out")
@@ -88,6 +89,7 @@ def test_wren_story_matches_snapshot(tmp_path, rules, update_snapshots, level):
     assert d == [], "\n".join(d)
 
 
+@pytest.mark.slow  # 3c: moved out of the quick suite (its budget); the full suite runs it
 def test_level_5_has_what_level_1_hasnt(tmp_path, rules):
     one = story.dumps({"v2": record(make_wren(tmp_path / "1", rules, 1), tmp_path / "o1")["v2"]})
     five = story.dumps({"v2": record(make_wren(tmp_path / "5", rules, 5), tmp_path / "o5")["v2"]})
@@ -145,6 +147,7 @@ COMPANION = [{"name": "Pike", "source": "invented", "kind": "Tiny Beast", "ac": 
               "traits": [{"name": "Hold Breath", "text": "Stays under for an hour."}]}]
 
 
+@pytest.mark.slow  # 3c: moved out of the quick suite (its budget); the full suite runs it
 def test_the_companion_page(tmp_path, rules):
     with_pike = story.dumps(record(make_wren(tmp_path / "a", rules, 5, companions=COMPANION), tmp_path / "oa"))
     assert "Companions" in with_pike and "Pike (Tiny Beast)" in with_pike and "Hold Breath." in with_pike

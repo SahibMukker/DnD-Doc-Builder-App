@@ -515,6 +515,16 @@ def character_layer(subject: Subject, consents=None, with_playbook: bool = True)
             if _rid(e) not in ids:
                 entries.append({"rules_id": _rid(e), **e.model_dump(by_alias=True, exclude_none=True, mode="json")})
                 ids.add(_rid(e))
+    if c.play_intent is not None:                  # 3c: the must_use ids (an option of a trait) may be grounded in
+        from ..characters.models import must_use_parts
+        from ..rules.check import resolve_rules_id
+        for item in c.play_intent.must_use:
+            rid_, _ = must_use_parts(item)
+            try:
+                resolve_rules_id(rules, rid_)
+                ids.add(rid_)
+            except KeyError:
+                pass
     coming = next_choices(c, rules, r.level)
     for ch_ in coming:
         for o in ch_["options"]:

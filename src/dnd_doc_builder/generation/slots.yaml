@@ -105,7 +105,7 @@ playbook:
   doc: playbook
   task: playbook
   purpose: the character's tactical decisions, which every guide and v2 section then follows - role, default position, healing order (or main resource order), what each spell slot level is for, the concentration plan, the default combat mode and when to switch, reaction use off your turn, the pick at each of the next choice levels, when to hold back, party combos, what is skipped and why, and what to do with the next level; every decision with a one-line reason
-  words: [300, 1800]
+  words: [300, 2200]
   focus: features
 card:
   doc: card
