@@ -2522,6 +2522,29 @@
           "title": "Cantrips",
           "type": "array"
         },
+        "unarmoured_ac": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/UnarmouredAc"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "hp_per_level": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Hp Per Level"
+        },
         "always_prepared": {
           "anyOf": [
             {
@@ -4512,6 +4535,37 @@
         "ability"
       ],
       "title": "Tool",
+      "type": "object"
+    },
+    "UnarmouredAc": {
+      "additionalProperties": false,
+      "description": "3c: \"While you aren't wearing armor, your base Armor Class equals 10 plus your <abilities> modifiers\"\n(Draconic Resilience, Unarmored Defense). `shield`: whether a Shield still adds.",
+      "properties": {
+        "abilities": {
+          "items": {
+            "enum": [
+              "str",
+              "dex",
+              "con",
+              "int",
+              "wis",
+              "cha"
+            ],
+            "type": "string"
+          },
+          "title": "Abilities",
+          "type": "array"
+        },
+        "shield": {
+          "default": true,
+          "title": "Shield",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "abilities"
+      ],
+      "title": "UnarmouredAc",
       "type": "object"
     },
     "Uses": {

@@ -6,6 +6,12 @@ table_columns:
   Focus Points: focus_points
   Unarmored Movement: unarmored_movement
 features:
+  unarmored-defense:
+    # 3c: "While you aren't wearing armor, your base Armor Class equals 10 plus ..." (create's AC uses it)
+    grants:
+      unarmoured_ac:
+        abilities: [dex, wis]
+        shield: false
   monks-focus:
     uses:
       from_table: focus_points

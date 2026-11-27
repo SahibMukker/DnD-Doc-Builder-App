@@ -274,7 +274,7 @@ def test_a_stated_pick_goes_to_its_own_feature():
     ch = SimpleNamespace(label="Ranger: skills")
     assert _stated_first(ch, ["investigation", "nature", "perception", "stealth"],
                          {"ranger skills": ["nature", "perception", "stealth"], "skillful": ["investigation"]}) == \
-        ["nature", "perception", "stealth", "investigation"]
+        ["nature", "perception", "stealth"]                 # Investigation is Skillful's: never the Ranger's
 
 
 def test_alert_adds_the_proficiency_bonus_to_initiative(tmp_path):
@@ -288,3 +288,97 @@ def test_alert_adds_the_proficiency_bonus_to_initiative(tmp_path):
     (folder / "character.yaml").write_bytes(dump(d).encode("utf-8"))
     ch = Character(folder)
     assert ch.initiative == base + ch.pb
+
+
+
+# ---------------------------------------------------------------- step 4: the D&D Beyond layout, AC and HP grants, picks
+def _orphan_widgets(path, fields):
+    """An invented D&D Beyond-layout page: filled widgets on the page, and no /AcroForm in the catalogue."""
+    from pypdf import PdfReader, PdfWriter
+    from pypdf.generic import NameObject
+    from reportlab.pdfgen import canvas
+    c = canvas.Canvas(str(path))
+    c.drawString(72, 760, "CHARACTER NAME   CLASS & LEVEL")
+    y = 720
+    for name, value in fields.items():
+        c.acroForm.textfield(name=name, value=value, x=72, y=y, width=300, height=16)
+        y -= 22
+    c.showPage()
+    c.save()
+    r = PdfReader(str(path))
+    w = PdfWriter(clone_from=r)
+    if "/AcroForm" in w._root_object:
+        del w._root_object[NameObject("/AcroForm")]
+    w.write(str(path))
+    return path
+
+
+def test_the_dndb_reader_reads_widgets_without_an_acroform(tmp_path):
+    from pypdf import PdfReader
+    from dnd_doc_builder.importer import forms as F
+    p = _orphan_widgets(tmp_path / "rook.pdf", {
+        "CharacterName": "Rook Example", "CLASS  LEVEL": "Ranger 1", "RACE": "Human", "STR": "12", "DEX": "17",
+        "ArcanaProf": "P", "Arcana": "+1", "spellName0": "Cure Wounds", "spellPrepared0": "O",
+        "spellNotes0": "heals (suggested)", "SpellName1": "Hunter's Mark", "Prepared1": "A",
+        "Eq Name0": "Longbow", "Eq Qty0": "1", "Eq Name1": "Arrows", "Eq Qty1": "20", "CP": "1,000"})
+    assert not (PdfReader(str(p)).get_fields() or {})          # what makes such a sheet look like a non-form
+    v = F.read_dndb(p)
+    assert (v["name"].value, v["class_level"].value, v["score.dex"].value) == ("Rook Example", "Ranger 1", "17")
+    assert v["name"].page == 1 and v["name"].field == "CharacterName"
+    assert v["skill_prof.Arcana"].value == "yes" and v["skill_prof.Stealth"].value == "no"
+    assert [x.value for x, _ in v["spells.all"]] == ["Cure Wounds (suggested)", "Hunter's Mark (always)"]
+    assert [(n.value, q.value) for n, q in v["equipment.rows"]] == [("Longbow", "1"), ("Arrows", "20")]
+
+
+def test_the_gate_never_sends_a_widget_page_as_a_pdf(tmp_path):
+    p = _orphan_widgets(tmp_path / "w.pdf", {"AlliesOrganizations": "Bram Oak, a ferryman"})
+    (pg,) = G.gate_file(p, ["Bram"])
+    assert pg.result == "text-only" and pg.lines_removed == 1
+
+
+def test_draconic_resilience_and_dwarven_toughness_in_the_rules_data():
+    from dnd_doc_builder.rules.loader import load_rules
+    rules = load_rules()
+    dr = next(f for f in rules.get("subclass", "draconic-sorcery").features if f.id == "draconic-resilience")
+    assert dr.grants.unarmoured_ac.abilities == ["dex", "cha"] and dr.grants.unarmoured_ac.shield
+    assert dr.grants.hp_per_level == 1
+    dt = next(t for t in rules.get("species", "dwarf").traits if t.id == "dwarven-toughness")
+    assert dt.grants.hp_per_level == 1
+    for cls, abil, shield in (("barbarian", "con", True), ("monk", "wis", False)):
+        ud = next(f for f in rules.get("class", cls).features if f.id == "unarmored-defense")
+        assert ud.grants.unarmoured_ac.abilities == ["dex", abil] and ud.grants.unarmoured_ac.shield is shield
+
+
+def test_unarmoured_ac_without_armour_and_armour_when_better():
+    from types import SimpleNamespace
+    from dnd_doc_builder.characters.create import _ac
+    from dnd_doc_builder.rules.loader import load_rules
+    rules = load_rules()
+    final = {"str": 11, "dex": 15, "con": 17, "int": 12, "wis": 15, "cha": 20}
+    r = SimpleNamespace(unarmoured_ac=[("x/draconic-resilience", ["dex", "cha"], True)])
+    assert _ac([], rules, final, r) == {"value": 17, "parts": {"armor": 10, "shield": 0, "other": 5}}
+    assert _ac([{"id": "srd-5.2.1:armour:shield"}], rules, final, r)["value"] == 19
+    assert _ac([{"id": "srd-5.2.1:armour:plate-armor"}], rules, final, r)["value"] == 18
+    monk = SimpleNamespace(unarmoured_ac=[("x/unarmored-defense", ["dex", "wis"], False)])
+    assert _ac([{"id": "srd-5.2.1:armour:shield"}], rules, final, monk)["value"] == 14   # 10 + 2 + 2: a Shield ends it
+
+
+def test_a_value_tied_to_another_feature_never_fills_this_choice():
+    from types import SimpleNamespace
+    from dnd_doc_builder.importer.build import _stated_first
+    stated = {"variant human languages": ["elvish"], "dragon blood language": ["draconic"]}
+    core = SimpleNamespace(label="2024 character creation: languages")
+    vh = SimpleNamespace(label="Variant Human: languages")
+    assert _stated_first(core, ["srd-5.2.1:language:draconic", "srd-5.2.1:language:elvish"], stated) == []
+    assert _stated_first(vh, ["srd-5.2.1:language:draconic", "srd-5.2.1:language:elvish"], stated) == \
+        ["srd-5.2.1:language:elvish"]
+
+
+def test_a_spell_from_another_edition_is_an_edition_note():
+    from dnd_doc_builder.characters.models import CharacterFile
+    from dnd_doc_builder.characters.resolve import resolve
+    from dnd_doc_builder.rules.loader import load_rules
+    rules = load_rules(private=[FIX / "rules"])
+    d = load(WREN / "character.yaml").data
+    r0 = resolve(CharacterFile.model_validate(d), rules)
+    assert not [x for x in r0.edition_notes if x.startswith("spell ")]      # fixture spells: no edition

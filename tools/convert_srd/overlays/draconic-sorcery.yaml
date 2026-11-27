@@ -1,5 +1,14 @@
 # Hand-structured parts of this subclass (see overlays/cleric.yaml).
 features:
+  draconic-resilience:
+    # 3c: "Your Hit Point maximum increases by ... whenever you gain another Sorcerer level": +1 HP per level
+    # (3 at Sorcerer 3, then 1 a level: at level L that is L, since the subclass comes at 3)
+    # 3c: "While you aren't wearing armor, your base Armor Class equals 10 plus ..." (create's AC uses it)
+    grants:
+      unarmoured_ac:
+        abilities: [dex, cha]
+        shield: true
+      hp_per_level: 1
   elemental-affinity:
     choices:
       id: damage-type

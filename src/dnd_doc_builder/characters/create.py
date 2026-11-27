@@ -141,7 +141,11 @@ def derive(d: dict, r, rules, picks: dict, hp=None) -> dict:
     out["expertise"] = [SKILL_IDS[x] for x in SKILL_IDS if x in r.expertise]
     out["speed"] = r.speed.get("walk", 30)
     equipment, gp = _equipment(d, rules, r)
-    out["ac"] = _ac(equipment, rules, final)
+    out["ac"] = _ac(equipment, rules, final, r)
+    if getattr(r, "hp_per_level", 0):                   # 3c: Dwarven Toughness, Draconic Resilience
+        out["hp_bonus_per_level"] = r.hp_per_level
+    else:
+        out.pop("hp_bonus_per_level", None)
     if hp and hp.get("method") == "rolled":
         out["hp_max"] = _rolled_hp(k.hit_die, final["con"], d["classes"][0]["level"], hp.get("rolls") or {})
     feats = []
@@ -220,7 +224,8 @@ def _equipment(d, rules, r):
     return items, gp
 
 
-def _ac(equipment, rules, final):
+def _ac(equipment, rules, final, r=None):
+    """The AC the gear (and, without armour, a feature's base AC: r.unarmoured_ac) gives."""
     dex = (final["dex"] - 10) // 2
     armour = shield = None
     for it in equipment:
@@ -230,7 +235,18 @@ def _ac(equipment, rules, final):
                 shield = shield or e
             else:
                 armour = armour or e
-    if armour is None:
+    best = None
+    if armour is None and r is not None:
+        for owner, abilities, shield_ok in getattr(r, "unarmoured_ac", []):
+            extra = sum((final[a] - 10) // 2 for a in abilities if a != "dex")
+            sh = shield.ac_bonus if shield and shield_ok else 0
+            cand = (10 + dex + extra + sh, extra, sh, owner)
+            if best is None or cand[0] > best[0]:
+                best = cand
+    if armour is None and best is not None and best[0] > 10 + dex + (shield.ac_bonus if shield else 0):
+        parts = {"armor": 10, "shield": best[2], "other": best[1]}
+        value = 10 + dex + best[1]                      # the shield is added below
+    elif armour is None:
         parts = {"armor": 10, "shield": shield.ac_bonus if shield else 0, "other": 0}
         value = 10 + dex
     else:

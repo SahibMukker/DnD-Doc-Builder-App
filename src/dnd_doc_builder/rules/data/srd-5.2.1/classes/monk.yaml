@@ -267,6 +267,12 @@ features:
   level: 1
   text:
   - While you aren’t wearing armor or wielding a Shield, your base Armor Class equals 10 plus your Dexterity and Wisdom modifiers.
+  grants:
+    unarmoured_ac:
+      abilities:
+      - dex
+      - wis
+      shield: false
 - id: monks-focus
   name: Monk’s Focus
   level: 2

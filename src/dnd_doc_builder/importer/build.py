@@ -112,9 +112,12 @@ def _stated_first(ch, got, stated):
     """The picks a reply ties to this choice's feature ("Skillful: Investigation") first."""
     label = bare(ch.label)
     want = [bare(p) for f, ps in stated.items() if bare(f) and bare(f) in label for p in ps]
-    if not want:
-        return got
-    first = [x for x in got if bare(x.split(":")[-1].replace("-", " ")) in want]
+    # a value the documents tie to another feature is never this choice's ("Variant Human languages: Elvish"
+    # isn't one of the 2024 creation languages): it stays for its own choice, or unplaced for the owner
+    elsewhere = {bare(p) for f, ps in stated.items() if bare(f) and bare(f) not in label for p in ps} - set(want)
+    name = lambda x: bare(x.split(":")[-1].replace("-", " "))   # noqa: E731
+    got = [x for x in got if name(x) not in elsewhere]
+    first = [x for x in got if name(x) in want]
     return first + [x for x in got if x not in first]
 
 
@@ -181,6 +184,6 @@ def draft(ans, rules):
             out[a] = copy.deepcopy(ans[a])
     if ans.get("equipment") is not None:               # the sheet's gear, not the starting picks: AC from it
         out["equipment"] = copy.deepcopy(ans["equipment"])
-        out["ac"] = _ac(out["equipment"], rules, {k: out["abilities"][k] for k in ABILITIES})
+        out["ac"] = _ac(out["equipment"], rules, {k: out["abilities"][k] for k in ABILITIES}, r)
     c = CharacterFile.model_validate(out)
     return out, resolve(c, rules)

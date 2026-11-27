@@ -6,7 +6,7 @@
   DM's names, the campaign's party roster, its terms and its homebrew rules' names, all read at run
   time from the resources folder (the consent register and the campaign layer), never written here.
   The owner's own character and the registry key ("Sallow", `homebrew-sallow`) are exempt.
-- Private rules_ids (`phb-2014`, `phb-2024`, `vrgr`, `ftod`, `homebrew-sallow`): only in the files on
+- Private rules_ids (`phb-2014`, `phb-2024`, `vrgr`, `ftod`, `xge`, `homebrew-sallow`): only in the files on
   ALLOWLIST, at most as many as there: the files that held them before 3b, and one 3b test (below).
 Skips without the resources folder or git.
 """
@@ -23,7 +23,7 @@ import pytest
 from dnd_doc_builder.content_yaml import load
 from dnd_doc_builder.paths import REPO_DIR, resources_dir
 
-PRIVATE_ID = re.compile(r"\b(?:phb-2014|phb-2024|vrgr|ftod|homebrew-sallow):[a-z]+:")
+PRIVATE_ID = re.compile(r"\b(?:phb-2014|phb-2024|vrgr|ftod|xge|homebrew-sallow):[a-z]+:")     # xge: 3c step 4
 ALLOWLIST = {                       # file: how many private rules_ids it may hold
     # before 3b (Phase 2 / 3a): examples in the docs and models, tests that skip without the private layer
     "docs/DATA_FORMAT.md": 5, "docs/character.schema.json": 6, "src/dnd_doc_builder/characters/check.py": 1,

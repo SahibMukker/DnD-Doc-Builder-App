@@ -122,6 +122,8 @@ def add_parsers(sub):
     sp.add_argument("--mode", choices=("live", "record", "replay"), default=None,
                     help="live (default), record, or replay (the recorded replies: no new calls)")
     sp.add_argument("--cap", type=float, default=None, metavar="USD")
+    sp.add_argument("--areas", type=int, nargs="+", metavar="N",
+                    help="call only these areas (with --mode live or record); replay the others")
     sp.set_defaults(func=cmd_import)
     sp = csub.add_parser("level-up", help="plan (and with --apply, make) a level-up: diff + confirm")
     sp.add_argument("character")
@@ -173,7 +175,7 @@ def cmd_import(a):
     from ..importer.run import run_import
     try:
         client = Client("characters import", mode=a.mode, cap=a.cap)
-        run_import(a.slug, a.plan, client)
+        run_import(a.slug, a.plan, client, areas=set(a.areas) if a.areas else None)
     except (ConsentError, CapExceeded, GenerationError) as e:
         print(f"error: {e}")
         return 1

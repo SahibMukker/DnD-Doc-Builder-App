@@ -15,7 +15,7 @@ FOCUS_HAND = ("Can the hand holding a spellcasting focus make the Somatic compon
 
 
 def _int(s, default=None):
-    m = re.search(r"-?\d+", str(getattr(s, "value", s) or ""))
+    m = re.search(r"-?\d+", str(getattr(s, "value", s) or "").replace(",", ""))   # "1,000"
     return int(m.group(0)) if m else default
 
 
@@ -209,6 +209,12 @@ def map_import(slug, plan, form, replies, rules, corrections=None):
     if a2:
         for sp in a2.spells:
             marks[norm_name(F.spell_name(_v(sp.name))[0])] = _v(sp.marked).lower()
+    if "spells.all" in form:                            # the D&D Beyond layout: one list, the level from the rules
+        for v, prepared in form["spells.all"]:
+            e = rules.by_name("spell", F.spell_name(v.value)[0])
+            if e is None:
+                continue                                # a row that isn't a spell (Innate Sorcery, a Metamagic option)
+            form.setdefault(f"spells.{e.level}", []).append((v, prepared))
     for lvl in range(0, 10):
         for v, prepared in form.get(f"spells.{lvl}", []):
             nm, note = F.spell_name(v.value)
@@ -220,12 +226,17 @@ def map_import(slug, plan, form, replies, rules, corrections=None):
                 row("spells", "cantrips", nm, v, resolver=f"granted by {r0.cantrips[e.id]}")
                 continue
             if lvl > 0 and (e.id in r0.always_prepared or "always" in note.lower() or marks.get(norm_name(nm)) == "always"):
+                if e.id not in r0.always_prepared:
+                    row("spells", "spells (always prepared)", nm, v, ["conflict"],
+                        note="the sheet marks it always prepared, but nothing in the build does")
+                    continue
                 row("spells", "spells (always prepared)", nm, v,
                     resolver=f"always prepared ({r0.always_prepared.get(e.id, 'the documents say always')})")
                 continue
             r = row("spells", "cantrips" if lvl == 0 else "prepared", nm, v)
-            if marks.get(norm_name(nm)) == "suggested":
+            if marks.get(norm_name(nm)) == "suggested" or "suggested" in note.lower():
                 r.flags.append("proposed pick")
+                r.note = "the old set suggested it for this level; the player confirms (F12)"
             put("cantrips" if lvl == 0 else "prepared", _rid(e), v)
     option_picks, stated = set(), {}
     if a2:
@@ -255,6 +266,14 @@ def map_import(slug, plan, form, replies, rules, corrections=None):
                 note="stated by the documents, but no choice of this build takes it")
     # ---- equipment (area 3)
     equipment = []
+    if a3 is None and form.get("equipment.rows"):        # the D&D Beyond layout's rows: read without a model
+        from .schema import Area3, Item, Sourced
+        empty = Sourced(where="", value="", quote="", confidence="low")
+        a3 = Area3.model_construct(
+            items=[Item(where=f"{n.file} p{n.page} / {n.field}", quote=n.value, confidence="high", name=n.value,
+                        count=q.value, equipped="no", note="") for n, q in form["equipment.rows"]],
+            focus=empty, cp=form.get("money.cp") or empty, sp=form.get("money.sp") or empty,
+            ep=form.get("money.ep") or empty, gp=form.get("money.gp") or empty, pp=form.get("money.pp") or empty, notes="")
     if a3:
         for it in a3.items:
             nm = _v(it.name)

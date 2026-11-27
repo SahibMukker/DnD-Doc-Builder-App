@@ -39,7 +39,7 @@ def problems(**kw):
 # ---------------------------------------------------------------- registry, dataset, committed data
 def test_sources_registry():
     s = load_sources()
-    assert list(s) == ["srd-5.2.1", "phb-2024", "phb-2014", "vrgr", "ftod", "homebrew-sallow", "fixture"]
+    assert list(s) == ["srd-5.2.1", "phb-2024", "phb-2014", "vrgr", "ftod", "xge", "homebrew-sallow", "fixture"]
     assert [k for k, v in s.items() if v.shippable] == ["srd-5.2.1", "fixture"]
     assert [k for k, v in s.items() if not v.paged] == ["homebrew-sallow", "fixture"]
     assert s["fixture"].title == "Invented test fixture"
@@ -269,5 +269,5 @@ def test_the_private_layer_declares_its_page_basis(private_rules):
     found = {k: v[0] for k, v in private_datasets(Layer("private", private_rules), load_sources(), []).items()}
     assert found["phb-2024"].page_basis == "pdf_index" and found["phb-2024"].page_offset == 3
     assert {k: v.page_basis for k, v in found.items() if k != "phb-2024"} == {
-        "phb-2014": "printed", "vrgr": "printed", "ftod": "printed"}
+        "phb-2014": "printed", "vrgr": "printed", "ftod": "printed", "xge": "printed"}
     assert load_rules(private=[private_rules], strict=False).problems == []

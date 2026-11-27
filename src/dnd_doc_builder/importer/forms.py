@@ -133,3 +133,98 @@ def spell_name(line: str) -> tuple[str, str]:
     ('Alarm', 'ritual')."""
     m = SPELL_NOTE.search(line or "")
     return ((line[:m.start()].strip(), m.group(1).strip()) if m else ((line or "").strip(), ""))
+
+
+# ---------------------------------------------------------------- the D&D Beyond layout (orphan widgets, no /AcroForm)
+DNDB_SCALARS = {
+    "name": "CharacterName", "class_level": "CLASS  LEVEL", "player": "PLAYER NAME", "species": "RACE",
+    "background": "BACKGROUND", "xp": "EXPERIENCE POINTS", "alignment": "ALIGNMENT", "ac": "AC", "hp_max": "MaxHP",
+    "speed": "Speed", "initiative": "Init", "prof_bonus": "ProfBonus", "passive_perception": "Passive1",
+    "spellcasting.ability": "spellCastingAbility0", "spellcasting.dc": "spellSaveDC0",
+    "spellcasting.attack": "spellAtkBonus0",
+    "money.cp": "CP", "money.sp": "SP", "money.ep": "EP", "money.gp": "GP", "money.pp": "PP",
+    "details.age": "AGE", "details.height": "HEIGHT", "details.weight": "WEIGHT", "details.eyes": "EYES",
+    "details.skin": "SKIN", "details.hair": "HAIR",
+}
+DNDB_TEXT = {
+    "story.traits": "PersonalityTraits", "story.ideals": "Ideals", "story.bonds": "Bonds", "story.flaws": "Flaws",
+    "story.appearance": "Appearance", "story.allies": "AlliesOrganizations", "story.backstory": "Backstory",
+    "text.features": "FeaturesTraits1", "text.features_2": "FeaturesTraits2", "text.features_3": "FeaturesTraits3",
+    "text.actions": "Actions1", "text.actions_2": "Actions2", "text.proficiencies": "ProficienciesLang",
+    "text.defenses": "Defenses", "text.senses": "AdditionalSenses", "text.save_notes": "SaveModifiers",
+    "text.notes": "AdditionalNotes1", "text.notes_2": "AdditionalNotes2",
+}
+DNDB_MODS = {"str": "STRmod", "dex": "DEXmod", "con": "CONmod", "int": "INTmod", "wis": "WISmod", "cha": "CHamod"}
+DNDB_SAVES = {"str": "Strength", "dex": "Dexterity", "con": "Constitution", "int": "Intelligence", "wis": "Wisdom",
+              "cha": "Charisma"}
+SPELL_ROW = re.compile(r"^(?:spell)?(?:Name|name)(?P<i>BlankHeader\d+|\d+)$", re.IGNORECASE)
+
+
+def widgets(path) -> list[tuple[int, str, str]]:
+    """(page, field name, value) of every filled widget of a PDF, its own /AcroForm or not."""
+    from pypdf import PdfReader
+    from .gate import widget_values
+    r = PdfReader(str(path))
+    return [(i, n, v) for i, p in enumerate(r.pages, 1) for n, v in widget_values(p)]
+
+
+def read_dndb(path) -> dict:
+    """{key: Value} of a D&D Beyond-layout sheet, in read_official's keys; its spells as `spells.all`
+    (level unknown here: the mapper takes it from the rules data), its equipment as `equipment.rows`."""
+    path = Path(path)
+    got = {}
+    for page, name, value in widgets(path):
+        got.setdefault(name.strip(), (page, name, value))
+
+    def mk(name):
+        page, real, value = got.get(name.strip(), (0, name, ""))
+        return Value(str(value), path.name, page, real)
+    out: dict = {k: mk(n) for k, n in {**DNDB_SCALARS, **DNDB_TEXT}.items()}
+    for a in ABILS:
+        out[f"score.{a}"] = mk(a.upper())
+        out[f"mod.{a}"] = mk(DNDB_MODS[a])
+        out[f"save.{a}"] = mk(f"ST {DNDB_SAVES[a]}")
+        prof = got.get(f"{DNDB_SAVES[a][:3]}Prof") or got.get(f"{DNDB_SAVES[a][:3].capitalize()}Prof")
+        out[f"save_prof.{a}"] = Value("yes" if prof and str(prof[2]).strip() else "no", path.name, prof[0] if prof else 0,
+                                      prof[1] if prof else f"{DNDB_SAVES[a][:3]}Prof")
+    for sk, (fld, _box) in MAP["skills"].items():
+        base = fld.strip()
+        out[f"skill.{sk}"] = mk(base)
+        prof = got.get(f"{base}Prof")
+        out[f"skill_prof.{sk}"] = Value("yes" if prof and str(prof[2]).strip() in ("P", "E", "•") else "no",
+                                        path.name, prof[0] if prof else 0, prof[1] if prof else f"{base}Prof")
+        if prof and str(prof[2]).strip() == "E":
+            out[f"skill_expertise.{sk}"] = Value("yes", path.name, prof[0], prof[1])
+    # the spell rows: name, prepared mark (O / A), source (Sorcerer (new), Draconic (always)), notes ((suggested))
+    rows = []
+    for name, (page, real, value) in got.items():
+        m = SPELL_ROW.match(name)
+        if not m or str(value).strip().startswith("==="):
+            continue
+        i = m["i"]
+
+        def col(*names):
+            for n in names:
+                if n in got:
+                    return str(got[n][2])
+            return ""
+        prep = col(f"spellPrepared{i}", f"Prepared{i}")
+        source = col(f"spellSource{i}", f"SpellSource{i}")
+        notes = col(f"spellNotes{i}", f"Notes{i}")
+        marks = []
+        if prep.strip() == "A" or "always" in source.lower():
+            marks.append("always")
+        if "suggested" in notes.lower() or "(new)" in source.lower():
+            marks.append("suggested")
+        text = str(value).strip() + (f" ({'; '.join(marks)})" if marks else "")
+        rows.append((page, real, Value(text, path.name, page, real), prep.strip() in ("O", "A")))
+    out["spells.all"] = [(v, prepared) for _, _, v, prepared in rows]
+    eq = []
+    for name, (page, real, value) in got.items():
+        m = re.match(r"^Eq Name(\d+)$", name)
+        if m and str(value).strip():
+            q = got.get(f"Eq Qty{m.group(1)}")
+            eq.append((int(m.group(1)), Value(str(value), path.name, page, real),
+                       Value(str(q[2]) if q else "1", path.name, q[0] if q else page, q[1] if q else "")))
+    out["equipment.rows"] = [(n, q) for _, n, q in sorted(eq, key=lambda x: x[0])]
+    return out

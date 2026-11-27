@@ -146,6 +146,13 @@ class AsiPoints(Model):
 AsiGrant = Union[AsiChoice, AsiPoints]
 
 
+class UnarmouredAc(Model):
+    """3c: "While you aren't wearing armor, your base Armor Class equals 10 plus your <abilities> modifiers"
+    (Draconic Resilience, Unarmored Defense). `shield`: whether a Shield still adds."""
+    abilities: list[Ability]
+    shield: bool = True
+
+
 class Grants(Model):
     """Simple, unconditional grants. Anything conditional stays text."""
     proficiencies: GrantedProficiencies | None = None
@@ -155,6 +162,8 @@ class Grants(Model):
     resistances: list[StrOrChoose] = []
     asi: dict[Ability, int] | list[AsiGrant] | None = None
     cantrips: list[StrOrChoose] = []            # spell ids
+    unarmoured_ac: UnarmouredAc | None = None    # 3c: a base AC without armour (None: not dumped, hashes as before)
+    hp_per_level: int | None = None              # 3c: extra HP per character level (Dwarven Toughness, Draconic Resilience)
     always_prepared: list[Id] | None = None     # 3c: spell ids the feature keeps always prepared (Favored Enemy);
     #                                             None, not [], so entries without it dump (and hash) as before
 

@@ -29,8 +29,11 @@ AREA_TEXT = {
        "hair, skin).",
     2: "Area 2, choices, spells and feats: proficient skills and saves, expertise, languages, tools, weapon "
        "masteries, the fighting style, every other feature option picked (feature: pick), every feat with "
-       "the level it was taken at and what granted it, every ability score increase with what granted it "
-       "(`ability` as str, dex, con, int, wis or cha; `amount` as a number), every cantrip and prepared "
+       "the level it was taken at and what granted it (a feat named inside a species, background or class "
+       "trait, such as \"Feat: Alert\" under a species, is a feat: list it in `feats`, not as a feature "
+       "option), every ability score increase with what granted it (`ability` as str, dex, con, int, wis or "
+       "cha; `amount` as a number; \"Charisma 18 -> 20\" is +2 Charisma; \"+1 to two scores\" without "
+       "saying which is no increase you can list: say so in notes), every cantrip and prepared "
        "spell with what grants or prepares it; `marked`: `always` for an always-prepared spell, `suggested` "
        "when the documents mark it as suggested or new, else `chosen`.",
     3: "Area 3, equipment: every item the character carries, with its count, whether it's worn or held "
@@ -104,11 +107,24 @@ def meta(slug: str, area: int, campaign: str | None, withheld, part: int = 0, fi
     return Meta("import", f"{slug}:area{area}.{part}", holds, [], fixture, list(withheld), ["import"])
 
 
-def call(client, slug, area, evidence, campaign, withheld, fixture=False):
-    """(the area's reply or None, why, [the parts' Results]): one call per part (schema.PARTS), merged."""
+def call(client, slug, area, evidence, campaign, withheld, fixture=False, keys=None):
+    """(the area's reply or None, why, [the parts' Results]): one call per part (schema.PARTS), merged.
+    keys: {part: replay key} of the run being replayed: with --replay, each part's reply is the one that
+    run recorded (its key), not one found by today's request, so a prompt change never changes a
+    signed-off import. The guard still runs on today's request first."""
+    from ..generation.client import Result, text_of
     texts, results = [], []
     for part in range(len(S.PARTS[area])):
-        r = client.call(request(client, area, evidence, part), meta(slug, area, campaign, withheld, part, fixture))
+        req = request(client, area, evidence, part)
+        m = meta(slug, area, campaign, withheld, part, fixture)
+        key = (keys or {}).get(part)
+        if client.mode == "replay" and key:
+            client._guard(req, m)
+            resp = client.store.load(key)["response"]
+            r = Result(text_of(resp), resp.get("stop_reason"), resp.get("usage") or {}, 0.0, None, "ok",
+                       response=resp, key=key)
+        else:
+            r = client.call(req, m)
         results.append(r)
         texts.append(r.text)
         if r.outcome != "ok":

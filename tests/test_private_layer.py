@@ -11,10 +11,10 @@ PRIVATE_ENTRIES = {
     ("feat", "war-caster"): "phb-2024", ("spell", "toll-the-dead"): "phb-2024",
     ("spell", "word-of-radiance"): "phb-2024", ("species", "variant-human"): "phb-2014",
     ("background", "outlander"): "phb-2014", ("background", "haunted-one"): "vrgr",
-    ("subclass", "drakewarden"): "ftod"}
+    ("subclass", "drakewarden"): "ftod", ("spell", "frostbite"): "xge"}     # Frostbite: 3c step 4 (verified: memory)
 
 
-def test_the_private_layer_has_exactly_the_ten_stubs(private_rules):
+def test_the_private_layer_has_exactly_the_eleven_stubs(private_rules):
     rules = load_rules(private=[private_rules])
     got = {k: x.entry.source for k, x in rules.entries.items() if x.layer.name == "private"}
     assert got == PRIVATE_ENTRIES

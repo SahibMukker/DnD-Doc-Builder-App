@@ -124,8 +124,10 @@ def source_texts(ev: dict, forms_read, plan) -> dict:
         path = path_of(f["path"])
         if f.get("reader"):
             for k, v in forms_read[f["path"]].items():
-                if isinstance(v, F.Value):
-                    out[(v.file, v.page, v.field)] = v.value
+                for x in (v if isinstance(v, list) else [v]):           # spells.all, equipment.rows: tuples
+                    for y in (x if isinstance(x, tuple) else (x,)):
+                        if isinstance(y, F.Value):
+                            out[(y.file, y.page, y.field)] = y.value
             continue
         r = PdfReader(str(path))
         for i, p in enumerate(r.pages, 1):
@@ -145,7 +147,7 @@ def recorded(target: str) -> dict | None:
 
 
 # ---------------------------------------------------------------- the import
-def run_import(slug: str, plan_path, client, log=print) -> Path:
+def run_import(slug: str, plan_path, client, log=print, areas=None) -> Path:
     from ..rules.loader import load_rules
     plan = load(Path(plan_path)).data
     campaign = plan.get("campaign")
@@ -155,15 +157,28 @@ def run_import(slug: str, plan_path, client, log=print) -> Path:
     for f in plan["files"]:
         if f.get("reader") == "official-form":
             forms_read[f["path"]] = F.read_official(path_of(f["path"]))
+        elif f.get("reader") == "dndb-form":                # the D&D Beyond layout: widgets, no /AcroForm
+            forms_read[f["path"]] = F.read_dndb(path_of(f["path"]))
         elif f.get("reader"):
-            raise SystemExit(f"{f['path']}: reader {f['reader']!r} isn't built yet (official-form)")
+            raise SystemExit(f"{f['path']}: reader {f['reader']!r}: official-form or dndb-form")
     ev, gated = evidence_for(plan, forms_read, withheld)
     replies, calls = {}, []
+    from ..generation.client import Client
+    prev = {}                                            # --replay: the keys the last run recorded (gate.yaml)
+    g_prev = Path(plan.get("out") or OUT / slug) / "gate.yaml"
+    if g_prev.exists():
+        for c in (load(g_prev).data or {}).get("calls") or []:
+            a_, p_ = str(c.get("area", "")).split(".") if "." in str(c.get("area", "")) else (c.get("area"), 0)
+            if c.get("key") and c.get("outcome") == "ok":
+                prev.setdefault(int(a_), {})[int(p_)] = c["key"]
+    replayer = Client(client.command, mode="replay") if areas else None
     for area in sorted(ev):
-        out, why, rs = A.call(client, slug, area, ev[area], campaign, withheld, fixture)
+        cl = client if not areas or area in areas else replayer      # --areas: only these are called
+        out, why, rs = A.call(cl, slug, area, ev[area], campaign, withheld, fixture,
+                              keys=prev.get(area) if cl.mode == "replay" else None)
         for i, r in enumerate(rs):
             req_id, usd, replayed = r.request_id, r.cost_usd, False
-            if client.mode == "replay":                # what the recorded call cost, and its request id (the ledger)
+            if cl.mode == "replay":                    # what the recorded call cost, and its request id (the ledger)
                 rec = recorded(f"{slug}:area{area}.{i}")
                 if rec is not None:
                     req_id, usd, replayed = rec["request_id"], rec["cost_usd"], True

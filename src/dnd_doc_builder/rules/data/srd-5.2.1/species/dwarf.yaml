@@ -32,6 +32,8 @@ traits:
   level: 1
   text:
   - '**Dwarven Toughness.** Your Hit Point maximum increases by 1, and it increases by 1 again whenever you gain a level.'
+  grants:
+    hp_per_level: 1
 - id: stonecunning
   name: Stonecunning
   level: 1

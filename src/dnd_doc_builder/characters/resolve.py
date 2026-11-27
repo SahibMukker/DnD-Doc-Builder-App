@@ -110,6 +110,8 @@ class Resolution:
     uses: list = field(default_factory=list)
     uses_how: dict = field(default_factory=dict)          # rules_id -> how its count is made
     always_prepared: dict = field(default_factory=dict)   # spell id -> owner
+    unarmoured_ac: list = field(default_factory=list)     # 3c: (owner, abilities, shield allowed) without armour
+    hp_per_level: int = 0                                 # 3c: extra HP per level from the build's grants
     increases_expected: list = field(default_factory=list)
 
     @property
@@ -353,6 +355,10 @@ class _Resolver:
             self.r.resistances.add(x)
         for x in pickable("cantrips", g.cantrips, "spell"):
             self.r.cantrips.setdefault(x, owner)
+        if g.hp_per_level:                                # 3c: extra HP per level
+            self.r.hp_per_level += g.hp_per_level
+        if g.unarmoured_ac is not None:                   # 3c: a base AC without armour
+            self.r.unarmoured_ac.append((owner, list(g.unarmoured_ac.abilities), g.unarmoured_ac.shield))
         for x in g.always_prepared or []:                 # 3c: a feature's always-prepared spells
             self.r.always_prepared.setdefault(x, owner)
         self.r.senses.update(g.senses)
@@ -939,9 +945,26 @@ def resolve(c: CharacterFile, rules, level: int | None = None, check_fields: boo
     """Resolve a character (see the module doc). check_fields=False: the build alone (the smoke
     tests, `characters new` before it writes the display fields)."""
     r = _Resolver(c, rules, level, check_fields).run()
+    _spell_editions(c, rules, r)
     if check_fields:
         _check_intent(c, rules, r)
     return r
+
+
+def _spell_editions(c: CharacterFile, rules, r: Resolution):
+    """3c: an edition note for each of the character's spells from another edition than its `rules:`
+    (a 2014 spell in a 2024 game: information, like a class or background's)."""
+    sc = c.spellcasting
+    names = [x.name for x in sc.cantrips] + [x.name for x in sc.spells] if sc is not None else []
+    seen = set()
+    for n in names:
+        e = rules.by_name("spell", n)
+        if e is None or e.id in seen:
+            continue
+        seen.add(e.id)
+        ed = rules.edition(e)
+        if ed and ed != c.rules:
+            r.edition_notes.append(f"spell {e.name} ({rid(e)}) is a {ed} option; the character uses the {c.rules} rules")
 
 
 # ---------------------------------------------------------------- output

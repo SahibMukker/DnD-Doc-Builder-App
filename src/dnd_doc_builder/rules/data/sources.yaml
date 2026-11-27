@@ -28,6 +28,11 @@ sources:
   edition: '2014'
   licence: proprietary (private use only)
   shippable: false
+- key: xge
+  title: Xanathar's Guide to Everything
+  edition: '2014'
+  licence: proprietary (private use only)
+  shippable: false
 - key: homebrew-sallow
   title: Sallow campaign homebrew
   edition: null

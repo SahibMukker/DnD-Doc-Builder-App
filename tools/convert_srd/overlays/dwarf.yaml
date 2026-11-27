@@ -6,6 +6,10 @@ grants:
   senses:
     darkvision: 120
 traits:
+  dwarven-toughness:
+    # 3c: "Your Hit Point maximum increases by ... whenever you gain a level": +1 HP per level
+    grants:
+      hp_per_level: 1
   dwarven-resilience:
     grants:
       resistances:
