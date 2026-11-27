@@ -12,7 +12,7 @@ in the review sheet):
     - {at: equipment, index: 3, value: {id: srd-5.2.1:gear:component-pouch}, by: sahib, date: ...}
     - {accept: 'equipment[3]', by: sahib, date: ..., note: 'as it is'}   # a flagged row accepted as it is
     - {unsecret: play_intent.text, by: sahib, date: ...}            # a field the import flagged secret isn't
-    - {note: 'phb-2014:background:outlander/grant-tools', text: asking the player, by: sahib, date: ...}   # a note only
+    - {note: 'fixture:background:ferryhand/grant-tools', text: asking the player, by: sahib, date: ...}   # a note only
 
 `--accept` refuses until the file is signed off and every unresolved id, unverified quote, low
 confidence and conflict row has a correction or an accept: open choices and pending rulings may stay
