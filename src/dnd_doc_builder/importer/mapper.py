@@ -90,15 +90,15 @@ def map_import(slug, plan, form, replies, rules, corrections=None):
     cls, level, sub = F.class_level(_v(fv("class_level")))
     ans = {"name": name, "short_name": name.split()[0] if name else "", "player": _v(fv("player")),
            "campaign": plan.get("campaign"), "rules": str(plan.get("rules", "2024")), "level": level or 1}
-    for k in ("name", "player", "class_level", "species", "background", "alignment", "xp"):
+    for k in ("name", "player", "class_level", "species", "background", "alignment", "xp", "faction"):
         if fv(k) is not None and _v(fv(k)):
-            row("identity", k, _v(fv(k)), fv(k))
+            r = row("identity", k, _v(fv(k)), fv(k))
+            if k == "faction" and is_secret(_v(fv(k))):
+                secrets.append({"path": "faction", "note": is_secret(_v(fv(k)))})
+                r.flags.append("secret")
     for k in ("alignment", "xp", "faction"):
         if fv(k) is not None and _v(fv(k)):
             ans[k] = _v(fv(k))
-    if ans.get("faction") and is_secret(ans["faction"]):
-        secrets.append({"path": "faction", "note": is_secret(ans["faction"])})
-        rows[-1].flags.append("secret")
     # ---- build
     build = {}
     for key, kind, text in (("class", "class", cls), ("subclass", "subclass", sub), ("species", "species", _v(fv("species"))),
@@ -299,7 +299,10 @@ def map_import(slug, plan, form, replies, rules, corrections=None):
         if v is not None and _v(v):
             from .gate import scrub_text
             from .run import withheld_names
-            text, removed = scrub_text(_v(v), withheld_names(plan.get("campaign"), slug, bool(plan.get("fixture"))))
+            # the withheld lines go first, line by line, then the wraps are undone (unwrapping first would make
+            # the whole box one line, and one mention would take all of it)
+            raw = str(getattr(v, "value", v) or "")
+            text, removed = scrub_text(raw, withheld_names(plan.get("campaign"), slug, bool(plan.get("fixture"))))
             text = unwrap(text)
             story[k] = text
             flags = ["text-only"] if removed else []
