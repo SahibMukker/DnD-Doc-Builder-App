@@ -353,7 +353,7 @@ class _Resolver:
             self.r.resistances.add(x)
         for x in pickable("cantrips", g.cantrips, "spell"):
             self.r.cantrips.setdefault(x, owner)
-        for x in g.always_prepared:                       # 3c: a feature's always-prepared spells
+        for x in g.always_prepared or []:                 # 3c: a feature's always-prepared spells
             self.r.always_prepared.setdefault(x, owner)
         self.r.senses.update(g.senses)
         for k, v in g.speed.items():

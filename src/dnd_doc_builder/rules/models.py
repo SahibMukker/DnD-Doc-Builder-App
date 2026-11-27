@@ -155,7 +155,8 @@ class Grants(Model):
     resistances: list[StrOrChoose] = []
     asi: dict[Ability, int] | list[AsiGrant] | None = None
     cantrips: list[StrOrChoose] = []            # spell ids
-    always_prepared: list[Id] = []              # 3c: spell ids the feature keeps always prepared (Favored Enemy)
+    always_prepared: list[Id] | None = None     # 3c: spell ids the feature keeps always prepared (Favored Enemy);
+    #                                             None, not [], so entries without it dump (and hash) as before
 
     @model_validator(mode="after")
     def _defaults(self):

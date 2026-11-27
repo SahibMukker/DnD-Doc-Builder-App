@@ -2523,13 +2523,20 @@
           "type": "array"
         },
         "always_prepared": {
-          "default": [],
-          "items": {
-            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
-            "type": "string"
-          },
-          "title": "Always Prepared",
-          "type": "array"
+          "anyOf": [
+            {
+              "items": {
+                "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Always Prepared"
         }
       },
       "title": "Grants",
