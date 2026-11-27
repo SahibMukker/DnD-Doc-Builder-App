@@ -329,6 +329,9 @@ features:
   level: 2
   text:
   - You always have the *Divine Smite* spell prepared. In addition, you can cast it without expending a spell slot, but you must finish a Long Rest before you can cast it in this way again.
+  grants:
+    always_prepared:
+    - divine-smite
 - id: channel-divinity
   name: Channel Divinity
   level: 3
@@ -366,6 +369,9 @@ features:
   text:
   - You can call on the aid of an otherworldly steed. You always have the *Find Steed* spell prepared.
   - You can also cast the spell once without expending a spell slot, and you regain the ability to do so when you finish a Long Rest.
+  grants:
+    always_prepared:
+    - find-steed
 - id: aura-of-protection
   name: Aura of Protection
   level: 6

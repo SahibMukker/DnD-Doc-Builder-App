@@ -2521,6 +2521,15 @@
           },
           "title": "Cantrips",
           "type": "array"
+        },
+        "always_prepared": {
+          "default": [],
+          "items": {
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "title": "Always Prepared",
+          "type": "array"
         }
       },
       "title": "Grants",

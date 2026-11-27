@@ -353,6 +353,8 @@ class _Resolver:
             self.r.resistances.add(x)
         for x in pickable("cantrips", g.cantrips, "spell"):
             self.r.cantrips.setdefault(x, owner)
+        for x in g.always_prepared:                       # 3c: a feature's always-prepared spells
+            self.r.always_prepared.setdefault(x, owner)
         self.r.senses.update(g.senses)
         for k, v in g.speed.items():
             self.r.speed[k] = max(self.r.speed.get(k, 0), v)
@@ -860,16 +862,18 @@ class _Resolver:
             sp = self.rules.get("spell", sid)
             if sp is not None and norm_name(sp.name) not in names:
                 self.conflict("cantrips", f"{owner} grants the {sp.name} cantrip, but spellcasting.cantrips doesn't list it")
-        domain = {norm_name(x.name) for x in sc.spells if x.domain}
+        # a subclass's always-prepared spells are listed with domain: true; a class feature's with always: true (3c)
+        listed = {norm_name(x.name): ("domain" if x.domain else "always") for x in sc.spells if x.domain or x.always}
         want = {}
         for sid, owner in self.r.always_prepared.items():
             sp = self.rules.get("spell", sid)
             if sp is not None:
-                want[norm_name(sp.name)] = (sp, owner)
-        for n_ in sorted(set(want) - domain):
-            self.conflict("always-prepared", f"{want[n_][0].name}: always prepared ({want[n_][1]}), but not listed with domain: true")
-        for n_ in sorted(domain - set(want)):
-            self.conflict("always-prepared", f"{n_}: listed with domain: true, but nothing makes it always prepared")
+                want[norm_name(sp.name)] = (sp, owner, always_flag(owner, self.sub))
+        for n_ in sorted(set(want) - set(listed)):
+            sp, owner, flag = want[n_]
+            self.conflict("always-prepared", f"{sp.name}: always prepared ({owner}), but not listed with {flag}: true")
+        for n_ in sorted(set(listed) - set(want)):
+            self.conflict("always-prepared", f"{n_}: listed with {listed[n_]}: true, but nothing makes it always prepared")
         top = max(s["slots"]) if s["slots"] else 0
         for x in list(sc.cantrips) + list(sc.spells):
             if x.source or getattr(x, "domain", False):      # always prepared (a subclass's spells): any list
@@ -923,6 +927,12 @@ def _check_intent(c: CharacterFile, rules, r: Resolution):
             resolve_rules_id(rules, rid_)
         except KeyError as e:
             r.conflicts.append(Conflict("intent", f"play_intent.must_use {item!r}: {e.args[0]}"))
+
+
+def always_flag(owner: str, sub) -> str:
+    """How character.yaml lists an always-prepared spell: `domain` for the subclass's (and its options'),
+    `always` for any other feature's (3c: the Ranger's Favored Enemy)."""
+    return "domain" if sub is not None and str(owner).startswith(rid(sub)) else "always"
 
 
 def resolve(c: CharacterFile, rules, level: int | None = None, check_fields: bool = True) -> Resolution:

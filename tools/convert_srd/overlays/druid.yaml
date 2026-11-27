@@ -11,6 +11,10 @@ table_columns:
   Cantrips: cantrips
   Prepared Spells: prepared
 features:
+  druidic:
+    # 3c: "You always have the X spell prepared": the resolver keeps it prepared (always: true)
+    grants:
+      always_prepared: [speak-with-animals]
   primal-order:
     choices:
       choose: 1

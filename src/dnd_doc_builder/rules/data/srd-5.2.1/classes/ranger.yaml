@@ -288,6 +288,9 @@ features:
   uses:
     from_table: favored_enemy
     recharge: long
+  grants:
+    always_prepared:
+    - hunters-mark
 - id: weapon-mastery
   name: Weapon Mastery
   level: 1

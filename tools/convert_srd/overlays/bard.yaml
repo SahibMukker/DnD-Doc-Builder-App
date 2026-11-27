@@ -11,6 +11,10 @@ table_columns:
   Cantrips: cantrips
   Prepared Spells: prepared
 features:
+  words-of-creation:
+    # 3c: "You always have the X spell prepared": the resolver keeps it prepared (always: true)
+    grants:
+      always_prepared: [power-word-heal, power-word-kill]
   bardic-inspiration:
     uses:
       count:

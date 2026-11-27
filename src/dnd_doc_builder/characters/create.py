@@ -284,10 +284,11 @@ def _spellcasting(d, r, rules, k, sub, picks):
             cantrips.append({"name": e.name, "source": src.name if src else owner})
     out["cantrips"] = cantrips
     spells = []
-    for sid in r.always_prepared:
+    from .resolve import always_flag
+    for sid, owner in r.always_prepared.items():
         e = rules.get("spell", sid)
         if e is not None:
-            spells.append({"name": e.name, "level": e.level, "domain": True})
+            spells.append({"name": e.name, "level": e.level, always_flag(owner, sub): True})
     for x in picks.get(f"{rid(k)}/spellcasting/prepared", []):
         e = _get(rules, x, "spell")
         if e is not None:

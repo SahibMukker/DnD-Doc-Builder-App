@@ -23,8 +23,8 @@ from test_generation_client import Fake
 
 ROOT = Path(__file__).resolve().parent
 ANSWERS = ROOT / "fixtures" / "answers" / "ranger-level1.yaml"
-MISSING = ["srd-5.2.1:spell:cure-wounds", "srd-5.2.1:spell:goodberry", "srd-5.2.1:feat:alert",
-           "srd-5.2.1:feat:savage-attacker"]
+MISSING = ["srd-5.2.1:spell:hunters-mark", "srd-5.2.1:spell:cure-wounds", "srd-5.2.1:spell:goodberry",
+           "srd-5.2.1:feat:alert", "srd-5.2.1:feat:savage-attacker"]     # Hunter's Mark: always prepared (3c step 3)
 
 
 @pytest.fixture(scope="module")
@@ -90,14 +90,15 @@ def test_list_finds_the_draft_builds_missing_cards_without_a_call(capsys, monkey
     monkeypatch.setattr(C.Client, "transport", lambda self: pytest.fail("no call with --list"))
     assert main(["claude", "cards", "--missing", str(ANSWERS), "--list"]) == 0
     out = capsys.readouterr().out
-    assert out.splitlines()[0] == "4 card(s) missing"
-    assert [x.strip() for x in out.splitlines()[1:5]] == MISSING
+    assert out.splitlines()[0] == "5 card(s) missing"
+    assert [x.strip() for x in out.splitlines()[1:6]] == MISSING
 
 
 # The four cards' recorded replies (step 0, live; committed: SRD packs). The tests answer with them in
 # order through a fake transport rather than by today's request key, so a prompt change (style v5 in
 # step 1) fails nothing here: the one test that pins today's request is the contract test.
-RECORDED = {"srd-5.2.1:spell:cure-wounds": "5f2fd519afaffaa0fb392508aa26e27e56ea5e0ea976cb9e698c851e33ce6a95",
+RECORDED = {"srd-5.2.1:spell:hunters-mark": "bdbbb9607e330c17585aba0b9a620cd6171189d3e2015caca4ed0f21315dd97e",
+            "srd-5.2.1:spell:cure-wounds": "5f2fd519afaffaa0fb392508aa26e27e56ea5e0ea976cb9e698c851e33ce6a95",
             "srd-5.2.1:spell:goodberry": "65aae2b967a6f2d4d9380b99fa5af88e4437ca645bd6b653d4c28ee4a2b82112",
             "srd-5.2.1:feat:alert": "afb89775f0690d2226bcec9b1f0ae8c6153f27f14a901b63cabb97f660fe002f",
             "srd-5.2.1:feat:savage-attacker": "e6478c6e15a21717efb536da2bca7c6cd645c2cb9b6abfdc2fa56421282a9728"}
@@ -131,11 +132,11 @@ def test_the_recorded_replies_are_the_four_cards():
 @pytest.mark.slow  # 3c: moved out of the quick suite (its budget); the full suite runs it
 def test_the_recorded_cards_write_every_missing_card_and_each_passes_check_library(libs, capsys):
     assert main(["claude", "cards", "--missing", str(ANSWERS), "--mode", "live", "--write"]) == 0
-    assert "4 of 4 card(s) written" in capsys.readouterr().out
+    assert "5 of 5 card(s) written" in capsys.readouterr().out
     spells = load(libs / "library" / "spells.yaml").data
     feats = load(libs / "library" / "features" / "feats.yaml").data
-    assert [c["rules_id"] for c in spells["spells"]] == MISSING[:2]
-    assert feats["source"] == "Feats" and [c["rules_id"] for c in feats["features"]] == MISSING[2:]
+    assert sorted(c["rules_id"] for c in spells["spells"]) == sorted(MISSING[:3])
+    assert feats["source"] == "Feats" and [c["rules_id"] for c in feats["features"]] == MISSING[3:]
     assert all(c["generated"]["task"] == "spell-card" for c in spells["spells"])
     assert all(c["generated"]["task"] == "card" for c in feats["features"])
     lines = check_library(libs / "library")
@@ -146,7 +147,7 @@ def test_the_recorded_cards_write_every_missing_card_and_each_passes_check_libra
 @pytest.mark.slow  # 3c: moved out of the quick suite (its budget); the full suite runs it
 def test_without_write_the_cards_go_to_the_cache_only(libs):
     assert main(["claude", "cards", "--missing", str(ANSWERS), "--mode", "live"]) == 0
-    assert len(list((libs / "cards").glob("*.yaml"))) == 4 and not (libs / "library").exists()
+    assert len(list((libs / "cards").glob("*.yaml"))) == 5 and not (libs / "library").exists()
 
 
 @pytest.mark.slow  # 3c: moved out of the quick suite (its budget); the full suite runs it
@@ -156,4 +157,4 @@ def test_a_card_that_fails_is_reported_and_the_rest_are_written(libs, monkeypatc
     monkeypatch.setattr(C.Client, "transport", lambda self: Fake(text=bad) if self.mode == "live" else real(self))
     assert main(["claude", "cards", "--missing", str(ANSWERS), "--mode", "live", "--cap", "0.5"]) == 1
     out = capsys.readouterr().out
-    assert "0 of 4 card(s) written; failed: " + ", ".join(MISSING) in out
+    assert "0 of 5 card(s) written; failed: " + ", ".join(MISSING) in out

@@ -296,3 +296,33 @@ def test_a_ruling_is_settled_unless_it_says_pending_and_its_date_is_iso():
 def test_story_is_approved_unless_imported_as_a_proposal():
     from dnd_doc_builder.characters.models import Story
     assert Story().status == "approved" and Story(status="proposed").status == "proposed"
+
+
+
+# ---------------------------------------------------------------- 3c step 3: a feature's always-prepared spells
+def test_a_ranger_always_has_hunters_mark_prepared():
+    """Favored Enemy: "You always have the Hunter's Mark spell prepared" (the overlay's grants.always_prepared).
+    It doesn't count against the prepared spells, and character.yaml lists it with always: true (not domain:
+    that's a subclass's)."""
+    from dnd_doc_builder.characters.create import create
+    rules = load_rules()
+    d, problems = create(load(FIXTURES / "answers" / "ranger-level1.yaml").data, rules)
+    assert problems == []
+    r = resolve(CharacterFile.model_validate(d), rules)
+    assert r.always_prepared == {"hunters-mark": "srd-5.2.1:class:ranger/favored-enemy"}
+    assert {"name": "Hunter’s Mark", "level": 1, "always": True} in d["spellcasting"]["spells"]
+    assert r.conflicts == [] and r.spellcasting["prepared"] == 2
+    d["spellcasting"]["spells"] = [x for x in d["spellcasting"]["spells"] if not x.get("always")]
+    r2 = resolve(CharacterFile.model_validate(d), rules)
+    assert [c.code for c in r2.conflicts] == ["always-prepared"] and "always: true" in r2.conflicts[0].message
+
+
+@pytest.mark.parametrize("cls, feature, spells", [
+    ("paladin", "paladins-smite", ["divine-smite"]), ("paladin", "faithful-steed", ["find-steed"]),
+    ("druid", "druidic", ["speak-with-animals"]), ("warlock", "contact-patron", ["contact-other-plane"]),
+    ("bard", "words-of-creation", ["power-word-heal", "power-word-kill"]), ("ranger", "favored-enemy", ["hunters-mark"])])
+def test_every_srd_always_prepared_feature_grants_its_spells(cls, feature, spells):
+    rules = load_rules()
+    f = next(x for x in rules.get("class", cls).features if x.id == feature)
+    assert f.grants is not None and f.grants.always_prepared == spells
+    assert all(rules.get("spell", s) is not None for s in spells)

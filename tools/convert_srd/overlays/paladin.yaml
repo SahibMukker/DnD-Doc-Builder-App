@@ -10,6 +10,14 @@ table_columns:
   Channel Divinity: channel_divinity
   Prepared Spells: prepared
 features:
+  paladins-smite:
+    # 3c: "You always have the X spell prepared": the resolver keeps it prepared (always: true)
+    grants:
+      always_prepared: [divine-smite]
+  faithful-steed:
+    # 3c: "You always have the X spell prepared": the resolver keeps it prepared (always: true)
+    grants:
+      always_prepared: [find-steed]
   fighting-style:
     choices:
       id: fighting-style

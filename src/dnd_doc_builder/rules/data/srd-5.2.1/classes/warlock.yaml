@@ -313,6 +313,9 @@ features:
   uses:
     count: 1
     recharge: long
+  grants:
+    always_prepared:
+    - contact-other-plane
 - id: mystic-arcanum
   name: Mystic Arcanum
   level: 11

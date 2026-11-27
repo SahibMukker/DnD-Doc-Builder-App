@@ -24,6 +24,9 @@ features:
     uses:
       count: 1
       recharge: long
+    # 3c: "You always have the X spell prepared": the resolver keeps it prepared (always: true)
+    grants:
+      always_prepared: [contact-other-plane]
   # Phase 3a: Ability Score Improvement / Epic Boon ("the ... feat or another feat of your choice
   # for which you qualify": any feat, prerequisite checked), Weapon Mastery and Expertise choices.
   ability-score-improvement:
