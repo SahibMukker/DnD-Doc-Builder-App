@@ -1199,6 +1199,42 @@
       "title": "Ruling",
       "type": "object"
     },
+    "SecretItem": {
+      "additionalProperties": false,
+      "description": "A field the party doesn't know (3c, F14): left out of every grounding pack unless the owner opts\nin with `api: true`. `path` is the character.yaml path: a top-level field (faction), a field inside\none (story.allies), or a list item (equipment[4]).",
+      "properties": {
+        "path": {
+          "description": "The field's path in character.yaml: faction, story.allies, equipment[4]",
+          "minLength": 1,
+          "title": "Path",
+          "type": "string"
+        },
+        "note": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Why it's secret (the document's own words)",
+          "title": "Note"
+        },
+        "api": {
+          "default": false,
+          "description": "The owner's opt-in: true sends it to the API like the rest",
+          "title": "Api",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "title": "SecretItem",
+      "type": "object"
+    },
     "SpellLine": {
       "additionalProperties": false,
       "properties": {
@@ -1943,6 +1979,15 @@
       ],
       "default": null,
       "description": "How the player wants the character played"
+    },
+    "secret": {
+      "default": [],
+      "description": "Fields left out of every pack (the party doesn't know them)",
+      "items": {
+        "$ref": "#/$defs/SecretItem"
+      },
+      "title": "Secret",
+      "type": "array"
     },
     "vars": {
       "additionalProperties": {

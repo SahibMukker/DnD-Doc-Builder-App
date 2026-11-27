@@ -142,6 +142,8 @@ class Client:
     # ---- the call
     def _guard(self, request: dict, meta: Meta):
         consent_check(meta.holds, self.consents)
+        from ..importer.gate import check_documents     # 3c, D17: a PDF page goes only with the gate's receipt
+        check_documents(request)
         hits = scan(request_parts(request, meta.layers), meta.withheld)
         if hits:
             where = "; ".join(f"{h.layer} layer, line {h.line}, column {h.column} ({h.name!r})" for h in hits[:5])

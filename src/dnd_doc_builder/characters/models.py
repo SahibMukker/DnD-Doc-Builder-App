@@ -335,6 +335,15 @@ def must_use_parts(item: str) -> tuple[str, str | None]:
     return m["rid"], m["part"]
 
 
+class SecretItem(Model):
+    """A field the party doesn't know (3c, F14): left out of every grounding pack unless the owner opts
+    in with `api: true`. `path` is the character.yaml path: a top-level field (faction), a field inside
+    one (story.allies), or a list item (equipment[4])."""
+    path: str = Field(min_length=1, description="The field's path in character.yaml: faction, story.allies, equipment[4]")
+    note: str | None = Field(default=None, description="Why it's secret (the document's own words)")
+    api: bool = Field(default=False, description="The owner's opt-in: true sends it to the API like the rest")
+
+
 class CharacterFile(Model):
     """character.yaml."""
     name: str = Field(description="The character's full name")
@@ -375,6 +384,7 @@ class CharacterFile(Model):
     companions: list[Companion] = []
     story: Story | None = None
     play_intent: PlayIntent | None = Field(default=None, description="How the player wants the character played")
+    secret: list[SecretItem] = Field(default=[], description="Fields left out of every pack (the party doesn't know them)")
     vars: dict[str, Union[int, float, str]] = {}
 
     @field_validator("classes")

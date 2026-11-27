@@ -1,0 +1,39 @@
+{
+ "date": "2026-11-27",
+ "key": "2634bd5b6dfc4c9736aca8a3ad5facd17635e7e482b137ca4bc7ae9071c57eb6",
+ "model": "claude-sonnet-5-5",
+ "response": {
+  "container": null,
+  "content": [
+   {
+    "text": "{\"traits\":{\"where\":\"Wren_Example_Character_Sheet_v2_Level5.pdf p7\",\"quote\":\"Quiet on the water, loud on land.\",\"confidence\":\"high\",\"value\":\"Quiet on the water, loud on land.\"},\"ideals\":{\"where\":\"Wren_Example_Character_Sheet_v2_Level5.pdf p7\",\"quote\":\"Every crossing ends on the far bank.\",\"confidence\":\"high\",\"value\":\"Every crossing ends on the far bank.\"},\"bonds\":{\"where\":\"Wren_Example_Character_Sheet_v2_Level5.pdf p7\",\"quote\":\"The ferry she grew up on.\",\"confidence\":\"high\",\"value\":\"The ferry she grew up on.\"},\"flaws\":{\"where\":\"Wren_Example_Character_Sheet_v2_Level5.pdf p7\",\"quote\":\"Can't leave a lantern unlit.\",\"confidence\":\"high\",\"value\":\"Can't leave a lantern unlit.\"},\"appearance\":{\"where\":\"Wren_Example_Character_Sheet_v2_Level5.pdf p7\",\"quote\":\"Freckled, with a ferry-guild badge on her coat.\",\"confidence\":\"high\",\"value\":\"Freckled, with a ferry-guild badge on her coat.\"},\"allies\":{\"where\":\"Wren_Example_Character_Sheet_v2_Level5.pdf p7\",\"quote\":\"The Ferry Guild.\",\"confidence\":\"high\",\"value\":\"The Ferry Guild.\"},\"treasure\":{\"where\":\"Wren_Example_Character_Sheet_v2_Level5.pdf p7\",\"quote\":\"A brass whistle.\",\"confidence\":\"high\",\"value\":\"A brass whistle.\"},\"backstory\":[{\"where\":\"Wren_Example_Character_Sheet_v2_Level5.pdf p7\",\"quote\":\"Raised on a river ferry.\",\"confidence\":\"high\",\"stage\":\"Childhood\",\"text\":\"Raised on a river ferry.\"},{\"where\":\"Wren_Example_Character_Sheet_v2_Level5.pdf p7\",\"quote\":\"Carries the light for travellers.\",\"confidence\":\"high\",\"stage\":\"Now\",\"text\":\"Carries the light for travellers.\"}],\"play_intent_text\":{\"where\":\"Wren_Example_Character_Sheet_v2_Level5.pdf p8\",\"quote\":\"When the party argues about turning back, Wren pushes to get everyone across.\",\"confidence\":\"medium\",\"value\":\"Quiet on the water, loud on land. On a boat or a riverbank, Wren speaks softly and watches. Once boots are on solid ground, she gets louder. When the party argues about turning back, Wren pushes to get everyone across. You light the lantern before anyone asks.\"},\"must_use\":[],\"avoid\":[],\"notes\":\"The documents give roleplay guidance only; they name no features, spells or feats to lean on, say nothing about what comes first in a fight, and list nothing to avoid.\"}",
+    "type": "text"
+   }
+  ],
+  "diagnostics": null,
+  "id": "msg_011ChSwMsKfWgHiKmq7QemHh",
+  "model": "claude-sonnet-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 2849
+   },
+   "cache_creation_input_tokens": 2849,
+   "cache_read_input_tokens": 0,
+   "inference_geo": "global",
+   "input_tokens": 4340,
+   "output_tokens": 952,
+   "output_tokens_details": {
+    "thinking_tokens": 0
+   },
+   "service_tier": "standard",
+   "speed": "standard"
+  }
+ },
+ "rules_ids": []
+}

@@ -116,6 +116,13 @@ def add_parsers(sub):
     sp.add_argument("--answers", required=True, help="the answers file (YAML)")
     sp.add_argument("--out", default=".", help="the folder to create <slug>/ in (default: current folder)")
     _layer_args(sp)
+    sp = csub.add_parser("import", help="read a character's existing PDFs into a candidate and a review sheet (3c)")
+    sp.add_argument("slug")
+    sp.add_argument("--plan", required=True, help="the import plan (YAML: files, readers, pages per area, notes)")
+    sp.add_argument("--mode", choices=("live", "record", "replay"), default=None,
+                    help="live (default), record, or replay (the recorded replies: no new calls)")
+    sp.add_argument("--cap", type=float, default=None, metavar="USD")
+    sp.set_defaults(func=cmd_import)
     sp = csub.add_parser("level-up", help="plan (and with --apply, make) a level-up: diff + confirm")
     sp.add_argument("character")
     sp.add_argument("--to", type=int, required=True, dest="to_level")
@@ -155,4 +162,19 @@ def cmd_content(a):
     for x in rows:
         counts[x.state] = counts.get(x.state, 0) + 1
     print(", ".join(f"{n} {k}" for k, n in sorted(counts.items())) or "no section files")
+    return 0
+
+
+def cmd_import(a):
+    """`characters import <slug> --plan FILE`: the candidate, provenance, gate log and review sheet in
+    .cache/import/<slug>/; nothing else is written (D4)."""
+    from ..generation.client import CapExceeded, Client, GenerationError
+    from ..generation.consent import ConsentError
+    from ..importer.run import run_import
+    try:
+        client = Client("characters import", mode=a.mode, cap=a.cap)
+        run_import(a.slug, a.plan, client)
+    except (ConsentError, CapExceeded, GenerationError) as e:
+        print(f"error: {e}")
+        return 1
     return 0

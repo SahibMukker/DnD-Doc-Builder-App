@@ -1,0 +1,39 @@
+{
+ "date": "2026-11-27",
+ "key": "985e5c30166843c0ba86c0228c1ab9f044ee8c45129b99e78033abeaef181ade",
+ "model": "claude-sonnet-5-5",
+ "response": {
+  "container": null,
+  "content": [
+   {
+    "text": "{\"alignment\":{\"where\":\"Wren_Example_Character_Sheet_v2_Level5.pdf p1\",\"quote\":\"Neutral\",\"confidence\":\"high\",\"value\":\"Neutral\"},\"xp\":{\"where\":\"\",\"quote\":\"\",\"confidence\":\"low\",\"value\":\"\"},\"faction\":{\"where\":\"Wren_Example_Character_Sheet_v2_Level5.pdf p7\",\"quote\":\"The Ferry Guild.\",\"confidence\":\"low\",\"value\":\"The Ferry Guild\"},\"edition_stated\":{\"where\":\"Wren_Example_Character_Sheet_v2_Level5.pdf p1\",\"quote\":\"D&D 2024 rules\",\"confidence\":\"high\",\"value\":\"D&D 2024 rules\"},\"ability_method_stated\":{\"where\":\"\",\"quote\":\"\",\"confidence\":\"low\",\"value\":\"\"},\"increases\":[],\"notes\":\"The Experience field on page 1 is blank, so no XP is stated. The Ferry Guild appears under Allies & Organizations, so it may be an ally rather than a faction the character belongs to. No ability score method or score increases are stated.\"}",
+    "type": "text"
+   }
+  ],
+  "diagnostics": null,
+  "id": "msg_011ChSwLU7dRjP3MayrPeRbQ",
+  "model": "claude-sonnet-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 1954
+   },
+   "cache_creation_input_tokens": 1954,
+   "cache_read_input_tokens": 0,
+   "inference_geo": "global",
+   "input_tokens": 3399,
+   "output_tokens": 356,
+   "output_tokens_details": {
+    "thinking_tokens": 0
+   },
+   "service_tier": "standard",
+   "speed": "standard"
+  }
+ },
+ "rules_ids": []
+}

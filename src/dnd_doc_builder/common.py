@@ -475,7 +475,11 @@ class Character:
 
     @property
     def initiative(self):
-        return self.mod.dex + int(self.d.get("initiative_bonus", 0))
+        # 3c: the Alert feat's Initiative Proficiency adds the Proficiency Bonus (SRD 5.2.1, Alert), unless
+        # character.yaml sets its own initiative_bonus (an older character records the total there)
+        alert = any(str((f or {}).get("name", "")).strip().lower() == "alert" for f in self.d.get("feats") or []) \
+            and "initiative_bonus" not in self.d
+        return self.mod.dex + int(self.d.get("initiative_bonus", 0)) + (self.pb if alert else 0)
 
     def cls_level(self, name):
         for c in self.classes:

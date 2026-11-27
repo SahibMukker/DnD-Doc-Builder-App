@@ -31,6 +31,7 @@ from __future__ import annotations
 
 import json
 import math
+import copy
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -204,6 +205,49 @@ def _entry_summary(e) -> dict:
 
 
 # ---------------------------------------------------------------- consent filtering
+PATH = re.compile(r"^(?P<key>[a-z_]+)(?:\[(?P<i>\d+)\])?(?:\.(?P<sub>[a-z_]+))?(?:\[(?P<j>\d+)\])?$")
+
+
+def secret_paths(d: dict) -> list[str]:
+    """The paths of character.yaml's `secret` items the owner hasn't opted in (api: true)."""
+    return [x["path"] for x in d.get("secret") or [] if isinstance(x, dict) and not x.get("api")]
+
+
+def hold_back_secrets(d: dict) -> tuple[dict, int]:
+    """character data without its secret fields (and without the `secret` list itself): (data, how many)."""
+    out = copy.deepcopy(d)
+    n = 0
+    drop_items: dict[str, set] = {}
+    for p in secret_paths(d):
+        m = PATH.match(p)
+        if not m:
+            continue
+        k, i, sub, j = m["key"], m["i"], m["sub"], m["j"]
+        if sub is not None and j is not None:          # an item of a list inside a field: play_intent.avoid[4]
+            lst = (out.get(k) or {}).get(sub) if isinstance(out.get(k), dict) else None
+            if isinstance(lst, list) and int(j) < len(lst):
+                lst[int(j)] = None
+                n += 1
+            continue
+        if i is not None:
+            drop_items.setdefault(k, set()).add(int(i))
+        elif sub is not None and isinstance(out.get(k), dict) and sub in out[k]:
+            del out[k][sub]
+            n += 1
+        elif sub is None and k in out:
+            del out[k]
+            n += 1
+    for k, idx in drop_items.items():
+        if isinstance(out.get(k), list):
+            n += sum(1 for j in idx if j < len(out[k]))
+            out[k] = [x for j, x in enumerate(out[k]) if j not in idx]
+    for v in out.values():                              # the list items left out above
+        if isinstance(v, dict):
+            for kk, vv in list(v.items()):
+                if isinstance(vv, list) and None in vv:
+                    v[kk] = [x for x in vv if x is not None]
+    out.pop("secret", None)
+    return out, n
 def _mentions(v, pat) -> bool:
     if pat is None:
         return False
@@ -479,6 +523,8 @@ def character_layer(subject: Subject, consents=None, with_playbook: bool = True)
         camp_data, dropped = leave_out(camp_data, blocked)
         names += list((camp_data.get("terms") or {}).values()) if isinstance(camp_data.get("terms"), dict) else []
     char_data, n = leave_out(d, blocked)
+    dropped += n
+    char_data, n = hold_back_secrets(char_data)          # 3c (F14): the party doesn't know these
     dropped += n
     # rules entries: the build, every resolved feature / option / feat / boon, spells, items, the campaign's
     ids = set()

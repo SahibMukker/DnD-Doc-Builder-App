@@ -1,0 +1,39 @@
+{
+ "date": "2026-11-27",
+ "key": "6568d02ee7fd6e91b4d8b97d13789db3c6e072aa1be481bb66b4698816d8bb24",
+ "model": "claude-sonnet-5-5",
+ "response": {
+  "container": null,
+  "content": [
+   {
+    "text": "{\"name\":{\"where\":\"Wren_Example_Character_Sheet_v2_Level5.pdf p1\",\"quote\":\"Wren Example\",\"confidence\":\"high\",\"value\":\"Wren Example\"},\"short_name\":{\"where\":\"\",\"quote\":\"\",\"confidence\":\"low\",\"value\":\"\"},\"player\":{\"where\":\"Wren_Example_Character_Sheet_v2_Level5.pdf p1\",\"quote\":\"Sam\",\"confidence\":\"high\",\"value\":\"Sam\"},\"class_name\":{\"where\":\"Wren_Example_Character_Sheet_v2_Level5.pdf p1\",\"quote\":\"Level 5 Warden\",\"confidence\":\"high\",\"value\":\"Warden\"},\"subclass\":{\"where\":\"Wren_Example_Character_Sheet_v2_Level5.pdf p1\",\"quote\":\"Lantern Path\",\"confidence\":\"high\",\"value\":\"Lantern Path\"},\"level\":{\"where\":\"Wren_Example_Character_Sheet_v2_Level5.pdf p1\",\"quote\":\"Level 5\",\"confidence\":\"high\",\"value\":\"5\"},\"species\":{\"where\":\"Wren_Example_Character_Sheet_v2_Level5.pdf p1\",\"quote\":\"Fenling\",\"confidence\":\"high\",\"value\":\"Fenling\"},\"background\":{\"where\":\"Wren_Example_Character_Sheet_v2_Level5.pdf p1\",\"quote\":\"Ferryhand background\",\"confidence\":\"high\",\"value\":\"Ferryhand\"},\"notes\":\"No short name or nickname is given; 'Wren' appears only as part of the full name. The sheet also lists a Wanderer order alongside the Lantern Path subclass.\"}",
+    "type": "text"
+   }
+  ],
+  "diagnostics": null,
+  "id": "msg_011ChSwKxWQNfeZoF5xXBvPS",
+  "model": "claude-sonnet-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 2215
+   },
+   "cache_creation_input_tokens": 2215,
+   "cache_read_input_tokens": 0,
+   "inference_geo": "global",
+   "input_tokens": 3394,
+   "output_tokens": 530,
+   "output_tokens_details": {
+    "thinking_tokens": 0
+   },
+   "service_tier": "standard",
+   "speed": "standard"
+  }
+ },
+ "rules_ids": []
+}

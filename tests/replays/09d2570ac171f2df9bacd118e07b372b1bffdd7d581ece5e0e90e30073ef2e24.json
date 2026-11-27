@@ -1,0 +1,39 @@
+{
+ "date": "2026-11-27",
+ "key": "09d2570ac171f2df9bacd118e07b372b1bffdd7d581ece5e0e90e30073ef2e24",
+ "model": "claude-sonnet-5-5",
+ "response": {
+  "container": null,
+  "content": [
+   {
+    "text": "{\"hp_max\":{\"where\":\"Wren_Example_Character_Sheet_v2_Level5.pdf p1\",\"quote\":\"38\",\"confidence\":\"high\",\"value\":\"38\"},\"ac\":{\"where\":\"Wren_Example_Character_Sheet_v2_Level5.pdf p1\",\"quote\":\"15\",\"confidence\":\"high\",\"value\":\"15\"},\"speed\":{\"where\":\"Wren_Example_Character_Sheet_v2_Level5.pdf p1\",\"quote\":\"30 ft\",\"confidence\":\"high\",\"value\":\"30 ft\"},\"age\":{\"where\":\"Wren_Example_Character_Sheet_v2_Level5.pdf p1\",\"quote\":\"24\",\"confidence\":\"high\",\"value\":\"24\"},\"height\":{\"where\":\"Wren_Example_Character_Sheet_v2_Level5.pdf p1\",\"quote\":\"5'2\\\"\",\"confidence\":\"high\",\"value\":\"5'2\\\"\"},\"weight\":{\"where\":\"\",\"quote\":\"\",\"confidence\":\"low\",\"value\":\"\"},\"eyes\":{\"where\":\"Wren_Example_Character_Sheet_v2_Level5.pdf p1\",\"quote\":\"Green\",\"confidence\":\"high\",\"value\":\"Green\"},\"hair\":{\"where\":\"Wren_Example_Character_Sheet_v2_Level5.pdf p1\",\"quote\":\"Red, short\",\"confidence\":\"high\",\"value\":\"Red, short\"},\"skin\":{\"where\":\"\",\"quote\":\"\",\"confidence\":\"low\",\"value\":\"\"},\"notes\":\"Weight and skin are blank on the sheet. The appearance page mentions only freckles and a ferry-guild badge, so no skin value was taken from it.\"}",
+    "type": "text"
+   }
+  ],
+  "diagnostics": null,
+  "id": "msg_011ChSwMJumzRc2kdQkY12dS",
+  "model": "claude-sonnet-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 2398
+   },
+   "cache_creation_input_tokens": 2398,
+   "cache_read_input_tokens": 0,
+   "inference_geo": "global",
+   "input_tokens": 3400,
+   "output_tokens": 524,
+   "output_tokens_details": {
+    "thinking_tokens": 0
+   },
+   "service_tier": "standard",
+   "speed": "standard"
+  }
+ },
+ "rules_ids": []
+}

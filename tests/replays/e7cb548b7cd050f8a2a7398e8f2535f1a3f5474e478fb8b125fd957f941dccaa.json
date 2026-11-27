@@ -1,0 +1,39 @@
+{
+ "date": "2026-11-27",
+ "key": "e7cb548b7cd050f8a2a7398e8f2535f1a3f5474e478fb8b125fd957f941dccaa",
+ "model": "claude-sonnet-5-5",
+ "response": {
+  "container": null,
+  "content": [
+   {
+    "text": "{\"str_score\":{\"where\":\"Wren_Example_Character_Sheet_v2_Level5.pdf p1\",\"quote\":\"score 12\",\"confidence\":\"high\",\"value\":\"12\"},\"dex_score\":{\"where\":\"Wren_Example_Character_Sheet_v2_Level5.pdf p1\",\"quote\":\"score 14\",\"confidence\":\"high\",\"value\":\"14\"},\"con_score\":{\"where\":\"Wren_Example_Character_Sheet_v2_Level5.pdf p1\",\"quote\":\"score 15\",\"confidence\":\"high\",\"value\":\"15\"},\"int_score\":{\"where\":\"Wren_Example_Character_Sheet_v2_Level5.pdf p1\",\"quote\":\"score 10\",\"confidence\":\"high\",\"value\":\"10\"},\"wis_score\":{\"where\":\"Wren_Example_Character_Sheet_v2_Level5.pdf p1\",\"quote\":\"score 18\",\"confidence\":\"high\",\"value\":\"18\"},\"cha_score\":{\"where\":\"Wren_Example_Character_Sheet_v2_Level5.pdf p1\",\"quote\":\"score 8\",\"confidence\":\"high\",\"value\":\"8\"},\"notes\":\"All six scores come from the Ability Scores & Saving Throws section on page 1; the documents do not say how they were generated.\"}",
+    "type": "text"
+   }
+  ],
+  "diagnostics": null,
+  "id": "msg_011ChSwLvUevrLB33v1LVwuL",
+  "model": "claude-sonnet-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 1883
+   },
+   "cache_creation_input_tokens": 1883,
+   "cache_read_input_tokens": 0,
+   "inference_geo": "global",
+   "input_tokens": 3399,
+   "output_tokens": 404,
+   "output_tokens_details": {
+    "thinking_tokens": 0
+   },
+   "service_tier": "standard",
+   "speed": "standard"
+  }
+ },
+ "rules_ids": []
+}
