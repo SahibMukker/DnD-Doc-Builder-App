@@ -136,6 +136,14 @@ def source_texts(ev: dict, forms_read, plan) -> dict:
     return out
 
 
+def recorded(target: str) -> dict | None:
+    """The last call the ledger has for this target that was really made (live or record) and accepted."""
+    from ..generation import ledger as LG
+    hits = [x for x in LG.read() if x.get("target") == target and x.get("mode") in ("live", "record")
+            and x.get("outcome") == "ok"]
+    return hits[-1] if hits else None
+
+
 # ---------------------------------------------------------------- the import
 def run_import(slug: str, plan_path, client, log=print) -> Path:
     from ..rules.loader import load_rules
@@ -154,8 +162,14 @@ def run_import(slug: str, plan_path, client, log=print) -> Path:
     for area in sorted(ev):
         out, why, rs = A.call(client, slug, area, ev[area], campaign, withheld, fixture)
         for i, r in enumerate(rs):
-            calls.append({"area": f"{area}.{i}", "outcome": r.outcome, "request_id": r.request_id, "key": r.key,
-                          "cost_usd": round(r.cost_usd, 6), "tokens": r.usage, "why": why if i == len(rs) - 1 else None})
+            req_id, usd, replayed = r.request_id, r.cost_usd, False
+            if client.mode == "replay":                # what the recorded call cost, and its request id (the ledger)
+                rec = recorded(f"{slug}:area{area}.{i}")
+                if rec is not None:
+                    req_id, usd, replayed = rec["request_id"], rec["cost_usd"], True
+            calls.append({"area": f"{area}.{i}", "outcome": r.outcome, "request_id": req_id, "key": r.key,
+                          "cost_usd": round(usd, 6), "tokens": r.usage, "why": why if i == len(rs) - 1 else None,
+                          "replayed": replayed})
         log(f"area {area} ({A.S.NAMES[area]}): {len(rs)} call(s), {rs[-1].outcome}, ${sum(r.cost_usd for r in rs):.4f}"
             + (f" ({why})" if why else ""))
         if out is not None:
@@ -174,6 +188,11 @@ def run_import(slug: str, plan_path, client, log=print) -> Path:
     ans, rows, cand, res, applied = map_import(slug, plan, form, replies, rules, load_corrections(folder))
     if form:
         rows += cross_check(cand, form, rules, plan)
+    for path, text in applied:                          # the Correction column
+        for r in rows:
+            if r.path == path or (path.startswith("play_intent.must_use") and r.path == "play_intent.must_use"
+                                  and "unresolved id" in r.flags):
+                r.correction = (getattr(r, "correction", "") + "; " if getattr(r, "correction", "") else "") + text
     texts = source_texts(ev, forms_read, plan)
     for row in rows:
         s = getattr(row, "_sourced", None)

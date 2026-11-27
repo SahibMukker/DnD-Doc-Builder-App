@@ -341,6 +341,8 @@ class SecretItem(Model):
     one (story.allies), or a list item (equipment[4])."""
     path: str = Field(min_length=1, description="The field's path in character.yaml: faction, story.allies, equipment[4]")
     note: str | None = Field(default=None, description="Why it's secret (the document's own words)")
+    text: str | None = Field(default=None, description="A secret line with no field of its own (split out of one, as "
+                                                       "the owner corrected it): kept here, never sent")
     api: bool = Field(default=False, description="The owner's opt-in: true sends it to the API like the rest")
 
 

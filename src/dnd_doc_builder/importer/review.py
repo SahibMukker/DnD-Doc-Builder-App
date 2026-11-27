@@ -11,6 +11,8 @@ in the review sheet):
     - {at: abilities.base, key: str, value: 11, by: sahib, date: ...}
     - {at: equipment, index: 3, value: {id: srd-5.2.1:gear:component-pouch}, by: sahib, date: ...}
     - {accept: 'equipment[3]', by: sahib, date: ..., note: 'as it is'}   # a flagged row accepted as it is
+    - {unsecret: play_intent.text, by: sahib, date: ...}            # a field the import flagged secret isn't
+    - {note: 'phb-2014:background:outlander/grant-tools', text: asking the player, by: sahib, date: ...}   # a note only
 
 `--accept` refuses until the file is signed off and every unresolved id, unverified quote, low
 confidence and conflict row has a correction or an accept: open choices and pending rulings may stay
@@ -31,13 +33,35 @@ def load_corrections(folder) -> dict:
     return (load(p).data or {}) if p.exists() else {}
 
 
-def apply_corrections(ans: dict, corr: dict) -> list[str]:
-    """Apply the corrections to the answers; the lines the review sheet lists."""
+def target_of(c: dict) -> str:
+    """The review-row path a correction is about (for the Correction column)."""
+    if "accept" in c:
+        return c["accept"]
+    if "unsecret" in c:
+        return c["unsecret"]
+    if "note" in c and "text" in c and "at" not in c:
+        return c["note"]
+    at = c.get("at", "")
+    if "index" in c:
+        return f"{at}[{c['index']}]"
+    return f"{at}.{c['key']}" if "key" in c else at
+
+
+def apply_corrections(ans: dict, corr: dict) -> list[tuple[str, str]]:
+    """Apply the corrections to the answers: [(the row path it's about, the line the review sheet lists)]."""
     out = []
     for c in corr.get("corrections") or []:
         who = f"{c.get('by', '?')}, {c.get('date', '?')}"
         if "accept" in c:
-            out.append(f"accept {c['accept']} ({who})" + (f": {c['note']}" if c.get("note") else ""))
+            out.append((target_of(c), f"accepted as it is ({who})" + (f": {c['note']}" if c.get("note") else "")))
+            continue
+        if "unsecret" in c:
+            before = len(ans.get("secret") or [])
+            ans["secret"] = [x for x in ans.get("secret") or [] if x.get("path") != c["unsecret"]]
+            out.append((target_of(c), f"not secret ({who}); {before - len(ans['secret'])} secret item(s) removed"))
+            continue
+        if "note" in c and "text" in c and "at" not in c:
+            out.append((target_of(c), f"note: {c['text']} ({who})"))
             continue
         at = c.get("at", "")
         node = ans
@@ -56,8 +80,7 @@ def apply_corrections(ans: dict, corr: dict) -> list[str]:
                 node.pop(c["key"], None)
             else:
                 node[c["key"]] = copy.deepcopy(c["value"])
-        out.append(f"{at}{'.' + str(c.get('key')) if 'key' in c else ''}{'[' + str(c['index']) + ']' if 'index' in c else ''}"
-                   f" = {c.get('value')!r} ({who})" + (f": {c['note']}" if c.get("note") else ""))
+        out.append((target_of(c), f"set to {c.get('value')!r} ({who})" + (f": {c['note']}" if c.get("note") else "")))
     return out
 
 
@@ -104,7 +127,8 @@ def cross_check(cand: dict, form: dict, rules, plan) -> list:
             theirs = _num(fv.value)
             same = theirs == v
             rows.append(Row("cross-check", k, str(fv.value), f"{fv.file} p{fv.page} / {fv.field}", "form field",
-                            f"ours: {v:+d}" if isinstance(v, int) and k not in ("ac", "hp_max", "speed", "passive_perception")
+                            f"ours: {v:+d}" if isinstance(v, int) and k not in ("ac", "hp_max", "speed", "passive_perception",
+                                                                                "spellcasting.dc")
                             else f"ours: {v}", [] if same else ["cross-check"],
                             "" if same else "the sheet and the candidate disagree: a sheet error, or a pick to correct"))
     return rows
@@ -152,8 +176,9 @@ def write_outputs(folder, slug, plan, cand, res, rows, gated, calls, ev, ans, co
     total = 0.0
     for c in calls:
         total += c["cost_usd"]
-        L.append(f"| {c['area']} | {c['outcome']}{' (' + c['why'] + ')' if c.get('why') else ''} | {c['request_id'] or '-'} | "
-                 f"${c['cost_usd']:.4f} |")
+        rec = " (recorded)" if c.get("replayed") else ""
+        L.append(f"| {c['area']} | {c['outcome']}{' (' + c['why'] + ')' if c.get('why') else ''} | {c['request_id'] or '-'}{rec} | "
+                 f"${c['cost_usd']:.4f}{rec} |")
     L += ["", f"Total: **${total:.4f}**", ""]
     from collections import Counter
     cnt = Counter(f for r in rows for f in r.flags)
@@ -162,18 +187,21 @@ def write_outputs(folder, slug, plan, cand, res, rows, gated, calls, ev, ans, co
           f"{len(res.rulings_needed)} ruling(s) needed, {len(res.rulings_pending)} pending, "
           f"{len(res.edition_notes)} edition note(s)", ""]
     if corrections_applied:
-        L += ["## Your corrections (applied)", ""] + [f"- {x}" for x in corrections_applied] + [""]
+        L += ["## Your corrections (applied)", ""] + [f"- `{p}`: {x}" for p, x in corrections_applied] + [""]
+    sign = (load_corrections(folder).get("signed_off") or {})
+    if sign:
+        L += [f"**Signed off** by {sign.get('by')} on {sign.get('date')}.", ""]
     order = ["identity", "build", "abilities", "choices", "spells", "equipment", "story", "intent", "companion",
              "rulings", "resolver", "cross-check"]
     for area in order:
         rs = [r for r in rows if r.area == area]
         if not rs:
             continue
-        L += [f"## {area.capitalize()}", "", "| # | Field | Value | Source | Quote check | Resolver | Flags | Note |",
-              "|---|---|---|---|---|---|---|---|"]
+        L += [f"## {area.capitalize()}", "", "| # | Field | Value | Source | Quote check | Resolver | Flags | Note | Correction |",
+              "|---|---|---|---|---|---|---|---|---|"]
         for i, r in enumerate(rs, 1):
             L.append(f"| {i} | {_md(r.path)} | {_md(r.value)} | {_md(r.source)} | {_md(r.quote)} | {_md(r.resolver)} | "
-                     f"{_md(', '.join(r.flags))} | {_md(r.note)} |")
+                     f"{_md(', '.join(r.flags))} | {_md(r.note)} | {_md(getattr(r, 'correction', ''))} |")
         L.append("")
     L += ["## Correcting and signing off", "",
           f"Write `.cache/import/{slug}/corrections.yaml` (the format is at the top of `importer/review.py`), rerun the "

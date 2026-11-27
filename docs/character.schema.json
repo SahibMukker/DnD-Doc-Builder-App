@@ -1222,6 +1222,19 @@
           "description": "Why it's secret (the document's own words)",
           "title": "Note"
         },
+        "text": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "A secret line with no field of its own (split out of one, as the owner corrected it): kept here, never sent",
+          "title": "Text"
+        },
         "api": {
           "default": false,
           "description": "The owner's opt-in: true sends it to the API like the rest",
