@@ -97,7 +97,10 @@ def plan(ans: dict, rules):
     filled in catalogue order; choices answered by the catalogue's own sources (increases, the
     spellcasting lists) aren't copied into it."""
     d = skeleton(ans, rules)
-    picks = {k: list(v) for k, v in (ans.get("choices") or {}).items()}
+    # an answer is a list of picks, or {pick: [...], open: N} for a partial one (the rest stays open)
+    raw = ans.get("choices") or {}
+    picks = {k: list(v["pick"] if isinstance(v, dict) else v) for k, v in raw.items()}
+    opens = {k: v["open"] for k, v in raw.items() if isinstance(v, dict) and v.get("open")}
     # the catalogue grows as picks are made (a picked feat brings its own choices), so resolve
     # until it stops changing
     for _ in range(8):
@@ -106,7 +109,8 @@ def plan(ans: dict, rules):
         changed = False
         for ch in r.choices:
             if ch.answered_by == "choices" and ch.key in picks and ch.key not in d["choices"]:
-                d["choices"][ch.key] = {"pick": picks[ch.key], "level": ch.level}
+                d["choices"][ch.key] = {"pick": picks[ch.key], "level": ch.level,
+                                        **({"open": opens[ch.key]} if ch.key in opens else {})}
                 changed = True
         if not changed:
             break

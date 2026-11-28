@@ -127,6 +127,8 @@ class Answer(Model):
     pick: list[str] = Field(min_length=1, description="What was picked: option ids (protector, insight, B), or "
                                                       "rules_ids for entries (feats, languages, tools, weapons)")
     level: int = Field(ge=1, le=20, description="The character level the pick was made at")
+    open: int | None = Field(default=None, ge=1, description="Picks still to make: a partial answer (3c), whose "
+                                                              "rest stays an open choice (D21: draft builds only)")
 
 
 class Ruling(Model):

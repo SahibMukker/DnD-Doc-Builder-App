@@ -8,6 +8,8 @@ in the review sheet):
     corrections:
     - {at: choices, key: 'srd-5.2.1:class:ranger/deft-explorer/languages', value: [srd-5.2.1:language:elvish, ...],
        by: sahib, date: 2026-11-28, note: ...}
+    - {at: choices, key: core/languages, value: {pick: [srd-5.2.1:language:draconic], open: 1}, by: sahib, date: ...}
+                                                                    # a partial answer: the rest stays open
     - {at: abilities.base, key: str, value: 11, by: sahib, date: ...}
     - {at: equipment, index: 3, value: {id: srd-5.2.1:gear:component-pouch}, by: sahib, date: ...}
     - {accept: 'equipment[3]', by: sahib, date: ..., note: 'as it is'}   # a flagged row accepted as it is
@@ -42,6 +44,8 @@ def target_of(c: dict) -> str:
     if "note" in c and "text" in c and "at" not in c:
         return c["note"]
     at = c.get("at", "")
+    if at == "choices" and "key" in c:                 # the choices' review rows are named by their key
+        return c["key"]
     if "index" in c:
         return f"{at}[{c['index']}]"
     return f"{at}.{c['key']}" if "key" in c else at

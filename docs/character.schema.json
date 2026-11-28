@@ -272,6 +272,20 @@
           "minimum": 1,
           "title": "Level",
           "type": "integer"
+        },
+        "open": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Picks still to make: a partial answer (3c), whose rest stays an open choice (D21: draft builds only)",
+          "title": "Open"
         }
       },
       "required": [

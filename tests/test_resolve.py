@@ -326,3 +326,19 @@ def test_every_srd_always_prepared_feature_grants_its_spells(cls, feature, spell
     f = next(x for x in rules.get("class", cls).features if x.id == feature)
     assert f.grants is not None and f.grants.always_prepared == spells
     assert all(rules.get("spell", s) is not None for s in spells)
+
+
+def test_a_partial_answer_leaves_the_rest_open(fixture_rules):
+    """3c: {pick: [one], open: 1} on a pick-2 choice is no conflict; the choice stays open for the rest."""
+    key = "fixture:class:warden/skills"
+    def partial(n):
+        def fn(d):
+            d["choices"][key].update({"pick": ["insight"], "open": n})
+            d["skill_proficiencies"].pop("Perception")       # the pick still to make
+        return fn
+    r = resolve(tess(x=partial(1)), fixture_rules)
+    assert r.conflicts == []
+    (ch,) = [c for c in r.open if c.key == key]
+    assert ch.answer == ["insight"] and ch.left == 1
+    r2 = resolve(tess(x=partial(2)), fixture_rules)
+    assert [c.message for c in r2.conflicts if c.code == "pick"] == [f"{key}: 1 picked + 2 open, the rules say 2"]

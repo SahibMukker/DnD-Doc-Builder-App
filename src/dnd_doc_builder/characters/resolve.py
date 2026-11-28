@@ -67,10 +67,11 @@ class Choice:
     ruled: bool = False              # a rulings entry is about this choice
     note: str | None = None
     also_valid: frozenset = frozenset()   # feats of the category whose prerequisite isn't met (reported as such)
+    left: int = 0                    # 3c: a partial answer's picks still to make (Answer.open)
 
     @property
     def is_open(self) -> bool:
-        return self.answer is None and not self.creation_only and not self.ruled
+        return (self.answer is None or self.left > 0) and not self.creation_only and not self.ruled
 
 
 @dataclass
@@ -226,10 +227,13 @@ class _Resolver:
         ch.ruled = ch.key in self.ruled
         if ch.answered_by == "choices":
             ch.answer = self.answer_of(ch.key)
+            a = self.c.choices.get(ch.key)
+            ch.left = (a.open or 0) if a is not None else 0
         self.r.choices.append(ch)
         if ch.answer is not None and ch.answered_by == "choices":
-            if len(ch.answer) != ch.choose:
-                self.conflict("pick", f"{ch.key}: {len(ch.answer)} picked, the rules say {ch.choose}")
+            if len(ch.answer) + ch.left != ch.choose:
+                self.conflict("pick", f"{ch.key}: {len(ch.answer)} picked" + (f" + {ch.left} open" if ch.left else "")
+                              + f", the rules say {ch.choose}")
             if ch.allowed and not ch.ruled:
                 bad = [p for p in ch.answer if p not in ch.allowed and p not in ch.also_valid]
                 if bad:
@@ -977,6 +981,8 @@ def choice_data(ch: Choice) -> dict:
         d["ruled"] = True
     if ch.note:
         d["note"] = ch.note
+    if ch.left:
+        d["open"] = ch.left
     return d
 
 
@@ -1060,7 +1066,8 @@ def choices_lines(r: Resolution) -> list[str]:
                  else "OPEN" if c.is_open else "answered")
         ans = f" = {', '.join(c.answer)}" if c.answer else ""
         how = "" if c.answered_by == "choices" else f" [{c.answered_by}]"
-        out.append(f"{c.level:>2}  {state:<13} {c.key}: pick {c.choose}{how}{ans}"
+        part = f" ({c.left} still to pick)" if c.left else ""
+        out.append(f"{c.level:>2}  {state:<13} {c.key}: pick {c.choose}{how}{ans}{part}"
                    + (f"  (from {_short(c.allowed, 6)})" if c.allowed else ""))
     out.append(f"{len(r.choices)} choice(s), {len(r.open)} open")
     return out

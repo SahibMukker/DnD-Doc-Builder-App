@@ -208,6 +208,14 @@ def run_import(slug: str, plan_path, client, log=print, areas=None) -> Path:
             if r.path == path or (path.startswith("play_intent.must_use") and r.path == "play_intent.must_use"
                                   and "unresolved id" in r.flags):
                 r.correction = (getattr(r, "correction", "") + "; " if getattr(r, "correction", "") else "") + text
+    for c in load_corrections(folder).get("corrections") or []:    # a choice correction that places an unplaced value
+        if c.get("at") == "choices" and "key" in c and c.get("value") is not None:
+            v = c["value"]
+            placed = set(v.get("pick") or [] if isinstance(v, dict) else v)
+            for r in rows:
+                if r.path.startswith("unplaced ") and r.value in placed:
+                    text = f"placed in {c['key']} ({c.get('by', '?')}, {c.get('date', '?')})"
+                    r.correction = (getattr(r, "correction", "") + "; " if getattr(r, "correction", "") else "") + text
     texts = source_texts(ev, forms_read, plan)
     for row in rows:
         s = getattr(row, "_sourced", None)
