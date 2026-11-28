@@ -514,3 +514,22 @@ def test_v3_a_cell_ending_in_a_label_before_a_number_fails(combat):
 @pytest.mark.parametrize("text", ["Beat a DC of 15 to calm it.", "It has an AC of 13 here.", "Beat a DC 15 save."])
 def test_v3_dc_of_and_ac_of_are_check_math_contexts(combat, text):
     assert any("check_math" in m.why for m in check(combat, output(blk("para", text + " " + FILL * 14)), "V3")), text
+
+
+def test_v2_a_party_members_class_from_the_party_chunk_is_no_pack_gap():
+    """3c: a member's class as the pack's party chunk gives it ("Sorcerer (...)") is no pack gap: the pack
+    states it, so it isn't a rules claim (anywhere: the playbook relocates fields after V2). A class the party
+    chunk doesn't name still is."""
+    from dnd_doc_builder.generation import validators as V
+    from dnd_doc_builder.generation.pack import Layer, Pack
+    from dnd_doc_builder.rules.loader import load_rules
+    party = "# The party (the other members this text may name)\n- name: Rook\n  class: Sorcerer (Wild Magic)\n"
+    pk = Pack("x:playbook", "playbook", "playbook", [Layer("subject", "# Wren\nname: Wren\n" + party, True)])
+    ctx = V.Context(pack=pk, rules=load_rules(private=[FIXTURES / "rules"]), spec={})
+    msgs = V.v2(ctx, [("blocks[3].text", "Sorcerer", {"srd-5.2.1:class:sorcerer"}, False, False),
+                      ("blocks[4].text", "Paladin", {"srd-5.2.1:class:paladin"}, False, False)], [])
+    assert [(m.location, m.code) for m in msgs] == [("blocks[4].text", "pack-gap")]
+    party_c = "# The party (the other members)\n- name: Rook\n  note: with his owl Quillfeather\n"
+    pk2 = Pack("x:playbook", "playbook", "playbook", [Layer("subject", party_c, True)])
+    ctx2 = V.Context(pack=pk2, rules=ctx.rules, spec={})
+    assert not [m for m in V.v2(ctx2, [], [("blocks[1].text", "Rook and Quillfeather", True)])]

@@ -321,6 +321,19 @@ def in_rules_text(ctx, name: str) -> bool:
     return re.search(rf"(?<![\w'])({re.escape(name)})(?![\w])", ctx._cache["rt"]) is not None
 
 
+def party_text(pack) -> str:
+    """The pack's party chunk (3c): the other members' roster lines ("Sorcerer (Draconic Sorcery)")."""
+    return "\n".join(c for layer in pack.layers if layer.name != "section" for c in _chunks(layer.text)
+                     if c.startswith("# The party"))
+
+
+def in_party_text(ctx, name: str) -> bool:
+    """Whether the party chunk writes this name: a member's class, which the pack states, not a rules claim."""
+    if "pt" not in ctx._cache:
+        ctx._cache["pt"] = _apos(party_text(ctx.pack))
+    return re.search(rf"(?<![\w'])({re.escape(name)})(?![\w])", ctx._cache["pt"]) is not None
+
+
 def name_hits(ctx, out: GenOutput):
     """(location, name, rules_ids, sentence-initial single word, emphasised) for every lexicon hit,
     and (location, phrase, fails) for the Title-Case phrases in no lexicon."""
@@ -428,6 +441,8 @@ def v2(ctx, hits, unknown) -> list:
     for loc, name, rids, initial, emph in hits:
         if rids & in_pack or (loc, name) in seen_hits or in_rules_text(ctx, name):    # the pack's own words
             continue
+        if in_party_text(ctx, name):          # 3c: a party member's class, as the pack's party chunk gives it
+            continue
         seen_hits.add((loc, name))
         if initial and not emph:
             msgs.append(Message("V2", loc, f"{name!r} at the start of a sentence",
@@ -436,6 +451,9 @@ def v2(ctx, hits, unknown) -> list:
         msgs.append(Message("V2", loc, f"{name!r} names {', '.join(sorted(rids))}",
                             "that entry isn't in this pack: name only what the pack gives you", code="pack-gap"))
     known = {_apos(n) for n in ctx.pack.names} | VOCAB | _damage(ctx)
+    if "pt" not in ctx._cache:
+        ctx._cache["pt"] = _apos(party_text(ctx.pack))
+    known |= set(re.findall(r"[A-Z][\w'’]+", ctx._cache["pt"]))   # 3c: the party chunk's names
     known |= {w for n in known for w in n.split()}
     in_pack_names = [n for n, r in _lex(ctx)[0].items() if r & in_pack]          # "the Quickened spell"
     known |= {w for n in in_pack_names for w in n.split() if len(w) > 3}
