@@ -1,0 +1,474 @@
+# Spell cards for SRD 5.2.1 spells, written by `dnd-doc-builder claude cards` (Phase 3c).
+# Level, school, casting time, range, duration and components come from the SRD 5.2.1 rules data;
+# the description is ours, grounded in it (CC-BY-4.0); see LICENSE-SRD.
+spells:
+- name: Fire Bolt
+  rules_id: srd-5.2.1:spell:fire-bolt
+  level: 0
+  school: Evocation
+  casting_time: Action
+  range: 120 ft
+  duration: Instantaneous
+  components: V, S
+  desc: Make a ranged spell attack against a creature or an object within range. On a hit, the target takes **1d10 Fire damage**. A flammable object hit by this spell starts burning if it isn't being worn or carried.
+  higher: The damage increases by 1d10 when you reach levels 5 (**2d10**), 11 (**3d10**), and 17 (**4d10**).
+  verified: generated
+  generated:
+    by: claude-sonnet-5-5
+    task: spell-card
+    grounded_in:
+    - srd-5.2.1:spell:fire-bolt
+    inputs_sha256: e5e81ee8604ceae5f79a1d0e56b6725ecc4fc6d008f12c0257a31b04ae99c843
+    text_sha256: e5083aceed482fec8f05bacc5bc138c42723707f0b38e164f88aabb398aed9bc
+    prompt_version: style-7+43293035146c
+    request_sha256: d7bac3161faf09aa5847486dd7ef2e6ea611d023b28753617739096b81c890d4
+- name: Minor Illusion
+  rules_id: srd-5.2.1:spell:minor-illusion
+  level: 0
+  school: Illusion
+  casting_time: Action
+  range: 30 ft
+  duration: 1 minute
+  components: S, M
+  desc: 'You create a sound or an image of an object within range. It ends if you cast this spell again. A creature can use the Study action to examine it. On a successful **Intelligence (Investigation)** check against your spell save DC, it sees the illusion for what it is, and the illusion becomes faint to that creature. **Sound.** Any volume from a whisper to a scream: a voice, a roar, drums or anything else. It lasts the duration, or you can make discrete sounds at different times before the spell ends. **Image.** An object no larger than a **5-foot Cube**. It makes no sound, light, smell or other sensory effect. Physical interaction reveals it as an illusion, since things pass through it.'
+  verified: generated
+  generated:
+    by: claude-sonnet-5-5
+    task: spell-card
+    grounded_in:
+    - srd-5.2.1:rule:cube
+    - srd-5.2.1:rule:study
+    - srd-5.2.1:spell:minor-illusion
+    inputs_sha256: a14b85186c248eeeb068d386b27ad7883ad35f4bf552c7bf1d9cc1a80987c67f
+    text_sha256: 76c3c12e2c81ab231c7c1d86b707dc3d14178d760d987e70e46959c2f2e3ae60
+    prompt_version: style-7+43293035146c
+    review_notes:
+    - date: '2026-11-27'
+      text: 'This spell has several effects: keep the whole card under 140 words by summarising each effect in one short line.'
+    request_sha256: 0f466bd53835343f92b88bd093a66406ec0ae983198e8d440aa0ac4589a4bf7a
+- name: Prestidigitation
+  rules_id: srd-5.2.1:spell:prestidigitation
+  level: 0
+  school: Transmutation
+  casting_time: Action
+  range: 10 ft
+  duration: Up to 1 hour
+  components: V, S
+  desc: 'You create one magical effect within range. If you cast it several times, up to three of its non-instantaneous effects can be active at once. Choose one: **Sensory Effect.** An instantaneous, harmless sensory effect: sparks, a puff of wind, faint notes, an odd odor. **Fire Play.** Instantly light or snuff out a candle, a torch, or a small campfire. **Clean or Soil.** Instantly clean or soil an object no larger than **1 cubic foot**. **Minor Sensation.** Chill, warm, or flavor up to **1 cubic foot** of nonliving material for **1 hour**. **Magic Mark.** A color, small mark, or symbol appears on an object or surface for **1 hour**. **Minor Creation.** A nonmagical trinket or illusory image that fits in your hand, lasting until the end of your next turn. The trinket deals no damage and has no monetary worth.'
+  verified: generated
+  generated:
+    by: claude-sonnet-5-5
+    task: spell-card
+    grounded_in:
+    - srd-5.2.1:spell:prestidigitation
+    inputs_sha256: ac0d1e35117273780f2199ce3de0289807f019fec2c67085c30727a98f1e8b10
+    text_sha256: b834a5f26554c9e6a4f2a87eeca0f8475d8e1cb0d0a9cf9caa42c376ff98b586
+    prompt_version: style-7+43293035146c
+    review_notes:
+    - date: '2026-11-27'
+      text: 'This spell has several effects: keep the whole card under 140 words by summarising each effect in one short line.'
+    request_sha256: 75336178926bb81908fc94c7af160b86709716d8bf34e432049426672a5fd5ae
+- name: Shocking Grasp
+  rules_id: srd-5.2.1:spell:shocking-grasp
+  level: 0
+  school: Evocation
+  casting_time: Action
+  range: Touch
+  duration: Instantaneous
+  components: V, S
+  desc: Make a melee spell attack against a creature you try to touch. On a hit, the target takes **1d8 Lightning damage**, and it can't make Opportunity Attacks until the start of its next turn.
+  higher: The damage increases by 1d8 at character levels 5 (**2d8**), 11 (**3d8**) and 17 (**4d8**).
+  verified: generated
+  generated:
+    by: claude-sonnet-5-5
+    task: spell-card
+    grounded_in:
+    - srd-5.2.1:rule:opportunity-attacks
+    - srd-5.2.1:spell:shocking-grasp
+    inputs_sha256: 907065c3f0524233e106b497f392e8c1b962ddab7c2d27ec67feda18225a120b
+    text_sha256: 670f3c9d9768b76d6bf00d4ba604153bb4385b8a21d2be45d688cb5371492e89
+    prompt_version: style-7+43293035146c
+    review_notes:
+    - date: '2026-11-27'
+      text: 'The tip block is the higher-level line only: say how the damage grows at character levels 5, 11 and 17. Put the Opportunity Attack use in the description, worded as the spell says: the target can''t make Opportunity Attacks until the start of its next turn.'
+    request_sha256: f1e65b9abd7c3d5264deebf13b995a5d7a006f49147b1b0c4bb95fbbef99bb1a
+- name: Thaumaturgy
+  rules_id: srd-5.2.1:spell:thaumaturgy
+  level: 0
+  school: Transmutation
+  casting_time: Action
+  range: 30 ft
+  duration: Up to 1 minute
+  components: V
+  desc: 'You create one minor effect within range. If you cast this spell multiple times, you can have up to **three** of its **1-minute** effects active at a time. Choose one effect: **Altered Eyes.** You alter the appearance of your eyes for **1 minute**. **Booming Voice.** Your voice booms up to **three times** as loud as normal for **1 minute**. For the duration, you have Advantage on Charisma (Intimidation) checks. **Fire Play.** You cause flames to flicker, brighten, dim, or change colour for **1 minute**. **Invisible Hand.** You instantaneously cause an unlocked door or window to fly open or slam shut. **Phantom Sound.** You create an instantaneous sound from a point of your choice within range, such as thunder, a raven''s cry, or ominous whispers. **Tremors.** You cause harmless tremors in the ground for **1 minute**.'
+  verified: generated
+  generated:
+    by: claude-sonnet-5-5
+    task: spell-card
+    grounded_in:
+    - srd-5.2.1:rule:advantage
+    - srd-5.2.1:spell:thaumaturgy
+    inputs_sha256: 03e92db54a7041355b65bdbb4a01d862af60df86b9255a3b663a3a25f3e094a0
+    text_sha256: 72fb35c1b73dd6b560f06f9e2606f56032fce3964cd107f0f6fc18e2bdfaba2f
+    prompt_version: style-7+43293035146c
+    request_sha256: 164be358a86b62664a092a3f7391918ee4cb26657a6be4bd7b5edddb81104c74
+- name: Alarm
+  rules_id: srd-5.2.1:spell:alarm
+  level: 1
+  school: Abjuration
+  casting_time: 1 minute
+  range: 30 ft
+  duration: 8 hours
+  components: V, S, M
+  ritual: true
+  desc: |-
+    Ward a door, a window, or an area within range no larger than a **20-foot Cube**. Until the spell ends, an alarm alerts you whenever a creature touches or enters the warded area. When you cast it, you can designate creatures that won't set off the alarm. Choose one alert type:
+
+    **Audible Alarm.** A handbell sound rings for **10 seconds** within **60 feet** of the warded area.
+
+    **Mental Alarm.** You get a mental ping if you are within **1 mile** of the area. The ping wakes you if you're asleep.
+  verified: generated
+  generated:
+    by: claude-sonnet-5-5
+    task: spell-card
+    grounded_in:
+    - srd-5.2.1:spell:alarm
+    inputs_sha256: 9cc021a2ef074974a68863088b9b59e926ceb4fa42763f1b1f26bcaec43ad030
+    text_sha256: d7402ddc9dd332c458703f2305134dc71c4664090b86b33756e5e179f0ccd2c3
+    prompt_version: style-7+43293035146c
+    request_sha256: bccd7a82e876bd368ec2418b66b67adf932281632da39cf59beee368850f0abd
+- name: Burning Hands
+  rules_id: srd-5.2.1:spell:burning-hands
+  level: 1
+  school: Evocation
+  casting_time: Action
+  range: Self
+  duration: Instantaneous
+  components: V, S
+  desc: A thin sheet of flames shoots from you in a **15-foot Cone**. Each creature in the Cone makes a **Dexterity saving throw**, taking **3d6 Fire damage** on a failed save or half as much on a successful one. Flammable objects in the Cone that aren't being worn or carried start burning.
+  higher: 'Cast it with a higher-level spell slot: the damage increases by **1d6** for each spell slot level above 1.'
+  verified: generated
+  generated:
+    by: claude-sonnet-5-5
+    task: spell-card
+    grounded_in:
+    - srd-5.2.1:rule:cone
+    - srd-5.2.1:rule:saving-throw
+    - srd-5.2.1:spell:burning-hands
+    inputs_sha256: 55044edcab9ecd48ba0972454d473199a2fbe97b410cf6ea4c69f14466af977f
+    text_sha256: 5b80497e4fc47f9c8e84878ce380a16f42ccf3f6fb8c1b8fec5ca8c9c674f039
+    prompt_version: style-7+43293035146c
+    request_sha256: 8bd178fd5f73c1653492ed88d488e97a054590a35ff44ded303ad1c96dc4fd27
+- name: Chromatic Orb
+  rules_id: srd-5.2.1:spell:chromatic-orb
+  level: 1
+  school: Evocation
+  casting_time: Action
+  range: 90 ft
+  duration: Instantaneous
+  components: V, S, M
+  desc: 'Make a ranged spell attack against a target within range. On a hit, the target takes **3d8 damage** of a type you choose: Acid, Cold, Fire, Lightning, Poison, or Thunder. If two or more of the d8s show the same number, the orb leaps to a different target of your choice within **30 feet** of the first target. Make a new attack roll against that target and a new damage roll. The orb can''t leap again unless you cast the spell with a level 2+ spell slot. You need a diamond worth **50+ GP** as a Material component.'
+  higher: Using a spell slot of level 2 or higher, the damage increases by **1d8** for each slot level above 1. The orb can leap a maximum number of times equal to the slot's level, and a creature can be targeted only once by each casting.
+  verified: generated
+  generated:
+    by: claude-sonnet-5-5
+    task: spell-card
+    grounded_in:
+    - srd-5.2.1:spell:chromatic-orb
+    inputs_sha256: bb82c9da5ef59991a2cb13cd7a4efc50b30a286419795be737bc8f968f20d600
+    text_sha256: 30d6926591b86b1e92d583018a9cfa74969b44710801bebd708fe62b6d15d2e1
+    prompt_version: style-7+43293035146c
+    request_sha256: f106774a1c1325edc79b87405ad0445cfdf0cd524fde22057367bbac06135a56
+- name: Command
+  rules_id: srd-5.2.1:spell:command
+  level: 1
+  school: Enchantment
+  casting_time: Action
+  range: 60 ft
+  duration: Instantaneous
+  components: V
+  desc: 'Speak a one-word command to a creature you can see within range. The target must succeed on a **Wisdom saving throw** or follow the command on its next turn. Choose one option: **Approach.** The target moves toward you by the shortest, most direct route, ending its turn if it moves within 5 feet of you. **Drop.** The target drops whatever it is holding, then ends its turn. **Flee.** The target spends its turn moving away from you by the fastest available means. **Grovel.** The target has the Prone condition, then ends its turn. **Halt.** On its turn, the target doesn''t move and takes no action or Bonus Action.'
+  higher: 'Scales: you can affect **one additional creature** for each spell slot level above 1.'
+  verified: generated
+  generated:
+    by: claude-sonnet-5-5
+    task: spell-card
+    grounded_in:
+    - srd-5.2.1:condition:prone
+    - srd-5.2.1:rule:bonus-action
+    - srd-5.2.1:rule:saving-throw
+    - srd-5.2.1:spell:command
+    inputs_sha256: 2142a35bd0dcb0adf0bdc75073309b66e7fc899ef9a7204d946f02bb42f4d0b9
+    text_sha256: 52d8878ac10727467e099560cf37575853e3d780744c6b847aedaa4ffb0dead6
+    prompt_version: style-7+43293035146c
+    request_sha256: 2ad77854ecc600761ef32f7f74374d5ba4deb053e252d103599a4beba99682b2
+- name: Detect Magic
+  rules_id: srd-5.2.1:spell:detect-magic
+  level: 1
+  school: Divination
+  casting_time: Action
+  range: Self
+  duration: Up to 10 minutes
+  components: V, S
+  concentration: true
+  ritual: true
+  desc: For the duration, you sense magical effects within **30 feet** of you. If you sense any, take the **Magic action** to see a faint aura around each visible creature or object in the area that bears the magic. If a spell created the effect, you learn its **school of magic**. The spell is blocked by **1 foot** of stone, dirt, or wood; **1 inch** of metal; or a thin sheet of lead.
+  verified: generated
+  generated:
+    by: claude-sonnet-5-5
+    task: spell-card
+    grounded_in:
+    - srd-5.2.1:rule:concentration
+    - srd-5.2.1:rule:magic
+    - srd-5.2.1:spell:detect-magic
+    inputs_sha256: 66dc3e998ee524a79f01398120d5c6a3e2a24db68750fd9a2c90b00977dcfb4c
+    text_sha256: 14270da172e74ececc3474425e559c21da91a9cdf6c9579917461b7a537489b1
+    prompt_version: style-7+43293035146c
+    request_sha256: 1e278f563338d03ea0235f73c3a5ffd34b9ab6c5dda5d5bc5957785d70c5676d
+- name: Entangle
+  rules_id: srd-5.2.1:spell:entangle
+  level: 1
+  school: Conjuration
+  casting_time: Action
+  range: 90 ft
+  duration: Up to 1 minute
+  components: V, S
+  concentration: true
+  desc: Grasping plants sprout in a **20-foot square** within range, turning the ground in the area into Difficult Terrain until the spell ends. Each creature in the area other than you must succeed on a **Strength saving throw** or have the Restrained condition until the spell ends. A Restrained creature can take an action to make a **Strength (Athletics) check** against your spell save DC. On a success, it frees itself and is no longer Restrained by the plants. The plants disappear when the spell ends.
+  verified: generated
+  generated:
+    by: claude-sonnet-5-5
+    task: spell-card
+    grounded_in:
+    - srd-5.2.1:condition:restrained
+    - srd-5.2.1:rule:action
+    - srd-5.2.1:rule:saving-throw
+    - srd-5.2.1:spell:entangle
+    inputs_sha256: ab12b3101522772a4ac878c7161802d3fb71a03fafd6ed5ee88148dc37d18426
+    text_sha256: c7fd59de03cfcc82b2c6e9f7deb7060545f4ea9cc1402a926175be17fa81e936
+    prompt_version: style-7+43293035146c
+    request_sha256: 9f2a372c823e271d399dbf51c8925419ec12e88f5072383f9b03a19f5676e2f1
+- name: Fog Cloud
+  rules_id: srd-5.2.1:spell:fog-cloud
+  level: 1
+  school: Conjuration
+  casting_time: Action
+  range: 120 ft
+  duration: Up to 1 hour
+  components: V, S
+  concentration: true
+  desc: You create a **20-foot-radius Sphere** of fog centred on a point within range. The Sphere is **Heavily Obscured**, so anyone trying to see something inside it has the Blinded condition. It lasts for the duration or until a strong wind, such as the one Gust of Wind creates, disperses it.
+  higher: 'Higher level: the fog''s radius increases by **20 feet** for each spell slot level above 1.'
+  verified: generated
+  generated:
+    by: claude-sonnet-5-5
+    task: spell-card
+    grounded_in:
+    - srd-5.2.1:condition:blinded
+    - srd-5.2.1:rule:heavily-obscured
+    - srd-5.2.1:spell:fog-cloud
+    - srd-5.2.1:spell:gust-of-wind
+    inputs_sha256: 7c9e5447b024c9d57e6cda2d26d1c475bad20817314c371f62b869b109f37c10
+    text_sha256: 09ca0b04002195ae84caeaaa3a8d445548379901c787f336e10660d82734671f
+    prompt_version: style-7+43293035146c
+    request_sha256: 276a90cb2fc8d1153f1debfff85de11e6380e1c5b7715e3eb0523fdfebc3846c
+- name: Goodberry
+  rules_id: srd-5.2.1:spell:goodberry
+  level: 1
+  school: Conjuration
+  casting_time: Action
+  range: Self
+  duration: 24 hours
+  components: V, S, M
+  desc: '**Ten berries** appear in your hand, infused with magic for the duration. A creature can take a Bonus Action to eat one berry. Each berry restores **1 Hit Point** and provides enough nourishment to sustain a creature for **one day**. Uneaten berries disappear when the spell ends. It needs a sprig of mistletoe.'
+  verified: generated
+  generated:
+    by: claude-sonnet-5-5
+    task: spell-card
+    grounded_in:
+    - srd-5.2.1:spell:goodberry
+    inputs_sha256: cd1bf50201f9a6a0f04747eca00d873e9e85193988a00abde43e1da76c9fd4be
+    text_sha256: 1edee36379c44cac402634481b0506e531695d57667c1601a89af4dda29064c8
+    prompt_version: style-7+43293035146c
+    request_sha256: 023f662586382567b627935ce9b73478207f272cd88405f5a544ad396197e5b0
+- name: Hunter’s Mark
+  rules_id: srd-5.2.1:spell:hunters-mark
+  level: 1
+  school: Divination
+  casting_time: Bonus action
+  range: 90 ft
+  duration: Up to 1 hour
+  components: V
+  concentration: true
+  desc: You mark one creature you can see within range as your quarry. Until the spell ends, you deal an extra **1d6 Force damage** to the target whenever you hit it with an attack roll. You also have Advantage on any Wisdom (Perception or Survival) check you make to find it. If the target drops to 0 Hit Points before the spell ends, you can use a Bonus Action to move the mark to a new creature you can see within range.
+  higher: Cast it with a level 3–4 spell slot to concentrate for up to **8 hours**, or with a level 5+ slot for up to **24 hours**.
+  verified: generated
+  generated:
+    by: claude-sonnet-5-5
+    task: spell-card
+    grounded_in:
+    - srd-5.2.1:spell:hunters-mark
+    inputs_sha256: 69ec4f78ba75bde7ca8299802068b27174f3bf7f3d51844664ae4041dc65587d
+    text_sha256: 344f8f9c4829c643908d6034140692b2bde910ef2f220d22a3df828d8e094d62
+    prompt_version: style-7+43293035146c
+    request_sha256: bdbbb9607e330c17585aba0b9a620cd6171189d3e2015caca4ed0f21315dd97e
+- name: Magic Missile
+  rules_id: srd-5.2.1:spell:magic-missile
+  level: 1
+  school: Evocation
+  casting_time: Action
+  range: 120 ft
+  duration: Instantaneous
+  components: V, S
+  desc: You create **three** glowing darts of magical force. Each dart automatically strikes a creature of your choice that you can see within range, and deals **1d4 + 1 Force damage** to its target. The darts all strike simultaneously. Direct them all at one creature or split them among several.
+  higher: Each spell slot level above 1 adds **one more dart**.
+  verified: generated
+  generated:
+    by: claude-sonnet-5-5
+    task: spell-card
+    grounded_in:
+    - srd-5.2.1:spell:magic-missile
+    inputs_sha256: 822c2d1ffb1e4c4276b8c4a7f9bc31c677c22a6b25c90058574cac63b5d7e285
+    text_sha256: cf8ac77e1636c777f81a6c793cabf208641ffcd0efb3e359ad73883ef7e749d5
+    prompt_version: style-7+43293035146c
+    request_sha256: a5156496ed5429f20d7706e5fd59898dc6ecdf26f34e2f1b24af35fb1528004a
+- name: Shield
+  rules_id: srd-5.2.1:spell:shield
+  level: 1
+  school: Abjuration
+  casting_time: Reaction
+  range: Self
+  duration: 1 round
+  components: V, S
+  desc: Cast this as a Reaction when you are hit by an attack roll or targeted by Magic Missile. An imperceptible barrier of magical force gives you a **+5 bonus to AC** until the start of your next turn, including against the triggering attack, so it can turn that hit into a miss. You also take **no damage from Magic Missile** for the same duration.
+  verified: generated
+  generated:
+    by: claude-sonnet-5-5
+    task: spell-card
+    grounded_in:
+    - srd-5.2.1:spell:magic-missile
+    - srd-5.2.1:spell:shield
+    inputs_sha256: 1ae585f50d22aac2a29aec7ffc4a5ca883397c89f45fc267e3377885781ce21d
+    text_sha256: 1e81a175174c1d8a2363afbb8a5d93cb52528903e44bc232fbe6a1d171765c44
+    prompt_version: style-7+43293035146c
+    request_sha256: f1dd5c838d57bb05ebcda1256c968a751acf6555f6cd25e3212f05017979c665
+- name: Alter Self
+  rules_id: srd-5.2.1:spell:alter-self
+  level: 2
+  school: Transmutation
+  casting_time: Action
+  range: Self
+  duration: Up to 1 hour
+  components: V, S
+  concentration: true
+  desc: 'You alter your physical form. Choose one option; as a Magic action, you can replace it with a different one for the duration. **Aquatic Adaptation.** You sprout gills and webbed fingers. You can breathe underwater and gain a **Swim Speed** equal to your Speed. **Change Appearance.** You decide what you look like: height, weight, face, voice, hair, colouring. You can appear as another species, but your statistics don''t change. You can''t change size or basic shape. As a Magic action, you can change your appearance again. **Natural Weapons.** You grow claws (Slashing), fangs (Piercing), horns (Piercing) or hooves (Bludgeoning). Your Unarmed Strike deals **1d6** damage of that type, using your spellcasting ability modifier for attack and damage rolls instead of Strength.'
+  verified: generated
+  generated:
+    by: claude-sonnet-5-5
+    task: spell-card
+    grounded_in:
+    - srd-5.2.1:spell:alter-self
+    inputs_sha256: 286a32a3c2ce94bb6aa5b5911f4136389f0b05972b290ce2a9526567675732bc
+    text_sha256: b9961806cfd7b5e17dddb3aa381f60ca651e2f3737f5658e06b5288196db8d51
+    prompt_version: style-7+43293035146c
+    review_notes:
+    - date: '2026-11-27'
+      text: 'Aim for 110 to 130 words in all: one short line per option or effect, no examples.'
+    request_sha256: d6b4569e27dd381d5b17cfd9f23585bec4398001ca20ab705e307c8d3f8660b3
+- name: Detect Thoughts
+  rules_id: srd-5.2.1:spell:detect-thoughts
+  level: 2
+  school: Divination
+  casting_time: Action
+  range: Self
+  duration: Up to 1 minute
+  components: V, S, M
+  concentration: true
+  desc: '**Sense Thoughts.** You sense thinking creatures within **30 feet** that know languages or are telepathic. You learn they are there, not what they think. **1 foot** of stone, dirt or wood, **1 inch** of metal, or a thin sheet of lead blocks it. **Read Thoughts.** Target a creature you can see within **30 feet**, or one you sensed. You learn what is most on its mind. It learns nothing if it knows no languages and isn''t telepathic. **Probe deeper.** As a Magic action on your next turn, the target makes a **Wisdom saving throw**. On a failure, you discern its reasoning, emotions and what looms large in its mind. On a success, the spell ends. Either way, it knows you probed. It can use its action to make an **Intelligence (Arcana) check** against your spell save DC, ending the spell on a success.'
+  verified: generated
+  generated:
+    by: claude-sonnet-5-5
+    task: spell-card
+    grounded_in:
+    - srd-5.2.1:spell:detect-thoughts
+    inputs_sha256: 5c5f0217da4c20f877fb7d94e7322a504504fbfa24764be16cc4f2dc730f1d20
+    text_sha256: 2d9e8299b7110ab04032829e6c340ce84fc91e51d8da451da82ea5e44f12cae6
+    prompt_version: style-7+43293035146c
+    review_notes:
+    - date: '2026-11-27'
+      text: 'This spell has several effects: keep the whole card under 140 words by summarising each effect in one short line.'
+    request_sha256: c03ab3e9c2d25b673749b8fa557577f1962313b1f85317695b2148eae05ae3fd
+- name: Dragon’s Breath
+  rules_id: srd-5.2.1:spell:dragons-breath
+  level: 2
+  school: Transmutation
+  casting_time: Bonus action
+  range: Touch
+  duration: Up to 1 minute
+  components: V, S, M
+  concentration: true
+  desc: You touch one willing creature and choose Acid, Cold, Fire, Lightning, or Poison damage. Until the spell ends, the target can take a Magic action to exhale a 15-foot Cone. Each creature in that area makes a **Dexterity saving throw**, taking **3d6** damage of the chosen type on a failed save, or half as much on a successful one. The exhaling is the target's action, not yours, so give the spell to an ally whose action isn't needed for something better.
+  higher: Cast it with a higher-level slot and the damage increases by **1d6** for each spell slot level above 2.
+  verified: generated
+  generated:
+    by: claude-sonnet-5-5
+    task: spell-card
+    grounded_in:
+    - srd-5.2.1:rule:cone
+    - srd-5.2.1:rule:magic
+    - srd-5.2.1:rule:saving-throw
+    - srd-5.2.1:spell:dragons-breath
+    inputs_sha256: 79216ed29ba396bfa640dbc9b43ce1969bb5ad1affc44302037a1c802ccb7b4c
+    text_sha256: 2685845f4530fd28ce4618f6a5073979383c71b469975106aa399d4f96f3e9ac
+    prompt_version: style-7+43293035146c
+    review_notes:
+    - date: '2026-11-27'
+      text: 'Exhaling takes the target''s Magic action, so the advice is: give it to an ally whose action isn''t needed for something better. Don''t write ''free action'' (not a rules term).'
+    request_sha256: f1445311cb1e32009c34b063a497fddbc0846a7e4e4b7e6e086938cbc0014690
+- name: Misty Step
+  rules_id: srd-5.2.1:spell:misty-step
+  level: 2
+  school: Conjuration
+  casting_time: Bonus action
+  range: Self
+  duration: Instantaneous
+  components: V
+  desc: Briefly surrounded by silvery mist, you **teleport up to 30 feet** to an unoccupied space you can see. Use it to get out of reach, cross a gap, or reach a spot you can see without walking there.
+  verified: generated
+  generated:
+    by: claude-sonnet-5-5
+    task: spell-card
+    grounded_in:
+    - srd-5.2.1:spell:misty-step
+    inputs_sha256: 8caa6189af8cdf6d237fb0a201696be1dbe17fc01e7a1ac6c8d8b78cd1a83684
+    text_sha256: 6439fdb7e1ba7e9e2521fcc1e120219a9eaeab7d6b55a756595e7e31f6e00ef9
+    prompt_version: style-7+43293035146c
+    review_notes:
+    - date: '2026-11-27'
+      text: 'Don''t say it ends or escapes a grapple: the pack doesn''t say what teleporting does to the Grappled condition. Keep to what the entry says.'
+    request_sha256: 0a8ef7a66431c17f5ceb921c9fd59b832481ead99b2f47a89e6317f610dda9c1
+- name: Web
+  rules_id: srd-5.2.1:spell:web
+  level: 2
+  school: Conjuration
+  casting_time: Action
+  range: 60 ft
+  duration: Up to 1 hour
+  components: V, S, M
+  concentration: true
+  desc: '**Area.** A **20-foot Cube** of sticky webbing fills a point within range. It is Difficult Terrain, and the area is Lightly Obscured. **Anchoring.** The webs must be anchored between two solid masses or layered across a surface. Otherwise they collapse and the spell ends at the start of your next turn. **Restrained.** The first time a creature enters the webs on a turn or starts its turn there, it makes a **Dexterity saving throw** or has the Restrained condition. **Breaking free.** A Restrained creature can use an action for a **Strength (Athletics) check** against your spell save DC to end the condition. **Fire.** A 5-foot Cube of webs exposed to fire burns away in 1 round. It deals **2d4 Fire damage** to any creature that starts its turn in the fire.'
+  verified: generated
+  generated:
+    by: claude-sonnet-5-5
+    task: spell-card
+    grounded_in:
+    - srd-5.2.1:spell:web
+    inputs_sha256: 2c39e70b11f73a2121407a2710195e833778ebbfdb7f8dcd8b9eb1ea07ff367e
+    text_sha256: 819e52565b5cefc92154f9588cb9ee80b9e0572aa9fe1a523eb4d381458bb101
+    prompt_version: style-7+43293035146c
+    review_notes:
+    - date: '2026-11-27'
+      text: 'This spell has several effects: keep the whole card under 140 words by summarising each effect in one short line.'
+    - date: '2026-11-27'
+      text: 'Aim for 110 to 130 words in all: one short line per option or effect, no examples.'
+    request_sha256: 5e711fd1ed2d5ac1bd5710ebc12a00358626d5e93881d64655642c54eaeb4fab

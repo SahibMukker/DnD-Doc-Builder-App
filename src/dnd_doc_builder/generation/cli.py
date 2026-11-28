@@ -177,7 +177,7 @@ def cmd_card(a):
     from ..rules.loader import load_rules
     from . import notes as N
     priv = _private_rules(a)
-    rules = load_rules(private=priv)
+    rules = load_rules(private=priv, campaign=getattr(a, "campaign", None))
     client = Client("claude card", mode=a.mode, cap=a.cap)
     card, (pk, g, dest) = _one_card(client, rules, priv, a.rules_id, a.write, N.args(a))
     print(dump(card), end="")
@@ -205,6 +205,7 @@ def cmd_cards(a):
         extra = [priv_lib] if not subj.fixture and priv_lib.is_dir() else []
         ids, other = K.missing_cards(subj, extra)
         priv = list(subj.private)
+        camp = P._load(subj)[5]                       # 3c: the campaign layer too (a campaign boon's card)
     print(f"{len(ids)} card(s) missing" + (f", {len(other)} placeholder(s) that name no rules entry" if other else ""))
     for x in other:
         print(f"  can't write: {x}")
@@ -212,7 +213,7 @@ def cmd_cards(a):
         print(f"  {rid}")
     if a.list or not ids:
         return 0
-    rules = load_rules(private=priv)
+    rules = load_rules(private=priv, campaign=camp)
     client = Client("claude cards", mode=a.mode, cap=a.cap)
     failed = []
     for rid in ids:
@@ -559,8 +560,14 @@ def cmd_claims(a):
     from . import claims as V6
     from . import pack as P
     from .client import Meta
-    rules = load_rules(private=_private_rules(a))
-    if "/" in a.rules_id:                                   # a card: its text lines and its tip (report-only)
+    rules = load_rules(private=_private_rules(a), campaign=getattr(a, "campaign", None))
+    if K.is_spell(a.rules_id):                              # 3c: a spell card: its description and higher line
+        pk = P.entry_pack(rules, a.rules_id, "spell-card")
+        card = next(c for c in load(K.destination(a.rules_id, pk.shareable, rules, True)).data["spells"]
+                    if c.get("rules_id") == a.rules_id)
+        blocks = [{"para": card["desc"]}] + ([{"para": f"At higher levels: {card['higher']}"}] if card.get("higher")
+                                             else [])
+    elif "/" in a.rules_id or K.is_feat(a.rules_id) or ":boon:" in a.rules_id:   # a card: text lines and tip
         pk = P.entry_pack(rules, a.rules_id, "card")
         card = next(c for c in load(K.destination(a.rules_id, pk.shareable, rules, True)).data["features"]
                     if c["rules_id"] == a.rules_id)
@@ -656,6 +663,7 @@ def add_parsers(sub):
     q.add_argument("rules_id", help="a feature or option: <source>:<kind>:<id>/<feature>[/<option>]")
     q.add_argument("--write", action="store_true", help="into the library (default: .cache/generation/cards/)")
     q.add_argument("--private", action="append", default=[], metavar="DIR")
+    q.add_argument("--campaign", metavar="DIR", help="a campaign folder (its rules/ layer: a campaign boon's card)")
     from . import notes as _N
     _N.add_arguments(q)
     _common(q)
@@ -717,9 +725,10 @@ def add_parsers(sub):
     q.add_argument("--characters", action="append", default=[], metavar="DIR")
     q.add_argument("--private", action="append", default=[], metavar="DIR")
     q.set_defaults(func=lambda a: run(cmd_thin, a))
-    q = csub.add_parser("claims", help="V6, the claim check, on a library guide section in the library")
+    q = csub.add_parser("claims", help="V6, the claim check, on a library guide section or card in the library")
     q.add_argument("rules_id")
     q.add_argument("--private", action="append", default=[], metavar="DIR")
+    q.add_argument("--campaign", metavar="DIR", help="a campaign folder (its rules/ layer: a campaign boon's card)")
     _common(q)
     q.set_defaults(func=lambda a: run(cmd_claims, a))
     q = csub.add_parser("status", help="the library's texts: current / locked, and prompt drift")

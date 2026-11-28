@@ -6,12 +6,12 @@
   "container": null,
   "content": [
    {
-    "text": "{\"blocks\":[{\"kind\":\"para\",\"text\":\"You magically mark one creature you can see within range as your quarry. Until the spell ends, you deal an extra **1d6 Force damage** to the target whenever you hit it with an attack roll. You also have **Advantage** on any Wisdom (Perception or Survival) check you make to find it. If the target drops to 0 Hit Points before the spell ends, you can take a Bonus Action to move the mark to a new creature you can see within range.\",\"title\":\"\",\"items\":[],\"header\":[],\"rows\":[]},{\"kind\":\"tip\",\"text\":\"Your Concentration can last longer with a spell slot of level 3–4 (up to 8 hours) or level 5+ (up to 24 hours).\",\"title\":\"\",\"items\":[],\"header\":[],\"rows\":[]}],\"grounded_in\":[\"srd-5.2.1:spell:hunters-mark\"],\"reviewer_notes\":\"The tip restates the entry's higher-level text, which only extends the Concentration duration. Nothing was added beyond the entry.\"}",
+    "text": "{\"blocks\":[{\"kind\":\"para\",\"text\":\"You mark one creature you can see within range as your quarry. Until the spell ends, you deal an extra **1d6 Force damage** to the target whenever you hit it with an attack roll. You also have Advantage on any Wisdom (Perception or Survival) check you make to find it. If the target drops to 0 Hit Points before the spell ends, you can use a Bonus Action to move the mark to a new creature you can see within range.\",\"title\":\"\",\"items\":[],\"header\":[],\"rows\":[]},{\"kind\":\"tip\",\"text\":\"Cast it with a level 3–4 spell slot to concentrate for up to **8 hours**, or with a level 5+ slot for up to **24 hours**.\",\"title\":\"\",\"items\":[],\"header\":[],\"rows\":[]}],\"grounded_in\":[\"srd-5.2.1:spell:hunters-mark\"],\"reviewer_notes\":\"Covered all mechanics from the entry; the tip states the higher-level duration scaling exactly as the entry gives it.\"}",
     "type": "text"
    }
   ],
   "diagnostics": null,
-  "id": "msg_011ChSu7Y4vHMP21y2uviDsK",
+  "id": "msg_011ChUbJ8jgwk3tQDWQRzfCK",
   "model": "claude-sonnet-5-5",
   "role": "assistant",
   "stop_details": null,
@@ -21,13 +21,13 @@
   "usage": {
    "cache_creation": {
     "ephemeral_1h_input_tokens": 0,
-    "ephemeral_5m_input_tokens": 26497
+    "ephemeral_5m_input_tokens": 1950
    },
-   "cache_creation_input_tokens": 26497,
-   "cache_read_input_tokens": 0,
+   "cache_creation_input_tokens": 1950,
+   "cache_read_input_tokens": 24547,
    "inference_geo": "global",
    "input_tokens": 140,
-   "output_tokens": 340,
+   "output_tokens": 338,
    "output_tokens_details": {
     "thinking_tokens": 0
    },

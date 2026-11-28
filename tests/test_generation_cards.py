@@ -132,11 +132,12 @@ def test_every_committed_text_is_its_stored_replay_through_the_mapper():
 def test_the_committed_library_passes_check_library():
     from dnd_doc_builder.rules.check import check_library
     lines = check_library(K.LIBRARY)
-    n = sum(len(load(f).data["features"]) for f in (K.LIBRARY / "features").glob("*.yaml"))
+    feats = [c for f in (K.LIBRARY / "features").glob("*.yaml") for c in load(f).data["features"]]
+    spells = [c for f in K.LIBRARY.glob("spells*.yaml") for c in load(f).data["spells"]]     # 3c: spell cards
+    n = len(feats) + len(spells)
     assert n >= len(COMMITTED) and lines[-1].startswith(f"{n} card(s) checked against the rules data, 0 difference(s)")
-    for f in (K.LIBRARY / "features").glob("*.yaml"):
-        for c in load(f).data["features"]:
-            assert c["verified"] == "generated" and c["generated"]["prompt_version"].startswith("style-")
+    for c in feats + spells:
+        assert c["verified"] == "generated" and c["generated"]["prompt_version"].startswith("style-")
 
 
 def test_a_card_pack_holds_the_spells_its_text_names():

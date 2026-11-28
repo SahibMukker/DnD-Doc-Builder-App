@@ -94,22 +94,27 @@ def guide_destination(rules_id: str, shareable: bool, write: bool) -> Path:
     return (LIBRARY if shareable else private_library()) / "guide" / f"{name}.yaml"
 
 
-def check_library_card(card: dict, rules_id: str, private=()) -> list[str]:
+def check_library_card(card: dict, rules_id: str, private=(), campaign=None) -> list[str]:
     """check-library's line for this card alone (in a scratch library), or the problem."""
     from ..rules.check import check_library
     with tempfile.TemporaryDirectory() as d:
         (Path(d) / "features").mkdir()
         (Path(d) / "features" / "card.yaml").write_bytes(dump({"features": [card]}).encode("utf-8"))
-        lines = check_library(d, private=private)
+        lines = check_library(d, private=private, campaign=campaign)
     mine = [x for x in lines[:-1]]
     return [x for x in mine if not x.rstrip().endswith(("matches", "matches (rules_id)"))]
+
+
+def campaign_of(rules):
+    """The campaign folder of the rules' campaign layer (3c: a campaign boon's card is checked with it)."""
+    return next((layer.path.parent for layer in rules.layers if layer.name == "campaign"), None)
 
 
 def card_check(rules, rules_id: str, private=()):
     """A validators.Context.card_check: check-library on the mapped card."""
     def check(out):
         card = M.to_card(out, rules, rules_id)
-        bad = check_library_card(card, rules_id, private)
+        bad = check_library_card(card, rules_id, private, campaign_of(rules))
         return [Message("V4", "card", "check-library", x) for x in bad]
     return check
 

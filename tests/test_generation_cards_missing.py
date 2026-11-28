@@ -86,7 +86,19 @@ def test_notes_are_read_back_from_a_spells_file(tmp_path):
 
 
 # ---------------------------------------------------------------- --missing
-def test_list_finds_the_draft_builds_missing_cards_without_a_call(capsys, monkeypatch):
+def library_before_3c_cards(folder, monkeypatch) -> Path:
+    """The committed library as it was before 3c step 6 wrote the real characters' cards (no spells.yaml,
+    no feats.yaml): Rook's five cards are missing from it. Base layouts read it, and --write writes to it."""
+    import shutil
+    from dnd_doc_builder import common
+    shutil.copytree(K.LIBRARY, folder, ignore=shutil.ignore_patterns("spells.yaml", "feats.yaml"))
+    monkeypatch.setattr(common, "BUILTIN_LIBRARY", folder)
+    monkeypatch.setattr(K, "LIBRARY", folder)
+    return folder
+
+
+def test_list_finds_the_draft_builds_missing_cards_without_a_call(capsys, monkeypatch, tmp_path):
+    library_before_3c_cards(tmp_path / "library", monkeypatch)
     monkeypatch.setattr(C.Client, "transport", lambda self: pytest.fail("no call with --list"))
     assert main(["claude", "cards", "--missing", str(ANSWERS), "--list"]) == 0
     out = capsys.readouterr().out
@@ -117,7 +129,7 @@ def libs(monkeypatch, tmp_path):
     f = Seq(recorded_texts())
     monkeypatch.setattr(C.Client, "transport", lambda self: f)
     monkeypatch.setattr(K, "CACHE", tmp_path / "cards")
-    monkeypatch.setattr(K, "LIBRARY", tmp_path / "library")
+    library_before_3c_cards(tmp_path / "library", monkeypatch)
     monkeypatch.setattr(R, "FAILED", tmp_path / "failed")
     return tmp_path
 
@@ -147,7 +159,8 @@ def test_the_recorded_cards_write_every_missing_card_and_each_passes_check_libra
 @pytest.mark.slow  # 3c: moved out of the quick suite (its budget); the full suite runs it
 def test_without_write_the_cards_go_to_the_cache_only(libs):
     assert main(["claude", "cards", "--missing", str(ANSWERS), "--mode", "live"]) == 0
-    assert len(list((libs / "cards").glob("*.yaml"))) == 5 and not (libs / "library").exists()
+    assert len(list((libs / "cards").glob("*.yaml"))) == 5
+    assert not (libs / "library" / "spells.yaml").exists() and not (libs / "library" / "features" / "feats.yaml").exists()
 
 
 @pytest.mark.slow  # 3c: moved out of the quick suite (its budget); the full suite runs it
@@ -158,3 +171,18 @@ def test_a_card_that_fails_is_reported_and_the_rest_are_written(libs, monkeypatc
     assert main(["claude", "cards", "--missing", str(ANSWERS), "--mode", "live", "--cap", "0.5"]) == 1
     out = capsys.readouterr().out
     assert "0 of 5 card(s) written; failed: " + ", ".join(MISSING) in out
+
+
+def test_a_boon_card_is_a_whole_entry_and_its_check_reads_the_campaign_layer(tmp_path):
+    """3c: a campaign boon gets a card like a feat; check-library sees the campaign layer it lives in."""
+    from dnd_doc_builder.rules.loader import load_rules
+    fix = Path(__file__).resolve().parent / "fixtures"
+    camp = tmp_path / "camp"
+    (camp / "rules").mkdir(parents=True)
+    (camp / "rules" / "favour.yaml").write_bytes((fix / "rules" / "boons" / "ferry-guild-favour.yaml").read_bytes())
+    rules = load_rules(campaign=camp)
+    rid = "fixture:boon:ferry-guild-favour"
+    card = {**M.card_fields(rules, rid), "text": "The Ferry Guild owes you one crossing."}
+    assert card["src"] == "Campaign boon" and K.campaign_of(rules) == camp
+    assert K.check_library_card(card, rid, campaign=K.campaign_of(rules)) == []
+    assert K.check_library_card(card, rid) != []                 # without the campaign layer it isn't found

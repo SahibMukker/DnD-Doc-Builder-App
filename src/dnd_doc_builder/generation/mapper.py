@@ -126,8 +126,10 @@ def card_fields(rules, rules_id: str) -> dict:
     e, f = resolve_rules_id(rules, rules_id)
     if f is None and e.kind == "feat":                 # a whole feat (Phase 3c): features/feats.yaml
         return {"name": e.name, "rules_id": rules_id, "src": FEAT_SRC[e.category]}
+    if f is None and e.kind == "boon":                 # a campaign boon (3c): its parts are named in its text
+        return {"name": e.name, "rules_id": rules_id, "src": "Campaign boon"}
     if f is None:
-        raise ValueError(f"{rules_id}: a card is for a feature, an option or a feat, not a whole {e.kind}")
+        raise ValueError(f"{rules_id}: a card is for a feature, an option, a feat or a boon, not a whole {e.kind}")
     o = rules_option(rules, rules_id)
     levelled = e.kind in ("class", "subclass")
     out = {"name": (o or f).name, "rules_id": rules_id,

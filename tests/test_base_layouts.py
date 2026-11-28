@@ -120,11 +120,14 @@ def test_official_mapping(tmp_path, rules):
 
 
 # ---------------------------------------------------------------- missing pieces
-def test_a_normal_build_lists_every_missing_piece_and_writes_nothing(tmp_path, rules):
+def test_a_normal_build_lists_every_missing_piece_and_writes_nothing(tmp_path, rules, monkeypatch):
+    from dnd_doc_builder import common
     folder = make_wren(tmp_path, rules, 5, slots=False)
     (LIB_COPY := tmp_path / "lib").mkdir()
     shutil.copytree(LIB, LIB_COPY, dirs_exist_ok=True)
     (LIB_COPY / "features" / "feats.yaml").unlink()                      # no ASI card
+    shutil.copytree(common.BUILTIN_LIBRARY, tmp_path / "builtin", ignore=shutil.ignore_patterns("feats.yaml"))
+    monkeypatch.setattr(common, "BUILTIN_LIBRARY", tmp_path / "builtin")  # 3c: the committed library has one now
     with pytest.raises(ContentError) as e:
         build_documents(folder, tmp_path / "out", library_dirs=[LIB_COPY], campaign_dirs=[CAMPAIGNS],
                         private_rules=[RULES], log=lambda *a: None)

@@ -1,0 +1,58 @@
+# Library cards for SRD 5.2.1 rules entries, written by `dnd-doc-builder claude card` (Phase 3b).
+# The card text is ours, grounded in the SRD 5.2.1 rules data (CC-BY-4.0); see LICENSE-SRD.
+source: Feats
+features:
+- name: Ability Score Improvement
+  rules_id: srd-5.2.1:feat:ability-score-improvement
+  src: General feat
+  text:
+  - Raise one ability score of your choice by 2, or raise two ability scores of your choice by 1 each. This feat can't take any ability score above 20.
+  - It is a General feat with a prerequisite of level 4+. It is **Repeatable**, so you can take it more than once.
+  tip: Put the +2 into a score that is odd and below 20, or split it as +1 and +1 across two odd scores, so each point raises a modifier.
+  verified: generated
+  generated:
+    by: claude-sonnet-5-5
+    task: card
+    grounded_in:
+    - srd-5.2.1:feat:ability-score-improvement
+    inputs_sha256: 3534de9133e687b3ae28087ad59831b0414d80adc8527faffffe375b405180b2
+    text_sha256: 6c835bb9f117022711ea6cbc39cc877171de57e112f505c08e0b5ac95c298706
+    prompt_version: style-7+43293035146c
+    review_notes:
+    - date: '2026-11-27'
+      text: 'Don''t say it can be taken at every feat choice: it is a General feat with a level 4+ prerequisite, so it isn''t an option where only an Origin feat is offered. Say only what the feat''s entry gives.'
+    request_sha256: cebc93711fdaedf925f80ae26750a32f64307039b392cf7ce4fce201301f45b2
+- name: Alert
+  rules_id: srd-5.2.1:feat:alert
+  src: Origin feat
+  text:
+  - When you roll Initiative, you add your Proficiency Bonus ({{sgn(pb)}}) to the roll. Right after rolling, you can swap your Initiative with that of one willing ally in the same combat.
+  - You can't make the swap if you or the ally has the Incapacitated condition.
+  tip: Swap with an ally who gains more from going first than you do, such as a character who opens with a big area effect.
+  verified: generated
+  generated:
+    by: claude-sonnet-5-5
+    task: card
+    grounded_in:
+    - srd-5.2.1:condition:incapacitated
+    - srd-5.2.1:feat:alert
+    - srd-5.2.1:rule:initiative
+    inputs_sha256: 0319145e6b0e4043d631791beda297702bc6266af2dc0bf0bcfbe63e0e27b9f5
+    text_sha256: 2e1488f8a332c8b4d16b17b5b7a8d7f0ddd7e6dfb30fd0f5c23929eca4870145
+    prompt_version: style-7+43293035146c
+    request_sha256: defce334071b1ac99d58de87f17bb17d17ba26641dc877f19a4235e4769851ca
+- name: Archery
+  rules_id: srd-5.2.1:feat:archery
+  src: Fighting Style feat
+  text: You gain a +{{const(2)}} bonus to attack rolls you make with Ranged weapons. It applies every time you attack with one, so it is always on and costs nothing to use. It doesn't apply to melee weapon attacks or spell attacks.
+  tip: Make a Ranged weapon your main attack, so the bonus applies to most of your attack rolls.
+  verified: generated
+  generated:
+    by: claude-sonnet-5-5
+    task: card
+    grounded_in:
+    - srd-5.2.1:feat:archery
+    inputs_sha256: fb82d6a4cd8e5c59d374d5b35bbc4615e228a06d3bc1d723566be354b0a300ac
+    text_sha256: 6f6b5b8387c689da13e4ee9688cb42e306f5917c938807f84468f584b417c79d
+    prompt_version: style-7+43293035146c
+    request_sha256: 9d877828a5f987284abe4c25b39daf78a19cdc7be7f36ff103d38ed9bbb7c983

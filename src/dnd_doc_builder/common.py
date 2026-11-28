@@ -9,6 +9,7 @@ import contextlib
 import glob
 import math
 import os
+from pathlib import Path
 import re
 from collections.abc import Mapping
 
@@ -339,6 +340,11 @@ def field_values(d, pattern):
     return [(p, v) for p, v in out if v is not None]
 
 
+# The committed SRD card library (Phase 3b): base-layout characters read it first. A module attribute
+# so tests can point it at a snapshot.
+BUILTIN_LIBRARY = Path(__file__).resolve().parent / "library"
+
+
 class Character:
     """Loads a character folder and works out every derived number.
 
@@ -533,7 +539,7 @@ class Character:
         """The built-in SRD library first (base-layout characters only: Phase 3b's cards and guide
         sections), then the rules libraries given, the campaign's, the character's own; later wins."""
         from .characters.layouts import uses_base
-        builtin = os.path.join(os.path.dirname(os.path.abspath(__file__)), "library")
+        builtin = str(BUILTIN_LIBRARY)
         out = ([builtin] if os.path.isdir(builtin) and uses_base(self.folder) else []) + list(self.library_dirs)
         name = self.d.get("campaign")
         if name:
