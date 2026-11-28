@@ -749,13 +749,17 @@ What a private source's `page` numbers count is set by `<private layer>/<source>
 | `page_basis` | Pages are | Fields | Here |
 |---|---|---|---|
 | `pdf_index` | the PDF page index (1-based) of the copy named, like the SRD's | `page_offset` (required: printed page = index - offset), `pdf`, `pdf_sha256`, `pdf_pages` | `phb-2024`: offset 3 (tools/check_private writes the file) |
-| `printed` | the book's printed page numbers (no PDF copy here) | none of the PDF fields | `phb-2014`, `vrgr`, `ftod` |
+| `printed` | the book's printed page numbers (no PDF copy here) | none of the PDF fields; `checked_by` and `checked_on` (together) once a person has checked entries against the printed book | `phb-2014`; `vrgr`, `ftod`, `xge` (checked in print, 3c) |
 
 `rules validate` (every load) enforces it: a `verified: book` entry needs its source's
-`_dataset.yaml` with `page_basis: pdf_index`, and its pages inside `pdf_pages`; a source on
-`printed` pages may only have `verified: memory` entries (to verify one against a book, add the
-book's PDF and switch the source to `pdf_index`); a `_dataset.yaml` names a private source, once
-per layer. A `verified: memory` entry from a source without a `_dataset.yaml` is accepted.
+`_dataset.yaml`, either `page_basis: pdf_index` (its pages inside `pdf_pages`) or `page_basis:
+printed` with `checked_by` / `checked_on` (3c: the owner compared the entry with his printed copy;
+the entries he didn't check stay `verified: memory`); a source on `printed` pages without
+`checked_by` may only have `verified: memory` entries. `checked_by` is refused on `pdf_index` (a PDF
+copy is checked by tools/check_private). A `_dataset.yaml` names a private source, once per layer.
+A `verified: memory` entry from a source without a `_dataset.yaml` is accepted. A `verified: memory`
+entry that a character's pack uses holds that character's playbook and sections (D21; GENERATION.md,
+"The playbook gate").
 
 ## Name resolution
 

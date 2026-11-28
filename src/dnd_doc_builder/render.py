@@ -103,6 +103,19 @@ def write_consts_sidecar(pdf, log: dict):
         p.unlink()
 
 
+def refuse_pending_rulings(folder) -> None:
+    """D21 (3c step 7): a non-draft build needs no pending ruling (`blocks: playbook` or `build`); a
+    draft build is allowed. Raised before anything is written."""
+    from .content_yaml import ContentError, load
+    p = Path(folder) / "character.yaml"
+    data = load(p).data if p.exists() else {}
+    pending = [r for r in (data or {}).get("rulings") or [] if isinstance(r, dict) and r.get("status") == "pending"]
+    if pending:
+        raise ContentError(f"{folder}: {len(pending)} ruling(s) pending (D21): a non-draft build waits for them "
+                           f"(build with --draft meanwhile):\n  " + "\n  ".join(
+                               f"{r.get('about')}: asked of {r.get('by')}: {r.get('text')}" for r in pending))
+
+
 def build_documents(folder, out_dir, docs=None, library_dirs=(), campaign_dirs=(), template=None,
                     carry_from=None, reset_play=False, log=print, private_rules=(), draft=False):
     """Build a character's documents into out_dir. Returns {doc: path written}.
@@ -120,6 +133,8 @@ def build_documents(folder, out_dir, docs=None, library_dirs=(), campaign_dirs=(
     from .paths import guard_write
     guard_write(out_dir, folder)
     ch = Character(folder, library_dirs=library_dirs, campaign_dirs=campaign_dirs)
+    if not draft:
+        refuse_pending_rulings(folder)
     from .characters.layouts import context_for, uses_base
     if uses_base(folder):
         from .rules.loader import load_rules

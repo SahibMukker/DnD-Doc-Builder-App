@@ -1,10 +1,12 @@
-# GENERATION.md: the Claude layer (Phase 3b)
+# GENERATION.md: the Claude layer (Phases 3b and 3c)
 
 How the Claude-written texts are made, checked, recorded and tested: library cards and library guide
 sections (T1), a character's playbook (D16), and its guide and v2 sections (T2). Claude writes at build
 time only (D1): every text is saved as content YAML, reviewed, and rendered offline like hand-written
 content. Claude never decides a rule or a number (D2): the resolver decides the rules, templates compute
-the numbers, check_math checks them. Code: `src/dnd_doc_builder/generation/`.
+the numbers, check_math checks them. Code: `src/dnd_doc_builder/generation/`. Phase 3c added the importer
+(a character's existing PDFs into a candidate character.yaml: `src/dnd_doc_builder/importer/`, below) and
+the playbook gate (D21).
 
 ## Commands
 
@@ -20,6 +22,10 @@ dnd-doc-builder claude playbook <slug> [--write] [--force] [--effort E] [notes]
 dnd-doc-builder claude guide <slug> [--section SLOT] [--write] [--force] [--effort E] [notes]
                  [--playbook FILE | --no-playbook] [--out DIR] [--swap SLOT=FILE]
                  [--consistency [--no-regen]]
+dnd-doc-builder claude cards --missing <slug | folder | answers> [--list] [--write]   # 3c: a draft's missing cards
+dnd-doc-builder claude ready <slug>                            # 3c: what the playbook and builds wait for, no call
+dnd-doc-builder characters import <slug> --plan PLAN [--areas N ...]   # 3c: PDFs -> candidate + review sheet
+dnd-doc-builder characters import <slug> --accept              # 3c: the signed-off candidate -> the folder
 dnd-doc-builder claude status                                  # the library: current / locked, prompt drift
 dnd-doc-builder claude contract [--record]                     # the request contract (below)
 dnd-doc-builder content status <slug> [--notes]                # a character's sections and playbook
@@ -185,7 +191,9 @@ generated:
 - **Recording.** `--mode record` saves each response under the sha256 of its canonical request (model,
   system, messages, `max_tokens`, `output_config`, `thinking`): in `tests/replays/` when the pack holds
   nothing private (SRD, the invented fixtures), else in `.cache/replays/` (never committed). Replay files
-  hold the response, never the request text.
+  hold the response, never the request text. A live run saves no replay, so **`--write` into the
+  committed library needs `--mode record`** (3c: `cards.refuse_live_library_write`, before any call);
+  the private library and the cache take any mode.
 - **The replay tests** load each committed text's `request_sha256` and check that the mapper turns that
   reply into exactly the committed text. They don't rebuild the request, so a prompt change fails no text
   test and regenerates nothing: `content status` and `claude status` report **prompt drift** only.
@@ -193,6 +201,84 @@ generated:
   builds today's request for a fresh Wren's `guide.intro` and compares its key with
   `tests/fixtures/contract/wren-guide-intro.json`. After a prompt change you mean, re-record it on
   purpose: `claude contract --record` (one live call).
+
+## Phase 3c: importing a character from its PDFs
+
+`characters import <slug> --plan plan.yaml` reads a party member's existing documents into
+`.cache/import/<slug>/` (candidate.yaml, provenance.yaml, review.md, gate.yaml) and nothing else (D4).
+The plan (private, in `.cache`) names the files, each file's reader, the pages or form fields each area
+reads, the owner's notes file, and the secret terms (F14). A file under the private books folder, or with
+the Player's Handbook's sha256, is refused outright.
+
+- **The form readers** (no model, $0; `importer/forms.py`): the official 2014 sheet's AcroForm fields,
+  read back through the field map the filler writes with (a fill-then-read test keeps them in step), and
+  the D&D Beyond layout's widgets (no /AcroForm), page by page. Each value carries its file, page and field.
+- **The D17 page gate** (`importer/gate.py`): before any call, every page is split out and judged,
+  fail-closed. A page goes as a one-page PDF only when its text layer *is* its content (no withheld name
+  in its text or any widget value, no filled widgets, no raster image); otherwise as its text with every
+  line naming a withheld name removed, or not at all (a scan, a form page the readers read, a secret
+  page, a page no area uses). `gate.yaml` and the review sheet log each page.
+- **The gate receipt** (F15): the consent scan reads only a request's text, and a page image can't be
+  scanned. So the gate records the sha256 of every one-page PDF it passed, and the client refuses any
+  `document` block whose bytes have no receipt (`gate.check_documents` from `Client._guard`, replays
+  included).
+- **The area calls** (D18; `importer/areas.py`, `schema.py`): one call per area (some areas in parts),
+  task `import`, with a flat strict schema. A value is `{where, value, quote, confidence}`, and **`where`
+  is one string**: the evidence label copied exactly (`<file> p<page>`, `<file> p<page> / <field>`, or
+  `<file> p0` for the notes), which the mapper parses into `{file, page, field}`. A nested source object
+  per value made the compiled grammar too large for the API (a 400); one string per value, with parts of
+  at most about eight values, compiles. `quote` is checked locally against the page's or field's text
+  (`unverified quote` otherwise), never trusted.
+- **`--replay` reuses the keys** the last run recorded: gate.yaml lists each area part's request key,
+  and a replay loads exactly those replies, so a later prompt change can't make an old import unreadable.
+  `--areas N ...` calls only those areas (live or record) and replays the others.
+- **The mapper** (`importer/build.py`, `mapper.py`): never a guess. A name resolves to a rules_id or is an
+  `unresolved id` row; a choice is answered only from what the documents state, else it stays an `open
+  choice`; ability scores are the sheet's final numbers, and how they were set is a pending ruling when
+  the edition mix leaves it to the DM (D21). Story and play_intent are `proposed` (D19).
+- **The review sheet and corrections** (`importer/review.py`): every field is a row with its source,
+  quote check, confidence and flags. The owner writes `corrections.yaml` (values at a path, a choice
+  answer, including a partial one: `{pick: [...], open: N}`; `accept` a flagged row as it is; `unsecret` a
+  field; a `note`), each listed in the sheet, then signs it off (`signed_off: {by, date}`).
+- **`--accept`** (`importer/accept.py`) writes `content-1b/characters/<slug>/` (character.yaml and the
+  base layout files) and `accepted.yaml` (the sign-off, the sha256, and `after_sign_off`: changes made
+  after it). It refuses unless the file is signed off, every unresolved id, unverified quote, low
+  confidence and conflict row has a correction or an accept, the candidate validates, and the folder has
+  no character.yaml yet. Open choices and pending rulings may stay: they are D21 draft items.
+- **The write guard** (`paths.guard_write`): anything written from a real character's data (replays,
+  packs, candidates, failed-attempt logs, builds, generated text) must resolve under this repo's `.cache/`
+  or under that character's own folder, or it is refused before writing. Scratch copies use
+  `paths.cache_tempdir`; the tests' `tmp_path` is under `.cache/pytest-tmp/`.
+- **`claude cards --missing`** lists (`--list`, no call) or writes every card a draft build is missing,
+  each through check-library; a card for a private entry goes to the private library.
+
+## The playbook gate (D21)
+
+Missing outside items are recorded, never guessed. Draft builds are always allowed. Before `claude
+playbook` or `claude guide` sends anything, `generation/readiness.py` lists what holds them:
+
+| Item | Holds |
+|---|---|
+| a pending ruling, `blocks: playbook` (the default) | the playbook, the sections and the non-draft builds |
+| a pending ruling, `blocks: build` | only the non-draft builds |
+| a rules entry in the character's pack that is `verified: memory` | the playbook and the sections |
+| `story.status: proposed` or `play_intent.status: proposed` (D19) | the playbook and the sections |
+
+- **The gating refinement:** a ruling that only explains how a stored value came about (how the scores
+  were set, a leftover language slot), or that changes a number the playbook doesn't plan on, is
+  `blocks: build`. A ruling that changes how the character plays is `blocks: playbook`. A ruling that
+  doesn't reach a character's pack at all (a free-hand ruling for a caster whose spells and hands never
+  hit the case) is shown with the evidence, and the owner decides.
+- **Proposed picks** are recorded as pending rulings, so they gate as rulings.
+- `claude ready <slug>` prints the list (no call; exit 1 while anything holds the playbook). A
+  non-draft `render` refuses while any ruling is pending (`render.refuse_pending_rulings`).
+- **Player notes** (`notes: [{about, text, by, date}]` in character.yaml) are never resolved as rules.
+  They go into packs under the consent and secret rules; a note about a coming choice is quoted in the
+  playbook pack, and the form check fails a `next_choices` entry that neither follows it nor says in its
+  reason why not.
+- **Secrets** (`secret: [{path, note, api}]`, F14) are left out of every pack unless the owner sets `api:
+  true` on that item. The party chunk (`pack.party_members`) carries only a member's roster line and, once
+  approved, its play_intent text, never its items.
 
 ## The style guide
 

@@ -18,7 +18,7 @@ subclasses, 9 species, 4 backgrounds, 17 feats, 339 spells, 15 conditions, the e
 added cross-reference checks, `rules_id` on library cards, the fixture's rules layer and the
 private layer (book stubs checked against the PHB by `tools/check_private`). Spot check: 25 / 25
 (docs/spot-check-phase2.md).
-**Phase 3b done; next: 3c (import the two other party characters).** Phase 3a (characters from
+**Phase 3b done; 3c (import the two other party characters) in progress.** Phase 3a (characters from
 rules; merged Nov 23 2026, `d3d40dc`) built the
 character.yaml model and schema (`build` as rules_ids, ability method / base / increases,
 `choices` by key, `rulings`, `companions`), the resolver (features, grants, spellcasting, open
@@ -32,8 +32,11 @@ Phase 3b (the Claude layer; branch `phase-3b-claude`, not merged until reviewed)
 Claude API client (ledger, caps, consent guard, record / replay), the layered grounding pack,
 validators V1-V7, the style guide (v4), 31 library cards and 6 library guide sections, the
 playbook (D16) and the guide writer; Wren's playbook and twelve sections are generated and
-committed, and Elias had a dry run. `docs/GENERATION.md` describes all of it. Next: **3c**, the
-importer for the two other party characters' PDFs.
+committed, and Elias had a dry run. `docs/GENERATION.md` describes all of it. **Phase 3c** (in
+progress, branch `phase-3c-import`): the importer for the two other party characters' PDFs
+(`importer/`: form readers, the D17 page gate and its receipts, the D18 area schemas, the review
+sheet, corrections and `--accept`), the write guard, player notes, partial choice answers, their
+cards, and the playbook gate (D21: `generation/readiness.py`, `claude ready`).
 
 ## Repo layout
 ```
@@ -76,7 +79,10 @@ dnd-doc-builder/
                        config.py + generation.yaml (models, effort, prices, caps), consent.py (D13), pack.py
                        (the grounding pack's layers), schema.py + mapper.py (D10), validators.py (V1-V5),
                        claims.py (V6), consistency.py (V7), playbook.py, notes.py (review notes), thin.py,
-                       cards.py (T1), guide.py (T2), run.py (the retry policy), style.md, slots.yaml, static/
+                       cards.py (T1), guide.py (T2), run.py (the retry policy), style.md, slots.yaml, static/;
+                       readiness.py (3c: the playbook gate, D21)
+    importer/          Phase 3c: `characters import` (gate.py D17, forms.py, schema.py D18, areas.py, mapper.py /
+                       build.py, review.py, run.py, accept.py, task-import.md)
     library/           Phase 3b: the committed SRD card library (features/, guide/), written by `claude card` /
                        `claude library-guide`; read by base-layout characters
     rules/             rules data (Phase 2): models.py (pydantic, every kind), loader.py (registry, layers,
@@ -155,7 +161,8 @@ Rules:
     structured fields from the rules and `text` in Sahib's own words), plus
     `private/rules/phb-2024/_dataset.yaml` (the PHB's sha256 and page count, `page_basis:
     pdf_index`, `page_offset: 3`, from `tools/check_private`) and the 2014 sources'
-    `_dataset.yaml` (`page_basis: printed`; RULES_FORMAT.md, "Page basis").
+    `_dataset.yaml` (`page_basis: printed`, with `checked_by` / `checked_on` once the owner has
+    checked entries against his printed copy; RULES_FORMAT.md, "Page basis").
   - `private/consents.yaml` **may be written** (Phase 3b): the consent register (D13), which
     characters and campaigns may go to the Claude API (`generation/consent.py`).
   - `private/library/` **may be written** (Phase 3b): the private card library (`features/`,

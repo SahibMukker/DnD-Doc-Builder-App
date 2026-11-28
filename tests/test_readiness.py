@@ -100,3 +100,15 @@ def test_memory_entries_name_each_entry_once_from_its_features():
     ids = ["bk:subclass:drake/companion", "bk:subclass:drake", "bk:subclass:drake/gift", "bk:spell:spark",
            "hb:boon:mark", "other:spell:spark", "not-an-id"]
     assert [k for k, _ in G.memory_entries(Rules(), ids)] == ["bk:subclass:drake"]
+
+
+def test_a_non_draft_build_waits_for_every_pending_ruling(wren, tmp_path):
+    import pytest
+    from dnd_doc_builder.content_yaml import ContentError
+    from dnd_doc_builder.render import build_documents, refuse_pending_rulings
+    refuse_pending_rulings(wren)                                       # none pending: nothing to refuse
+    edit(wren, lambda d: d.__setitem__("rulings", [BUILD_ONLY, SETTLED]))
+    with pytest.raises(ContentError, match=r"1 ruling\(s\) pending \(D21\)") as e:
+        build_documents(wren, tmp_path / "out", library_dirs=[FIX / "library"], campaign_dirs=[FIX / "campaigns"],
+                        private_rules=[FIX / "rules"])
+    assert "How were the scores set?" in str(e.value) and not (tmp_path / "out").exists()

@@ -13,7 +13,8 @@ approved documents, checked automatically, and never runs code from a character 
 (rules data: the whole SRD 5.2.1 as structured data, and a private layer for book content and
 homebrew) is done. Phase 3a (characters from rules: a character schema, a resolver, creating
 and levelling up characters with diff + confirm, generic base layouts, generated sections that
-hand edits lock) is done; 3b (Claude-written text) is next. Scope and phases:
+hand edits lock) is done. Phase 3b (Claude-written text) is done; 3c (importing a character from
+its existing PDFs, and the playbook gate) is in review. Scope and phases:
 [docs/SCOPE.md](docs/SCOPE.md). Character folder format: [docs/DATA_FORMAT.md](docs/DATA_FORMAT.md).
 Rules data format: [docs/RULES_FORMAT.md](docs/RULES_FORMAT.md).
 
@@ -86,7 +87,31 @@ caps and the consent register: [docs/GENERATION.md](docs/GENERATION.md). The key
 .venv/Scripts/dnd-doc-builder claude pack <slug | rules_id>        # what a call would send (no call)
 .venv/Scripts/dnd-doc-builder claude spend --by task               # the ledger
 .venv/Scripts/dnd-doc-builder content status <slug> --notes        # current / stale / locked, and the notes
+.venv/Scripts/dnd-doc-builder claude cards --missing <slug> [--list] [--write] --mode record   # a draft's missing cards
+.venv/Scripts/dnd-doc-builder claude ready <slug>                  # what the playbook and builds wait for (D21)
 ```
+
+`--write` into the committed library needs `--mode record`: every committed text replays from its
+stored request, and a live run saves none.
+
+## Importing a character (Phase 3c)
+
+A party member's existing PDFs become a candidate character.yaml and a field-by-field review sheet in
+`.cache/import/<slug>/`. Form fields are read with no model; other pages go to Claude only through a
+fail-closed page gate (a page with a withheld name, filled widgets or an image goes as scrubbed text or
+not at all). Nothing is guessed: an unresolved name, an unanswered choice or a call the rules data
+can't make stays visible as a flagged row, an open choice or a pending ruling. The owner corrects and
+signs off; `--accept` then writes the character's folder. Anything written from a real character's
+data stays under `.cache/` or in that character's own folder. Details: [docs/GENERATION.md](docs/GENERATION.md).
+
+```bash
+.venv/Scripts/dnd-doc-builder characters import <slug> --plan <plan.yaml> [--mode record] [--areas N ...]
+.venv/Scripts/dnd-doc-builder characters import <slug> --accept     # after the owner's sign-off
+```
+
+A character's playbook and sections wait until its pending rulings, its `verified: memory` rules
+entries and its proposed story and play intent are settled (D21, D19); draft builds are always
+allowed, and a non-draft build waits for every pending ruling.
 
 ## Content and licensing
 
