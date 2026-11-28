@@ -140,6 +140,14 @@ Rules:
     `pre-1b-python-removal`) rewrites its `characters/`, `campaigns/`, `library/spells*.yaml` and
     `library/features/`. `library/guide/*.yaml` there was converted by hand. The Sallow campaign's
     homebrew rules entries live in `content-1b/campaigns/sallow/rules/` (the campaign layer).
+  - Phase 3c: the imported characters' folders `content-1b/characters/<slug>/` are written by
+    `characters import <slug> --accept` (only after the owner signs off; never over an existing
+    character.yaml) and by the generators after it; `content-1b/mixed-edition-expected.yaml` holds
+    their exact mixed-edition warnings (tests/test_mixed_edition.py). **The write guard**
+    (`paths.guard_write`): anything written from a real character's data (replays, packs,
+    candidates, generated text, builds) resolves under this repo's `.cache/` or under that
+    character's own folder, or it is refused before writing. Tests' `tmp_path` is under
+    `.cache/pytest-tmp/`.
   - `content-1b/characters/elias-lumeri/character.yaml` was migrated in Phase 3a (build, ability
     method / base / increases, choices, a ruling); the old one is in this repo's
     `.cache/elias-migration/` (gitignored).

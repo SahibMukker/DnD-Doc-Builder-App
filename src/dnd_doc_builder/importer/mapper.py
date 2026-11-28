@@ -381,7 +381,7 @@ def map_import(slug, plan, form, replies, rules, corrections=None):
         if why:
             secrets.append({"path": "play_intent.text", "note": why})
         row("intent", "play_intent.text", _v(a4.play_intent_text), a4.play_intent_text,
-            ["proposed pick"] + (["secret"] if why else []), note="a proposal: the player confirms it (D19)")
+            ["proposed (D19)"] + (["secret"] if why else []), note="a proposal: the player confirms it")
         for i, s in enumerate([x for x in a4.avoid if _v(x)]):
             why = is_secret(_v(s))
             if why:

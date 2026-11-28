@@ -460,3 +460,24 @@ def test_a_must_use_option_id_may_be_grounded(content_1b, private_rules):
     c = CharacterFile.model_validate(load(subj.folder / "character.yaml").data)
     ids = set(P.character_pack(subj, "playbook").rules_ids)
     assert {must_use_parts(x)[0] for x in c.play_intent.must_use} <= ids
+
+
+# ---------------------------------------------------------------- 3c: a player's note about a coming choice
+def test_next_choices_follows_a_players_note_or_says_why_not():
+    key = "fixture:class:warden/ability-score-improvement/feat@8"
+    f = {**FACTS, "slot_levels": [], "choices": {
+            (8, key): (1, ["srd-5.2.1:feat:ability-score-improvement", "srd-5.2.1:feat:grappler"]),
+            (12, "fixture:class:warden/ability-score-improvement/feat@12"): (1, ["srd-5.2.1:feat:ability-score-improvement"])},
+         "option_names": {"srd-5.2.1:feat:ability-score-improvement": "Ability Score Improvement",
+                          "srd-5.2.1:feat:grappler": "Grappler"}}
+
+    def note_msgs(notes, reason=REASON):
+        b = body()
+        b["next_choices"][0]["reason"] = reason
+        return [m.why for m in GP.structure({**f, "notes": notes}, out_of(b)) if "player's note" in m.why]
+
+    assert note_msgs([]) == []
+    assert note_msgs([(key, "planned at 8: Ability Score Improvement, Wisdom")]) == []         # followed
+    assert note_msgs([(key, "planned at 8: Grappler")]) == \
+        ["the player's note says 'planned at 8: Grappler': follow it, or say in the reason why not"]
+    assert note_msgs([(key, "planned at 8: Grappler")], reason="Against the player's note: Grappler needs Str 13.") == []

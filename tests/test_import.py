@@ -382,3 +382,34 @@ def test_a_spell_from_another_edition_is_an_edition_note():
     d = load(WREN / "character.yaml").data
     r0 = resolve(CharacterFile.model_validate(d), rules)
     assert not [x for x in r0.edition_notes if x.startswith("spell ")]      # fixture spells: no edition
+
+
+# ---------------------------------------------------------------- 3c step 5: --accept
+def test_accept_needs_the_sign_off_and_every_blocking_row_answered(tmp_path):
+    from dnd_doc_builder.importer.accept import AcceptRefused, accept
+    from dnd_doc_builder.importer.review import apply_corrections
+    imp, dest = tmp_path / "import", tmp_path / "characters" / "wren-example"
+    imp.mkdir()
+    cand = load(FIX / "characters" / "wren-example" / "character.yaml").data
+    ans = {}
+    applied = apply_corrections(ans, {"corrections": [{"at": "notes", "index": 99, "by": "sahib", "date": "2026-11-27",
+                                                       "value": {"about": "fixture:class:warden", "text": "a plan",
+                                                                 "by": "player"}}]})
+    assert ans["notes"] == [{"about": "fixture:class:warden", "text": "a plan", "by": "player"}] and applied
+    cand["notes"] = ans["notes"]
+    (imp / "candidate.yaml").write_bytes(dump(cand).encode("utf-8"))
+    rows = [{"path": "equipment[3]", "flags": ["unresolved id"], "correction": ""}, {"path": "name", "flags": []}]
+    (imp / "provenance.yaml").write_bytes(dump({"rows": rows}).encode("utf-8"))
+    with pytest.raises(AcceptRefused, match="not signed off"):
+        accept("wren-example", imp, dest, log=lambda *a: None)
+    (imp / "corrections.yaml").write_bytes(dump({"signed_off": {"by": "sahib", "date": "2026-11-27"}}).encode("utf-8"))
+    with pytest.raises(AcceptRefused, match=r"equipment\[3\] \(unresolved id\)"):
+        accept("wren-example", imp, dest, log=lambda *a: None)
+    rows[0]["correction"] = "accepted as it is (sahib, 2026-11-27)"
+    (imp / "provenance.yaml").write_bytes(dump({"rows": rows}).encode("utf-8"))
+    accept("wren-example", imp, dest, log=lambda *a: None)
+    assert load(dest / "character.yaml").data["notes"][0]["text"] == "a plan"
+    assert (dest / "v2" / "_doc.yaml").exists() and (dest / "official.yaml").exists()
+    assert load(imp / "accepted.yaml").data["signed_off"]["by"] == "sahib"
+    with pytest.raises(AcceptRefused, match="never overwritten"):
+        accept("wren-example", imp, dest, log=lambda *a: None)

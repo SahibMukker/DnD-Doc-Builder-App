@@ -348,6 +348,17 @@ class SecretItem(Model):
     api: bool = Field(default=False, description="The owner's opt-in: true sends it to the API like the rest")
 
 
+class PlayerNote(Model):
+    """A player's note about a rules item or a choice (3c): never resolved as rules. It goes in packs
+    under the usual consent and secret rules, and the playbook's next_choices follows a note about a
+    choice unless its reason says why not."""
+    about: str = Field(min_length=1, description="What it's about: a rules_id or a choice key "
+                                                 "(srd-5.2.1:subclass:draconic-sorcery/elemental-affinity/damage-type)")
+    text: str = Field(min_length=1, description="The note, in the player's words")
+    by: str = Field(min_length=1, description='Whose note it is: "player", or who recorded it')
+    date: str | None = Field(default=None, pattern=r"^\d{4}-\d{2}-\d{2}$", description="YYYY-MM-DD")
+
+
 class CharacterFile(Model):
     """character.yaml."""
     name: str = Field(description="The character's full name")
@@ -389,6 +400,8 @@ class CharacterFile(Model):
     story: Story | None = None
     play_intent: PlayIntent | None = Field(default=None, description="How the player wants the character played")
     secret: list[SecretItem] = Field(default=[], description="Fields left out of every pack (the party doesn't know them)")
+    notes: list[PlayerNote] = Field(default=[], description="The player's notes about rules items and choices "
+                                                            "(plans, not rules)")
     vars: dict[str, Union[int, float, str]] = {}
 
     @field_validator("classes")

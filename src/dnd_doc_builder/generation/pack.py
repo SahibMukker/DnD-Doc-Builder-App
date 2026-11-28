@@ -133,6 +133,8 @@ def write(pack: Pack, out_dir=PACKS) -> Path:
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     p = out_dir / (re.sub(r"[^A-Za-z0-9.@-]+", "_", pack.target) + ".json")
+    from ..paths import guard_write
+    guard_write(p, real=not pack.shareable)
     p.write_text(pack.to_json(), encoding="utf-8", newline="\n")
     return p
 
@@ -407,6 +409,12 @@ def _load_uncached(subject: Subject):
 CHOICE_LEVELS = 2
 
 
+def player_notes_on(char_data: dict, coming: list) -> list:
+    """The player's notes (already consent-filtered, secrets held back) about a coming choice."""
+    keys = {x["key"] for x in coming}
+    return [n for n in char_data.get("notes") or [] if isinstance(n, dict) and n.get("about") in keys]
+
+
 def next_choices(c, rules, level: int, n: int = CHOICE_LEVELS) -> list:
     """The choices first opened at the character's next `n` choice levels (as `characters choices
     --level L` lists them), with every allowed option as a rules entry: [{level, key, label, choose,
@@ -591,6 +599,10 @@ def character_layer(subject: Subject, consents=None, with_playbook: bool = True)
         f"# Choices at the next {CHOICE_LEVELS} choice levels, with every allowed option (build paths name only "
         "these)\n" + (dump(coming) if coming else "(none)\n"),
     ]
+    planned = player_notes_on(char_data, coming)
+    if planned:                                    # 3c: only when a note is about a coming choice (no drift otherwise)
+        parts.append("# The player's notes about these choices (character.yaml notes): next_choices follows each "
+                     "one; if it doesn't, its reason says why not\n" + dump(planned))
     if camp_data is not None:
         parts.append(f"# The campaign ({camp.name}; DM's text, consented)\n" + dump(camp_data))
         mates = party_members(subject, camp_data, reg)

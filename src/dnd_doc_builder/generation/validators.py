@@ -1070,7 +1070,8 @@ def v5(ctx, out: GenOutput) -> list:
         return [Message("V5", "build", "not run", "the character has no base layouts (no named slots to place the "
                                                   "piece in) and no --swap file", "warning")]
     blocks = M.to_section(out, ctx.spec)
-    with tempfile.TemporaryDirectory() as d:
+    from ..paths import cache_tempdir
+    with cache_tempdir("v5-") as d:
         folder = Path(d) / ctx.subject.slug
         shutil.copytree(ctx.subject.folder, folder)
         try:

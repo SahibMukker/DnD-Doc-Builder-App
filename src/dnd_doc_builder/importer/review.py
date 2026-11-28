@@ -69,8 +69,10 @@ def apply_corrections(ans: dict, corr: dict) -> list[tuple[str, str]]:
             continue
         at = c.get("at", "")
         node = ans
-        for part in [p for p in at.split(".") if p]:
-            node = node.setdefault(part, {}) if isinstance(node, dict) else node
+        parts = [p for p in at.split(".") if p]
+        for i_, part in enumerate(parts):              # a list made where an index is given (notes[99] on none yet)
+            empty = [] if "index" in c and i_ == len(parts) - 1 else {}
+            node = node.setdefault(part, empty) if isinstance(node, dict) else node
         if "index" in c and isinstance(node, list):
             i = int(c["index"])
             if c.get("value") is None and i < len(node):
@@ -105,7 +107,8 @@ def cross_check(cand: dict, form: dict, rules, plan) -> list:
     from .build import Row
     c1b = resources_dir() / "content-1b"
     rows = []
-    with tempfile.TemporaryDirectory() as d:
+    from ..paths import cache_tempdir
+    with cache_tempdir("import-") as d:
         folder = Path(d) / "x"
         folder.mkdir()
         (folder / "character.yaml").write_bytes(dump(cand).encode("utf-8"))
@@ -153,7 +156,7 @@ def write_outputs(folder, slug, plan, cand, res, rows, gated, calls, ev, ans, co
         {"area": r.area, "path": r.path, "value": r.value, "source": r.source, "quote": r.quote,
          "quote_text": getattr(getattr(r, "_sourced", None), "quote", ""),
          "confidence": getattr(getattr(r, "_sourced", None), "confidence", ""), "resolver": r.resolver,
-         "flags": r.flags, "note": r.note} for r in rows]}).encode("utf-8"))
+         "flags": r.flags, "note": r.note, "correction": getattr(r, "correction", "")} for r in rows]}).encode("utf-8"))
     (folder / "gate.yaml").write_bytes(dump({"pages": [
         {"file": p.file, "page": p.page, "result": p.result, "lines_removed": p.lines_removed,
          "sha256": p.sha256, "filled_widgets": p.widgets, "image": p.image} for p in gated],

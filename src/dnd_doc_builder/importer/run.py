@@ -152,6 +152,11 @@ def run_import(slug: str, plan_path, client, log=print, areas=None) -> Path:
     plan = load(Path(plan_path)).data
     campaign = plan.get("campaign")
     fixture = bool(plan.get("fixture"))                # an invented character: nothing real is sent
+    # the write guard (3c), before anything is read or sent: a real character's import is written only under .cache/
+    from ..paths import guard_write, is_real_character
+    guard_write(Path(plan.get("out") or OUT / slug),
+                real=any(is_real_character(path_of(f["path"])) for f in plan["files"])
+                or (plan.get("notes") is not None and is_real_character(path_of(plan["notes"]))))
     withheld = withheld_names(campaign, slug, fixture)
     forms_read = {}
     for f in plan["files"]:

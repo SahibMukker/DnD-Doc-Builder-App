@@ -1073,6 +1073,51 @@
       "title": "PlayIntent",
       "type": "object"
     },
+    "PlayerNote": {
+      "additionalProperties": false,
+      "description": "A player's note about a rules item or a choice (3c): never resolved as rules. It goes in packs\nunder the usual consent and secret rules, and the playbook's next_choices follows a note about a\nchoice unless its reason says why not.",
+      "properties": {
+        "about": {
+          "description": "What it's about: a rules_id or a choice key (srd-5.2.1:subclass:draconic-sorcery/elemental-affinity/damage-type)",
+          "minLength": 1,
+          "title": "About",
+          "type": "string"
+        },
+        "text": {
+          "description": "The note, in the player's words",
+          "minLength": 1,
+          "title": "Text",
+          "type": "string"
+        },
+        "by": {
+          "description": "Whose note it is: \"player\", or who recorded it",
+          "minLength": 1,
+          "title": "By",
+          "type": "string"
+        },
+        "date": {
+          "anyOf": [
+            {
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "YYYY-MM-DD",
+          "title": "Date"
+        }
+      },
+      "required": [
+        "about",
+        "text",
+        "by"
+      ],
+      "title": "PlayerNote",
+      "type": "object"
+    },
     "Proficiencies": {
       "additionalProperties": false,
       "properties": {
@@ -2014,6 +2059,15 @@
         "$ref": "#/$defs/SecretItem"
       },
       "title": "Secret",
+      "type": "array"
+    },
+    "notes": {
+      "default": [],
+      "description": "The player's notes about rules items and choices (plans, not rules)",
+      "items": {
+        "$ref": "#/$defs/PlayerNote"
+      },
+      "title": "Notes",
       "type": "array"
     },
     "vars": {

@@ -117,6 +117,8 @@ def build_documents(folder, out_dir, docs=None, library_dirs=(), campaign_dirs=(
     draft          base layouts: placeholders for missing cards / empty slots instead of failing
     """
     check_no_python_content(folder)
+    from .paths import guard_write
+    guard_write(out_dir, folder)
     ch = Character(folder, library_dirs=library_dirs, campaign_dirs=campaign_dirs)
     from .characters.layouts import context_for, uses_base
     if uses_base(folder):

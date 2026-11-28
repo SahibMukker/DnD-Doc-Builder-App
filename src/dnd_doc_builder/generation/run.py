@@ -127,6 +127,8 @@ def retry_diff(attempts, kind: Kind = SECTION) -> str:
 
 def write_failed(pack, attempts, failed_dir=None) -> Path:
     failed_dir = Path(failed_dir or FAILED)
+    from ..paths import guard_write
+    guard_write(failed_dir, real=not pack.shareable)
     failed_dir.mkdir(parents=True, exist_ok=True)
     stamp = time.strftime("%Y%m%dT%H%M%SZ", time.gmtime())
     p = failed_dir / f"{stamp}-{re.sub(r'[^A-Za-z0-9.@-]+', '_', pack.target)}.json"

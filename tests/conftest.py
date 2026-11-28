@@ -89,7 +89,10 @@ def _guard_sockets():
     socket.getaddrinfo = getaddrinfo
 
 
+@pytest.hookimpl(tryfirst=True)
 def pytest_configure(config):
+    if not config.option.basetemp:          # 3c write guard: tmp_path is under .cache/ (gitignored)
+        config.option.basetemp = str(REPO / ".cache" / "pytest-tmp")
     if live_selected(config):
         return
     _guard_sockets()

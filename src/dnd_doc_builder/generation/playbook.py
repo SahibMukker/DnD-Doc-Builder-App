@@ -190,7 +190,9 @@ def facts(subject) -> dict:
             "concentration_now": [n for n, e in CK.concentration_spells(c, r, rules) if e.level > 0],
             "options": {g["gain"]: [o["name"] for o in g.get("options", [])] for g in (nxt or {}).get("gains", [])
                         if g.get("options")},
-            "gains": [g["gain"] for g in (nxt or {}).get("gains", [])]}
+            "gains": [g["gain"] for g in (nxt or {}).get("gains", [])],
+            "notes": [(n["about"], n["text"]) for n in P.player_notes_on(P.hold_back_secrets(d)[0], coming)],
+            "option_names": {o["rules_id"]: o["name"] for x in coming for o in x["options"] if "rules_id" in o}}
 
 
 def _norm(s: str) -> str:
@@ -238,6 +240,14 @@ def structure(f: dict, out: PlaybookOut) -> list:
                                                                      "pick is an option's rules_id"))
         if len(nc.picks) != choose:
             msgs.append(Message("V4", f"{loc}.picks", f"{len(nc.picks)} pick(s)", f"that choice takes {choose}"))
+        for about, text in f.get("notes", []):      # 3c: a player's note about this choice
+            if about != nc.choice:
+                continue
+            names = [_norm(f.get("option_names", {}).get(p_, p_.rsplit("/", 1)[-1].replace("-", " ")))
+                     for p_ in nc.picks]
+            if not any(n_ and n_ in _norm(text) for n_ in names) and "note" not in _norm(nc.reason):
+                msgs.append(Message("V4", f"{loc}.picks", ", ".join(nc.picks),
+                                    f"the player's note says {text!r}: follow it, or say in the reason why not"))
     for lv, k in sorted(set(want) - seen):
         msgs.append(Message("V4", "next_choices", f"level {lv} {k!r} missing", "one entry for each choice the pack lists "
                                                                              "at the next choice levels"))

@@ -17,7 +17,7 @@ from ..characters.models import ABILITIES
 from ..rules.loader import norm_name
 
 FLAGS = ("conflict", "open choice", "unresolved id", "mixed edition", "pending ruling", "unverified quote",
-         "low confidence", "text-only", "proposed pick", "secret", "cross-check")
+         "low confidence", "text-only", "proposed pick", "proposed (D19)", "secret", "cross-check")
 
 
 @dataclass
@@ -174,12 +174,12 @@ def draft(ans, rules):
     from ..characters.models import CharacterFile
     from ..characters.resolve import resolve
     d, r, missing, unknown, picks = plan(ans, rules)
-    for a in ("details", "story", "vars", "companions", "money", "equipment", "rulings", "play_intent", "secret"):
+    for a in ("details", "story", "vars", "companions", "money", "equipment", "rulings", "play_intent", "secret", "notes"):
         if ans.get(a):
             d[a] = copy.deepcopy(ans[a])
     from ..characters.create import _ac
     out = ordered(derive(d, r, rules, picks, hp=ans.get("hp") if isinstance(ans.get("hp"), dict) else None))
-    for a in ("equipment", "play_intent", "secret"):
+    for a in ("equipment", "play_intent", "secret", "notes"):
         if ans.get(a):
             out[a] = copy.deepcopy(ans[a])
     if ans.get("equipment") is not None:               # the sheet's gear, not the starting picks: AC from it

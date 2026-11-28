@@ -118,7 +118,9 @@ def add_parsers(sub):
     _layer_args(sp)
     sp = csub.add_parser("import", help="read a character's existing PDFs into a candidate and a review sheet (3c)")
     sp.add_argument("slug")
-    sp.add_argument("--plan", required=True, help="the import plan (YAML: files, readers, pages per area, notes)")
+    sp.add_argument("--plan", help="the import plan (YAML: files, readers, pages per area, notes)")
+    sp.add_argument("--accept", action="store_true",
+                    help="copy the signed-off candidate into content-1b/characters/<slug>/ (D4; nothing is sent)")
     sp.add_argument("--mode", choices=("live", "record", "replay"), default=None,
                     help="live (default), record, or replay (the recorded replies: no new calls)")
     sp.add_argument("--cap", type=float, default=None, metavar="USD")
@@ -172,7 +174,18 @@ def cmd_import(a):
     .cache/import/<slug>/; nothing else is written (D4)."""
     from ..generation.client import CapExceeded, Client, GenerationError
     from ..generation.consent import ConsentError
-    from ..importer.run import run_import
+    from ..importer.run import OUT, run_import
+    if a.accept:
+        from ..importer.accept import AcceptRefused, accept
+        try:
+            accept(a.slug, OUT / a.slug)
+        except (AcceptRefused, ValueError) as e:
+            print(f"error: {e}")
+            return 1
+        return 0
+    if not a.plan:
+        print("error: --plan is required (or --accept)")
+        return 1
     try:
         client = Client("characters import", mode=a.mode, cap=a.cap)
         run_import(a.slug, a.plan, client, areas=set(a.areas) if a.areas else None)
