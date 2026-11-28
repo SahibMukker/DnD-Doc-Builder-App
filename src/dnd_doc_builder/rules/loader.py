@@ -286,7 +286,11 @@ def _check_entry(e: Entry, layer: Layer, sources: dict, where: str, problems: li
             if bad:
                 problems.append(f"{where}: {e.kind} {e.id}: page {bad[0]} is past the PDF's {ds.pdf_pages} pages")
     elif not src.shippable and e.verified is None:
-        problems.append(f"{where}: {e.kind} {e.id}: a private entry says how it was verified (verified: memory | book)")
+        problems.append(f"{where}: {e.kind} {e.id}: a private entry says how it was verified "
+                        f"(verified: memory | book | document)")
+    if e.verified == "document" and (src.paged or not e.ref):
+        problems.append(f"{where}: {e.kind} {e.id}: verified: document is for an unpaged source checked against the "
+                        f"written document its `ref` names (a book's pages: verified: book)")
 
 
 def private_datasets(layer: Layer, sources: dict, problems: list) -> dict:

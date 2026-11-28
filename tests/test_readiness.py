@@ -5,6 +5,8 @@ from __future__ import annotations
 
 import shutil
 
+import pytest
+
 from dnd_doc_builder.cli import main
 from dnd_doc_builder.content_yaml import dump, load
 from dnd_doc_builder.generation import pack as P
@@ -55,6 +57,7 @@ def test_a_pending_ruling_holds_the_playbook_and_the_sections_before_any_call(wr
     assert "non-draft builds also wait for 1 ruling(s)" in out and "draft builds: allowed (2 ruling(s) pending)" in out
 
 
+@pytest.mark.slow  # 3c: moved out of the quick suite (its budget); the full suite runs it
 def test_a_ruling_that_only_explains_a_stored_value_holds_only_the_non_draft_build(wren, capsys):
     edit(wren, lambda d: d.__setitem__("rulings", [BUILD_ONLY]))
     lines, ready = G.report(subject(wren))
@@ -62,6 +65,7 @@ def test_a_ruling_that_only_explains_a_stored_value_holds_only_the_non_draft_bui
     assert G.refuse_unless_ready(subject(wren), "playbook") is None
 
 
+@pytest.mark.slow  # 3c: moved out of the quick suite (its budget); the full suite runs it
 def test_a_verified_memory_entry_the_pack_uses_holds_the_playbook(wren, tmp_path):
     rules = tmp_path / "rules"
     shutil.copytree(FIX / "rules", rules)
@@ -76,6 +80,7 @@ def test_a_verified_memory_entry_the_pack_uses_holds_the_playbook(wren, tmp_path
     assert "Spark is verified: memory" in ws[0].text
 
 
+@pytest.mark.slow  # 3c: moved out of the quick suite (its budget); the full suite runs it
 def test_a_proposed_story_or_intent_holds_the_playbook(wren):
     def propose(d):
         d["story"]["status"] = "proposed"

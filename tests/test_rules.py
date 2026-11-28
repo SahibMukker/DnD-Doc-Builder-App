@@ -134,6 +134,8 @@ def test_same_id_in_another_kind_is_fine(tmp_path):
     write(tmp_path / "p", "a.yaml", spell())
     write(tmp_path / "p", "b.yaml", {"id": "glimmer", "kind": "condition", "name": "Glimmered",
                                      "source": "homebrew-sallow", "ref": "notes", "verified": "memory", "text": ["x"]})
+    write(tmp_path / "p", "c.yaml", {"id": "gleam", "kind": "condition", "name": "Gleaming",   # 3c: checked
+                                     "source": "homebrew-sallow", "ref": "notes", "verified": "document", "text": ["x"]})
     assert problems(private=[tmp_path / "p"]) == []
 
 
@@ -143,7 +145,8 @@ def test_same_id_in_another_kind_is_fine(tmp_path):
     ({"text": ["level {{level}}"]}, "can't contain {{ }} templates"),
     ({"higher_level": "*oops"}, "unmatched *"),
     ({"source": "phb-2099"}, "isn't in sources.yaml"),
-    ({"verified": None}, "verified: memory | book"),
+    ({"verified": None}, "verified: memory | book | document"),
+    ({"verified": "document"}, "verified: document is for an unpaged source"),     # 3c: a paged source
     ({"page": None}, "give page or pages"),
     ({"pages": [3, 4]}, "exactly one of page / pages"),
     ({"ref": "notes"}, "`ref` is for unpaged sources"),

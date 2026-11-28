@@ -186,7 +186,8 @@ class Entry(Model):
     page: int | None = Field(default=None, ge=1)
     pages: list[Annotated[int, Field(ge=1)]] | None = None
     edition: Edition | None = None
-    verified: Literal["memory", "book"] | None = None
+    verified: Literal["memory", "book", "document"] | None = None   # document (3c): an unpaged source checked
+                                                                    # against the written document its `ref` names
     ref: str | None = Field(default=None, min_length=1)   # unpaged sources: where it's written down
     text: list[TextItem] = []
     replaces: str | None = Field(default=None, pattern=r"^[a-z0-9]+([-.][a-z0-9]+)*:[a-z0-9]+(-[a-z0-9]+)*$")

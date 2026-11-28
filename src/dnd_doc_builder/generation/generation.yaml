@@ -39,7 +39,7 @@ tasks:
     retries: 1
   playbook:                      # D16: the character's decisions, written before its sections
     model: claude-sonnet-5-5
-    max_tokens: 32000            # 3c: 16000 ran out (15,134 thinking tokens) on Elias's 3c playbook
+    max_tokens: 48000            # 3c: 16000 ran out (15,134 thinking), then 32000 (27,501 thinking) on the regression
     effort: high
     thinking: adaptive
     retries: 1

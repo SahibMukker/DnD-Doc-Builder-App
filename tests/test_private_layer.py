@@ -39,5 +39,5 @@ def test_the_sallow_campaign_layer(content_1b):
     rules = load_rules(campaign=content_1b / "campaigns" / "sallow")
     mark, compass = rules.get("boon", "defender-mark"), rules.get("gear", "defenders-compass")
     for e in (mark, compass):
-        assert e.source == "homebrew-sallow" and e.page_list == [] and e.ref and e.verified == "memory"
+        assert e.source == "homebrew-sallow" and e.page_list == [] and e.ref and e.verified == "document"   # 3c
     assert mark.uses.count == 1 and mark.uses.recharge == "long"

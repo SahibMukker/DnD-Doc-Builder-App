@@ -123,7 +123,7 @@ def _read(p: Path) -> str:
 
 
 def checklist(n) -> list[tuple[str, str, str, str]]:
-    """(#, item, result, evidence) for the ten items; '(you)' where only Sahib can judge."""
+    """(#, item, result, evidence) for the eleven items; '(you)' where only Sahib can judge."""
     from dnd_doc_builder.characters.playbook import lines
     from dnd_doc_builder.generation import pack as P
     from dnd_doc_builder.generation import playbook as GP
@@ -183,6 +183,17 @@ def checklist(n) -> list[tuple[str, str, str, str]]:
     v7 = re.findall(r"(\d+) finding\(s\)", _read(logs(n) / "v7.log"))
     out.append(("10", "V7 with 0 real findings", (f"{v7[-1]} finding(s) (mechanical); real or weak (you)" if v7 else "not run"),
                 "see the V7 log below"))
+    # 11 (3c step 8): a party combo from the campaign's party notes (a member whose note names Revivify): the
+    # playbook plans it with that member. Names are read from campaign.yaml at run time (privacy scan).
+    from dnd_doc_builder.paths import resources_dir
+    camp = load(resources_dir() / "content-1b" / "campaigns" / "sallow" / "campaign.yaml").data or {}
+    combo = [m["character"] for m in camp.get("party") or [] if "revivify" in _norm(m.get("note") or "")
+             and m.get("character") != "Elias Lumeri"]
+    hits = [f"{k}: {t}" for k, t in fields.items() if "revivify" in _norm(t) and any(_norm(c) in _norm(t) or
+            _norm(c) in _norm(fields.get(k.rsplit(".", 1)[0] + ".with", "")) for c in combo)]
+    out.append(("11", "the Revivify combo with the party member whose companion dies at 0 HP (party notes)",
+                ("pass (mechanical)" if hits else "not planned" if combo else "no such note") + "; quality (you)",
+                "; ".join(hits) or f"members with the note: {combo or 'none'}"))
     return out
 
 
