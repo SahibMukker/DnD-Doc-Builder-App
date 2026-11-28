@@ -11,7 +11,9 @@ PRIVATE_ENTRIES = {
     ("feat", "war-caster"): "phb-2024", ("spell", "toll-the-dead"): "phb-2024",
     ("spell", "word-of-radiance"): "phb-2024", ("species", "variant-human"): "phb-2014",
     ("background", "outlander"): "phb-2014", ("background", "haunted-one"): "vrgr",
-    ("subclass", "drakewarden"): "ftod", ("spell", "frostbite"): "xge"}     # Frostbite: 3c step 4 (verified: memory)
+    ("subclass", "drakewarden"): "ftod", ("spell", "frostbite"): "xge"}     # Frostbite: 3c step 4
+# 3c step 7: checked against the printed books (page_basis: printed, checked_by)
+CHECKED_IN_PRINT = {("subclass", "drakewarden"), ("background", "haunted-one"), ("spell", "frostbite")}
 
 
 def test_the_private_layer_has_exactly_the_eleven_stubs(private_rules):
@@ -22,8 +24,8 @@ def test_the_private_layer_has_exactly_the_eleven_stubs(private_rules):
         if x.layer.name == "private":
             e = x.entry
             assert e.verified in ("memory", "book") and not rules.sources[e.source].shippable, k
-            if rules.edition(e) == "2014":
-                assert e.verified == "memory", k              # no 2014 book here to check against
+            if rules.edition(e) == "2014":                   # no 2014 PDF here: memory, or book once Sahib
+                assert e.verified == ("book" if k in CHECKED_IN_PRINT else "memory"), k   # checked his copy
     assert rules.get("subclass", "drakewarden").parent == "ranger"
 
 

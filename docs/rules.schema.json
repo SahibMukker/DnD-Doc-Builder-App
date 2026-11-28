@@ -3223,7 +3223,7 @@
     },
     "PrivateDataset": {
       "additionalProperties": false,
-      "description": "<private layer>/<source>/_dataset.yaml: what a private source's `page` numbers count.\npage_basis: pdf_index  the PDF page index (1-based) of the copy named here; printed page =\n                       index - page_offset. tools/check_private writes it (phb-2024: offset 3)\npage_basis: printed    the book's printed page numbers (no PDF copy here): allowed only while\n                       every entry from the source is `verified: memory`",
+      "description": "<private layer>/<source>/_dataset.yaml: what a private source's `page` numbers count.\npage_basis: pdf_index  the PDF page index (1-based) of the copy named here; printed page =\n                       index - page_offset. tools/check_private writes it (phb-2024: offset 3)\npage_basis: printed    the book's printed page numbers (no PDF copy here): its entries are\n                       `verified: memory`, or `verified: book` once a person has checked them\n                       against the printed book (`checked_by` and `checked_on` say who and when; 3c)",
       "properties": {
         "source": {
           "title": "Source",
@@ -3286,6 +3286,32 @@
           ],
           "default": null,
           "title": "Pdf Pages"
+        },
+        "checked_by": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Checked By"
+        },
+        "checked_on": {
+          "anyOf": [
+            {
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Checked On"
         },
         "note": {
           "anyOf": [

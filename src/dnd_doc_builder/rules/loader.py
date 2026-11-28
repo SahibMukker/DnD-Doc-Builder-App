@@ -315,7 +315,8 @@ def private_datasets(layer: Layer, sources: dict, problems: list) -> dict:
 def check_page_basis(layer: Layer, located: list, sources: dict, problems: list):
     """Page numbers of private paged sources (RULES_FORMAT.md, "Page basis"): a `verified: book`
     entry cites the PDF page index of the copy its source's _dataset.yaml names (page_basis:
-    pdf_index), inside that PDF; a source on printed pages (page_basis: printed) has only
+    pdf_index), inside that PDF, or the printed pages of a book a person checked it against
+    (page_basis: printed with checked_by / checked_on); otherwise a source on printed pages has only
     `verified: memory` entries."""
     datasets = private_datasets(layer, sources, problems)
     for x in located:
@@ -324,12 +325,13 @@ def check_page_basis(layer: Layer, located: list, sources: dict, problems: list)
         if src is None or src.shippable or not src.paged:
             continue
         ds, dpath = datasets.get(e.source, (None, None))
-        if e.verified == "book" and (ds is None or ds.page_basis != "pdf_index"):
+        if e.verified == "book" and ds is None:
             problems.append(f"{x.where}: {e.kind} {e.id}: verified: book needs {e.source}/_dataset.yaml with "
-                            f"page_basis: pdf_index (its pages are the PDF copy's)")
-        if ds is not None and ds.page_basis == "printed" and e.verified != "memory":
+                            f"page_basis: pdf_index (its pages are the PDF copy's), or printed with checked_by")
+        if ds is not None and ds.page_basis == "printed" and e.verified != "memory" and ds.checked_by is None:
             problems.append(f"{x.where}: {e.kind} {e.id}: {e.source} is on printed pages (page_basis: printed, "
-                            f"{dpath}); only verified: memory entries can cite them")
+                            f"{dpath}) and nobody has checked the book (checked_by): only verified: memory "
+                            f"entries can cite them")
         if ds is not None and ds.page_basis == "pdf_index" and ds.pdf_pages:
             bad = [p for p in e.page_list if p > ds.pdf_pages]
             if bad:

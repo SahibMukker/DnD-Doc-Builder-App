@@ -225,7 +225,7 @@ def test_smoke_ranger_drakewarden_human_outlander(private_rules):
         "srd-5.2.1:class:ranger/fighting-style/fighting-style": 1,
         "srd-5.2.1:class:ranger/ability-score-improvement/feat@4": 1,
         "srd-5.2.1:class:ranger/spellcasting/prepared": 5,
-        "ftod:subclass:drakewarden/drake-companion/draconic-essence": 1,
+        "ftod:subclass:drakewarden/draconic-gift/grant-languages": 1,     # 3c book check: a choice
         "srd-5.2.1:species:human/skillful/grant-skills": 1,
         "srd-5.2.1:species:human/versatile/origin-feat": 1,
         "phb-2014:background:outlander/grant-tools": 1,
@@ -233,16 +233,31 @@ def test_smoke_ranger_drakewarden_human_outlander(private_rules):
         "core/languages": 2}
     asi = r.choice("srd-5.2.1:class:ranger/ability-score-improvement/feat@4")
     assert "srd-5.2.1:feat:boon-of-fate" not in asi.allowed and "srd-5.2.1:feat:archery" in asi.allowed
-    assert "thaumaturgy" in r.cantrips and "draconic" in r.languages            # Draconic Gift
-    # Draconic, or another language if the character already knows it (picked under core/languages)
-    c = CharacterFile.model_validate({
-        "name": "Smoke", "classes": [{"class": "Ranger", "level": 4, "hit_die": 10}],
-        "abilities": {a: 12 for a in ("str", "dex", "con", "int", "wis", "cha")}, "ac": {"value": 10},
-        "build": {"class": "srd-5.2.1:class:ranger", "subclass": "ftod:subclass:drakewarden",
-                  "species": "srd-5.2.1:species:human", "background": "phb-2014:background:outlander"},
-        "choices": {"core/languages": {"pick": ["srd-5.2.1:language:draconic", "srd-5.2.1:language:elvish"], "level": 1}}})
-    r2 = resolve(c, load_rules(private=[private_rules]), check_fields=False)
-    gift = r2.choice("ftod:subclass:drakewarden/draconic-gift/grant-languages")
+    assert "thaumaturgy" in r.cantrips                                          # Draconic Gift
+    # 3c: the drake's essence is chosen at each summon (per_use), so it's never an open choice
+    assert not any(k.endswith("draconic-essence") for k in (c.key for c in r.choices))
+
+
+def test_a_language_grant_with_a_default_grants_it_unless_known_then_asks(tmp_path):
+    """Choose.default ("you learn Draconic, or another language of your choice if you already know it"),
+    on an invented feature (the Drakewarden stub that used it is a plain choice since the 3c book check)."""
+    import shutil
+    from dnd_doc_builder.content_yaml import dump, load
+    fix = Path(__file__).resolve().parent / "fixtures"
+    rules_dir = tmp_path / "rules"
+    shutil.copytree(fix / "rules", rules_dir)
+    sp = rules_dir / "subclasses" / "lantern-path.yaml"
+    d = load(sp).data
+    d["features"][0]["grants"] = {"languages": [{"choose": 1, "from": ["draconic", "elvish", "dwarvish"],
+                                                 "default": "draconic"}]}
+    sp.write_bytes(dump(d).encode("utf-8"))
+    wren = load(fix / "characters" / "wren-example" / "character.yaml").data
+    rules = load_rules(private=[rules_dir])
+    r = resolve(CharacterFile.model_validate(wren), rules, check_fields=False)
+    assert "draconic" in r.languages and not any(c.key.endswith("keepers-watch/grant-languages") for c in r.open)
+    wren["choices"]["core/languages"]["pick"][0] = "srd-5.2.1:language:draconic"
+    r2 = resolve(CharacterFile.model_validate(wren), rules, check_fields=False)
+    gift = r2.choice("fixture:subclass:lantern-path/keepers-watch/grant-languages")
     assert gift.is_open and gift.note == "draconic is already known" and "srd-5.2.1:language:draconic" not in gift.allowed
 
 

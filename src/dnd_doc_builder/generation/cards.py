@@ -87,6 +87,17 @@ def library_section_check(rules, rules_id: str):
     return check
 
 
+def refuse_live_library_write(mode: str, dest: Path, write: bool) -> None:
+    """3c: a text written into the committed library must replay from its stored request (the replay tests
+    and `claude status` read it), and only --mode record saves one. So `--write` there in live mode is
+    refused before any call; the private library takes any mode."""
+    from ..paths import _under
+    from .client import GenerationError
+    if write and mode == "live" and _under(Path(dest).resolve(), LIBRARY):
+        raise GenerationError(f"{dest}: --write into the committed library needs --mode record (a live run saves "
+                              f"no replay, and every committed card replays from its stored request)")
+
+
 def guide_destination(rules_id: str, shareable: bool, write: bool) -> Path:
     name = rules_id.split(":")[2]
     if not write:

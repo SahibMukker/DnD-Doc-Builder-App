@@ -131,6 +131,8 @@ def libs(monkeypatch, tmp_path):
     monkeypatch.setattr(K, "CACHE", tmp_path / "cards")
     library_before_3c_cards(tmp_path / "library", monkeypatch)
     monkeypatch.setattr(R, "FAILED", tmp_path / "failed")
+    from dnd_doc_builder.generation.replay import Store            # record mode saves its replays here, not tests/
+    monkeypatch.setattr(Store.__init__, "__defaults__", (tmp_path / "replays", tmp_path / "replays-private"))
     return tmp_path
 
 
@@ -143,7 +145,7 @@ def test_the_recorded_replies_are_the_four_cards():
 
 @pytest.mark.slow  # 3c: moved out of the quick suite (its budget); the full suite runs it
 def test_the_recorded_cards_write_every_missing_card_and_each_passes_check_library(libs, capsys):
-    assert main(["claude", "cards", "--missing", str(ANSWERS), "--mode", "live", "--write"]) == 0
+    assert main(["claude", "cards", "--missing", str(ANSWERS), "--mode", "record", "--write"]) == 0
     assert "5 of 5 card(s) written" in capsys.readouterr().out
     spells = load(libs / "library" / "spells.yaml").data
     feats = load(libs / "library" / "features" / "feats.yaml").data

@@ -153,6 +153,7 @@ def _one_card(client, rules, priv, rules_id, write, note_args):
     shareable = P.entry_pack(rules, rules_id, slot).shareable
     notes = N.update(N.of_file(K.destination(rules_id, shareable, rules, True), rules_id), **note_args)
     pk = P.entry_pack(rules, rules_id, slot).with_notes(notes)
+    K.refuse_live_library_write(client.mode, K.destination(rules_id, pk.shareable, rules, write), write)
     ctx = entry_context(rules, pk)
     ctx.card_check = (K.spell_card_check if spell else K.card_check)(rules, rules_id, priv)
     g = generate(client, pk, ctx)
@@ -271,6 +272,7 @@ def cmd_library_guide(a):
     ctx = entry_context(rules, pk)
     ctx.card_check = K.library_section_check(rules, a.rules_id)
     client = Client("claude library-guide", mode=a.mode, cap=a.cap)
+    K.refuse_live_library_write(client.mode, K.guide_destination(a.rules_id, pk.shareable, a.write), a.write)
     ctx.claim_check = V6.checker(client, pk, lambda out: M.to_library_section(out, rules, a.rules_id)["blocks"])
     g = generate(client, pk, ctx)
     data = K.stamp(M.to_library_section(g.output, rules, a.rules_id), rules, g.output.grounded_in,
@@ -323,6 +325,8 @@ def cmd_playbook(a):
     if c.play_intent is not None and c.play_intent.status != "approved":
         raise GenerationError(f"{subj.slug}: play_intent is {c.play_intent.status}: the player confirms it first "
                               f"(set status: approved), then the playbook is written from it (D19)")
+    from .readiness import refuse_unless_ready
+    refuse_unless_ready(subj, "playbook")                   # 3c step 7 (D21): before any call
     st = PBF.state_of(target, d, r, rules).state if target.exists() else "new"
     if a.write and not _confirm_replace("playbook", target, st, a.force):
         return 0
@@ -428,6 +432,8 @@ def cmd_guide(a):
         raise GenerationError(f"{subj.slug}: no base layouts (extends: base): --write needs named slots; a dry run "
                               f"(no --write) goes to --out")
     subj.swaps = _swaps(a)
+    from .readiness import refuse_unless_ready
+    refuse_unless_ready(subj, "sections")                   # 3c step 7 (D21): before any call
     *_, (d, c, rules, r, ch) = P.character_layer(subj, with_playbook=False)
     from ..characters.resolve import resolve
     res = resolve(c, rules, check_fields=False)
@@ -643,6 +649,15 @@ def run(fn, a):
         return 1
 
 
+def cmd_ready(a):
+    """3c step 7 (D21): what a character's playbook, sections and non-draft builds wait for. No call."""
+    from . import pack as P
+    from .readiness import report
+    lines, ready = report(P.locate(a.slug, a.characters))
+    print("\n".join(lines))
+    return 0 if ready else 1
+
+
 def add_parsers(sub):
     p = sub.add_parser("claude", help="the Claude layer: check | spend | pack | card | library-guide")
     csub = p.add_subparsers(dest="claude_command", required=True)
@@ -720,6 +735,11 @@ def add_parsers(sub):
     q.add_argument("--characters", action="append", default=[], metavar="DIR")
     _common(q)
     q.set_defaults(func=lambda a: run(cmd_guide, a))
+    q = csub.add_parser("ready", help="what a character's playbook, sections and non-draft builds wait for "
+                                      "(D21; no API call)")
+    q.add_argument("slug", help="a character slug or folder")
+    q.add_argument("--characters", action="append", default=[], metavar="DIR")
+    q.set_defaults(func=lambda a: run(cmd_ready, a))
     q = csub.add_parser("thin", help="the thin-entry report: entries too thin to ground advice on (no API call)")
     q.add_argument("subject", nargs="+", help="a character slug or folder, or rules_ids (an entry: all its parts)")
     q.add_argument("--characters", action="append", default=[], metavar="DIR")

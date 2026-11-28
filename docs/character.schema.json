@@ -1248,6 +1248,16 @@
           "default": null,
           "description": "When it was ruled (or asked, while pending): YYYY-MM-DD",
           "title": "Date"
+        },
+        "blocks": {
+          "default": "playbook",
+          "description": "While pending, what it holds back (D21, 3c): playbook (the default) holds the playbook, the sections and the non-draft builds; build only the non-draft builds (a ruling that explains how a stored value came about, or that changes a number the playbook doesn't plan on)",
+          "enum": [
+            "playbook",
+            "build"
+          ],
+          "title": "Blocks",
+          "type": "string"
         }
       },
       "required": [

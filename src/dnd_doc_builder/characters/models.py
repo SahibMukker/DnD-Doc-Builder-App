@@ -143,6 +143,11 @@ class Ruling(Model):
         default="settled", description="pending: asked, not answered yet (D21: draft builds only until it is settled)")
     date: str | None = Field(default=None, pattern=r"^\d{4}-\d{2}-\d{2}$",
                              description="When it was ruled (or asked, while pending): YYYY-MM-DD")
+    blocks: Literal["playbook", "build"] = Field(
+        default="playbook",
+        description="While pending, what it holds back (D21, 3c): playbook (the default) holds the playbook, the "
+                    "sections and the non-draft builds; build only the non-draft builds (a ruling that explains how "
+                    "a stored value came about, or that changes a number the playbook doesn't plan on)")
 
 
 class CompanionAttack(Model):

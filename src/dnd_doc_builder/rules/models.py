@@ -731,14 +731,17 @@ class PrivateDataset(Model):
     """<private layer>/<source>/_dataset.yaml: what a private source's `page` numbers count.
       page_basis: pdf_index  the PDF page index (1-based) of the copy named here; printed page =
                              index - page_offset. tools/check_private writes it (phb-2024: offset 3)
-      page_basis: printed    the book's printed page numbers (no PDF copy here): allowed only while
-                             every entry from the source is `verified: memory`"""
+      page_basis: printed    the book's printed page numbers (no PDF copy here): its entries are
+                             `verified: memory`, or `verified: book` once a person has checked them
+                             against the printed book (`checked_by` and `checked_on` say who and when; 3c)"""
     source: str
     page_basis: Literal["pdf_index", "printed"]
     page_offset: int | None = None
     pdf: str | None = None
     pdf_sha256: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$")
     pdf_pages: int | None = Field(default=None, ge=1)
+    checked_by: str | None = Field(default=None, min_length=1)
+    checked_on: str | None = Field(default=None, pattern=r"^\d{4}-\d{2}-\d{2}$")
     note: str | None = None
 
     @model_validator(mode="after")
@@ -747,6 +750,10 @@ class PrivateDataset(Model):
             raise ValueError("page_basis: pdf_index needs page_offset (printed page = PDF index - page_offset)")
         if self.page_basis == "printed" and (self.page_offset is not None or self.pdf or self.pdf_pages):
             raise ValueError("page_basis: printed has no PDF: no page_offset, pdf or pdf_pages")
+        if (self.checked_by is None) != (self.checked_on is None):
+            raise ValueError("give checked_by and checked_on together (who checked the printed book, and when)")
+        if self.checked_by is not None and self.page_basis != "printed":
+            raise ValueError("checked_by / checked_on are for page_basis: printed (a PDF copy is checked by tools/check_private)")
         return self
 
 

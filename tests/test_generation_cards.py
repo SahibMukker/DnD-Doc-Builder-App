@@ -36,6 +36,8 @@ def fake(monkeypatch, tmp_path):
     monkeypatch.setattr(K, "CACHE", tmp_path / "cards")
     monkeypatch.setattr(K, "LIBRARY", tmp_path / "library")
     monkeypatch.setattr(R, "FAILED", tmp_path / "failed")
+    from dnd_doc_builder.generation.replay import Store            # record mode saves its replays here, not tests/
+    monkeypatch.setattr(Store.__init__, "__defaults__", (tmp_path / "replays", tmp_path / "replays-private"))
     return f
 
 
@@ -55,21 +57,42 @@ def test_a_card_without_write_goes_to_the_cache_only(fake, tmp_path, capsys):
 
 
 def test_write_puts_it_in_the_library_in_level_order(fake, tmp_path):
-    assert main(["claude", "card", RID, "--mode", "live", "--write"]) == 0
+    assert main(["claude", "card", RID, "--mode", "record", "--write"]) == 0
     f = tmp_path / "library" / "features" / "sorcerer.yaml"
     data = load(f).data
     assert data["source"] == "Sorcerer" and [c["rules_id"] for c in data["features"]] == [RID]
     assert f.read_text(encoding="utf-8").startswith("# Library cards for SRD 5.2.1")
     fake.text = REPLY.replace("Keep a few points", "Keep some points")       # again: replaced, not added
-    assert main(["claude", "card", RID, "--mode", "live", "--write"]) == 0
+    assert main(["claude", "card", RID, "--mode", "record", "--write"]) == 0
     data = load(f).data
     assert len(data["features"]) == 1 and data["features"][0]["tip"].startswith("Keep some points")
+
+
+def test_write_into_the_committed_library_is_refused_in_live_mode_before_any_call(fake, tmp_path, capsys):
+    """3c: a live run saves no replay, and every committed card replays from its stored request."""
+    assert main(["claude", "card", RID, "--mode", "live", "--write"]) == 1
+    out = capsys.readouterr()
+    assert "needs --mode record" in out.out + out.err
+    assert fake.sent == [] and not (tmp_path / "library").exists()
+    assert main(["claude", "card", RID, "--mode", "record", "--write"]) == 0      # record: written, replay saved
+    assert (tmp_path / "library" / "features" / "sorcerer.yaml").exists() and list((tmp_path / "replays").glob("*.json"))
+
+
+def test_the_live_write_guard_leaves_the_private_library_and_the_cache_alone(tmp_path, monkeypatch):
+    import pytest as _p
+    from dnd_doc_builder.generation.client import GenerationError
+    monkeypatch.setattr(K, "LIBRARY", tmp_path / "library")
+    K.refuse_live_library_write("live", tmp_path / "private-library" / "features" / "x.yaml", True)
+    K.refuse_live_library_write("live", tmp_path / "library" / "features" / "x.yaml", False)    # not --write
+    K.refuse_live_library_write("record", tmp_path / "library" / "features" / "x.yaml", True)
+    with _p.raises(GenerationError, match="needs --mode record"):
+        K.refuse_live_library_write("live", tmp_path / "library" / "guide" / "x.yaml", True)
 
 
 def test_a_card_check_library_rejects_is_never_written(fake, tmp_path, monkeypatch, capsys):
     real = M.card_fields
     monkeypatch.setattr(M, "card_fields", lambda rules, rid: {**real(rules, rid), "src": "Sorcerer 9"})
-    assert main(["claude", "card", RID, "--mode", "live", "--write"]) == 1
+    assert main(["claude", "card", RID, "--mode", "record", "--write"]) == 1
     assert not (tmp_path / "library").exists() and not (tmp_path / "cards").exists()
     (failed,) = list((tmp_path / "failed").glob("*.json"))
     data = json.loads(failed.read_text(encoding="utf-8"))
