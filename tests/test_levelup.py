@@ -68,6 +68,18 @@ def test_levelling_up_writes_the_same_bytes_as_creating(tmp_path, rules):
     assert (up / "character.yaml").read_bytes() == (tmp_path / "new5" / "wren-example" / "character.yaml").read_bytes()
 
 
+def test_a_file_out_of_the_canonical_key_order_keeps_its_order(rules):
+    """3c: an imported character.yaml (equipment after companions) is levelled up in its own key order: only
+    the changed values move in the diff."""
+    one, _ = create(load(ANSWERS / "wren-level1.yaml").data, rules)
+    keys = list(one)
+    moved = {k: one[k] for k in keys if k != "name"} | {"name": one["name"]}     # name last: not canonical
+    up, _ = plan(moved, rules, 2, load(ANSWERS / "wren-level1-to-5.yaml").data)
+    assert list(up)[-1] == "name" and [k for k in up if k in moved] == [k for k in moved if k in up]
+    up2, _ = plan(one, rules, 2, load(ANSWERS / "wren-level1-to-5.yaml").data)
+    assert list(up2)[0] == "name"                                    # a canonical file stays canonical
+
+
 def test_the_plan_lists_features_and_choices(rules):
     one, _ = create(load(ANSWERS / "wren-level1.yaml").data, rules)
     _, report = plan(one, rules, 5)

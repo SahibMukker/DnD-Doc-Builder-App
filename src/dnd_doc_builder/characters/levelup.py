@@ -177,7 +177,10 @@ def plan(d0: dict, rules, to: int, ans: dict | None = None):
         hp["missing_rolls"] = missing
     else:
         hp["new"] = _fixed_hp(d1)
-    d1 = ordered(d1) if d0 == ordered(d0) else d1
+    # the canonical key order only for a file that already has it (3c: dict == ignores order, so this
+    # compared contents and re-sorted every file, moving an imported file's keys)
+    in_order = [k for k, v in d0.items() if v not in (None, [], {})] == list(ordered(d0))
+    d1 = ordered(d1) if in_order else d1
     r1 = _resolve(d1, rules)
     # what's new
     old_feats = {(f.rid, f.level) for f in r0.features}
