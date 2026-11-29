@@ -14,7 +14,7 @@ List every place where two sections contradict each other, or give advice that c
 
 For each contradiction, return:
 
-- `topic`: one of positioning, healing, slots, hands, defaults, rules;
+- `topic`: one of positioning, healing, slots, hands, defaults, triggers, rules (`triggers`: a section that says when to do something the playbook decides with a different trigger than the playbook's own words);
 - `section_a` and `section_b`: the two section names exactly as they appear below (such as `guide.combat`);
 - `sentence_a` and `sentence_b`: the contradicting sentences, copied exactly from those sections;
 - `playbook_field`: for a contradiction with the playbook, the field it contradicts as the playbook lines name it (such as `position.decision` or `slot_plan[1].use`); then `section_b` is `playbook` and `sentence_b` is that line's text, without its field name. For a contradiction between two sections, `""`;

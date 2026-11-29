@@ -1,12 +1,15 @@
 """The intent check (3c): one call that reads a playbook against the player's intent (`play_intent`:
-its text and `avoid` list) and lists every playbook line that contradicts it. Like V7 (consistency.py),
-each finding's quotes are checked: its sentence must be the named field's text, and its intent item
-words of the intent text or one avoid item.
+its text and `avoid` list) and lists every playbook line that contradicts it, and (3c step 8, the
+playbook's self-check) every pair of its own lines a player can't both follow (the combat mode's default
+against `hold_back` against the Concentration plan). Like V7 (consistency.py), each finding's quotes are
+checked: its sentence must be the named field's text, and its intent item words of the intent text or
+one avoid item, or its other sentence the other field's text.
 
 A verified finding regenerates the playbook once (`claude playbook`), with a note quoting the intent
-item and the field. A finding whose field's own reason quotes the intent (it says why a rule forces
-the difference) is reported, not regenerated: the playbook already explains itself. Whatever is left
-after the regeneration goes to the report.
+item and the field, or both fields of a self-contradiction. A finding against the intent whose field's
+own reason quotes the intent (it says why a rule forces the difference) is reported, not regenerated: the
+playbook already explains itself. A self-contradiction is never explained away. Whatever is left after
+the regeneration goes to the report.
 
 The request has the playbook pack's system layers (layers 1-3, without the task layer) and one user
 message: intent.md, the intent and the playbook as numbered lines. Ledgered as task `intent-check`
@@ -33,8 +36,14 @@ class IntentFinding(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
     playbook_field: str
     sentence: str
-    intent_item: str
+    intent_item: str             # "" for a self-contradiction
     why: str
+    other_field: str = ""        # 3c step 8: a self-contradiction's other playbook line (else "")
+    other_sentence: str = ""
+
+    @property
+    def is_self(self) -> bool:
+        return bool(self.other_field.strip())
 
 
 class IntentReport(BaseModel):
@@ -44,6 +53,10 @@ class IntentReport(BaseModel):
 
 
 SCHEMA = _inline(IntentReport.model_json_schema())
+_item = SCHEMA["properties"]["findings"]["items"]
+_item["required"] = list(_item["properties"])          # strict output: every key, "" when it doesn't apply
+for _k in ("other_field", "other_sentence"):
+    _item["properties"][_k].pop("default", None)
 
 
 def _norm(s: str) -> str:
@@ -103,8 +116,14 @@ def verify(rep: IntentReport, intent, body) -> list[Checked]:
     from .consistency import NOT_REAL
     out = []
     for f in [x for x in rep.findings if x.sentence.strip() and not NOT_REAL.search(x.why)]:
+        here = _norm(f.sentence)[:80] in norm_fields.get(f.playbook_field, "")
+        if f.is_self:                                        # the playbook against itself: both lines quoted
+            there = (bool(f.other_sentence.strip()) and f.other_field != f.playbook_field
+                     and _norm(f.other_sentence)[:80] in norm_fields.get(f.other_field, ""))
+            out.append(Checked(f, here and there, False))
+            continue
         item = LABEL.sub("", _norm(f.intent_item))         # the model may copy the line's label ("avoid: ...")
-        ok = _norm(f.sentence)[:80] in norm_fields.get(f.playbook_field, "") and item[:80] in whole
+        ok = here and bool(item.strip()) and item[:80] in whole
         explained = quotes_intent(fields.get(reason_field(f.playbook_field), ""), intent)
         out.append(Checked(f, ok, explained))
     return out
@@ -117,8 +136,13 @@ def note(checked) -> str | None:
         if not c.verified or c.explained:
             continue
         f = c.finding
-        part = (f"The player's intent says \"{f.intent_item}\". Playbook `{f.playbook_field}` said \"{f.sentence}\", "
-                f"which contradicts it: follow the intent.")
+        if f.is_self:
+            part = (f"Playbook `{f.playbook_field}` said \"{f.sentence}\" and `{f.other_field}` said "
+                    f"\"{f.other_sentence}\": a player can't follow both ({f.why.rstrip('.')}). Make them one decision, "
+                    f"with the same trigger in both fields.")
+        else:
+            part = (f"The player's intent says \"{f.intent_item}\". Playbook `{f.playbook_field}` said \"{f.sentence}\", "
+                    f"which contradicts it: follow the intent.")
         if part not in parts:
             parts.append(part)
     return " ".join(parts) or None
@@ -149,8 +173,9 @@ def lines(checked, rep) -> list[str]:
         f = c.finding
         tag = "" if c.verified else "  (a quote isn't where it says: check by hand)"
         tag += "  (its reason quotes the intent: reported only)" if c.explained else ""
-        out += [f"{i}. {f.playbook_field}: {f.why}{tag}", f"   playbook: \"{f.sentence}\"",
-                f"   intent: \"{f.intent_item}\""]
+        out += [f"{i}. {f.playbook_field}: {f.why}{tag}", f"   playbook: \"{f.sentence}\""]
+        out += ([f"   against {f.other_field}: \"{f.other_sentence}\""] if f.is_self
+                else [f"   intent: \"{f.intent_item}\""])
     out.append(f"intent check: {len(checked)} finding(s)" + (f"; reviewer notes: {rep.reviewer_notes}"
                                                             if rep and rep.reviewer_notes else ""))
     return out

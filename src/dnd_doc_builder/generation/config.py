@@ -36,6 +36,7 @@ class TaskConfig(_M):
 class Caps(_M):
     phase_usd: float = Field(gt=0)
     command_usd: float = Field(gt=0)
+    run_floor_usd: float = Field(default=1.0, ge=0)      # 3c: what a run's worst case must leave of the phase
     phase_start: str = Field(pattern=r"^\d{4}-\d{2}-\d{2}$")
 
 

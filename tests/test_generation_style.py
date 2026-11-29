@@ -21,7 +21,7 @@ def _words(t: str) -> list[str]:
 
 
 def test_the_style_guide_has_a_version_and_is_in_every_static_layer():
-    assert STYLE.startswith("---\nversion: 7\n---\n") and P.style_version() == 7
+    assert STYLE.startswith("---\nversion: 8\n---\n") and P.style_version() == 8
     rules = load_rules()
     assert "# Style guide" in P.static_layer(rules)[0]
     for task in P.TASK_FILES:                     # step 10d: one shared static layer; the task's own after it

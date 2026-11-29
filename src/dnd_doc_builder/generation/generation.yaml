@@ -2,8 +2,10 @@
 # The API key is read from ANTHROPIC_API_KEY or the repo's .env (gitignored), never from this file.
 phase: 3c
 caps:
-  phase_usd: 20          # every ledger line of the phase (since phase_start), worst case of the next call included
+  phase_usd: 25          # every ledger line of the phase (since phase_start), worst case of the next call included
+                         # (3c: $20, raised to $25 by Sahib on 2026-11-29)
   command_usd: 2         # one command's calls; `--cap USD` may lower it for a run, never raise it
+  run_floor_usd: 1       # 3c: a run starts only if its worst case (its cap) leaves at least this much of the phase
   phase_start: '2026-11-25'   # 3c (D23): a new phase total; 3b's $11.17 is its own
 cache_ttl: 5m            # the pack's cache breakpoints: 5m or 1h
 tasks:

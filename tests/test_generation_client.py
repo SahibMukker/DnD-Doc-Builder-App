@@ -64,7 +64,7 @@ def req(c, text="hello"):
 def test_the_price_table_has_its_date_and_source():
     assert (P.input, P.output, P.cache_write_5m, P.cache_write_1h, P.cache_read) == (2.0, 10.0, 2.5, 4.0, 0.1)
     assert P.date == "2026-11-25" and P.source.startswith("https://platform.claude.com/")
-    assert (CFG.caps.phase_usd, CFG.caps.command_usd) == (20, 2)
+    assert (CFG.caps.phase_usd, CFG.caps.command_usd, CFG.caps.run_floor_usd) == (25, 2, 1)   # 3c: $25 (2026-11-29)
     assert CFG.phase == "3c" and CFG.caps.phase_start == "2026-11-25"
     assert (CFG.task("import").effort, CFG.task("import").model) == ("medium", "claude-sonnet-5-5")
     assert {t: CFG.task(t).retries for t in CFG.tasks} == {t: 0 if t in ("claim-check", "consistency") else 1 for t in CFG.tasks}
@@ -100,17 +100,41 @@ def test_the_command_cap_refuses_before_sending(ledger, tmp_path):
     assert L.read(ledger)[-1]["cost_usd"] == 0
 
 
-def test_the_phase_cap_counts_the_ledger(ledger, tmp_path):
+def _spent(ledger, usd):
     ph, start = CFG.phase, CFG.caps.phase_start                        # the current phase (generation.yaml)
     L.append(L.line(phase=ph, command="earlier", task="card", target="x", model="m", mode="live", attempt=1,
-                    outcome="ok", cost_usd=19.97, time=f"{start}T10:00:00+00:00"), ledger)
+                    outcome="ok", cost_usd=usd, time=f"{start}T10:00:00+00:00"), ledger)
     L.append(L.line(phase="3a", command="older", task="card", target="x", model="m", mode="live", attempt=1,
                     outcome="ok", cost_usd=100.0, time="2026-11-20T10:00:00+00:00"), ledger)    # another phase
+
+
+def test_the_phase_cap_counts_the_ledger(ledger, tmp_path):
+    """The run floor stops a run that could cross the phase cap before it starts; the per-call phase cap still
+    holds when another command spends in the meantime."""
+    _spent(ledger, 20.0)                                               # $5 left: the run starts
     fake = Fake()
     c = client(ledger, tmp_path, fake)
-    with pytest.raises(CapExceeded, match=rf"phase cap: \$19.9700 spent in phase {ph} \+ worst case \$0.0625 > \$20.00"):
+    c.call(req(c), Meta("card", "x"))
+    L.append(L.line(phase=CFG.phase, command="elsewhere", task="card", target="x", model="m", mode="live", attempt=1,
+                    outcome="ok", cost_usd=4.97, time=f"{CFG.caps.phase_start}T11:00:00+00:00"), ledger)
+    with pytest.raises(CapExceeded, match=rf"phase cap: \$24.9[0-9]+ spent in phase {CFG.phase} \+ worst case \$0.0625 > \$25.00"):
+        c.call(req(c, "again"), Meta("card", "y"))
+    assert len(fake.sent) == 1
+
+
+def test_a_run_whose_worst_case_would_leave_under_the_floor_never_starts(ledger, tmp_path, capsys):
+    """3c: the phase budget is printed before a run's first call; a run whose cap would leave under $1 stops."""
+    _spent(ledger, 22.10)                                              # $2.90 left: a $2 run would leave $0.90
+    fake = Fake()
+    c = client(ledger, tmp_path, fake)
+    with pytest.raises(CapExceeded, match=r"run floor: this run's worst case \(its cap, \$2.00\) would leave \$0.90 .* under \$1.00"):
         c.call(req(c), Meta("card", "x"))
-    assert fake.sent == []
+    assert fake.sent == [] and "budget: $2.90 left of $25.00; this run may spend up to $2.00" in capsys.readouterr().err
+    c2 = client(ledger, tmp_path, fake, cap=1.5)                       # a lower cap leaves $1.40: it runs
+    c2.call(req(c2), Meta("card", "x"))
+    assert len(fake.sent) == 1
+    c2.call(req(c2, "again"), Meta("card", "y"))                       # printed and checked once per run
+    assert capsys.readouterr().err.count("budget:") == 1
 
 
 def test_cap_can_lower_but_not_raise(ledger, tmp_path):

@@ -57,7 +57,9 @@ merge keys / duplicate keys, 256 KB cap) and every problem names the file and li
 Rules enforced by `rules validate` (and every load):
 - built-in data cites shippable sources only, has no `verified`, cites its dataset's source,
   and pages inside the PDF; a test also scans every committed YAML file for a non-shippable source;
-- a private (non-shippable) entry says how it was checked: `verified: memory | book`;
+- a private (non-shippable) entry says how it was checked: `verified: memory | book | document`
+  (`document`, 3c: an unpaged source, such as campaign homebrew, checked against the written document
+  its `ref` names; refused on a paged source or without a `ref`);
 - text is strict Markdown-lite with no `{{ }}` templates;
 - a paged source's entries give `page` / `pages`; an unpaged source's (`paged: false`) give
   neither, and may say where they're written down with `ref` (free text);

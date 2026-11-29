@@ -481,3 +481,58 @@ def test_next_choices_follows_a_players_note_or_says_why_not():
     assert note_msgs([(key, "planned at 8: Grappler")]) == \
         ["the player's note says 'planned at 8: Grappler': follow it, or say in the reason why not"]
     assert note_msgs([(key, "planned at 8: Grappler")], reason="Against the player's note: Grappler needs Str 13.") == []
+
+
+# ---------------------------------------------------------------- 3c step 8: the playbook's self-check
+def test_the_self_check_verifies_a_pair_of_playbook_lines_and_quotes_both_in_the_note():
+    """One playbook line against another (the default against hold_back): both quotes checked; a verified pair
+    is never explained away, and its note quotes both fields and asks for one trigger."""
+    pi = PlayIntent(**INTENT)
+    b = body(concentration_plan={"decision": "Steady Light on the first turn nobody needs Kindle.",
+                                 "reason": "The intent says stay in the second rank."},
+             hold_back=[{"step": "Save Steady Light for the day's hardest fight.", "reason": REASON}])
+    pair = dict(playbook_field="concentration_plan.decision", sentence="Steady Light on the first turn nobody needs Kindle.",
+                intent_item="", why="One opens every fight with it, the other saves it.",
+                other_field="hold_back[0].step", other_sentence="Save Steady Light for the day's hardest fight.")
+    rep = IC.IntentReport(findings=[IC.IntentFinding(**pair),
+                                    IC.IntentFinding(**{**pair, "other_sentence": "not this text"}),
+                                    IC.IntentFinding(**{**pair, "other_field": "concentration_plan.decision"})],
+                          reviewer_notes="")
+    checked = IC.verify(rep, pi, b)
+    assert [(c.verified, c.explained) for c in checked] == [(True, False), (False, False), (False, False)]
+    note = IC.note(checked)
+    assert note.count("Playbook `") == 1 and "`concentration_plan.decision` said \"Steady Light on the first turn" in note
+    assert "`hold_back[0].step` said \"Save Steady Light for the day's hardest fight.\"" in note
+    assert "same trigger in both fields" in note
+    assert any("against hold_back[0].step" in line for line in IC.lines(checked, rep))
+
+
+def test_the_self_check_is_asked_in_the_same_call_with_a_strict_schema():
+    task = IC.TASK.read_text(encoding="utf-8")
+    assert "against itself" in task and "`hold_back`" in task and "`concentration_plan`" in task
+    item = IC.SCHEMA["properties"]["findings"]["items"]
+    assert sorted(item["required"]) == sorted(item["properties"]) and "other_field" in item["required"]
+    assert not any("default" in v for v in item["properties"].values())
+
+
+# ---------------------------------------------------------------- 3c step 8: triggers in the playbook's own words
+def test_a_narrowed_trigger_is_a_v7_finding_and_the_regeneration_uses_the_playbooks_words(wren, monkeypatch, capsys):
+    from test_generation_playbook import section
+    from dnd_doc_builder.generation import consistency as V7
+    narrowed = "Cast Steady Light only in the day's hardest fight."
+    section(wren, "guide.combat", narrowed)
+    section(wren, "guide.summary", "Heal with Kindle first.")
+    trig = PLAYBOOK_BODY["concentration_plan"]["decision"]               # "Steady Light at the start of a hard fight."
+    rep = {"findings": [{"topic": "triggers", "section_a": "guide.combat", "sentence_a": narrowed,
+                         "section_b": "playbook", "sentence_b": trig, "playbook_field": "concentration_plan.decision",
+                         "why": "The section narrows the playbook's trigger."}], "reviewer_notes": ""}
+    bad = json.dumps({"blocks": [], "grounded_in": [], "reviewer_notes": ""})
+    f = fake(monkeypatch, [json.dumps(rep), bad, bad])
+    main(["claude", "guide", "wren-example", "--consistency", "--mode", "live"])
+    out = capsys.readouterr().out
+    assert "[triggers]" in out and "V7 triggered: guide.combat" in out
+    regen = json.dumps(f.sent[1], ensure_ascii=False)                    # the section's regeneration request
+    assert f"Playbook `concentration_plan.decision`: {trig}" in regen and narrowed in regen
+    assert "with its trigger as it is (not narrower, not wider)" in regen
+    assert "uses the playbook's own trigger words" in regen              # the style rule every section is sent
+    assert "triggers" in V7.TASK.read_text(encoding="utf-8")

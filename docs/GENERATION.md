@@ -49,9 +49,12 @@ Without `--write` a writer goes to `.cache/generation/` and changes nothing else
 - **Ledger** `.cache/api-ledger.jsonl`, one line per call: time, phase, step (`DND_GEN_STEP`), run id,
   command, task, target, model, mode, attempt, outcome, request id, the four token counts, thinking
   tokens, cost. No prompt or response text. Cost uses `output_tokens` only (thinking is inside it).
-- **Caps (D11):** $20 for the phase, $2 per command run, checked against the worst case before each
-  call (input tokens counted by the API, else estimated high, plus `max_tokens` at the output price). A
-  refused call is `refused_by_cap`, and the command exits non-zero.
+- **Caps (D11):** $25 for the phase (3c: raised from $20 on 2026-11-29), $2 per command run, checked
+  against the worst case before each call (input tokens counted by the API, else estimated high, plus
+  `max_tokens` at the output price). A refused call is `refused_by_cap`, and the command exits non-zero.
+- **The run floor (3c):** before a run's first billable call the client prints the phase budget left
+  (stderr). A run whose worst case (its cap) would leave less than `caps.run_floor_usd` ($1) of the
+  phase never starts: it is refused before any call, and the owner decides.
 - **Network guard:** the test suite blocks sockets and DNS; live tests run only with `-m live`.
 
 ## Consent (D13)
@@ -158,6 +161,14 @@ options).
 - **An input of the sections:** it is in layer 3 of every guide and v2 pack and in those sections'
   `inputs_sha256`, so editing it marks them stale. Style guide v4: sections follow it and never offer an
   alternative to its decisions.
+- **The intent check and the self-check (3c; `generation/intent.py`, `intent.md`):** right after the
+  playbook is written, before it can be approved, one cheap call (task `intent-check`) lists every line
+  that contradicts the player's `play_intent` (its text and `avoid` items) and every pair of the
+  playbook's own lines a player can't both follow (the combat mode's default against `hold_back`
+  against the Concentration plan; one feature given two triggers). Quotes are checked. A verified
+  finding regenerates the playbook once, with the intent item and the field quoted, or both fields of a
+  self-contradiction; what is left goes to the report. A field whose reason quotes the intent is
+  reported, not regenerated; a self-contradiction is never explained away.
 - **Current:** `claude guide` refuses without a current playbook (present and not stale). A hand-edited
   (locked) or hand-written playbook is the player's decision and counts as current.
 
@@ -282,10 +293,14 @@ playbook` or `claude guide` sends anything, `generation/readiness.py` lists what
 
 ## The style guide
 
-`generation/style.md` (version 4): rules distilled from Elias's approved documents, quoting nothing of
+`generation/style.md` (version 8): rules distilled from Elias's approved documents, quoting nothing of
 his and naming nothing about him (tests check). Versions: 1 voice, layouts, naming, numbers, never-list;
 2 counts as templates, -ize spelling, 2024 slot wording, four-row action table, campaign features as the
 pack states them, build paths name only the next choices; 3 turn plans hold only your turn, cheapest
 resource first, no hedging on what the pack states, "monster" means any DM-controlled creature, never
 drop Concentration to protect it, never reserve a slot level another spell needs; 4 follow the playbook,
-never restate its decisions as alternatives.
+never restate its decisions as alternatives; 5-7 the 3c benchmark rounds' rules (git history); 8 (3c)
+when a sentence says when to do something the playbook decides, it uses the playbook's own trigger
+words, not a narrower, wider or reworded trigger (V7 compares them: topic `triggers`). The playbook's
+task adds one trigger per decision, said the same way in every field, and banked dice rolled when the
+entry restores the use (after each Long Rest), never "at the start of the day".

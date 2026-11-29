@@ -36,7 +36,10 @@ committed, and Elias had a dry run. `docs/GENERATION.md` describes all of it. **
 progress, branch `phase-3c-import`): the importer for the two other party characters' PDFs
 (`importer/`: form readers, the D17 page gate and its receipts, the D18 area schemas, the review
 sheet, corrections and `--accept`), the write guard, player notes, partial choice answers, their
-cards, and the playbook gate (D21: `generation/readiness.py`, `claude ready`).
+cards, and the playbook gate (D21: `generation/readiness.py`, `claude ready`). 3c finishes with one of
+the two imported characters; the other moves to a follow-up once his player has settled his character
+(his import and data stay as they are). Phase cap $25 (raised 2026-11-29), $2 per run, and a run that
+would leave under $1 of the phase doesn't start.
 
 ## Repo layout
 ```

@@ -21,6 +21,7 @@ from __future__ import annotations
 import json
 import math
 import os
+import sys
 import secrets
 from dataclasses import dataclass, field
 
@@ -123,6 +124,7 @@ class Client:
         self.ledger_path = ledger_path
         self.spent = 0.0
         self.run = secrets.token_hex(4)          # this run's id on its ledger lines
+        self._budget_checked = False             # 3c: the phase budget, printed before the run's first call
         self.effort = {}                          # {task: effort}: a run's override (claude guide --effort)
 
     # ---- requests
@@ -190,7 +192,19 @@ class Client:
         worst = worst_case(n_in, request["max_tokens"], prices, ttl)
         phase_spent = L.phase_total(self.cfg.phase, self.cfg.caps.phase_start, self.ledger_path)
         why = None
-        if self.spent + worst > self.cap:
+        if not self._budget_checked:
+            self._budget_checked = True
+            left = self.cfg.caps.phase_usd - phase_spent
+            floor = self.cfg.caps.run_floor_usd
+            print(f"phase {self.cfg.phase} budget: ${left:.2f} left of ${self.cfg.caps.phase_usd:.2f}; this run may spend "
+                  f"up to ${self.cap:.2f}", file=sys.stderr)
+            if left - self.cap < floor:
+                why = (f"run floor: this run's worst case (its cap, ${self.cap:.2f}) would leave ${left - self.cap:.2f} "
+                       f"of phase {self.cfg.phase}'s ${self.cfg.caps.phase_usd:.2f}, under ${floor:.2f}: stopped before "
+                       f"it started (tell the owner)")
+        if why:
+            pass
+        elif self.spent + worst > self.cap:
             why = (f"per-command cap: spent ${self.spent:.4f} in this command + worst case ${worst:.4f} "
                    f"({n_in} input tokens, {request['max_tokens']} max_tokens) > ${self.cap:.2f}")
         elif phase_spent + worst > self.cfg.caps.phase_usd:
